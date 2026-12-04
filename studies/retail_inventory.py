@@ -18,7 +18,8 @@ def source(repo, path):
 
 
 def inventory(repo):
-    tasks = ast.parse(source(repo, "tasks_test.py"))
+    raw = source(repo, "tasks_test.py").decode("utf-8")
+    tasks = ast.parse(raw)
     tasks = next(s.value.elts for s in tasks.body if isinstance(s, ast.Assign)
                  and any(isinstance(t, ast.Name) and t.id == "TASKS_TEST" for t in s.targets))
     orders = json.loads(source(repo, "data/orders.json"))
@@ -39,7 +40,7 @@ def inventory(repo):
                   "cancellation mentioned; outside the narrow opening-request case" if candidate else
                   "outside the narrow opening-request case")
         yield {"task_index": i, "scenario_group": hashlib.sha256(user.encode()).hexdigest()[:12],
-               "task_sha256": hashlib.sha256(ast.dump(task).encode()).hexdigest(),
+               "task_sha256": hashlib.sha256(ast.get_source_segment(raw, task).encode("utf-8")).hexdigest(),
                "named_panel": int(eligible), "reason": reason, "focal_target_orders": "|".join(targets),
                "initial_target_status": "|".join(orders[t]["status"] for t in targets),
                "status_access": "lookup available after identity and order resolution" if targets else "outside panel",
