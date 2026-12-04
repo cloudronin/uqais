@@ -135,7 +135,7 @@ Record the claim type independently of evidence origin. Scripted examples can ex
 
 ### Statistical design decision
 
-The [fixed-budget comparison](../studies/results.md) keeps the 36 × 60 maximum-count calculation as a reproducibility baseline. No candidate tested at 2,160 eligible episodes per agent met the clearance target. A 54 × 120 exact design met both numerical criteria, conditional on an appropriate task sampler. Evidence from a chosen retail panel can support a checklist while a broader population study is designed.
+The [fixed-budget comparison](../studies/results.md) keeps the 36 × 60 maximum-count calculation as a reproducibility baseline. No candidate tested at 2,160 eligible episodes per agent met the clearance target. An exact 46 × 108 design met both numerical criteria (80.29% reference power), conditional on an appropriate task sampler. Keeping 36 task draws and raising the seeds to 157 also met them (82.75%). Evidence from a chosen retail panel can support a checklist while a broader population study is designed.
 
 ### The reference calculation the certifier must reproduce
 

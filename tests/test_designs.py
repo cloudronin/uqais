@@ -1,5 +1,5 @@
 import unittest
-from studies.compare_designs import compare, upper_limit
+from studies.compare_designs import budget_examples, compare, upper_limit
 
 
 class DesignTest(unittest.TestCase):
@@ -14,3 +14,11 @@ class DesignTest(unittest.TestCase):
             self.assertLessEqual(row["size_bound"], .05)
             self.assertLessEqual(row["false_clear_near_boundary"], row["size_bound"])
             self.assertLessEqual(row["false_clear_heavy_tail"], row["size_bound"])
+
+    def test_larger_budget_examples(self):
+        examples = budget_examples()
+        for row in examples:
+            self.assertLessEqual(row["size_bound"], .05)
+            self.assertEqual(row["including_controls"], 2*row["tasks"]*row["seeds"])
+        self.assertAlmostEqual(examples[1]["power_1pct"], .8028982118)
+        self.assertAlmostEqual(examples[2]["power_1pct"], .8274840088)

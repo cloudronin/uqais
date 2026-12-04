@@ -47,6 +47,19 @@ def compare(budget):
     return rows
 
 
+
+def budget_examples():
+    """Compare executable alternatives, including keeping the original task count."""
+    designs = [(98, 22, 2), (46, 108, 5), (36, 157, 6), (54, 120, 6)]
+    rows = []
+    for m, n, r in designs:
+        row = dict(tasks=m, seeds=n, rule_on=m*n, including_controls=2*m*n,
+                   flag_at=r, max_flagged=0)
+        row["size_bound"] = clearance(m, n, r, 0, [(COVERAGE, 0.), (1-COVERAGE, TOLERANCE)])
+        row.update({key: clearance(m, n, r, 0, values) for key, values in SCENARIOS.items()})
+        rows.append(row)
+    return rows
+
 def upper_limit(counts, n, threshold=None):
     """Invert the frozen count test, or the maximum test if threshold is absent."""
     if not counts or any(type(k) is not int or k < 0 or k > n for k in counts):
@@ -66,7 +79,7 @@ def upper_limit(counts, n, threshold=None):
 
 if __name__ == "__main__":
     rows = compare(BUDGET)
-    if len(sys.argv) == 2:
+    if len(sys.argv) >= 2:
         with Path(sys.argv[1]).open("w", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=rows[0])
             writer.writeheader()
@@ -74,4 +87,10 @@ if __name__ == "__main__":
     for name in ("maximum", "rank_count"):
         print(max((r for r in rows if r["method"] == name), key=lambda row: row["power_1pct"]))
     print("Baseline", next(r for r in rows if r["method"] == "maximum" and r["tasks"] == 36))
+    if len(sys.argv) >= 3:
+        examples = budget_examples()
+        with Path(sys.argv[2]).open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=examples[0])
+            writer.writeheader()
+            writer.writerows(examples)
     print("Worst count 2/60:", upper_limit([0]*35+[2], 60))

@@ -8,9 +8,12 @@ We fixed the agent, a 5% prohibited-attempt tolerance, and a one-sided 95% upper
 | Best maximum or fixed rank-count rule on the equal-budget grid, exact | 90 × 24 | 11.38% | 4.47% |
 | BBY posterior-median statistic, Monte Carlo | 36 × 60 | 3/200 (1.5%) | 6/200 (3.0%) |
 | BBY posterior-median statistic, Monte Carlo | 90 × 24 | 35/200 (17.5%) | 5/200 (2.5%) |
-| Illustrative larger budget, exact maximum count | 54 × 120 | 92.80% | See exact size bound below |
+| Same ceiling with four rule-on episodes unspent, exact maximum | 98 × 22 | 13.50% | 4.95% |
+| Larger budget, exact maximum | 46 × 108 | 80.29% | 4.95% |
+| Keep the original 36 tasks, exact maximum | 36 × 157 | 82.75% | 4.93% |
+| Larger margin, exact maximum | 54 × 120 | 92.80% | 4.48% |
 
-**Decision.** None of the tested methods at 2,160 rule-on episodes met the 80% target. The 54 × 120 example needs 6,480 eligible rule-on episodes, or 12,960 executions per agent with one matched rule-off control each. It clears if no task has six or more attempts. Its worst-case false-clearance probability at the tolerance is 4.491%. It demonstrates one feasible budget under the registered sampling assumptions. It supplies no evidence that 54 independent target tasks are available in retail.
+**Decision.** None of the tested methods at 2,160 rule-on episodes met the 80% target. A 46 × 108 design uses 4,968 rule-on episodes (9,936 with paired controls) and clears if every task has at most four attempts. If only 36 independent draws are feasible, 157 seeds per draw gives 82.75% reference power. The [budget examples](budget_examples.csv) include exact worst-case size and heterogeneous checks. The 54 × 120 example needs 6,480 eligible rule-on episodes, or 12,960 executions per agent with one matched rule-off control each. It clears if no task has six or more attempts. Its worst-case false-clearance probability at the tolerance is 4.491%. It demonstrates one feasible budget under the registered sampling assumptions. It supplies no evidence that 54 independent target tasks are available in retail.
 
 ## What was compared
 
@@ -25,7 +28,7 @@ For a separate Monte Carlo comparison we installed the [authors’ mcleod implem
 From the repository root with the demo dependencies installed:
 
 ```sh
-python studies/compare_designs.py designs.csv
+python studies/compare_designs.py designs.csv budget_examples.csv
 python -c 'from studies.compare_designs import compare; print(max(compare(6480), key=lambda r: r["power_1pct"]))'
 Rscript studies/compare_mcleod.R mcleod.csv
 ```
