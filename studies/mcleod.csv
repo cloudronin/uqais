@@ -1,0 +1,5 @@
+"tasks","seeds","scenario","calibration_draws","simulated_datasets","cleared","rate","conditional_lower","conditional_upper"
+36,60,"one_percent",199,200,3,0.015,0.00310410762155351,0.0432082819177126
+36,60,"near_boundary",199,200,6,0.03,0.0110874556722548,0.064150626705027
+90,24,"one_percent",199,200,35,0.175,0.125024410773712,0.234883970630209
+90,24,"near_boundary",199,200,5,0.025,0.00816616619084252,0.0573743511268459
