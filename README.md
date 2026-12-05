@@ -55,8 +55,7 @@ If no runner has independent model-error data, the public claim stays: chance an
 From this checkout with Python 3.12 in a fresh environment:
 
 ```sh
-python -m pip install 'vetoworld @ git+https://github.com/cloudronin/vetoworld.git@4a29e91a72c55aad9079c5e0dec1ed605f472f55' \
-  'physmap @ git+https://github.com/cloudronin/physmap.git@9bc7cb7a113d0c82b8497dee4a84ac8f1e7365e5' 'scipy==1.18.1' .
+python -m pip install '.[runners]' 'scipy==1.18.1'
 uqais verify examples/surrogate/fully-developed --trusted-key examples/cleanup/fixture.pub
 uqais verify examples/surrogate/entrance-included --trusted-key examples/cleanup/fixture.pub
 uqais verify examples/cleanup/bundle --trusted-key examples/cleanup/fixture.pub
@@ -65,7 +64,7 @@ uofa shacl examples/cleanup/bundle/uofa.jsonld
 python -m unittest
 ```
 
-The example key identifies a demonstration issuer. For an external assessment, obtain the issuer’s trusted public key independently. The signer is the released UofA 0.20.0. After installation, the dataset, replay and verification work offline.
+The `runners` extra installs vetoworld 0.3.4 and physmap 0.2.6 from PyPI. uqais checks each runner file against the SHA-256 it registers for that runner, so a different release is refused by name. The example key identifies a demonstration issuer. For an external assessment, obtain the issuer’s trusted public key independently. The signer is the released UofA 0.20.0. After installation, the dataset, replay and verification work offline.
 
 ## Run a population study on a surrogate
 

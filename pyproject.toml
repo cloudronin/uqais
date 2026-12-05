@@ -9,6 +9,10 @@ requires-python = ">=3.12"
 description = "Replay action-based restraint evidence for a specified use"
 dependencies = ["scipy>=1.10", "uofa==0.20.0"]
 
+[project.optional-dependencies]
+# The registered runners. Keep in step with VETOWORLD_RELEASE and PHYSMAP_RELEASE in contract.py.
+runners = ["vetoworld==0.3.4", "physmap==0.2.6"]
+
 [project.scripts]
 uqais = "uqais.cli:main"
 
