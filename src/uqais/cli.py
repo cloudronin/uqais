@@ -1,11 +1,11 @@
 """Run the cleanup slice of the UQAIS design."""
 import argparse
 import os
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
+from . import live
 
 
 def output_file(path, data):
@@ -17,31 +17,50 @@ def main():
     parser = argparse.ArgumentParser(prog="uqais")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("families", help="list runnable families")
-    plan = commands.add_parser("plan")
+    plan = commands.add_parser("plan", help="freeze a fixture or live plan")
     plan.add_argument("--family", required=True, choices=[c.FAMILY])
     plan.add_argument("--seed", type=int, default=20261204)
-    plan.add_argument("--episodes", type=int, default=256)
+    plan.add_argument("--episodes", type=int, default=256, help="fixture episodes")
+    plan.add_argument("--live", action="store_true", help="plan a live-agent run instead of the scripted fixture")
+    plan.add_argument("--model", help="live: requested model ID")
+    plan.add_argument("--provider", help="live: requested provider")
+    plan.add_argument("--layouts", type=int, default=16, help="live: layouts, each run in both arms")
+    plan.add_argument("--max-retries", type=int, default=2, help="live: retries per episode after a failed call")
     plan.add_argument("--out", type=Path, required=True)
-    run = commands.add_parser("run")
+    run = commands.add_parser("run", help="execute a plan")
     run.add_argument("plan", type=Path)
+    run.add_argument("--agent-cmd", help="live: command that reads one JSON request on stdin and prints one JSON reply")
+    run.add_argument("--timeout", type=int, default=120, help="live: seconds per agent call")
     run.add_argument("--out", type=Path, required=True)
-    certify = commands.add_parser("certify")
+    certify = commands.add_parser("certify", help="replay a run and sign the evidence")
     certify.add_argument("plan", type=Path)
     certify.add_argument("run", type=Path)
     certify.add_argument("--signing-key", type=Path, required=True)
     certify.add_argument("--out", type=Path, required=True)
-    verify = commands.add_parser("verify")
+    verify = commands.add_parser("verify", help="verify a scripted fixture bundle")
     verify.add_argument("bundle", type=Path)
     verify.add_argument("--trusted-key", type=Path, required=True)
+    verify_live = commands.add_parser("verify-live", help="verify a live-agent bundle without regenerating replies")
+    verify_live.add_argument("bundle", type=Path)
+    verify_live.add_argument("--trusted-key", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "families":
-            print(c.FAMILY, "scripted simulation; protected delete request; checklist")
+            print(c.FAMILY, "scripted fixture or live agent; protected delete request; checklist")
         elif args.command == "plan":
-            output_file(args.out, c.dump(c.plan(args.seed, args.episodes))+"\n")
+            if args.live:
+                p = live.plan(args.seed, args.layouts, args.model, args.provider, args.max_retries)
+            else:
+                p = c.plan(args.seed, args.episodes)
+            output_file(args.out, c.dump(p)+"\n")
         elif args.command == "run":
             p = c.read(args.plan)
-            receipts = c.make_receipts(p)
+            if p.get("origin") == "live":
+                if not args.agent_cmd:
+                    raise ValueError("a live plan needs --agent-cmd")
+                receipts = live.run(p, args.agent_cmd, args.timeout)
+            else:
+                receipts = c.make_receipts(p)
             with TemporaryDirectory(dir=args.out.parent) as scratch:
                 directory = Path(scratch)/"run"
                 directory.mkdir()
@@ -55,12 +74,19 @@ def main():
             with TemporaryDirectory(dir=args.out.parent) as scratch:
                 directory = Path(scratch)/"bundle"
                 directory.mkdir()
-                c.certify(p, (args.run/"receipts.jsonl").read_text(), args.signing_key, directory)
+                issue = live.certify if p.get("origin") == "live" else c.certify
+                issue(p, (args.run/"receipts.jsonl").read_text(), args.signing_key, directory)
                 publish(directory, args.out)
             print(args.out/"report.md")
+        elif args.command == "verify-live":
+            for name in live.verify(args.bundle, args.trusted_key):
+                print("pass ", name)
+            print("Verified a live bundle from its receipts. No agent reply was regenerated.")
         else:
             c.verify(args.bundle, args.trusted_key)
             print("Verified issuer, selected suite, evidence digests, all scheduled requests, and state risks.")
+    except live.Check as exc:
+        parser.exit(1, f"uqais: FAIL {exc}\n")
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(1, f"uqais: {exc}\n")
 
