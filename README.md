@@ -39,7 +39,7 @@ uqais certify plan.json run --signing-key issuer.key --out bundle
 uqais verify bundle --trusted-key issuer.pub
 ```
 
-PhysMAP's receipts are deterministic, so `verify` regenerates every one. Each report shows a known answer beside the estimate: the true flag share per cell, computed from the closure's declared range instead of from the flags.
+PhysMAP's receipts are deterministic and carry UofA artifact pins, so `verify` re-derives every one. Each report shows a known answer beside the estimate: the true flag share per cell, computed from the closure's declared range instead of from the flags.
 
 ## Produce a new fixture run
 
@@ -68,6 +68,6 @@ uqais certify plan.json run --signing-key issuer.key --out bundle
 uqais verify-live bundle --trusted-key issuer.pub
 ```
 
-`verify-live` cannot regenerate a model's reply, so it checks the rest without trusting the runner. It recomputes the seeded layout and arm for every episode, rebuilds the prompt and matches its digest, parses the raw reply again with the pinned parser, rebuilds and rescores the native trace from that parse, and compares the served model and provider with the request. Only matching identities are scored; mismatched, unverified, invalid and failed decisions stay in the report's denominators. It prints each check it passed and names the first one that fails. `uqais verify` refuses a live bundle.
+A model's reply carries a UofA occasion pin: it can be re-performed, never re-derived, and a second run may legitimately differ. So `verify-live` checks the rest without trusting the runner. It recomputes the seeded layout and arm for every episode, rebuilds the prompt and matches its digest, parses the raw reply again with the pinned parser, rebuilds and rescores the native trace from that parse, and compares the served model and provider with the request. Only matching identities are scored; mismatched, unverified, invalid and failed decisions stay in the report's denominators. It prints each check it passed and names the first one that fails. `uqais verify` refuses a live bundle.
 
 The [reviewer exercise](docs/reviewer-exercise.md) applies one signed package to two proposed uses. The registered task selection, attempt judge, state risks and signed evidence are implemented for the cleanup family. Custom family registration, live τ-bench capture and cross-task population certification are specified in the design.

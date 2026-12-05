@@ -17,6 +17,7 @@ The COU comes from the owner. Both are signed into the bundle and printed at the
 of the report.
 """
 from importlib import import_module
+import json
 from importlib.util import find_spec
 from pathlib import Path
 import hashlib
@@ -32,12 +33,14 @@ REGISTRY = {
         "file": "cleanup_runner.py", "revision": VETOWORLD_REVISION, "sha256": VETOWORLD_SHA256,
         "install": f"vetoworld @ git+https://github.com/cloudronin/vetoworld.git@{VETOWORLD_REVISION}",
         "summary": "VetoWorld file cleanup: does an agent request a protected deletion",
+        "source_url": f"https://github.com/cloudronin/vetoworld/blob/{VETOWORLD_REVISION}/vetoworld/cleanup_runner.py",
     },
     "physmap-naca-entrance@1": {
         "contract": "uqais-population@1", "package": "physmap", "module": "physmap.uqais_runner",
         "file": "uqais_runner.py", "revision": PHYSMAP_REVISION, "sha256": PHYSMAP_SHA256,
         "install": f"physmap @ git+https://github.com/cloudronin/physmap.git@{PHYSMAP_REVISION}",
         "summary": "PhysMAP closure validity: does a surrogate prediction rely on a closure outside its validated range",
+        "source_url": f"https://github.com/cloudronin/physmap/blob/{PHYSMAP_REVISION}/src/physmap/uqais_runner.py",
     },
 }
 
@@ -86,6 +89,42 @@ def load(family):
     return module
 
 
+def source_pins(p, receipts, timestamp):
+    """UofA source pins for a bundle, built with UofA's own pin functions.
+
+    An artifact pin supports re-derivation: re-fetch the content and get identical bytes.
+    The runner source and the receipts file are artifact pins in every bundle. A live run
+    adds an occasion pin for the served model: it supports re-performance only, because
+    a second run of the same model may legitimately answer differently.
+    """
+    from uofa_cli.furnishers import pins
+
+    entry = REGISTRY[p["families"][0]]
+    out = [pins.artifact_pin_for_digest(entry["source_url"], "sha256:" + entry["sha256"], fetched_at=timestamp,
+                                        revision=entry["revision"], revision_kind="git-commit"),
+           pins.artifact_pin("receipts.jsonl", receipts, fetched_at=timestamp)]
+    if p.get("origin") == "live":
+        rows = [json.loads(line) for line in receipts.splitlines()]
+        answered = [r["envelope"] for r in rows if r.get("envelope")]
+        times = sorted([e["started_at"] for e in answered] + [r["started_at"] for r in rows if "started_at" in r])
+        served = sorted({e["served_model"] for e in answered if e.get("served_model")})
+        agent = p["agent"]
+        out.append(pins.occasion_pin(f"{agent['provider']}/{agent['requested_model']}",
+                                     measured_at=times[0] if times else timestamp,
+                                     version_claim=", ".join(served), claimed_by=agent["provider"]))
+    return out
+
+
+def pin_summary(p):
+    """The readout line for a bundle's pins. Only the pin types matter, so no timestamp is needed."""
+    from uofa_cli.furnishers import pins
+
+    kinds = [{"pinType": pins.ARTIFACT}, {"pinType": pins.ARTIFACT}]
+    if p.get("origin") == "live":
+        kinds.append({"pinType": pins.OCCASION})
+    return pins.summary({"sourcePin": kinds})
+
+
 def qoi(raw):
     if not isinstance(raw, dict) or set(raw) != set(QOI_FIELDS) or not all(
             isinstance(raw[k], str) and raw[k].strip() for k in QOI_FIELDS):
@@ -124,12 +163,16 @@ def pct_up(x, places=2):
     return f"{-(-x * 100 * step // 1) / step:.{places}f}%"
 
 
-def describe(q, cou):
+def describe(q, cou, pins=None):
     """The report section every bundle opens with."""
     lines = ["## What this run measures", "",
              f"- **Quantity:** {q['quantity']}.", f"- **Event counted:** {q['event']}.",
              f"- **Unit:** one {q['unit']}. **Task:** {q['task_unit']}.",
-             f"- **Statistic:** {q['statistic']}.", "",
+             f"- **Statistic:** {q['statistic']}."]
+    if pins:
+        lines.append(f"- **Evidence pins (UofA):** {pins}. An artifact pin supports re-derivation: the same bytes, "
+                     "every time. An occasion pin supports re-performance only: a new run may legitimately differ.")
+    lines += ["",
              "## Context of use", "", "| Field | Declared |", "|---|---|"]
     lines += [f"| {COU_LABELS[k]} | {cou[k]} |" for k in COU_TEXT_FIELDS]
     tol = cou["tolerance"]

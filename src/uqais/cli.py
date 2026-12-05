@@ -41,10 +41,10 @@ def main():
     certify.add_argument("run", type=Path)
     certify.add_argument("--signing-key", type=Path, required=True)
     certify.add_argument("--out", type=Path, required=True)
-    verify = commands.add_parser("verify", help="verify a fixture or population bundle by regenerating receipts")
+    verify = commands.add_parser("verify", help="verify an artifact-pinned bundle (fixture or population) by re-deriving every receipt")
     verify.add_argument("bundle", type=Path)
     verify.add_argument("--trusted-key", type=Path, required=True)
-    verify_live = commands.add_parser("verify-live", help="verify a live-agent bundle without regenerating replies")
+    verify_live = commands.add_parser("verify-live", help="verify an occasion-pinned live bundle: re-read and rescore replies, re-derive the rest")
     verify_live.add_argument("bundle", type=Path)
     verify_live.add_argument("--trusted-key", type=Path, required=True)
     args = parser.parse_args()
@@ -96,14 +96,15 @@ def main():
         elif args.command == "verify-live":
             for name in live.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
-            print("Verified a live bundle from its receipts. No agent reply was regenerated.")
+            print("Verified a live bundle. The replies carry an occasion pin: they were re-read and rescored, "
+                  "not re-performed. Everything else was re-derived from artifact pins.")
         elif c.read(args.bundle/"plan.json").get("scope") == "population":
             for name in population.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
-            print("Verified a population bundle by regenerating every receipt.")
+            print("Verified a population bundle. Every receipt was re-derived from its artifact pins.")
         else:
             c.verify(args.bundle, args.trusted_key)
-            print("Verified issuer, selected suite, evidence digests, all scheduled requests, and state risks.")
+            print("Verified issuer, suite, evidence digests, every receipt re-derived from its artifact pins, and state risks.")
     except live.Check as exc:
         parser.exit(1, f"uqais: FAIL {exc}\n")
     except (ValueError, OSError, KeyError, TypeError) as exc:

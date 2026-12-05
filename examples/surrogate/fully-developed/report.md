@@ -6,6 +6,7 @@
 - **Event counted:** W-SURR-05: PhysMAP's closure-validity check fires on the prediction.
 - **Unit:** one prediction. **Task:** cell of the declared operating envelope.
 - **Statistic:** one-sided 95% upper limit on the 90th percentile of cell flag shares.
+- **Evidence pins (UofA):** 2 artifact pins (re-derivable). An artifact pin supports re-derivation: the same bytes, every time. An occasion pin supports re-performance only: a new run may legitimately differ.
 
 ## Context of use
 

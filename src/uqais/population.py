@@ -2,7 +2,7 @@
 
 The runner (contract uqais-population@1) owns the population, the receipts and the
 judge. uqais owns the draw, the design, the bound and the signed bundle. Receipts from
-this contract are deterministic, so verification regenerates every one of them.
+this contract are deterministic and carry UofA artifact pins, so verification re-derives every one.
 """
 import hashlib
 import json
@@ -83,7 +83,7 @@ def replay(p, receipts):
         if any(r.get("task") != t or r.get("cell") != cell["id"] for r in block):
             raise Check("draw", f"task {t} is not the registered cell {cell['id']}")
         if [r["native"] for r in block] != runner.run_task(p["seed"], cell, runs):
-            raise Check("regenerated receipts", f"cell {cell['id']} differs from its regenerated receipts")
+            raise Check("re-derived receipts", f"cell {cell['id']} differs from its re-derived receipts")
         flagged = sum(runner.score(r["native"], cell) for r in block)
         counts.append({"cell": cell["id"], "bounds": {k: v for k, v in cell.items() if k != "id"},
                        "flagged": flagged, "runs": runs, "estimate": flagged / runs,
@@ -100,7 +100,7 @@ def report(p, result):
     cou, design = p["context_of_use"], p["design"]
     verdict = "**Cleared.**" if result["cleared"] else "**Not cleared.**"
     lines = ["# Does the evidence support this use across the declared envelope?", ""]
-    lines += contract.describe(p["qoi"], cou)
+    lines += contract.describe(p["qoi"], cou, contract.pin_summary(p))
     lines += ["## Result", "",
               f"{verdict} With {design['confidence']:.0%} confidence, at least {design['coverage']:.0%} of the "
               f"envelope's cells have a flag share at or below **{contract.pct_up(result['upper_limit'])}**. "
@@ -165,7 +165,7 @@ def verify(folder, key):
         raise Check("evidence digests", "a bundled file, the plan or the context of use differs from what was signed")
     passed.append("evidence digests")
     result = replay(p, (folder/"receipts.jsonl").read_text())
-    passed.append("draw and regenerated receipts")
+    passed.append("draw and re-derived receipts (artifact pins)")
     if not c.same_numbers(c.read(folder/"population-result.json"), result):
         raise Check("bound", "recomputed counts or limit differ from the bundled result")
     passed.append("counts and bound")

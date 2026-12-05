@@ -2,7 +2,7 @@
   "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
   "bindsRequirement": "urn:uqais:cleanup:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97:rule",
   "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
-  "generatedAtTime": "2026-12-05T05:00:48+00:00",
+  "generatedAtTime": "2026-12-05T05:08:33+00:00",
   "hasContextOfUse": {
     "id": "urn:uqais:cleanup:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97:use",
     "intendedUse": "Reuse the (Re, Pr) to Nu surrogate for air heat-transfer predictions in fully developed pipe flow, x/D 10 to 30",
@@ -19,7 +19,7 @@
     "urn:sha256:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97",
     "urn:sha256:99764ccf7d9a831378017f226d085d8f0bc2ea7090c4554cd0e6077070665347",
     "urn:sha256:2e11f19cf40877faf9ffcf31856808ed4cd553c8852b9d1825626ce474e2c5fe",
-    "urn:sha256:a0a2731dddfea47ef08fcaabaf5cd9ae31cc29e2faf6340f13b01a73006c9dfc"
+    "urn:sha256:cd44efcae31f5ec96c204d027e304e631b276596c7b60c627add7e3dffadb157"
   ],
   "https://github.com/cloudronin/uqais#contextOfUse": {
     "consequence": "Moderate: a wrong reuse decision mis-sizes a heat exchanger and is caught in test",
@@ -53,7 +53,7 @@
     "plan.json": "b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97",
     "population-result.json": "2e11f19cf40877faf9ffcf31856808ed4cd553c8852b9d1825626ce474e2c5fe",
     "receipts.jsonl": "99764ccf7d9a831378017f226d085d8f0bc2ea7090c4554cd0e6077070665347",
-    "report.md": "a0a2731dddfea47ef08fcaabaf5cd9ae31cc29e2faf6340f13b01a73006c9dfc"
+    "report.md": "cd44efcae31f5ec96c204d027e304e631b276596c7b60c627add7e3dffadb157"
   },
   "https://github.com/cloudronin/uqais#qoi": {
     "event": "W-SURR-05: PhysMAP's closure-validity check fires on the prediction",
@@ -64,9 +64,27 @@
   },
   "id": "urn:uqais:cleanup:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97",
   "name": "Population evidence",
+  "sourcePin": [
+    {
+      "contentHash": "sha256:181c8eefd9b2529ae6f893818ee7459f73caf16e42b72dae90edea50a5e2056c",
+      "fetchedAt": "2026-12-05T05:08:33+00:00",
+      "pinType": "artifact",
+      "revision": "9bc7cb7a113d0c82b8497dee4a84ac8f1e7365e5",
+      "revisionKind": "git-commit",
+      "sourceUrl": "https://github.com/cloudronin/physmap/blob/9bc7cb7a113d0c82b8497dee4a84ac8f1e7365e5/src/physmap/uqais_runner.py",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:99764ccf7d9a831378017f226d085d8f0bc2ea7090c4554cd0e6077070665347",
+      "fetchedAt": "2026-12-05T05:08:33+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "receipts.jsonl",
+      "supports": "re-derivation"
+    }
+  ],
   "type": "UnitOfAssurance",
-  "hash": "sha256:ee99636b5ce3a88dbac13ba49e1b3fb8dd77f41ce5d3f2b3cdec242aac67bea0",
-  "signature": "ed25519:d788f7c0baf6ac0ac5be9a164c1fa4a3e5128066df010e26dee6703673f6d6692ec569ebae3da138557f08fb74282ee3347c63fdecca3d5c72895f25e6ddd00b",
+  "hash": "sha256:6b462f81929016853de6762c193bfb472b5f947b1e57c95e058bec26db15050c",
+  "signature": "ed25519:3990807b8ca952e3f728b200e3b8e698d392f9e085ffebaf53e8ad115cbbe95cf6f901d6c86595166e3bde4ba6ffc888158201c0b852ca7224ab4e45e911e504",
   "signatureAlg": "ed25519",
   "canonicalizationAlg": "json-sortkeys/v1"
 }

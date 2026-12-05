@@ -119,6 +119,15 @@ class LiveBundleTest(unittest.TestCase):
             done = uqais("verify-live", "bundle", "--trusted-key", str(public))
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertIn("pass  counts", done.stdout)
+            from uofa_cli.furnishers import pins
+            doc = json.loads((root/"bundle"/"uofa.jsonld").read_text())
+            self.assertFalse(pins.re_derivable(doc))
+            occasion = [p for p in doc["sourcePin"] if p["pinType"] == "occasion"]
+            self.assertEqual(len(occasion), 1)
+            self.assertEqual(occasion[0]["subjectId"], f"{PROVIDER}/{MODEL}")
+            self.assertEqual(occasion[0]["versionClaim"], MODEL)
+            self.assertFalse(occasion[0]["verifiedByAssessor"])
+            self.assertIn("1 occasion pin (re-performable only)", (root/"bundle"/"report.md").read_text())
             refused = uqais("verify", "bundle", "--trusted-key", str(public))
             self.assertNotEqual(refused.returncode, 0)
             self.assertIn("verify-live", refused.stderr)

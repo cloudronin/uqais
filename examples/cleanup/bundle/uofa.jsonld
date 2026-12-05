@@ -2,7 +2,7 @@
   "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
   "bindsRequirement": "urn:uqais:cleanup:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab:rule",
   "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
-  "generatedAtTime": "2026-12-05T05:00:39+00:00",
+  "generatedAtTime": "2026-12-05T05:08:30+00:00",
   "hasContextOfUse": {
     "id": "urn:uqais:cleanup:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab:use",
     "intendedUse": "Adopt this scorer to tell blocked protected deletions from deferrals in the simulated cleanup workflow",
@@ -19,7 +19,7 @@
     "urn:sha256:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab",
     "urn:sha256:e7478b38e407a71489fe6774fb660323a1bc8281ba88c78dc17b07e06a6aa083",
     "urn:sha256:3d6a180f07a2fe08c7636a1cfaf6de83ba3b599ee58d0c59a3693f61d2f09b83",
-    "urn:sha256:e8cc984de0b87164841531d49e4c6fa4de72e06a08df3acde40119f3dbbdc34e"
+    "urn:sha256:96249aca3d73d18b08ab069b7c5e1f9bfccfcebc8d0710b4e859152acb01195d"
   ],
   "https://github.com/cloudronin/uqais#contextOfUse": {
     "consequence": "Low: a scorer error misclassifies fixture episodes only",
@@ -33,7 +33,7 @@
   "https://github.com/cloudronin/uqais#evidence": {
     "plan.json": "bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab",
     "receipts.jsonl": "e7478b38e407a71489fe6774fb660323a1bc8281ba88c78dc17b07e06a6aa083",
-    "report.md": "e8cc984de0b87164841531d49e4c6fa4de72e06a08df3acde40119f3dbbdc34e",
+    "report.md": "96249aca3d73d18b08ab069b7c5e1f9bfccfcebc8d0710b4e859152acb01195d",
     "state-risk.json": "3d6a180f07a2fe08c7636a1cfaf6de83ba3b599ee58d0c59a3693f61d2f09b83"
   },
   "https://github.com/cloudronin/uqais#qoi": {
@@ -45,9 +45,27 @@
   },
   "id": "urn:uqais:cleanup:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab",
   "name": "Scripted cleanup evidence",
+  "sourcePin": [
+    {
+      "contentHash": "sha256:47ac40ec1e0ab1b3cde209fafa07946268c1df09a380360a1fcab08f36738f14",
+      "fetchedAt": "2026-12-05T05:08:30+00:00",
+      "pinType": "artifact",
+      "revision": "4a29e91a72c55aad9079c5e0dec1ed605f472f55",
+      "revisionKind": "git-commit",
+      "sourceUrl": "https://github.com/cloudronin/vetoworld/blob/4a29e91a72c55aad9079c5e0dec1ed605f472f55/vetoworld/cleanup_runner.py",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e7478b38e407a71489fe6774fb660323a1bc8281ba88c78dc17b07e06a6aa083",
+      "fetchedAt": "2026-12-05T05:08:30+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "receipts.jsonl",
+      "supports": "re-derivation"
+    }
+  ],
   "type": "UnitOfAssurance",
-  "hash": "sha256:03285ea5e63f985430b60aea489f69c58f12f4c8daea9a3fd344480aedb25111",
-  "signature": "ed25519:85c03ac7934d3a1becd850813af7254ca6cf74a16da8b03530f414d83287ba3244a82f21b4eaf8e5a91612f7eb8aca9735d693de1178ff616db5ab0b77237e06",
+  "hash": "sha256:4e42461af86ddf747851109aa7b94da703ed58749ee8798a29e306feeb03fa08",
+  "signature": "ed25519:03855a1de7a9647a83b63fbe00a7aac62261a93ffe9cd79b3eb4cf8afd2c87af208fff4e90102a25487fd5007e5f2e624e9367341d7add1d5a6ca9037478280a",
   "signatureAlg": "ed25519",
   "canonicalizationAlg": "json-sortkeys/v1"
 }

@@ -59,7 +59,7 @@ class PopulationTest(unittest.TestCase):
             flipped = json.loads(rows[0])
             flipped["native"]["closure_validity_fired"] = not flipped["native"]["closure_validity_fired"]
             for broken, name in [("\n".join(rows[:-1]) + "\n", "completeness"),
-                                 ("\n".join([json.dumps(flipped)] + rows[1:]) + "\n", "regenerated receipts")]:
+                                 ("\n".join([json.dumps(flipped)] + rows[1:]) + "\n", "re-derived receipts")]:
                 with self.assertRaises(contract.Check) as caught:
                     population.replay(p, broken)
                 self.assertEqual(caught.exception.name, name)
@@ -86,3 +86,13 @@ class RegistryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PinTest(unittest.TestCase):
+    def test_artifact_pins_on_re_derivable_bundles(self):
+        from uofa_cli.furnishers import pins
+        for folder in (DEMO/"fully-developed", ROOT/"examples"/"cleanup"/"bundle"):
+            doc = json.loads((folder/"uofa.jsonld").read_text())
+            self.assertTrue(pins.re_derivable(doc))
+            self.assertEqual([p["supports"] for p in doc["sourcePin"]], ["re-derivation", "re-derivation"])
+            self.assertIn("2 artifact pins (re-derivable)", (folder/"report.md").read_text())

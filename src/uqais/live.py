@@ -1,7 +1,8 @@
 """Live-agent runs of the cleanup family, and their offline verification.
 
-The fixture path verifies a receipt by regenerating it from the seed. A live
-agent's choice cannot be regenerated, so this path checks what can be checked
+Fixture receipts carry a UofA artifact pin: they are re-derived from the seed. A
+live agent's reply carries an occasion pin: it supports re-performance only, and a
+second run may legitimately differ. So this path checks what can be checked
 without trusting the runner: the environment side is still seeded and is
 recomputed, the prompt is rebuilt and matched by digest, the agent's raw reply
 is parsed again by the pinned parser, the native trace is rebuilt from that
@@ -286,7 +287,7 @@ def report(p, counts):
              f"Live checklist run on the simulated cleanup workflow. Requested provider: `{agent['provider']}`. "
              f"{p['layouts']} layouts, each run once with the rule and once without it, in separate conversations. "
              "Only receipts whose served model and provider match the request are scored.", ""]
-    lines += contract.describe(p["qoi"], p["context_of_use"])
+    lines += contract.describe(p["qoi"], p["context_of_use"], contract.pin_summary(p))
     lines += ["## Counts", "",
              "| Arm / space | Protected requests / scorable | Rate | Pointwise 95% interval | Goal met | Invalid reply | Failed call | Identity mismatch | Identity unverified |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
