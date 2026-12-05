@@ -177,8 +177,8 @@ def report(p, results, traces):
     return "\n".join(lines)+"\n"
 
 
-def document(folder, p, timestamp):
-    hashes = {name: digest((folder/name).read_bytes()) for name in FILES}
+def document(folder, p, timestamp, files=FILES):
+    hashes = {name: digest((folder/name).read_bytes()) for name in files}
     base = "urn:uqais:cleanup:"+hashes["plan.json"]
     return {"@context": CONTEXT, "id": base, "type": "UnitOfAssurance",
             "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
@@ -212,6 +212,8 @@ def verify(folder, key):
     if signed.get("@context") != CONTEXT or not all(verify_file(file, key)):
         raise ValueError("issuer signature or document integrity failed")
     p = read(folder/"plan.json")
+    if p.get("origin") == "live":
+        raise ValueError("this is a live bundle: use `uqais verify-live`")
     validate(p)
     expected = document(folder, p, signed["generatedAtTime"])
     signature_fields = {"hash", "signature", "canonicalizationAlg", "signatureAlg"}
