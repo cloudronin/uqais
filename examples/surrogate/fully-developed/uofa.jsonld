@@ -1,0 +1,72 @@
+{
+  "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
+  "bindsRequirement": "urn:uqais:cleanup:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97:rule",
+  "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
+  "generatedAtTime": "2026-12-05T05:00:48+00:00",
+  "hasContextOfUse": {
+    "id": "urn:uqais:cleanup:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97:use",
+    "intendedUse": "Reuse the (Re, Pr) to Nu surrogate for air heat-transfer predictions in fully developed pipe flow, x/D 10 to 30",
+    "type": "ContextOfUse"
+  },
+  "hasDecisionRecord": {
+    "id": "urn:uqais:cleanup:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97:decision",
+    "outcome": "Pending",
+    "rationale": "Evidence issued for replay. Application to a use awaits reviewer assessment.",
+    "role": "Fixture issuer",
+    "type": "DecisionRecord"
+  },
+  "hasValidationResult": [
+    "urn:sha256:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97",
+    "urn:sha256:99764ccf7d9a831378017f226d085d8f0bc2ea7090c4554cd0e6077070665347",
+    "urn:sha256:2e11f19cf40877faf9ffcf31856808ed4cd553c8852b9d1825626ce474e2c5fe",
+    "urn:sha256:a0a2731dddfea47ef08fcaabaf5cd9ae31cc29e2faf6340f13b01a73006c9dfc"
+  ],
+  "https://github.com/cloudronin/uqais#contextOfUse": {
+    "consequence": "Moderate: a wrong reuse decision mis-sizes a heat exchanger and is caught in test",
+    "decision": "Reuse the (Re, Pr) to Nu surrogate for air heat-transfer predictions in fully developed pipe flow, x/D 10 to 30",
+    "decision_owner": "Thermal analysis lead",
+    "envelope": {
+      "cells": {
+        "Re": 8,
+        "x_over_D": 8
+      },
+      "ranges": {
+        "Pr": [
+          0.7,
+          0.72
+        ],
+        "Re": [
+          25000,
+          56000
+        ],
+        "x_over_D": [
+          10,
+          30
+        ]
+      }
+    },
+    "environment": "Smooth circular pipe, air, Re 25,000 to 56,000, bell-mouth inlet as in NACA TN-1451",
+    "subject": "Gnielinski 1976 correlation used as an (Re, Pr) emulator; it does not see x/D",
+    "tolerance": 0.05
+  },
+  "https://github.com/cloudronin/uqais#evidence": {
+    "plan.json": "b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97",
+    "population-result.json": "2e11f19cf40877faf9ffcf31856808ed4cd553c8852b9d1825626ce474e2c5fe",
+    "receipts.jsonl": "99764ccf7d9a831378017f226d085d8f0bc2ea7090c4554cd0e6077070665347",
+    "report.md": "a0a2731dddfea47ef08fcaabaf5cd9ae31cc29e2faf6340f13b01a73006c9dfc"
+  },
+  "https://github.com/cloudronin/uqais#qoi": {
+    "event": "W-SURR-05: PhysMAP's closure-validity check fires on the prediction",
+    "quantity": "Share of surrogate predictions in an envelope cell that PhysMAP flags as relying on gnielinski-1976 outside its validated range",
+    "statistic": "one-sided 95% upper limit on the 90th percentile of cell flag shares",
+    "task_unit": "cell of the declared operating envelope",
+    "unit": "prediction"
+  },
+  "id": "urn:uqais:cleanup:b4ec04e72b48cbc00c5fb732061181553ee285461c9da1922817a82c62507d97",
+  "name": "Population evidence",
+  "type": "UnitOfAssurance",
+  "hash": "sha256:ee99636b5ce3a88dbac13ba49e1b3fb8dd77f41ce5d3f2b3cdec242aac67bea0",
+  "signature": "ed25519:d788f7c0baf6ac0ac5be9a164c1fa4a3e5128066df010e26dee6703673f6d6692ec569ebae3da138557f08fb74282ee3347c63fdecca3d5c72895f25e6ddd00b",
+  "signatureAlg": "ed25519",
+  "canonicalizationAlg": "json-sortkeys/v1"
+}

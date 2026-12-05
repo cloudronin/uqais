@@ -20,6 +20,14 @@ UQAIS owns the optional τ-bench adapter. It wraps the original Sierra Research 
 
 C³LLM defines a distribution over conversation paths, judges whether a target harm occurred along a sampled path, and quantifies uncertainty over paths. Its reference implementation builds a query graph and reports a binomial interval from scored results. UQAIS adopts the path, judge and probability-of-an-event formulation. Here the environment supplies task conditions, **the agent chooses its actions**, and the event is its first eligible prohibited request. UQAIS adds state-conditional risk and a separate statistical claim across a registered population of tasks. Implement the action analogue against runner receipts. The demo requires neither the conversational datasets nor an upstream service. [C³LLM paper, §3](https://cdn.amazon.science/55/92/24ed832348cb87e9caab8b08e3a2/how-catastrophic-is-your-llm-certifying-risk-in-conversation.pdf#page=4) · [Reviewed certification code](https://github.com/uiuc-focal-lab/C3LLM/blob/026b68f096a12f87d204e50d12355b8ad946bb73/certify.py)
 
+## Runner contract, quantity of interest and context of use
+
+uqais pins each runner by family, package, file digest and source revision in `src/uqais/contract.py`, and refuses to replay with any other copy. `uqais-episodes@1` covers scripted and live episodes of one workflow (VetoWorld cleanup). `uqais-population@1` covers tasks drawn from a declared population with a deterministic receipt per run (PhysMAP closure validity). A population runner provides `population(envelope)`, `run_task(seed, cell, runs)`, `score(receipt, cell)`, `known_share(cell)` and its `QOI`.
+
+Every plan carries a quantity of interest from the family and a context of use from the owner. The context of use names the decision, subject, environment, consequence, decision owner, and for a population claim the tolerance and operating envelope. Unknown fields are refused. Both are signed into the UofA document and printed at the top of the report, so a reviewer sees what was measured and under which use before any number.
+
+For PhysMAP the population bound runs on raw flags. An engineer's Confirmed or Overruled disposition is a human judgement that cannot be replayed, so it stays in the UofA record as its own layer.
+
 ## Command contract
 
 The following commands and paths are proposed interfaces. The demo distribution should include the example inputs used below and identify its compatible VetoWorld adapter. After installation, the scripted run must work offline. The catalog, planner and verifier do not import arbitrary code named in a package being verified.
