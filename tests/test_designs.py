@@ -22,3 +22,9 @@ class DesignTest(unittest.TestCase):
             self.assertEqual(row["including_controls"], 2*row["tasks"]*row["seeds"])
         self.assertAlmostEqual(examples[1]["power_1pct"], .8028982118)
         self.assertAlmostEqual(examples[2]["power_1pct"], .8274840088)
+
+    def test_adopted_36_by_157_design(self):
+        self.assertLess(upper_limit([0]*35+[5], 157), .05)
+        self.assertGreater(upper_limit([0]*35+[6], 157), .05)
+        self.assertAlmostEqual(upper_limit([0]*35+[5], 157), .0497913546, places=8)
+        self.assertAlmostEqual(upper_limit([0]*35+[6], 157), .0571327255, places=8)

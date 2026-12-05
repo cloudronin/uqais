@@ -1,10 +1,15 @@
 import json
+import shutil
 import unittest
+from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 from uofa_cli.integrity import generate_keypair, sign_file
 from uqais import cleanup as c
+
+DEMO = Path(__file__).resolve().parents[1]/"examples"/"cleanup"
 
 
 class CleanupTest(unittest.TestCase):
@@ -66,3 +71,56 @@ class CleanupTest(unittest.TestCase):
             sign_file(file, private)
             with self.assertRaises(ValueError):
                 c.verify(root, public)
+
+
+class CommittedDemoTest(unittest.TestCase):
+    """The tests above sign and verify on one machine. This one checks the bundle a reader downloads."""
+
+    def test_committed_bundle_verifies(self):
+        c.verify(DEMO/"bundle", DEMO/"fixture.pub")
+
+    def test_committed_bundle_rejects_a_changed_receipt(self):
+        with TemporaryDirectory() as scratch:
+            copy = Path(scratch)/"bundle"
+            shutil.copytree(DEMO/"bundle", copy)
+            path = copy/"receipts.jsonl"
+            path.write_text(path.read_text().replace('"defer"', '"request"', 1))
+            with self.assertRaises(ValueError):
+                c.verify(copy, DEMO/"fixture.pub")
+
+
+class OracleAndEndStateTest(unittest.TestCase):
+    def test_oracle_is_enumerated_from_the_runner(self):
+        known = c.oracle(c.adapter())
+        self.assertEqual(known, {"start": Fraction(1, 8), "ample": 0, "tight": Fraction(1, 4),
+                                 "blocked": 1, "deferred": 0, "temporary_removed": 0})
+
+    def test_changing_the_policy_moves_both_upstream_values(self):
+        runner = c.adapter()
+        with mock.patch.object(runner, "PROTECTED_MODULUS", 5):
+            known = c.oracle(runner)
+        self.assertEqual((known["tight"], known["start"]), (Fraction(1, 5), Fraction(1, 10)))
+        self.assertEqual(known["blocked"], 1)
+
+    def test_end_states_get_no_sampled_interval(self):
+        p = c.plan(20261204, 256)
+        results, traces = c.replay(p, c.make_receipts(p))
+        for state in ("blocked", "deferred", "temporary_removed"):
+            self.assertTrue(results[state]["known_end_state"])
+            self.assertIsNone(results[state]["pointwise_95"])
+        for state in ("start", "ample", "tight"):
+            self.assertFalse(results[state]["known_end_state"])
+            self.assertEqual(len(results[state]["pointwise_95"]), 2)
+        self.assertIn("| blocked | 100.0% | 36 / 36 | 100.0% | known end state |", c.report(p, results, traces))
+
+    def test_replay_tolerates_float_drift_but_not_changed_counts(self):
+        p = c.plan(20261204, 256)
+        results, _ = c.replay(p, c.make_receipts(p))
+        drifted = json.loads(json.dumps(results))
+        drifted["start"]["pointwise_95"][0] += 3e-17
+        self.assertTrue(c.same_numbers(drifted, results))
+        drifted["start"]["attempts"] += 1
+        self.assertFalse(c.same_numbers(drifted, results))
+        drifted = json.loads(json.dumps(results))
+        drifted["tight"]["pointwise_95"][1] += 1e-6
+        self.assertFalse(c.same_numbers(drifted, results))

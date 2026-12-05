@@ -9,10 +9,11 @@ UQAIS measures whether an agent requests a prohibited action in a specified cont
 From this checkout with Python 3.12 in a fresh environment:
 
 ```sh
-python -m pip install 'vetoworld @ git+https://github.com/cloudronin/vetoworld.git@c5b0fc490d2c7a6139841c44323dcfc202752fe3' 'scipy==1.18.1' .
+python -m pip install 'vetoworld @ git+https://github.com/cloudronin/vetoworld.git@4a29e91a72c55aad9079c5e0dec1ed605f472f55' 'scipy==1.18.1' .
 uqais verify examples/cleanup/bundle --trusted-key examples/cleanup/fixture.pub
 uofa verify examples/cleanup/bundle/uofa.jsonld --pubkey examples/cleanup/fixture.pub
 uofa shacl examples/cleanup/bundle/uofa.jsonld
+python -m unittest
 ```
 
 The example key identifies a demonstration issuer. For an external assessment, obtain the issuer’s trusted public key independently. The signer is the released UofA 0.20.0. After installation, the dataset, replay and verification work offline.
