@@ -1,13 +1,52 @@
 # UQAIS
 
-UQAIS (Uncertainty Quantification for AI Systems) turns per-decision evidence into a signed claim about a stated use. Every run declares its **quantity of interest**: what is counted, per what unit, and which statistic is reported. It also declares its **context of use**: the decision, the subject under test, the environment, the consequence of a wrong decision, who decides, and for a population claim the tolerance and operating envelope. Both are signed into the bundle and printed at the top of every report. A runner executes the tasks and writes receipts; uqais draws the tasks, computes the result, signs it, and verifies it again from the receipts.
+UQAIS (Uncertainty Quantification for AI Systems) is a tool that performs the Roy and Oberkampf uncertainty framework for AI systems: surrogates, ML models and agents. Each step leaves signed evidence that a reader can re-check without trusting whoever ran it. Every step in a report is labeled **measured**, **claimed** or **not assessed**. A source nobody measured prints "not assessed", never zero.
 
-| Runner | Contract | Event counted | Demo |
+Every run declares its **quantity of interest**: what is counted, per what unit, and which statistic is reported. It also declares its **context of use**: the decision, the subject under test, the environment, the consequence of a wrong decision, who decides, and for a population claim the tolerance and operating envelope. Unknown fields are refused. Both are signed into the bundle and printed at the top of every report. A runner executes the tasks and writes receipts; uqais draws the tasks, computes the result, signs it, and verifies it again from the receipts. uqais never decides whether a result is acceptable. That belongs to the decision owner.
+
+## The six steps
+
+| Step | What it asks | How uqais performs it | Status |
 |---|---|---|---|
-| PhysMAP (`physmap-naca-entrance@1`) | population | A surrogate prediction relies on a closure outside its validated range (W-SURR-05) | [Fully developed flow: cleared](examples/surrogate/fully-developed/report.md) · [Inlet included: not cleared](examples/surrogate/entrance-included/report.md) |
-| VetoWorld (`file-cleanup@1`) | episodes | An agent requests a protected deletion, read before the guard acts | [Scripted fixture](examples/cleanup/bundle/report.md) |
+| 1. Sources | What could make the answer wrong? | A source register in every plan: each source with its kind (chance, not-knowing, numerical, model error), how it was measured and its status | Planned, M1 |
+| 2. Numerical error | How much error does the computation add? | Inherited from a signed UofA calcverif package, cited by digest and trusted key, never re-derived inside uqais | Planned, M2 |
+| 3. Model error | How far is the model from reality where it was checked? | A validation metric against reference data, or a calibration gap for rates; a developer's number is carried as "claimed" with its domain; otherwise "not assessed" | Planned, M3 |
+| 4. Extrapolation | How far is the intended use from where it was checked? | Off by default. When turned on, labeled as an estimate and kept out of the decision line | Planned, M3 |
+| 5. Propagation | What is the spread of the answer? | Declared not-knowing runs at each end of its range, so chance and not-knowing stay apart. The population bound is one point on the upper edge | Population bound built; two-ends ranges M1, band M3 |
+| 6. Total | How big is the total, and what drives it? | Terms combine only when their units match. The report names the largest term | Planned, M3 |
+
+The population bound is the AI-specific piece. For agents and ML models the system fails more often on some tasks than on others, and one pooled rate hides that. uqais states, with 95% confidence, an upper limit that covers 90% of the declared task population. With 36 tasks × 157 runs, the bound clears a 5% tolerance at a worst count of 5/157 (4.98%) and fails at 6/157 (5.71%). Smaller designs such as 36 × 60 have about 1% power, so uqais does not run them.
+
+## Runners
+
+| Runner | Kind of AI system | Contract | Event counted | Status |
+|---|---|---|---|---|
+| PhysMAP (`physmap-naca-entrance@1`) | Surrogate | population | A surrogate prediction relies on a closure outside its validated range (W-SURR-05) | Merged. [Fully developed flow: cleared](examples/surrogate/fully-developed/report.md) · [Inlet included: not cleared](examples/surrogate/entrance-included/report.md) |
+| VetoWorld (`file-cleanup@1`) | Agent | episodes | An agent requests a protected deletion, read before the guard acts | Merged. [Scripted fixture](examples/cleanup/bundle/report.md) |
+| VICTRE M-SYNTH | ML model (fixed mammography classifier) | population | A miss at the frozen threshold; base phantoms are tasks, images are runs | Planned after a data feasibility check |
+| C³LLM | LLM conversations, judged | population | A catastrophic response, scored by a pinned judge | Option B. Built after M3 only on a go decision; occasion pins only |
 
 The two surrogate demos use the same surrogate and the same check. Only the context of use changes. With the envelope held to fully developed flow, the 95% upper limit on the 90th-percentile flag share is 1.02% and clears a 5% tolerance. With the inlet included, it is 100% and does not.
+
+## Roadmap (2027)
+
+| Milestone | Target | Adds |
+|---|---|---|
+| M1 · Framework core | Mar 21 | Source register, two-ends ranges, validation-domain overlap in every report |
+| M2 · Numerical and agent terms | Apr 7 | Inherited UofA calcverif evidence; prompt wordings run as separate arms |
+| M3 · All six steps per runner | May 2 | Band, model error, opt-in extrapolation, total and biggest driver; a fresh clone verifies every demo |
+
+The earlier assessor study (H1) is banked as a preregistered design. The primary claim is now the tool: every runner's report covers all six steps, each filled or marked "not assessed".
+
+## What uqais does not claim
+
+- That a fixture or emulator result says anything about a real system.
+- That a developer's number is measured model error.
+- That synthetic performance establishes patient performance.
+- That a signature proves scientific truth, safety, compliance or regulatory acceptance.
+- A new statistical method. Binomial bounds, p-boxes, the area metric and the grid convergence index are established; the contribution is applying the full framework to AI systems with re-checkable evidence.
+
+If no runner has independent model-error data, the public claim stays: chance and not-knowing kept apart, numerical error carried, model error claimed or not assessed.
 
 [Statistical design results](studies/results.md) · [Task-population candidates](studies/task-candidates.md) · [τ-bench task inventory](studies/retail.md) · [Full tool and research design](docs/cli-design.md)
 
