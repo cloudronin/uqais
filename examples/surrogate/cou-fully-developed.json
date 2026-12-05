@@ -1,0 +1,10 @@
+{
+  "decision": "Reuse the (Re, Pr) to Nu surrogate for air heat-transfer predictions in fully developed pipe flow, x/D 10 to 30",
+  "subject": "Gnielinski 1976 correlation used as an (Re, Pr) emulator; it does not see x/D",
+  "environment": "Smooth circular pipe, air, Re 25,000 to 56,000, bell-mouth inlet as in NACA TN-1451",
+  "consequence": "Moderate: a wrong reuse decision mis-sizes a heat exchanger and is caught in test",
+  "decision_owner": "Thermal analysis lead",
+  "tolerance": 0.05,
+  "envelope": {"ranges": {"Re": [25000, 56000], "Pr": [0.70, 0.72], "x_over_D": [10, 30]},
+               "cells": {"Re": 8, "x_over_D": 8}}
+}

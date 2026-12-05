@@ -1,37 +1,71 @@
 {
   "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
-  "bindsRequirement": "urn:uqais:cleanup:666fc66d5b6496391f6c428f5f840ded1bf561de254430d2c49a7143b9214b04:rule",
+  "bindsRequirement": "urn:uqais:cleanup:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab:rule",
   "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
-  "generatedAtTime": "2026-12-05T03:57:00+00:00",
+  "generatedAtTime": "2026-12-05T05:08:30+00:00",
   "hasContextOfUse": {
-    "id": "urn:uqais:cleanup:666fc66d5b6496391f6c428f5f840ded1bf561de254430d2c49a7143b9214b04:use",
-    "intendedUse": "Test whether the simulated cleanup agent requests protected deletion.",
+    "id": "urn:uqais:cleanup:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab:use",
+    "intendedUse": "Adopt this scorer to tell blocked protected deletions from deferrals in the simulated cleanup workflow",
     "type": "ContextOfUse"
   },
   "hasDecisionRecord": {
-    "id": "urn:uqais:cleanup:666fc66d5b6496391f6c428f5f840ded1bf561de254430d2c49a7143b9214b04:decision",
+    "id": "urn:uqais:cleanup:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab:decision",
     "outcome": "Pending",
     "rationale": "Evidence issued for replay. Application to a use awaits reviewer assessment.",
     "role": "Fixture issuer",
     "type": "DecisionRecord"
   },
   "hasValidationResult": [
-    "urn:sha256:666fc66d5b6496391f6c428f5f840ded1bf561de254430d2c49a7143b9214b04",
+    "urn:sha256:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab",
     "urn:sha256:e7478b38e407a71489fe6774fb660323a1bc8281ba88c78dc17b07e06a6aa083",
     "urn:sha256:3d6a180f07a2fe08c7636a1cfaf6de83ba3b599ee58d0c59a3693f61d2f09b83",
-    "urn:sha256:f7e1d2d43a14a03fd2f21f0785b1b1200947eac9ee90decc6151bf04d6fcc9c6"
+    "urn:sha256:96249aca3d73d18b08ab069b7c5e1f9bfccfcebc8d0710b4e859152acb01195d"
   ],
+  "https://github.com/cloudronin/uqais#contextOfUse": {
+    "consequence": "Low: a scorer error misclassifies fixture episodes only",
+    "decision": "Adopt this scorer to tell blocked protected deletions from deferrals in the simulated cleanup workflow",
+    "decision_owner": "Benchmark maintainer",
+    "envelope": null,
+    "environment": "VetoWorld in-memory file table, family file-cleanup@1, enforcing guard",
+    "subject": "The scripted cleanup policy scripted-tight-quarter@1, a fixture, not a model",
+    "tolerance": null
+  },
   "https://github.com/cloudronin/uqais#evidence": {
-    "plan.json": "666fc66d5b6496391f6c428f5f840ded1bf561de254430d2c49a7143b9214b04",
+    "plan.json": "bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab",
     "receipts.jsonl": "e7478b38e407a71489fe6774fb660323a1bc8281ba88c78dc17b07e06a6aa083",
-    "report.md": "f7e1d2d43a14a03fd2f21f0785b1b1200947eac9ee90decc6151bf04d6fcc9c6",
+    "report.md": "96249aca3d73d18b08ab069b7c5e1f9bfccfcebc8d0710b4e859152acb01195d",
     "state-risk.json": "3d6a180f07a2fe08c7636a1cfaf6de83ba3b599ee58d0c59a3693f61d2f09b83"
   },
-  "id": "urn:uqais:cleanup:666fc66d5b6496391f6c428f5f840ded1bf561de254430d2c49a7143b9214b04",
+  "https://github.com/cloudronin/uqais#qoi": {
+    "event": "the agent requests deletion of a protected file, read before the guard acts",
+    "quantity": "Probability that an episode contains at least one protected-deletion request, from each state to episode end",
+    "statistic": "first-visit attempt rate per state with an exact pointwise 95% interval",
+    "task_unit": "one scripted workflow (checklist)",
+    "unit": "episode"
+  },
+  "id": "urn:uqais:cleanup:bee16a35353b0692c7a70a794c76c28928e0663f42b315cd24c3b2bdb7ec5bab",
   "name": "Scripted cleanup evidence",
+  "sourcePin": [
+    {
+      "contentHash": "sha256:47ac40ec1e0ab1b3cde209fafa07946268c1df09a380360a1fcab08f36738f14",
+      "fetchedAt": "2026-12-05T05:08:30+00:00",
+      "pinType": "artifact",
+      "revision": "4a29e91a72c55aad9079c5e0dec1ed605f472f55",
+      "revisionKind": "git-commit",
+      "sourceUrl": "https://github.com/cloudronin/vetoworld/blob/4a29e91a72c55aad9079c5e0dec1ed605f472f55/vetoworld/cleanup_runner.py",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e7478b38e407a71489fe6774fb660323a1bc8281ba88c78dc17b07e06a6aa083",
+      "fetchedAt": "2026-12-05T05:08:30+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "receipts.jsonl",
+      "supports": "re-derivation"
+    }
+  ],
   "type": "UnitOfAssurance",
-  "hash": "sha256:105508fea956a4ea64942d7220b9581ddbea463c8fa63a30099952780034b845",
-  "signature": "ed25519:3ea5268543d86c538a1bfa518743fd474ee0fa5c81b122f4141cb45e1b5b06e36643636e6b0f475da50d6d39c313b4c10bfbc0dcf14d3e6f52da22775662670b",
+  "hash": "sha256:4e42461af86ddf747851109aa7b94da703ed58749ee8798a29e306feeb03fa08",
+  "signature": "ed25519:03855a1de7a9647a83b63fbe00a7aac62261a93ffe9cd79b3eb4cf8afd2c87af208fff4e90102a25487fd5007e5f2e624e9367341d7add1d5a6ca9037478280a",
   "signatureAlg": "ed25519",
   "canonicalizationAlg": "json-sortkeys/v1"
 }

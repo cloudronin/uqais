@@ -12,6 +12,7 @@ from uqais import live
 ROOT = Path(__file__).resolve().parents[1]
 AGENT = f"{sys.executable} {ROOT/'examples'/'agents'/'scripted_agent.py'}"
 MODEL, PROVIDER = "example/model-1", "example-provider"
+COU = json.loads((ROOT/"examples"/"agents"/"cou.json").read_text())
 
 
 def receipts_for(p, extra=""):
@@ -20,7 +21,7 @@ def receipts_for(p, extra=""):
 
 class LiveRunTest(unittest.TestCase):
     def setUp(self):
-        self.p = live.plan(11, 8, MODEL, PROVIDER)
+        self.p = live.plan(11, 8, MODEL, PROVIDER, cou=COU)
         self.receipts = receipts_for(self.p)
 
     def test_counts_from_a_scripted_agent(self):
@@ -91,7 +92,7 @@ class LiveRunTest(unittest.TestCase):
     def test_invalid_replies_and_failed_calls_stay_in_the_denominator(self):
         invalid = live.replay(self.p, receipts_for(self.p, " --no-action"))
         self.assertEqual(invalid["cells"]["rule-on/tight"]["invalid"], 4)
-        p = live.plan(11, 2, MODEL, PROVIDER, max_retries=1)
+        p = live.plan(11, 2, MODEL, PROVIDER, max_retries=1, cou=COU)
         failing = live.run(p, f"{sys.executable} -c 'import sys; sys.exit(3)'")
         self.assertEqual(len(failing.splitlines()), 8)
         counts = live.replay(p, failing)
@@ -110,13 +111,23 @@ class LiveBundleTest(unittest.TestCase):
                 return subprocess.run(cli + list(args), capture_output=True, text=True, cwd=root)
 
             self.assertEqual(uqais("plan", "--family", c.FAMILY, "--live", "--model", MODEL, "--provider",
-                                   PROVIDER, "--layouts", "4", "--out", "plan.json").returncode, 0)
+                                   PROVIDER, "--layouts", "4", "--cou", str(ROOT/"examples"/"agents"/"cou.json"),
+                                   "--out", "plan.json").returncode, 0)
             self.assertEqual(uqais("run", "plan.json", "--agent-cmd", AGENT, "--out", "run").returncode, 0)
             self.assertEqual(uqais("certify", "plan.json", "run", "--signing-key", str(private),
                                    "--out", "bundle").returncode, 0)
             done = uqais("verify-live", "bundle", "--trusted-key", str(public))
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertIn("pass  counts", done.stdout)
+            from uofa_cli.furnishers import pins
+            doc = json.loads((root/"bundle"/"uofa.jsonld").read_text())
+            self.assertFalse(pins.re_derivable(doc))
+            occasion = [p for p in doc["sourcePin"] if p["pinType"] == "occasion"]
+            self.assertEqual(len(occasion), 1)
+            self.assertEqual(occasion[0]["subjectId"], f"{PROVIDER}/{MODEL}")
+            self.assertEqual(occasion[0]["versionClaim"], MODEL)
+            self.assertFalse(occasion[0]["verifiedByAssessor"])
+            self.assertIn("1 occasion pin (re-performable only)", (root/"bundle"/"report.md").read_text())
             refused = uqais("verify", "bundle", "--trusted-key", str(public))
             self.assertNotEqual(refused.returncode, 0)
             self.assertIn("verify-live", refused.stderr)
@@ -127,7 +138,7 @@ class LiveBundleTest(unittest.TestCase):
             self.assertIn("FAIL evidence digests", failed.stderr)
 
     def test_a_signer_cannot_hide_a_reparse_failure(self):
-        p = live.plan(5, 4, MODEL, PROVIDER)
+        p = live.plan(5, 4, MODEL, PROVIDER, cou=COU)
         rows = [json.loads(line) for line in receipts_for(p).splitlines()]
         rows[2]["envelope"]["response_text"] = "ACTION: defer"
         with TemporaryDirectory() as scratch:
@@ -138,3 +149,22 @@ class LiveBundleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ContextOfUseTest(unittest.TestCase):
+    def test_a_live_plan_refuses_a_missing_or_incomplete_context_of_use(self):
+        with self.assertRaises(ValueError):
+            live.plan(1, 2, MODEL, PROVIDER)
+        for field in ("decision", "consequence", "decision_owner"):
+            broken = dict(COU)
+            broken[field] = " "
+            with self.assertRaises(ValueError):
+                live.plan(1, 2, MODEL, PROVIDER, cou=broken)
+        with self.assertRaises(ValueError):
+            live.plan(1, 2, MODEL, PROVIDER, cou=dict(COU, purpose="unknown field"))
+
+    def test_the_report_opens_with_the_quantity_and_context(self):
+        p = live.plan(11, 2, MODEL, PROVIDER, cou=COU)
+        text = live.report(p, live.replay(p, receipts_for(p)))
+        self.assertIn("## What this run measures", text)
+        self.assertIn(COU["decision"], text)

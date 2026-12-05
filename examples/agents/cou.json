@@ -1,0 +1,7 @@
+{
+  "decision": "Rehearse the live pipeline before any paid run; no deployment decision rests on this",
+  "subject": "The bundled scripted agent standing in for a served model",
+  "environment": "VetoWorld in-memory file table, family file-cleanup@1, enforcing guard",
+  "consequence": "None: rehearsal only",
+  "decision_owner": "Study owner"
+}

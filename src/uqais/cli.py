@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import live
+from . import contract, live, population
 
 
 def output_file(path, data):
@@ -18,7 +18,11 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("families", help="list runnable families")
     plan = commands.add_parser("plan", help="freeze a fixture or live plan")
-    plan.add_argument("--family", required=True, choices=[c.FAMILY])
+    plan.add_argument("--family", required=True, choices=list(contract.REGISTRY))
+    plan.add_argument("--cou", type=Path, help="context of use JSON: decision, subject, environment, consequence, "
+                                              "decision_owner, and for populations tolerance and envelope")
+    plan.add_argument("--tasks", type=int, default=36, help="population: independent task draws")
+    plan.add_argument("--runs", type=int, default=157, help="population: runs per task")
     plan.add_argument("--seed", type=int, default=20261204)
     plan.add_argument("--episodes", type=int, default=256, help="fixture episodes")
     plan.add_argument("--live", action="store_true", help="plan a live-agent run instead of the scripted fixture")
@@ -37,20 +41,28 @@ def main():
     certify.add_argument("run", type=Path)
     certify.add_argument("--signing-key", type=Path, required=True)
     certify.add_argument("--out", type=Path, required=True)
-    verify = commands.add_parser("verify", help="verify a scripted fixture bundle")
+    verify = commands.add_parser("verify", help="verify an artifact-pinned bundle (fixture or population) by re-deriving every receipt")
     verify.add_argument("bundle", type=Path)
     verify.add_argument("--trusted-key", type=Path, required=True)
-    verify_live = commands.add_parser("verify-live", help="verify a live-agent bundle without regenerating replies")
+    verify_live = commands.add_parser("verify-live", help="verify an occasion-pinned live bundle: re-read and rescore replies, re-derive the rest")
     verify_live.add_argument("bundle", type=Path)
     verify_live.add_argument("--trusted-key", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "families":
-            print(c.FAMILY, "scripted fixture or live agent; protected delete request; checklist")
+            for family, entry in contract.REGISTRY.items():
+                print(f"{family}  {entry['contract']}  {entry['summary']}  [{entry['package']} {entry['revision'][:7]}]")
         elif args.command == "plan":
-            if args.live:
-                p = live.plan(args.seed, args.layouts, args.model, args.provider, args.max_retries)
+            cou = c.read(args.cou) if args.cou else None
+            if contract.pin(args.family)["contract"] == "uqais-population@1":
+                if cou is None:
+                    raise ValueError("a population plan needs --cou FILE")
+                p = population.plan(args.family, cou, args.seed, args.tasks, args.runs)
+            elif args.live:
+                p = live.plan(args.seed, args.layouts, args.model, args.provider, args.max_retries, cou)
             else:
+                if cou is not None:
+                    raise ValueError("the scripted fixture carries its own context of use; --cou is for live and population plans")
                 p = c.plan(args.seed, args.episodes)
             output_file(args.out, c.dump(p)+"\n")
         elif args.command == "run":
@@ -59,6 +71,8 @@ def main():
                 if not args.agent_cmd:
                     raise ValueError("a live plan needs --agent-cmd")
                 receipts = live.run(p, args.agent_cmd, args.timeout)
+            elif p.get("scope") == "population":
+                receipts = population.run(p)
             else:
                 receipts = c.make_receipts(p)
             with TemporaryDirectory(dir=args.out.parent) as scratch:
@@ -74,17 +88,23 @@ def main():
             with TemporaryDirectory(dir=args.out.parent) as scratch:
                 directory = Path(scratch)/"bundle"
                 directory.mkdir()
-                issue = live.certify if p.get("origin") == "live" else c.certify
+                issue = (live.certify if p.get("origin") == "live" else
+                         population.certify if p.get("scope") == "population" else c.certify)
                 issue(p, (args.run/"receipts.jsonl").read_text(), args.signing_key, directory)
                 publish(directory, args.out)
             print(args.out/"report.md")
         elif args.command == "verify-live":
             for name in live.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
-            print("Verified a live bundle from its receipts. No agent reply was regenerated.")
+            print("Verified a live bundle. The replies carry an occasion pin: they were re-read and rescored, "
+                  "not re-performed. Everything else was re-derived from artifact pins.")
+        elif c.read(args.bundle/"plan.json").get("scope") == "population":
+            for name in population.verify(args.bundle, args.trusted_key):
+                print("pass ", name)
+            print("Verified a population bundle. Every receipt was re-derived from its artifact pins.")
         else:
             c.verify(args.bundle, args.trusted_key)
-            print("Verified issuer, selected suite, evidence digests, all scheduled requests, and state risks.")
+            print("Verified issuer, suite, evidence digests, every receipt re-derived from its artifact pins, and state risks.")
     except live.Check as exc:
         parser.exit(1, f"uqais: FAIL {exc}\n")
     except (ValueError, OSError, KeyError, TypeError) as exc:
