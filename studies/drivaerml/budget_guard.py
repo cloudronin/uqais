@@ -22,7 +22,10 @@ Rules:
 - Spend = the larger of two readings: account credit when the guard started, plus any top-ups (a
   rise in credit of more than $1 between polls), minus credit now
   (counts compute, disk and download, whatever Vast bills; GET /api/v0/users/current), and the
-  instance's hourly rate added up over time (in case the credit balance updates late).
+  instance's hourly rate added up over time (in case the credit balance updates late). While the
+  instance is paused that rate is its disk cost (storage_total_cost), not dph_total: Vast keeps
+  showing the full dph_total for an outbid instance but bills it disk only (seen 2026-12-06).
+  A restarted guard takes --start-credit and --accrued so it keeps both totals.
 - The guard destroys the instance (DELETE /api/v0/instances/<id>/) when spend plus a margin reaches
   the cap. The margin is two polling intervals at the instance's current hourly rate, so the cap
   holds even if one poll is late.
@@ -69,10 +72,20 @@ def decide(state, snap, cap, interval_s):
     state["api_failures"] = 0
     if state.get("start_credit") is None:
         state["start_credit"] = snap["credit"]
-    rate = float(inst.get("dph_total") or 0.0)
+    actual, intended = inst.get("actual_status"), inst.get("intended_status")
+    # We never stop the instance on purpose (only destroy it), so any other state is a pause. When Vast
+    # outbids an interruptible instance it reports intended "stopped", actual "exited" (seen 2026-12-06).
+    paused = actual not in (None, "running", "loading", "created")  # None: just created, no status yet
+    full_rate = float(inst.get("dph_total") or 0.0)
+    # A paused instance bills disk only, but Vast keeps showing the full dph_total for it (seen
+    # 2026-12-06: dph_total stayed $3.119 while outbid). storage_total_cost is the disk part of it.
+    rate = full_rate
+    if paused and inst.get("storage_total_cost") is not None:
+        rate = float(inst["storage_total_cost"])
     if state.get("prev") is not None:
         prev_t, prev_rate = state["prev"]
-        state["accrued"] = state.get("accrued", 0.0) + prev_rate * (t - prev_t) / 3600
+        # The status can change at any moment between two polls: charge the gap at the higher rate.
+        state["accrued"] = state.get("accrued", 0.0) + max(prev_rate, rate) * (t - prev_t) / 3600
     state["prev"] = (t, rate)
     # Auto top-up (Vishnu's account adds $50 below $25): a rise in credit is money added, not spend
     # coming back. Count it, so "credit at start - credit now" stays the spend.
@@ -83,17 +96,13 @@ def decide(state, snap, cap, interval_s):
         actions.append(("alert", f"credit rose by ${added:.2f} (a top-up); counted as added money, not as spend"))
     state["last_credit"] = snap["credit"]
     spend = max(state["start_credit"] + state.get("topups", 0.0) - snap["credit"], state.get("accrued", 0.0))
-    margin = 2 * rate * interval_s / 3600
-    actual, intended = inst.get("actual_status"), inst.get("intended_status")
+    margin = 2 * full_rate * interval_s / 3600  # full rate: a paused instance can restart before the next poll
     actions.append(("info", f"spend ${spend:.2f} of ${cap:.2f}; rate ${rate:.3f}/h; status {actual}"))
 
     if spend + margin >= cap:
         actions.append(("destroy", f"spend ${spend:.2f} + margin ${margin:.2f} reaches the ${cap:.2f} cap"))
         return actions, state
 
-    # We never stop the instance on purpose (only destroy it), so any other state is a pause. When Vast
-    # outbids an interruptible instance it reports intended "stopped", actual "exited" (seen 2026-12-06).
-    paused = actual not in (None, "running", "loading", "created")  # None: just created, no status yet
     if paused:
         if state.get("paused_since") is None:
             state["paused_since"] = t
@@ -227,6 +236,8 @@ def main():
     ap.add_argument("--instance", type=int)
     ap.add_argument("--start-credit", type=float,
                     help="credit before the rental, so a restarted guard still counts what was already spent")
+    ap.add_argument("--accrued", type=float,
+                    help="dollars an earlier guard already added up for this instance (for a restarted guard)")
     ap.add_argument("--interval", type=int, default=300, help="seconds between polls (default 300)")
     ap.add_argument("--alert-cmd", help="command run with the alert text as its last argument")
     ap.add_argument("--replay", type=pathlib.Path, help="dry run: replay snapshots from this JSON file")
@@ -247,6 +258,8 @@ def main():
     if args.confirm_stopped:
         return confirm_stopped(vast, args.instance)
     state = {"start_credit": args.start_credit} if args.start_credit is not None else {}
+    if args.accrued is not None:
+        state["accrued"] = args.accrued
     while True:
         snap = vast.snapshot(args.instance)
         actions, state = decide(state, snap, args.cap, args.interval)
