@@ -59,7 +59,7 @@ the case its story: train on normal ride heights, test lower.
 
 ## Rules that carry over from the spec
 
-- Spend is **$0** until Vishnu approves a cap for H. Nothing is rented before that.
+- Spend is **$0** until Vishnu approves a cap for H. Nothing is rented before that. The CFD runs on Vishnu's Mac mini at no cost.
 - Every result is labelled measured, claimed or not assessed.
 - The split is committed before any held-out case is scored.
 - No API keys or `*.key` files in commits.
@@ -79,9 +79,39 @@ paid work. Record the answers in `studies/racecar/gate-report.md`.
 | H0.4 | Does one case mesh and converge in OpenFOAM, steady RANS, k-omega SST, half-car, at a modest mesh? Moving ground and rotating wheels: decide and state the treatment | The case cannot be made to run unattended |
 | H0.5 | Plausibility of that one case, judged by eye and by magnitude: downforce points down, there is a wake behind the wheels, the underfloor is doing work. Compare magnitudes with published ranges for open-wheel cars. This is a sanity check, not a validation | The flow is visibly wrong and cannot be fixed by a setup change |
 | H0.6 | Mesh study on that one case: three mesh levels, report how drag and downforce move | **Never a stop.** An unsettled mesh is a finding. It becomes the measured numerical error |
-| H0.7 | Price. Core-hours for one case at the chosen mesh, times the planned number of cases, plus surrogate training (reuse E's measured numbers). Where it runs | The priced dataset is above the cap Vishnu names |
+| H0.7 | Time and price. Measured hours for one case on the Mac mini at the chosen mesh, times the planned number of cases. Separately, a price for surrogate training on a rented GPU (reuse E's measured numbers) | The dataset cannot finish by mid-March on the mini at any acceptable mesh, or the training price is above the cap Vishnu names |
 
-After H0.7 the session reports the price and stops. Vishnu sets the cap.
+## Where the CFD runs (decided 2026-12-06)
+
+Vishnu's idle Mac mini runs the CFD, unattended, for as long as it takes. That makes
+the CFD **$0**. The cost is calendar time, so H0.7 measures hours per case.
+
+- The session reads the mini's chip, core count and memory itself and records them
+  in the gate report. The mesh size is chosen to fit that memory with room to spare.
+- First job on the mini, before any of our geometry exists: install OpenFOAM and
+  time a standard tutorial case. That gives a real speed number on day one
+  (investigation item: the install route on macOS, container or native build).
+- The batch runner must resume after a restart without redoing finished cases, and
+  must write one line per finished case to a log Vishnu can read.
+- One case is re-run on a second machine and compared, so the dataset does not
+  depend on one computer. A difference is reported, not hidden.
+- If the finest mesh level of the H0.6 study does not fit in memory, the study
+  stops at the largest level that does, and the report says so.
+
+**The batch starts without waiting for Vishnu**, once all of these hold:
+
+1. H0.1 to H0.6 are done and written up.
+2. The parameter ranges, the sampling plan and the split are committed.
+3. The first case passes the automated sanity checks: the solver converged,
+   downforce points down, and drag and downforce fall inside the plausibility band
+   written down in advance.
+
+The session then sends Vishnu three pictures of the first case (pressure on the
+surface, the underfloor, the wake) and the force numbers. He can stop the batch at
+any time. Compute is free, so the batch does not wait for his reply.
+
+**Still gated on Vishnu:** any rented GPU for training. That needs a priced plan and
+a cap, as before.
 
 ## H1. Parameters and operating points
 
@@ -115,6 +145,12 @@ is likely to allow.
 Reuse package E's DoMINO scripts, guard and fixed-epoch rule. Do not start H3
 before E's full run has finished and its scripts are merged.
 
+**Paper.** Decided 2026-12-05: this case is a method case study and goes into the
+uqais preprint as its centrepiece, not a separate dataset paper. If it is signed by
+the preprint's full-draft session on 2027-04-10 it leads version 1. If not, version 1
+posts on time without it and this case arrives as version 2. The dataset, script and
+split are still released with a licence and a DOI.
+
 ## H4. uqais side
 
 - All six steps reported. Numerical error is **measured** from the H0.6 mesh study.
@@ -128,7 +164,7 @@ before E's full run has finished and its scripts are merged.
 
 1. The regulations cannot be used as a public basis for publishing (H0.1).
 2. Variants need hand repair (H0.3).
-3. The priced dataset is above the approved cap (H0.7).
+3. The dataset cannot finish by mid-March on the Mac mini, or the training price is above the approved cap (H0.7).
 
 An unsettled mesh is not a kill rule. It is reported.
 
