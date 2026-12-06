@@ -16,6 +16,7 @@ This spec closes four gaps:
 | D. One outside re-check | No one outside the project has re-run a demo |
 | E. DrivAerML and DoMINO (added 2026-12-05) | The NWC27 talk needs a case the NAFEMS room knows, on a surrogate we did not build |
 | F. SHIFT-Wing (stretch, added 2026-12-05) | An aerospace case, so the talk shows one method across a pipe, a car and a wing |
+| G. Patient blood-flow surrogate (added 2026-12-05) | A medical case, where one model shows claimed, measured and not assessed side by side |
 
 The preprint these support claims only this: uqais declares a quantity of interest and context of use, bounds a task population, measures model error for one real trained surrogate against independent measurements, and leaves signed evidence anyone can re-derive. It does not need the full six steps (M1 to M3).
 
@@ -32,12 +33,13 @@ Two facts the plan rests on:
 - A needs one physmap tag pushed by Vishnu. Hand him the tag command as soon as the physmap release PR is merged, so the wait is his and not the session's.
 - E comes after A, because it reuses A's validation contract. It is due before the talk upload on April 2, 2027, and it is the only package that spends money. See its spend cap.
 - F is a stretch. It comes after E, reuses E's pipeline, and is the first package dropped. It has its own cap, set by Vishnu.
+- G comes after F in order. It needs A3 and E5 only, so it can run even if F is dropped. It has no outside deadline.
 - B, C and D keep their place after the WA State Gaming Expo (February 19 to 21, 2027), unless Vishnu says otherwise.
 - If A cannot land by January 23, say so as early as you know, with what is done and what is left. The abstract then uses the existing paired demo only.
 
 ## Rules for the build session
 
-- Spend stays at $0. No paid API calls. The exceptions are work packages E and F. Each has its own cap and needs Vishnu's explicit approval before anything is rented.
+- Spend stays at $0. No paid API calls. The exceptions are work packages E, F and G. Each has its own cap and needs Vishnu's explicit approval before anything is rented.
 - Never commit `*.key` files.
 - One branch and one PR per repository. End commit messages with the attribution lines your session gives you.
 - You cannot push git tags (the proxy refuses with 403). Stop at a merged release PR and hand Vishnu the exact tag commands.
@@ -381,9 +383,120 @@ Exactly as E3, E5 and E6, with these differences only:
 - The contamination test passes and fails loudly when a held-out case is added to training on purpose.
 - Spend is recorded and at or under the cap Vishnu set.
 
+## Work package G: patient blood-flow surrogate, the medical case
+
+**Why.** Medical devices are the beachhead, and A, E and F are a pipe, a car and a wing. This is an open, published surrogate for blood flow in patient vessels. It is also the cleanest picture of what uqais is for: on one model, the developers' number is a claim, the in-range error can be measured, and the new-patient error has never been assessed by anyone.
+
+**What it produces.** Measured error of the Stanford graph-network blood-flow model (Pegolotti et al.) against 3D simulation, for new flow conditions on patients it trained on, and for a patient it never saw.
+
+**Depends on.** A3 and E5 (the validation contract and its recorded-predictions mode). It comes after F in order, but it does not need F. If F is dropped, G can still run.
+
+**Due.** No outside deadline of its own. It serves the preprint and the book. If Vishnu wants it in the talk, the upload is April 2, 2027.
+
+**Plain limit, to keep in every artifact.** This is patient anatomy, not a medical device. The reference is 3D simulation, not patient measurement. Nothing here is a clinical claim.
+
+### What is known (checked 2026-12-05)
+
+| Fact | Source |
+|---|---|
+| Eight patient models from the Vascular Model Repository, 310 simulations: five healthy aortas (0090_0001, 0091_0001, 0093_0001, 0094_0001, 0095_0001) with 32 runs each; an aortofemoral aneurysm (0140_2001), a healthy pulmonary tree (0080_0001) and an aortic coarctation (0104_0001) with 50 runs each | arXiv 2303.07310 |
+| Runs differ by a random scaling of the inlet flow and of every outlet boundary setting. The paper gives the range as 0.8 to 1.2 in one place and 0.8 to 1.8 in another | same |
+| Reference solver is SimVascular, 3D, rigid walls. Mesh details and the 3D time step are not reported | same |
+| Quantities of interest: cross-section average pressure and flow rate at centerline nodes. Errors are normalized sums of squares over branch nodes (the paper's equations 5 and 6) | same |
+| Every reported test is on a patient seen in training: 10-fold cross-validation on the five aortas (144 train, 16 test), 5-fold on the other three. No experiment holds out a whole patient. The authors list unseen geometries as future work | same |
+| Hyperparameters were tuned against rollout error on the test set | same |
+| Developer claim: errors below 2% for pressure and 3% for flow rate, given adequate training data | same, abstract |
+| Code is MIT at StanfordCBCL/gROM. Data and some trained models are in a Google Drive folder, `gromdata`, with no stated terms | https://github.com/StanfordCBCL/gROM ; https://drive.google.com/drive/folders/1IByz6kyouNtNgnOxKrFK4DnAVu2yh6S1 |
+| NVIDIA ships the same model as a PhysicsNeMo example and says it trains on a CPU or a single GPU | https://docs.nvidia.com/physicsnemo/26.05/physicsnemo/examples/healthcare/bloodflow_1d_mgn/README.html |
+
+### G0. Gate: confirm before training (investigation items)
+
+| # | Question | Why it matters |
+|---|---|---|
+| G0.1 | What terms cover the `gromdata` files and the Vascular Model Repository models? May per-run errors derived from them be published? If the terms are missing or unclear, draft a short note to the authors for Vishnu to send, and wait | Can stop G. Not legal advice; record what the terms say |
+| G0.2 | Can the build session download the Drive folder? If not, Vishnu downloads it. Record a SHA-256 for every file | The folder has no revision pin, so the digests are the only identity the data has |
+| G0.3 | Which code runs today with the least change: the gROM repo or the PhysicsNeMo example? Pin the commit | Picks the toolchain |
+| G0.4 | Does the data match the paper: eight models, 32 and 50 runs? What is the real range of the scaling factors, and are the factors recorded per run? | Sets the in-range envelope and settles the paper's 1.2 versus 1.8 |
+| G0.5 | How long does one training take on a laptop CPU and on one H100? | Sizes the split design and the cap |
+| G0.6 | Can the code train on a chosen subset of patients and test on another, without changes to the model? | The whole package rests on holding out a patient |
+| G0.7 | Can a model trained on aortas take the coarctation or pulmonary model as input at all (same node and edge features, same boundary-condition types)? | Decides whether the hard rung below exists |
+
+### G1. The split, frozen before training
+
+Use the five healthy aortas.
+
+- **New patient (out of range).** Leave one whole patient out: train on four aortas, test on every run of the fifth. Do this for all five patients if G0.5 shows five trainings are affordable. That removes any choice of which patient to hold out. If only one training is affordable, hold out 0095_0001, chosen here in advance and for no reason other than being last in the list.
+- **Known patient (in range).** In each training, also hold out 10% of the runs of the four training patients, chosen by a seeded draw. Augmented copies of a run stay with their original, as in the paper.
+- **Different disease (hard rung, only if G0.7 says yes).** Test the aorta-trained model on the coarctation model. If the model cannot take it, the line reads "not assessed" with the reason.
+
+Commit the split file, with run IDs, the seed and the data digests, before any training starts.
+
+### G2. No tuning on the test runs
+
+Use the paper's published settings as they are. No hyperparameter search. If any setting must change to make the code run, change it using a validation slice cut from the training runs only, and record it. The paper tuned on its test set; this package must not.
+
+Do not use the trained models shipped in `gromdata` for any measured result. Their training runs are not named. They may be used once, as a smoke test that the code runs.
+
+### G3. Contexts of use
+
+- **Known patient:** estimate pressure and flow for a patient the model was trained on, under flow conditions inside the trained scaling range.
+- **New patient:** the same estimate for a patient the model has never seen.
+
+Each declares the decision, subject, environment, consequence and decision owner, like every uqais plan. Keep the consequence wording modest: this is a research model, not a clinical tool.
+
+### G4. Run and report
+
+Scripts live in `studies/bloodflow/`, same pattern as E3: fetch and digest, train, predict, write `predictions.jsonl`. Dry run on CPU with two patients and one epoch first.
+
+Report three lines side by side, and keep them apart:
+
+| Line | Status | Value |
+|---|---|---|
+| Developer claim, known patients | **claimed** | under 2% pressure, under 3% flow, with its source and domain |
+| Our result, known patients | **measured against 3D simulation** | from this package |
+| Our result, new patient | **measured against 3D simulation** | from this package. Note that the developers did not assess this |
+
+Use the paper's own error definition so the claim and the measurement are comparable. Also report plain mean absolute error in physical units.
+
+Other fixed lines:
+
+- Numerical error: "not assessed: the source paper does not report mesh or time-step details, and no signed verification package exists".
+- Repeat control: train with three seeds if G0.5 allows, and report the spread. If not, say one seed was used.
+- If our known-patient error does not come close to the developer claim, report that as a finding. Do not tune to close the gap.
+
+### G5. uqais side and demos
+
+A second recorded-predictions family, `bloodflow-mgn@1`, with no new uqais code beyond the family entry and its pairing module. Same contamination check: no test run, and for the new-patient context no run of the held-out patient, appears in the training list.
+
+Pins: the data files are pinned by digest. Say plainly in the report that they can be re-fetched only while the authors' folder stays up.
+
+Demos:
+
+- `examples/model-error/bloodflow-known-patient/`
+- `examples/model-error/bloodflow-new-patient/`
+- `examples/model-error/bloodflow-coarctation/` only if the hard rung ran
+
+### G6. Spend
+
+$0 until Vishnu sets a cap for G. The build session proposes one after G0.5. If a laptop CPU can do it, use that and spend nothing. Rough guess if a GPU is needed: under $30 on Vast.ai, same rules as E4.
+
+### Kill rules for G
+
+- **G0.1 unclear:** publish nothing from this data until the authors or the terms answer.
+- **G0.6 fails:** stop. Without a held-out patient this package has no point.
+- **Cap reached:** stop and report what exists.
+- **Only one context finishes:** report it alone and say so.
+
+### G is done when
+
+- The split commit predates the first training log line.
+- The demos verify from a clean install, and every earlier demo still verifies.
+- The contamination test passes and fails loudly when a held-out patient's run is added to training on purpose.
+- The report shows the claimed line and the measured lines apart, with the plain limit above.
+
 ## Order and effort
 
-A, B and C have no dependency on each other and can run in parallel. D waits on C, so the reviewer installs from PyPI. Ideally it also waits on A, so they check the model-error demo. E waits on A3. F waits on E.
+A, B and C have no dependency on each other and can run in parallel. D waits on C, so the reviewer installs from PyPI. Ideally it also waits on A, so they check the model-error demo. E waits on A3. F waits on E. G waits on E5.
 
 | Package | Paired hours | Vishnu's own time |
 |---|---|---|
@@ -398,6 +511,7 @@ A, B and C have no dependency on each other and can run in parallel. D waits on 
 | E3 scripts and dry run | 4 | |
 | E4 GPU run | 1, plus about 25 hours unattended | rent the instance, start the run, destroy it |
 | E5 to E6 | 4 | |
+| G | 8 to 10, a guess | answer the data-terms question, download the data if the session cannot, set the cap |
 | F (stretch) | 6 to 8, a guess | accept the dataset terms, answer the licence question, set the cap, rent and destroy the instance |
 
 ## Out of scope
@@ -418,3 +532,4 @@ A, B and C have no dependency on each other and can run in parallel. D waits on 
 | C | `uqais` still free on PyPI | PR description for C |
 | E0.1 to E0.6 | Split families, checkpoint held-out list, drag convention, surface-only support, repeatability, licences | PR description for E |
 | F0.1 to F0.6 | Non-commercial licence, gated access, size and ranges, force convention, split, reuse of E on the sample | PR description for F |
+| G0.1 to G0.7 | Data terms, download, toolchain, data against the paper, training time, hold-out-a-patient support, coarctation as input | PR description for G |
