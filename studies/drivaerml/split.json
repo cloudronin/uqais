@@ -653,8 +653,8 @@
   "fixed": "2026-12-06, from the GPU cost pilot: 592 epochs fit under $108 (price_full_run.py, pilot spend $1.37), so the cap of 500 applies. Approved by Vishnu on 2026-12-06"
  },
  "training": {
-  "checkpoint_interval_epochs": 10,
+  "checkpoint_interval_epochs": 5,
   "seed": 42,
-  "note": "a save every 10 epochs (about 30 minutes, measured epoch time 179 s). The seed is recorded; training on 2 GPUs does not repeat exactly even with it (GPU cost pilot)"
+  "note": "a save every 5 epochs (about 14 minutes at the full run's measured 169 s per epoch). Was 10 when the full run started; changed during the run on 2026-12-06, approved by Vishnu, after six bumps in three hours all came before the next save. The host picks it up at its next restart. Saving more often changes no training setting. The seed is recorded; training on 2 GPUs does not repeat exactly even with it (GPU cost pilot)"
  }
 }
