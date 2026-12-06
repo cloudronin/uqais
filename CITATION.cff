@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: >-
+  If you use uqais or its signed evidence in your work, please cite it using
+  the metadata below.
+type: software
+title: "uqais: uncertainty quantification for AI systems"
+abstract: >-
+  uqais performs the Roy and Oberkampf uncertainty framework for AI systems:
+  surrogates, machine-learning models and agents. Every run declares its
+  quantity of interest and context of use. A runner executes the tasks and
+  writes receipts; uqais computes the result, signs it, and verifies it again
+  from the receipts, so a reader can re-check it without trusting whoever ran
+  it. Every step in a report is labeled measured, claimed or not assessed.
+authors:
+  - family-names: Vettrivel
+    given-names: Vishnu
+version: 0.1.0
+repository-code: "https://github.com/cloudronin/uqais"
+url: "https://github.com/cloudronin/uqais"
+keywords:
+  - uncertainty quantification
+  - verification and validation
+  - AI systems
+  - surrogate models
+  - model error
+  - signed evidence
