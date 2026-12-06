@@ -15,6 +15,7 @@ This spec closes four gaps:
 | C. Release uqais 0.1.0 | uqais cannot be installed from PyPI or cited (no tag, no DOI) |
 | D. One outside re-check | No one outside the project has re-run a demo |
 | E. DrivAerML and DoMINO (added 2026-12-05) | The NWC27 talk needs a case the NAFEMS room knows, on a surrogate we did not build |
+| F. SHIFT-Wing (stretch, added 2026-12-05) | An aerospace case, so the talk shows one method across a pipe, a car and a wing |
 
 The preprint these support claims only this: uqais declares a quantity of interest and context of use, bounds a task population, measures model error for one real trained surrogate against independent measurements, and leaves signed evidence anyone can re-derive. It does not need the full six steps (M1 to M3).
 
@@ -30,12 +31,13 @@ Two facts the plan rests on:
 - Start A as soon as the build session's current work is done.
 - A needs one physmap tag pushed by Vishnu. Hand him the tag command as soon as the physmap release PR is merged, so the wait is his and not the session's.
 - E comes after A, because it reuses A's validation contract. It is due before the talk upload on April 2, 2027, and it is the only package that spends money. See its spend cap.
+- F is a stretch. It comes after E, reuses E's pipeline, and is the first package dropped. It has its own cap, set by Vishnu.
 - B, C and D keep their place after the WA State Gaming Expo (February 19 to 21, 2027), unless Vishnu says otherwise.
 - If A cannot land by January 23, say so as early as you know, with what is done and what is left. The abstract then uses the existing paired demo only.
 
 ## Rules for the build session
 
-- Spend stays at $0. No paid API calls. The one exception is work package E, which has its own cap and needs Vishnu's explicit approval before anything is rented.
+- Spend stays at $0. No paid API calls. The exceptions are work packages E and F. Each has its own cap and needs Vishnu's explicit approval before anything is rented.
 - Never commit `*.key` files.
 - One branch and one PR per repository. End commit messages with the attribution lines your session gives you.
 - You cannot push git tags (the proxy refuses with 403). Stop at a merged release PR and hand Vishnu the exact tag commands.
@@ -305,9 +307,83 @@ Each verifies from a clean install with `uqais verify`. Each folder carries the 
 - The report shows the fixed wording above, the integration gap and the repeat spread.
 - Total spend is recorded in the PR description and is at or under the cap.
 
+## Work package F: SHIFT-Wing, the aerospace case (stretch)
+
+**Why.** It rounds the talk out to one method across a pipe, a car and a wing. Everyone in aerospace CFD knows the NASA Common Research Model. Unlike DrivAerML, this dataset varies flight conditions as well as shape, so "outside the trained flight conditions" is a context of use an engineer would recognize.
+
+**What it produces.** The same result as E, on a wing: measured error of a DoMINO-type surrogate's force coefficient against the dataset's CFD, on cases it never trained on, in range and out of range.
+
+**Depends on.** E finished. F reuses E's scripts, E's uqais code and E's report wording. If F needs new uqais code beyond a second family entry, stop and report, because that means E was built too narrowly.
+
+**Due.** Before the talk upload on April 2, 2027. F is the first thing dropped if time or money runs short. The talk loses nothing it already had.
+
+### What is known (checked 2026-12-05)
+
+| Fact | Source |
+|---|---|
+| SHIFT-Wing is built on parametric variants of the NASA Common Research Model wing-body, simulated by Luminary Cloud. Sources disagree on the count: "hundreds", "several thousand" and "over 4,000" | https://huggingface.co/datasets/luminary-shift/Wing ; arXiv 2601.18707 ; press coverage |
+| Shape, Mach number and angle of attack all vary | arXiv 2601.18707, appendix F.4 |
+| Licence is CC BY-NC 4.0. Access is gated: the user must log in and agree to share contact details | https://huggingface.co/datasets/luminary-shift/Wing |
+| A sample of about 100 cases with no volume data is at `luminary-shift/Wing-sample` | https://huggingface.co/datasets/luminary-shift/Wing-sample |
+| Luminary's released model was trained with NVIDIA PhysicsNeMo using DoMINO, and is offered for non-commercial use | the dataset README; press coverage |
+
+### F0. Gate: confirm before anything is downloaded or rented (investigation items)
+
+| # | Question | Why it matters |
+|---|---|---|
+| F0.1 | What does CC BY-NC 4.0 allow here? Can per-case reference and predicted values be published in the uqais repo, and under what notice? Does the non-commercial term conflict with how the repo is licensed or with Vishnu's commercial work (Proofwright, consulting)? | This can stop F outright. Record what the licence says. This is not legal advice. Put the question to Vishnu and wait for his answer before publishing any SHIFT-Wing value |
+| F0.2 | Vishnu must accept the dataset's access terms himself. The build session does not accept terms or share contact details on his behalf | Access is gated |
+| F0.3 | How many cases, how large is the surface data, and what are the Mach and angle-of-attack ranges? | Sizes the disk, the run and the cap |
+| F0.4 | Does the dataset give force coefficients per case (lift, drag), and by what convention? | Sets the quantity of interest |
+| F0.5 | Is there an official split? Does Luminary name which cases its released model never saw? | Decides path 1 or path 2, as in E |
+| F0.6 | Does E's pipeline run on the 100-case sample without code changes beyond config? | Proves the reuse claim before money is spent |
+
+Do F0.6 on the sample at $0 before any rental.
+
+### F1. Path and split
+
+Same two paths as E. Use Luminary's released model only if its held-out cases are named. Otherwise train with E's scripts.
+
+If we train, hold out by flight condition, not by result: one band of Mach number or angle of attack is kept out of training entirely. Choose the band from the ranges found in F0.3 and write down the reason. **Freeze and commit the split, with the dataset revision, before any GPU is rented.**
+
+### F2. Contexts of use
+
+- **In range:** predict the force coefficient for shapes and flight conditions inside the trained ranges.
+- **Out of range:** the same decision at flight conditions outside the trained band.
+
+Anything the dataset does not cover, for example high-lift configurations or a wind-tunnel comparison, reads "not assessed".
+
+### F3. Run, uqais side and demos
+
+Exactly as E3, E5 and E6, with these differences only:
+
+- Family name `shiftwing-domino@1`.
+- Both controls from E are required: the integration control and the repeat control.
+- Demos: `examples/model-error/shiftwing-in-range/` and `examples/model-error/shiftwing-out-of-range/`, each with the attribution F0.1 calls for (NASA for the CRM, Luminary Cloud for the dataset).
+
+### F4. Spend
+
+- **$0 until Vishnu sets a cap for F.** The build session proposes one after F0.3, with its arithmetic. F does not draw on E's $100.
+- Same Vast.ai rules as E4: Vishnu rents and holds the key, verified datacenter host, budget guard, destroy the instance when done.
+- Rough guess only, not sized: $50 to $150.
+
+### Kill rules for F
+
+- **F0.1 unclear or unfavourable:** stop. Publish nothing from SHIFT-Wing.
+- **F0.6 fails:** stop and report what in E has to change. Do not fork E's scripts.
+- **E not finished, or the cap for F not set, by the time F would start:** drop F.
+- **Cap reached:** stop, destroy the instance, report what exists.
+
+### F is done when
+
+- The split commit predates the first training log line.
+- Both demos verify from a clean install, and every earlier demo still verifies.
+- The contamination test passes and fails loudly when a held-out case is added to training on purpose.
+- Spend is recorded and at or under the cap Vishnu set.
+
 ## Order and effort
 
-A, B and C have no dependency on each other and can run in parallel. D waits on C, so the reviewer installs from PyPI. Ideally it also waits on A, so they check the model-error demo. E waits on A3.
+A, B and C have no dependency on each other and can run in parallel. D waits on C, so the reviewer installs from PyPI. Ideally it also waits on A, so they check the model-error demo. E waits on A3. F waits on E.
 
 | Package | Paired hours | Vishnu's own time |
 |---|---|---|
@@ -322,6 +398,7 @@ A, B and C have no dependency on each other and can run in parallel. D waits on 
 | E3 scripts and dry run | 4 | |
 | E4 GPU run | 1, plus about 25 hours unattended | rent the instance, start the run, destroy it |
 | E5 to E6 | 4 | |
+| F (stretch) | 6 to 8, a guess | accept the dataset terms, answer the licence question, set the cap, rent and destroy the instance |
 
 ## Out of scope
 
@@ -340,3 +417,4 @@ A, B and C have no dependency on each other and can run in parallel. D waits on 
 | A1 | Area metric form, citation with page, and how measurement uncertainty enters | `docs/model-error-method.md` |
 | C | `uqais` still free on PyPI | PR description for C |
 | E0.1 to E0.6 | Split families, checkpoint held-out list, drag convention, surface-only support, repeatability, licences | PR description for E |
+| F0.1 to F0.6 | Non-commercial licence, gated access, size and ranges, force convention, split, reuse of E on the sample | PR description for F |
