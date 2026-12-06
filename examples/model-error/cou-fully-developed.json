@@ -1,0 +1,7 @@
+{
+  "decision": "Decide whether the surrogate's Nusselt-number predictions are close enough to measurement to use in fully developed flow at a Reynolds number it was not trained on",
+  "subject": "physmap.pipeline.surrogate.Surrogate, a scikit-learn Gaussian process trained on fully developed NACA TN-1451 Fig. 10 rows with inputs Re and Pr only, one (Re, Pr) group held out per fit",
+  "environment": "Steam-jacketed circular tube, air at Pr 0.71, bellmouth entrance, Re 26,400 to 55,570, x/D 10 to 17 (NACA TN-1451 Fig. 10)",
+  "consequence": "Moderate: an analyst who trusts the surrogate between or beyond its training conditions misjudges heat transfer",
+  "decision_owner": "Thermal analyst who owns the heat-exchanger model"
+}

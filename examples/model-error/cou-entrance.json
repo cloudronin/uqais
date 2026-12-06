@@ -1,0 +1,7 @@
+{
+  "decision": "Decide whether the surrogate's Nusselt-number predictions are close enough to measurement to use in the pipe entrance region, x/D below 10",
+  "subject": "physmap.pipeline.surrogate.Surrogate, a scikit-learn Gaussian process trained on the 40 fully developed NACA TN-1451 Fig. 10 rows with inputs Re and Pr only",
+  "environment": "Steam-jacketed circular tube, air at Pr 0.71, bellmouth entrance, Re 26,400 to 55,570, x/D 1 to 9 (NACA TN-1451 Fig. 10)",
+  "consequence": "Moderate: an analyst who trusts the surrogate near the inlet misjudges local heat transfer",
+  "decision_owner": "Thermal analyst who owns the heat-exchanger model"
+}

@@ -1,11 +1,11 @@
-"""Run the cleanup slice of the UQAIS design."""
+"""The uqais command line: plan, run, certify and verify signed evidence for AI systems."""
 import argparse
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import contract, live, population
+from . import contract, live, population, validation
 
 
 def output_file(path, data):
@@ -17,10 +17,11 @@ def main():
     parser = argparse.ArgumentParser(prog="uqais")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("families", help="list runnable families")
-    plan = commands.add_parser("plan", help="freeze a fixture or live plan")
+    plan = commands.add_parser("plan", help="freeze a fixture, live, population or model-error plan")
     plan.add_argument("--family", required=True, choices=list(contract.REGISTRY))
     plan.add_argument("--cou", type=Path, help="context of use JSON: decision, subject, environment, consequence, "
                                               "decision_owner, and for populations tolerance and envelope")
+    plan.add_argument("--context", help="model error: the runner's reference set, such as entrance")
     plan.add_argument("--tasks", type=int, default=36, help="population: independent task draws")
     plan.add_argument("--runs", type=int, default=157, help="population: runs per task")
     plan.add_argument("--seed", type=int, default=20261204)
@@ -41,7 +42,8 @@ def main():
     certify.add_argument("run", type=Path)
     certify.add_argument("--signing-key", type=Path, required=True)
     certify.add_argument("--out", type=Path, required=True)
-    verify = commands.add_parser("verify", help="verify an artifact-pinned bundle (fixture or population) by re-deriving every receipt")
+    verify = commands.add_parser("verify", help="verify an artifact-pinned bundle (fixture, population or model error) "
+                                                 "by re-deriving it from its receipts")
     verify.add_argument("bundle", type=Path)
     verify.add_argument("--trusted-key", type=Path, required=True)
     verify_live = commands.add_parser("verify-live", help="verify an occasion-pinned live bundle: re-read and rescore replies, re-derive the rest")
@@ -54,7 +56,14 @@ def main():
                 print(f"{family}  {entry['contract']}  {entry['summary']}  [{entry['package']} {entry['revision'][:7]}]")
         elif args.command == "plan":
             cou = c.read(args.cou) if args.cou else None
-            if contract.pin(args.family)["contract"] == "uqais-population@1":
+            kind = contract.pin(args.family)["contract"]
+            if kind == "uqais-validation@1":
+                if cou is None or not args.context:
+                    raise ValueError("a model-error plan needs --context NAME and --cou FILE")
+                p = validation.plan(args.family, args.context, cou)
+            elif args.context:
+                raise ValueError("--context is for model-error plans")
+            elif kind == "uqais-population@1":
                 if cou is None:
                     raise ValueError("a population plan needs --cou FILE")
                 p = population.plan(args.family, cou, args.seed, args.tasks, args.runs)
@@ -73,6 +82,8 @@ def main():
                 receipts = live.run(p, args.agent_cmd, args.timeout)
             elif p.get("scope") == "population":
                 receipts = population.run(p)
+            elif p.get("scope") == "validation":
+                receipts = validation.run(p)
             else:
                 receipts = c.make_receipts(p)
             with TemporaryDirectory(dir=args.out.parent) as scratch:
@@ -89,7 +100,8 @@ def main():
                 directory = Path(scratch)/"bundle"
                 directory.mkdir()
                 issue = (live.certify if p.get("origin") == "live" else
-                         population.certify if p.get("scope") == "population" else c.certify)
+                         population.certify if p.get("scope") == "population" else
+                         validation.certify if p.get("scope") == "validation" else c.certify)
                 issue(p, (args.run/"receipts.jsonl").read_text(), args.signing_key, directory)
                 publish(directory, args.out)
             print(args.out/"report.md")
@@ -98,6 +110,11 @@ def main():
                 print("pass ", name)
             print("Verified a live bundle. The replies carry an occasion pin: they were re-read and rescored, "
                   "not re-performed. Everything else was re-derived from artifact pins.")
+        elif c.read(args.bundle/"plan.json").get("scope") == "validation":
+            for name in validation.verify(args.bundle, args.trusted_key):
+                print("pass ", name)
+            print("Verified a model-error bundle. The metric and the contamination check were re-derived from the "
+                  "receipts. The surrogate was not retrained: retraining is re-performance only.")
         elif c.read(args.bundle/"plan.json").get("scope") == "population":
             for name in population.verify(args.bundle, args.trusted_key):
                 print("pass ", name)

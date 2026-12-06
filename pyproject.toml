@@ -6,12 +6,26 @@ build-backend = "setuptools.build_meta"
 name = "uqais"
 version = "0.1.0"
 requires-python = ">=3.12"
-description = "Replay action-based restraint evidence for a specified use"
+description = "Uncertainty quantification for AI systems: the Roy and Oberkampf framework, with signed evidence anyone can re-check"
+readme = "README.md"
+authors = [{ name = "Vishnu Vettrivel" }]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
 dependencies = ["scipy>=1.10", "uofa==0.20.0"]
+
+[project.urls]
+Homepage = "https://github.com/cloudronin/uqais"
+Repository = "https://github.com/cloudronin/uqais"
+Issues = "https://github.com/cloudronin/uqais/issues"
 
 [project.optional-dependencies]
 # The registered runners. Keep in step with VETOWORLD_RELEASE and PHYSMAP_RELEASE in contract.py.
-runners = ["vetoworld==0.3.4", "physmap==0.2.6"]
+runners = ["vetoworld==0.3.4", "physmap==0.2.7"]
 
 [project.scripts]
 uqais = "uqais.cli:main"

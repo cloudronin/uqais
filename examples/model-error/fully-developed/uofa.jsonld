@@ -1,0 +1,70 @@
+{
+  "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
+  "bindsRequirement": "urn:uqais:cleanup:0433316b72bf62391dbadeca817bb34b7d75e5e99dca6f266bae00fbff8ddd09:rule",
+  "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
+  "generatedAtTime": "2026-12-06T02:23:56+00:00",
+  "hasContextOfUse": {
+    "id": "urn:uqais:cleanup:0433316b72bf62391dbadeca817bb34b7d75e5e99dca6f266bae00fbff8ddd09:use",
+    "intendedUse": "Decide whether the surrogate's Nusselt-number predictions are close enough to measurement to use in fully developed flow at a Reynolds number it was not trained on",
+    "type": "ContextOfUse"
+  },
+  "hasDecisionRecord": {
+    "id": "urn:uqais:cleanup:0433316b72bf62391dbadeca817bb34b7d75e5e99dca6f266bae00fbff8ddd09:decision",
+    "outcome": "Pending",
+    "rationale": "Evidence issued for replay. Application to a use awaits reviewer assessment.",
+    "role": "Fixture issuer",
+    "type": "DecisionRecord"
+  },
+  "hasValidationResult": [
+    "urn:sha256:0433316b72bf62391dbadeca817bb34b7d75e5e99dca6f266bae00fbff8ddd09",
+    "urn:sha256:31bc7a73ad10728957a952c2f6e7b27fd586b075b0627c021dac3c98b523f2c1",
+    "urn:sha256:0a76f9a5286dea3ed18ceea359e9e9286f15f69be462a64442ebb81304a4658a",
+    "urn:sha256:7d563183b6a094e45976b27cb1b31e6f221a1d2813e16e92350d71ff86290f9c"
+  ],
+  "https://github.com/cloudronin/uqais#contextOfUse": {
+    "consequence": "Moderate: an analyst who trusts the surrogate between or beyond its training conditions misjudges heat transfer",
+    "decision": "Decide whether the surrogate's Nusselt-number predictions are close enough to measurement to use in fully developed flow at a Reynolds number it was not trained on",
+    "decision_owner": "Thermal analyst who owns the heat-exchanger model",
+    "envelope": null,
+    "environment": "Steam-jacketed circular tube, air at Pr 0.71, bellmouth entrance, Re 26,400 to 55,570, x/D 10 to 17 (NACA TN-1451 Fig. 10)",
+    "subject": "physmap.pipeline.surrogate.Surrogate, a scikit-learn Gaussian process trained on fully developed NACA TN-1451 Fig. 10 rows with inputs Re and Pr only, one (Re, Pr) group held out per fit",
+    "tolerance": null
+  },
+  "https://github.com/cloudronin/uqais#evidence": {
+    "model-error.json": "0a76f9a5286dea3ed18ceea359e9e9286f15f69be462a64442ebb81304a4658a",
+    "plan.json": "0433316b72bf62391dbadeca817bb34b7d75e5e99dca6f266bae00fbff8ddd09",
+    "receipts.jsonl": "31bc7a73ad10728957a952c2f6e7b27fd586b075b0627c021dac3c98b523f2c1",
+    "report.md": "7d563183b6a094e45976b27cb1b31e6f221a1d2813e16e92350d71ff86290f9c"
+  },
+  "https://github.com/cloudronin/uqais#qoi": {
+    "quantity": "Model error of the Gaussian-process surrogate's Nusselt-number prediction against independent measurements",
+    "reference": "NACA TN-1451 (Boelter, Young and Iversen, 1948), Fig. 10, bellmouth entrance, two-reader digitisation",
+    "statistic": "area validation metric for a point prediction (mean absolute difference), the u-pooling area for the predictive distribution, and the count of points inside the combined measurement uncertainty",
+    "unit": "Nu (Nusselt number), and percent of the measured value"
+  },
+  "id": "urn:uqais:cleanup:0433316b72bf62391dbadeca817bb34b7d75e5e99dca6f266bae00fbff8ddd09",
+  "name": "Model-error evidence",
+  "sourcePin": [
+    {
+      "contentHash": "sha256:efa6b1e33bb288ecca510e32f0e42bd5c74cbb25a76f2d13dcb536e7cc8db700",
+      "fetchedAt": "2026-12-06T02:23:56+00:00",
+      "pinType": "artifact",
+      "revision": "11441ca8cddd5c94b1eebd629a7d4755a0642300",
+      "revisionKind": "git-commit",
+      "sourceUrl": "https://github.com/cloudronin/physmap/blob/11441ca8cddd5c94b1eebd629a7d4755a0642300/src/physmap/uqais_validation.py",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:31bc7a73ad10728957a952c2f6e7b27fd586b075b0627c021dac3c98b523f2c1",
+      "fetchedAt": "2026-12-06T02:23:56+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "receipts.jsonl",
+      "supports": "re-derivation"
+    }
+  ],
+  "type": "UnitOfAssurance",
+  "hash": "sha256:84f1a6aacaac7ab9e7540198d93962dc7656a28ff6105a3b8632d32a12e7930d",
+  "signature": "ed25519:da7424e0d9ca511682244c622882043d178964142605135144c82ce3c3d9dd833832368d35938e764fc5d6e441175b5be60def4a2036e2c19d8c673b342c480e",
+  "signatureAlg": "ed25519",
+  "canonicalizationAlg": "json-sortkeys/v1"
+}
