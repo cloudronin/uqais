@@ -26,13 +26,13 @@ command -v vastai >/dev/null || { echo "vastai is not installed: pip install vas
 
 offer="$(vastai search offers "machine_id=$MACHINE rentable=true" --interruptible --raw | python3 -c '
 import json, sys
-rows = json.load(sys.stdin)
+rows = [r for r in json.load(sys.stdin) if r.get("num_gpus") == 2]  # the machine also lists 1x and 4x
 if not rows:
     sys.exit(0)
 r = min(rows, key=lambda r: r.get("min_bid") or 1e9)
 print(r["id"], r.get("min_bid"), r.get("num_gpus"), r.get("gpu_name"), r.get("geolocation"), sep="\t")')"
 if [ -z "$offer" ]; then
-  echo "machine $MACHINE is not listed now. Rent nothing; ask Vishnu." >&2
+  echo "machine $MACHINE has no 2-GPU offer listed now. Rent nothing; ask Vishnu." >&2
   exit 2
 fi
 IFS=$'\t' read -r offer_id min_bid ngpu gpu geo <<< "$offer"

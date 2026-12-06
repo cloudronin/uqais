@@ -138,3 +138,8 @@ bid:       offer 59380229, machine 156634, host 539016, 2x H200, min bid $2.632/
            download $0.002570/GB, upload $0.003855/GB, disk free 1665 GB, reliability 0.9949, down 31323 Mbps,
            hosting_type 0 (not datacenter), max rental 32 days, CUDA 13.2, rentable
 on-demand: offer 59380238, same machine, $9.213/h, not rentable at the time
+
+Re-check 2026-12-06 06:02 UTC (public bundles API, machine_id=156634, rentable, bid):
+  59380237  1x H200  min_bid 1.3158  Canada, CA
+  59380234  2x H200  min_bid 2.6316  Canada, CA   <- the approved 2-GPU offer (its id changed from 59380229)
+  59380231  4x H200  min_bid 5.516   Canada, CA

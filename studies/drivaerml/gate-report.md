@@ -259,7 +259,7 @@ One quirk to know: a save made at epoch 0 resumes at epoch 0 again (train.py tre
 | `pilot.sh` rehearsal on this laptop (2 dry-run cars, CPU, tiny settings) | Every step ran, 146 s. No loss line in its output |
 | Same seed, same result, on CPU | Two seeded one-epoch trainings ([`seeded.py`](seeded.py)): all 381 of 381 weight tensors bit-identical. DoMINO's own `train.py` sets no seed (claimed, read from the code), so the wrapper seeds Python, NumPy and torch first |
 | Parallel download and prep | `fetch.sh` with `JOBS=2` gave the same manifest. `prepare.py --jobs 2` gave byte-identical `.npz` files |
-| `pilot_launch.sh` against a fake Vast CLI | Not listed: rents nothing, exit 2. Price above $2.90: rents nothing, exit 3. Listed at $2.632: builds the rent command for offer 59380229 |
+| `pilot_launch.sh` against a fake Vast CLI | No 2-GPU offer: rents nothing, exit 2. Price above $2.90: rents nothing, exit 3. Machine listing 1, 2 and 4 GPUs (as it does now): picks the 2-GPU offer and builds its rent command |
 | `budget_guard.py`, credit that never updates | Rate × time alone destroys at $9.67 + $0.45 margin under a $10 cap, 3.6 hours in |
 | `budget_guard.py`, 26 hours paused | Alerts at the pause, at 2 hours, and at 24 hours ("tell Vishnu, do not let it sit") |
 | Live Vast calls | Not run: no rental yet. The CLI command names are claimed, from Vast's CLI help |
