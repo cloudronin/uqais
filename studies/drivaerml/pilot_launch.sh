@@ -43,7 +43,7 @@ python3 -c "import sys; sys.exit(0 if float('$min_bid') <= $BID and '$ngpu' == '
 }
 
 ONSTART="set -x; export DEBIAN_FRONTEND=noninteractive
-apt-get update -q && apt-get install -yq git curl python3 ca-certificates libgl1 libxrender1 libx11-6 libxext6 libglib2.0-0
+apt-get update -q && apt-get install -yq git curl rsync python3 ca-certificates libgl1 libxrender1 libx11-6 libxext6 libglib2.0-0
 [ -d /root/uqais/.git ] || git clone -q https://github.com/cloudronin/uqais.git /root/uqais
 git -C /root/uqais fetch -q origin && git -C /root/uqais checkout -q $COMMIT
 bash /root/uqais/studies/drivaerml/pilot.sh

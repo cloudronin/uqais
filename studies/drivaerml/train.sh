@@ -46,13 +46,16 @@ if [ "${DRY_RUN:-0}" = "1" ]; then
               "train.dataloader.pin_memory=false" "data.gpu_preprocessing=false" "data.gpu_output=false"
               "model.surface_points_sample=1024" "model.geom_points_sample=20000")
   if [ ${#wrapper[@]} -gt 0 ]; then wrapper+=(--cpu); else wrapper=("$HERE/cpu_shim.py"); fi
+  NGPU="${NGPU:-1}"   # NGPU=2 in a dry run tests the 2-process launch on CPU
 else
   : "${EPOCHS:?set EPOCHS to the frozen epoch count}"
   overrides+=("model.surface_points_sample=256000"
               "train.epochs=$EPOCHS" "train.checkpoint_interval=${CHECKPOINT_INTERVAL:-2}")
   NGPU="${NGPU:-$(nvidia-smi -L | wc -l | tr -d ' ')}"
-  if [ "$NGPU" -gt 1 ]; then prefix=(torchrun --standalone --nproc_per_node="$NGPU"); fi
 fi
+# torch's launcher through the venv's python: a bare `torchrun` is not on PATH unless the venv is
+# activated (exit 127 on the first GPU pilot attempt, 2026-12-06).
+if [ "$NGPU" -gt 1 ]; then prefix=("$PY" -m torch.distributed.run --standalone --nproc_per_node="$NGPU"); fi
 launcher=("${prefix[@]}" ${wrapper[@]+"${wrapper[@]}"})
 
 copy() {  # rsync sends only new or changed files. A failed copy is logged and retried next minute.

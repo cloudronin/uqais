@@ -84,7 +84,7 @@ def decide(state, snap, cap, interval_s):
 
     # We never stop the instance on purpose (only destroy it), so any other state is a pause. When Vast
     # outbids an interruptible instance it reports intended "stopped", actual "exited" (seen 2026-12-06).
-    paused = actual not in ("running", "loading", "created")
+    paused = actual not in (None, "running", "loading", "created")  # None: just created, no status yet
     if paused:
         if state.get("paused_since") is None:
             state["paused_since"] = t

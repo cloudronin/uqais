@@ -11,7 +11,7 @@
 #
 # Steps: environment (pilot_env.sh), download speed (1 car alone, then 19 cars 8 at a time), prep
 # time per car (alone, then 8 at a time), scaling factors, two seeded 3-epoch trainings on the 20
-# pilot cars at the planned settings with GPU memory sampled every 0.5 s, a weight comparison of the
+# pilot cars at the planned settings (2 GPUs; 1 GPU if the 2-GPU launch fails) with GPU memory sampled every 0.5 s, a weight comparison of the
 # two, and inference on one car twice. A failed step is recorded and the next one still runs.
 set -uo pipefail
 
@@ -119,43 +119,49 @@ if "$PY" "$HERE/stats.py" "$D" "$WORK/data/train" "$WORK/stats/scaling_factors.p
 else rec failed_stats "$(tail -2 "$WORK/stats.log" | tr '\t\n' '  ')"; exit 1; fi
 
 # 6. Two seeded trainings at the planned settings, with GPU memory sampled
-train_run() {  # train_run A|B
-  local name="$1" dir="$WORK/$1" sampler=""
+train_run() {  # train_run <name> <gpus>
+  local name="$1" ngpu="$2" dir="$WORK/$1" sampler=""
   mkdir -p "$dir"; ln -sfn "$WORK/data" "$dir/data"; ln -sfn "$WORK/stats" "$dir/stats"
   if [ "$LOCAL" != "1" ]; then
     nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits -lms 500 > "$WORK/gpu_mem_$name.csv" &
     sampler=$!
   fi
-  step "training $name: seed $SEED, $EPOCHS epochs"
+  step "training $name: seed $SEED, $EPOCHS epochs, $ngpu GPU(s)"
   local t; t=$(now)
   if [ "$LOCAL" = "1" ]; then
     SEED="$SEED" DRY_RUN=1 COPY_TO="$dir/copied" tmo 3600 "$HERE/train.sh" "$D" "$dir" > "$WORK/train_$name.log" 2>&1
   else
-    SEED="$SEED" EPOCHS="$EPOCHS" CHECKPOINT_INTERVAL="$EPOCHS" COPY_TO="$dir/copied" \
+    NGPU="$ngpu" SEED="$SEED" EPOCHS="$EPOCHS" CHECKPOINT_INTERVAL="$EPOCHS" COPY_TO="$dir/copied" \
       tmo 3600 "$HERE/train.sh" "$D" "$dir" > "$WORK/train_$name.log" 2>&1
   fi
   local status=$?
   [ -n "$sampler" ] && kill "$sampler" 2>/dev/null
   rec "train_${name}_wall_seconds" "$(since "$t") (exit $status)"
   if [ "$status" -ne 0 ]; then
-    rec "failed_train_$name" "$(grep -E "Error|error" "$WORK/train_$name.log" | tail -2 | tr '\t\n' '  ')"
+    # the last lines of the log, never a loss line
+    rec "failed_train_$name" "$(grep -viE "loss" "$WORK/train_$name.log" | grep -v '^[[:space:]]*$' | tail -4 | cut -c1-200 | tr '\t\n' '  ')"
     return 1
   fi
   rec "train_${name}_timing" "$("$PY" "$HERE/pilot_measure.py" train-log "$dir/outputs/train/train_stdout.log")"
   [ -n "$sampler" ] && rec "train_${name}_gpu_memory" "$("$PY" "$HERE/pilot_measure.py" gpu-mem "$WORK/gpu_mem_$name.csv")"
   return 0
 }
-train_run A; okA=$?
-train_run B; okB=$?
-if [ "$okA" -eq 0 ] && [ "$okB" -eq 0 ]; then
-  name=$(ls "$WORK/A/outputs/train/models" | grep -E '^DoMINO\.0\.[0-9]+\.mdlus$' | sort -t. -k3 -n | tail -1)
-  last="$WORK/A/outputs/train/models/$name"
+# Planned: 2 GPUs. If that fails, measure on 1 GPU so one launch bug does not waste the rental.
+RA=A; RB=B; NG=2; [ "$LOCAL" = "1" ] && NG=1
+train_run "$RA" "$NG"; okA=$?
+if [ "$okA" -ne 0 ] && [ "$NG" -eq 2 ]; then
+  rec note "2-GPU training failed; measuring on 1 GPU instead"
+  RA=A1; RB=B1; NG=1
+  train_run "$RA" "$NG"; okA=$?
+fi
+okB=1
+[ "$okA" -eq 0 ] && { train_run "$RB" "$NG"; okB=$?; }
+if [ "$okA" -eq 0 ]; then
+  name=$(ls "$WORK/$RA/outputs/train/models" | grep -E '^DoMINO\.0\.[0-9]+\.mdlus$' | sort -t. -k3 -n | tail -1)
+  last="$WORK/$RA/outputs/train/models/$name"
   ep="${name#DoMINO.}"; ep="${ep%.mdlus}"
-  rec seed_repeat_weights "$("$PY" "$HERE/pilot_measure.py" compare "$last" "$WORK/B/outputs/train/models/$name")"
-  rec checkpoint_bytes "$(wc -c < "$last" | tr -d ' ') weights + $(wc -c < "$WORK/A/outputs/train/models/checkpoint.$ep.pt" | tr -d ' ') optimizer state"
-elif [ "$okA" -eq 0 ]; then
-  name=$(ls "$WORK/A/outputs/train/models" | grep -E '^DoMINO\.0\.[0-9]+\.mdlus$' | sort -t. -k3 -n | tail -1)
-  last="$WORK/A/outputs/train/models/$name"
+  rec checkpoint_bytes "$(wc -c < "$last" | tr -d ' ') weights + $(wc -c < "$WORK/$RA/outputs/train/models/checkpoint.$ep.pt" | tr -d ' ') optimizer state"
+  [ "$okB" -eq 0 ] && rec seed_repeat_weights "$("$PY" "$HERE/pilot_measure.py" compare "$last" "$WORK/$RB/outputs/train/models/$name")"
 fi
 
 # 7. Inference on one car, twice (time, and whether it repeats). No drag is computed.
@@ -163,7 +169,7 @@ if [ "$okA" -eq 0 ] && [ "${PILOT_SKIP_INFERENCE:-0}" != "1" ]; then
   for k in 1 2; do
     step "inference $k"
     t=$(now)
-    if tmo 3600 "$PY" "$HERE/predict.py" --no-score --domino-src "$D" --train-output "$WORK/A/outputs/train" \
+    if tmo 3600 "$PY" "$HERE/predict.py" --no-score --domino-src "$D" --train-output "$WORK/$RA/outputs/train" \
         --checkpoint "$last" --data "$RAW" --ids "$WORK/first_id.txt" --work "$WORK/infer$k" \
         --scaling-factors "$WORK/stats/scaling_factors.pkl" > "$WORK/infer$k.log" 2>&1; then
       rec "inference_${k}_seconds" "$(since "$t") for 1 car, including model load"
