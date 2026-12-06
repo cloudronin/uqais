@@ -38,3 +38,9 @@ CFD against reality: **not assessed**.
 | Revision A aero balance | 97 % front (front 685 N, rear 20 N) | measured |
 | Revision A y+ | body mean 219; ground mean 842 (no ground layers) | measured |
 | Preflight stage 1, revision B | 345 of 345 cars pass; 25 warnings (floor gap 2.2–3.0 cells, all at the lowest front ride heights) | measured |
+| Revision B mesh, ground layers | relative sizes: 868 negative cells; 2 mm absolute: 1 inverted face, 100 illegal faces; both rejected by the mesh gate; layers dropped | measured |
+| H0.5 rerun, revision B (new shape) | 2,667,420 cells; CLA 0.21 m², CDA 1.20 m²; downforce scatter 34 %; **fails the band** | measured |
+| Revision B force breakdown | front wing +953 N, rear wing +611 N, underfloor +1297 N, upper body −1897 N, wheels −658 N | measured |
+| Revision B aero balance, y+ | 58 % front (186 N, 135 N); body y+ mean 188, ground 904 | measured |
+| Revision B solver rate | 3.63 s/iteration, 1.36 s per iteration per million cells, CPU not shared | measured |
+| Tunnels stalled in revisions A and B | inside the tunnel Ux ≈ 0 from X = 1.0 to 2.5 m; cause: the D-09 skirt also ran along the swept leading edge and closed every tunnel mouth (a script error); fixed in revision C (D-66) | measured (flow), our finding (cause) |

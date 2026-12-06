@@ -5,10 +5,12 @@ Every number carries one label: **measured** (we ran it and read the result), **
 (someone else says so; we have not checked) or **not assessed**.
 
 **Status, 2026-12-06 (updated):** H0.1–H0.3 pass. H0.5 failed on the original shape
-(CLA 0.58 m² against a floor of 1.0). Vishnu then asked for a mesh-only rerun first
-(revision A, running), followed by shape revisions until the nominal car passes the band as
-written (revision B: built and checked, not yet run). The shape freezes before the batch.
-H0.6, H0.7 and the batch have not run. No variant runs before the nominal car passes H0.5.
+(CLA 0.58 m² against a floor of 1.0), on revision A (mesh only, CLA 0.47) and on revision B
+(new shape, CLA 0.21). Revision B's flow planes showed why the floor was weak in all three:
+the skirt closed each tunnel's mouth, a script error. Revision C opens them and is running.
+Shape revisions continue until the nominal car passes the band as written; the shape freezes
+before the batch. H0.6, H0.7 and the batch have not run. No variant runs before the nominal
+car passes H0.5.
 
 **First: nothing here is a claim about any real car.** The car is a scripted shape built to
 the public 2022 rulebook. "CFD against reality" is **not assessed**.
@@ -390,3 +392,101 @@ box stays in.
 ![Revision A: surface pressure](figures/h05a/surface.png)
 ![Revision A: underfloor](figures/h05a/underfloor.png)
 ![Revision A: wake and symmetry plane](figures/h05a/wake.png)
+
+### H0.5 rerun, revision B: new shape. **Fails the band.** (measured, 2026-12-06)
+
+Revision B is the first shape revision under Vishnu's corrected instruction. It changed the bib,
+survival cell, airbox, cockpit, helmet, halo, mirrors, beam wing, brake drums, suspension,
+floor edge, floor-edge wing, fences, sidepods and front wing (sources.md D-50..D-65). Same
+nominal parameters, coarse mesh (h0 = 0.32 m), 3000 iterations, full-car values over the last
+500 iterations.
+
+**Mesh: two attempts rejected by the mesh gate before any solver time was spent.** Revision B
+first asked for three prism layers on the ground (lessons B4).
+
+| Try | Ground layers | Mesh gate | What failed |
+|---|---|---|---|
+| 1 | 3, sized relative to the local cell (52 mm stack) | **rejected** (S2) | 868 negative-volume cells, 5983 bad pyramids, non-orthogonality 179.9°, under the front wing and around the fences |
+| 2 | 3, first layer 2 mm absolute | **rejected** (S1, S2) | 1 inverted face, 100 illegal faces; meshing took 1011 s |
+| 3 | none | pass, 1 warning (S3: 10 highly skewed faces) | |
+
+Ground layers are dropped (sources.md D-44, lessons B4). How well they form depends on the
+ride height, so rejections would fall unevenly across the dataset.
+
+| Item | Revision A | Revision B |
+|---|---|---|
+| Cells | 1,785,058 | 2,667,420 |
+| Mesh time | 228 s | 396 s |
+| Solve time, 3000 iterations | 7338 s | 10,903 s (3.63 s/iteration, 1.36 s per iteration per million cells, CPU not shared) |
+| Peak memory | simpleFoam 3.2 GB | simpleFoam 3.9 GB, snappyHexMesh 3.7 GB |
+
+| Check | Revision A | Revision B | Result (revision B) |
+|---|---|---|---|
+| Downforce points down | +705 N | +320 N | pass |
+| CDA | 1.01 m² | 1.20 m² | pass |
+| CLA | 0.47 m² | **0.21 m²** | **fail** (band starts at 1.0) |
+| CLA/CDA | 0.47 | **0.18** | **fail** |
+| Converged (scatter under 1 %) | 24 % | **34 %** | **fail** |
+| p residual under 1e-2 | 1.2e-2 | 1.3e-2 | fail (marginal) |
+| Aero balance, front share | 97 % | 58 % (front 186 N, rear 135 N) | reported only, not a gate |
+
+Where the forces come from (`cfd/breakdown.py`, last iteration, full car):
+
+| Region | Revision A downforce (N) | Revision B downforce (N) | Revision B drag (N) |
+|---|---|---|---|
+| Front wing | +1273 | +953 | 103 |
+| Rear wing | +979 | +611 | 141 |
+| Underfloor | +542 | **+1297** | 366 |
+| Upper body | −1410 | **−1897** | 88 |
+| Four wheels | −830 | −658 | 933 |
+| Total | +556 | +305 | 1631 |
+
+What it shows:
+
+- **The floor more than doubled its load, and the rest of the car lost more.** The new lift
+  sits at the two axles (body lift by 0.4 m slices along X, measured): −417 N at the front
+  axle and −455 N at the rear axle, up from −6 N and −117 N in revision A. Both are on
+  up-facing surfaces. The undersides of the same slices gain +222 N and +365 N. These slices
+  hold the brake drums and suspension members that revision B added. That those parts cause
+  it is our **inference** from where the force sits.
+- **Both wings lost load:** the front wing lost 320 N, the rear wing 368 N. Our
+  **inference** is that the flatter outboard front flap (D-65) explains part of the front loss.
+  At X = 3.7 m the inboard rear wing sits in low total pressure behind the airbox and helmet.
+- **The tunnels are stalled, and so were revision A's.** This is the main finding. Extra
+  planes were sampled from the kept solution after the run (`postProcess`, total pressure and
+  velocity; pictures below). From X = 1.0 m to at least X = 2.5 m, each tunnel above the floor's
+  reference plane is filled with air that has lost all its total pressure. The thin gap below
+  carries the flow:
+
+  | Plane (revision) | Inside the tunnel: Ux / U∞, Cp0 | Gap below: Ux / U∞, Cp0 |
+  |---|---|---|
+  | X = 1.0 m (A) | −0.03, −0.34 | 0.93, 0.56 |
+  | X = 1.2 m (A) | 0.05, −0.09 | 0.71, 0.46 |
+  | X = 1.0 m (B) | −0.01, −0.25 | 0.76, 0.44 |
+  | X = 1.5 m (B) | −0.01, −0.14 | 0.26, 0.13 |
+  | X = 2.5 m (B) | −0.07, −0.06 | 0.32, 0.19 |
+
+  (Means over Y = 0.30–0.60 m. Tunnel: Z = 0.07–0.15 m. Gap: Z under 0.035 m.)
+- **Cause: a script error, not an aerodynamic one.** Lines probed through the solid along X
+  at Y = 0.15–0.55 m all hit a 30–35 mm-long wall at the floor's swept leading edge, the full
+  height of the tunnel. The 70 mm skirt of D-09 had been built along the whole floor edge,
+  including the swept front, so it crossed every tunnel inlet. Each tunnel was a pocket open
+  only at the bottom. The same wall is in the original shape and in revision A, which
+  explains the weak floor in all three runs.
+- **y+ (measured):** body mean 188, ground mean 904 (no ground layers).
+- **Downforce swings ±34 %.** A stalled underfloor is one likely source (**inference**).
+
+![Revision B: surface pressure](figures/h05b/surface.png)
+![Revision B: underfloor](figures/h05b/underfloor.png)
+![Revision B: wake and symmetry plane](figures/h05b/wake.png)
+![Revision B: total pressure on six planes](figures/h05b/diag_planes.png)
+![Revision B: total pressure and in-plane velocity near the floor](figures/h05b/diag_floor.png)
+![Revision A: the same near-floor planes, for comparison](figures/h05a/diag_floor.png)
+
+### Revision C: open the tunnel mouths (running)
+
+One change, so that its effect can be read on its own: the skirt is built along the side edge
+only, from XF = 960 mm (the end of the leading-edge sweep), and each tunnel's mouth is open
+across the swept leading edge (sources.md D-66). Material is only removed from the floor.
+Probes along the tunnels now hit only the fences. The nominal car passes gate H0.3.
+Everything else from revision B stays, including the drums and suspension.

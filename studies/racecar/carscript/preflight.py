@@ -270,3 +270,55 @@ def _layer_cover(sn, mean_layers=None):
 
         return round(100.0 * mean_layers / GROUND_LAYERS, 1) if GROUND_LAYERS else None
     return None
+
+
+# ------------------------------------------------------------------------ command line ---
+def _one(item):
+    cid, split, params, h0 = item
+    r = stage1(params, h0)
+    return cid, split, params, r
+
+
+def main(argv=None):
+    """python -m carscript.preflight [--h0 0.32] [--workers 2] [--out preflight-stage1.csv]
+    Stage 1 over the nominal car, the 32 corners, design.csv and reserve.csv."""
+    import argparse
+    import csv
+    from multiprocessing import Pool
+    from pathlib import Path
+
+    from . import dims as _dims
+    from .check import corner_sets
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--h0", type=float, default=0.32)
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--out", default="preflight-stage1.csv")
+    a = ap.parse_args(argv)
+    here = Path(__file__).resolve().parent.parent
+    sets = [("nominal", "nominal", dict(_dims.NOMINAL))]
+    sets += [(f"corner{i:02d}", "corner", p) for i, p in enumerate(corner_sets())]
+    for fname, col in (("design.csv", "split"), ("reserve.csv", "pool")):
+        for row in csv.DictReader(open(here / fname)):
+            split = row[col] if fname == "design.csv" else f"reserve_{row[col]}"
+            sets.append((row["case_id"], split, {n: float(row[n]) for n in PARAMS}))
+    items = [(cid, split, p, a.h0) for cid, split, p in sets]
+    cols = ["R1_vertices_outside", "R2_vertices_outside", "R3_roof_minus_line_mm", "M1_gap_cells", "M3_thin_cells"]
+    order = {cid: i for i, (cid, _, _) in enumerate(sets)}
+    with Pool(a.workers) as pool:
+        rows = sorted(pool.imap_unordered(_one, items), key=lambda t: order[t[0]])
+    n_rej = n_warn = 0
+    with open(a.out, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["case_id", "split", *PARAMS, "status", "reject", "warn", *cols])
+        for cid, split, p, r in rows:
+            n_rej += bool(r["reject"])
+            n_warn += bool(r["warn"])
+            w.writerow([cid, split, *(p[n] for n in PARAMS), "reject" if r["reject"] else "pass",
+                        "; ".join(r["reject"]), "; ".join(r["warn"]), *(r["values"].get(c, "") for c in cols)])
+    print(f"stage 1 on {len(rows)} cars (shape revision {_dims.SHAPE_REVISION}, h0 {a.h0}): "
+          f"{len(rows) - n_rej} pass, {n_rej} rejected, {n_warn} with warnings")
+
+
+if __name__ == "__main__":
+    main()

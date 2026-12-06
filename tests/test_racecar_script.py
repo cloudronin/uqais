@@ -179,6 +179,27 @@ class Watertight(unittest.TestCase):
         finally:
             dims.SHAPE_REVISION = old
 
+    def test_revision_c_opens_the_tunnel_mouths(self):
+        # D-66: up to revision B the skirt crossed every tunnel mouth along the swept leading
+        # edge; from revision C a line along X through the tunnel meets no solid there
+        import carscript.dims as dims
+        from carscript.geometry import build_car
+        from manifold3d import Manifold
+
+        old = dims.SHAPE_REVISION
+        try:
+            hits = {}
+            for rev in ("B", "C"):
+                dims.SHAPE_REVISION = rev
+                body = build_car(dims.NOMINAL, half=True)["body"]
+                # CFD frame, metres: Z = 0.07 is above the reference plane and below the roof
+                probe = Manifold.cube([0.8, 0.004, 0.004]).translate([0.5, 0.448, 0.068])
+                hits[rev] = len((body ^ probe).decompose())
+            self.assertGreater(hits["B"], 0)
+            self.assertEqual(hits["C"], 0)
+        finally:
+            dims.SHAPE_REVISION = old
+
     def test_out_of_declared_range_is_refused(self):
         from carscript.dims import NOMINAL
         from carscript.geometry import build_car

@@ -120,7 +120,7 @@ def _interp(table, x):
 
 # ---------------------------------------------------------------------- components ---
 def body_loft():
-    st = dim("body_stations_b") if _dims.SHAPE_REVISION == "B" else dim("body_stations")
+    st = dim("body_stations_b") if _dims.at_least("B") else dim("body_stations")
     xs = np.array([s[0] for s in st], float)
     cols = [PchipInterpolator(xs, [s[k] for s in st]) for k in (1, 2, 3)]
     rings = []
@@ -131,7 +131,7 @@ def body_loft():
 
 
 def sidepods():
-    st = dim("sidepod_stations_b") if _dims.SHAPE_REVISION == "B" else dim("sidepod_stations")
+    st = dim("sidepod_stations_b") if _dims.at_least("B") else dim("sidepod_stations")
     xs = np.array([s[0] for s in st], float)
     cols = [PchipInterpolator(xs, [s[k] for s in st]) for k in (1, 2, 3, 4)]
     rings_r = []
@@ -153,7 +153,7 @@ def floor_solid(diffuser_exit_height):
     top = [(x, float(roof(x)) + t) for x in xs]
     profile = extrude_y([(550.0, 0.0)] + top + [(dim("diffuser_exit_x"), 0.0)], -900, 900)
     bib = extrude_y(dim("bib"), -dim("bib_halfwidth"), dim("bib_halfwidth"))
-    if _dims.SHAPE_REVISION == "B":
+    if _dims.at_least("B"):
         bib = bib ^ rounded_bib_trim()
     return (slab ^ profile) + bib
 
@@ -189,15 +189,28 @@ def tunnel_cavity(diffuser_exit_height):
     xs2 = np.linspace(x0, x1, 120)
     keel = _interp(dim("floor_keel_halfwidth"), xs2)
     plan = dim("floor_planform")
-    edge = np.array([_interp(plan, x) for x in xs2])
-    outer = np.maximum(edge - dim("floor_skirt_width"), keel + 40.0)
-    if _dims.SHAPE_REVISION == "B":
-        inner_edge = np.array([_edge_region_inner(x) for x in xs2])
-        outer = np.maximum(np.minimum(outer, inner_edge - dim("tunnel_edge_wall")), keel + 40.0)
-    right = [(x, k) for x, k in zip(xs2, keel)] + [(x, o) for x, o in zip(xs2[::-1], outer[::-1])]
-    left = [(x, -y) for x, y in right]
-    pl = extrude_z(right, -30.0, 600.0) + extrude_z(left, -30.0, 600.0)
-    return side ^ pl
+
+    def plan_cut(edge):
+        outer = np.maximum(edge - dim("floor_skirt_width"), keel + 40.0)
+        if _dims.at_least("B"):
+            inner_edge = np.array([_edge_region_inner(x) for x in xs2])
+            outer = np.maximum(np.minimum(outer, inner_edge - dim("tunnel_edge_wall")), keel + 40.0)
+        right = [(x, k) for x, k in zip(xs2, keel)] + [(x, o) for x, o in zip(xs2[::-1], outer[::-1])]
+        left = [(x, -y) for x, y in right]
+        return extrude_z(right, -30.0, 600.0) + extrude_z(left, -30.0, 600.0)
+
+    cav = side ^ plan_cut(np.array([_interp(plan, x) for x in xs2]))
+    if _dims.at_least("C"):
+        # D-66: up to revision B the skirt followed the swept leading edge and closed each
+        # tunnel's mouth. Ahead of the end of the sweep the skirt is now not built, so the mouth
+        # is open across the leading edge. The extra cut is kept inside the floor's planform,
+        # so it removes floor only (not the chassis or the bib ahead of the floor).
+        mouth = side ^ plan_cut(np.array([_interp(plan, max(x, dim("tunnel_mouth_x"))) for x in xs2]))
+        # (the outline is moved 10 mm forward so that its edge does not lie on the floor's own
+        # leading edge, which gives coincident vertices at STL precision)
+        outline = [(x - 10.0, y) for x, y in plan] + [(x - 10.0, -y) for x, y in plan[::-1]]
+        cav = cav + (mouth ^ extrude_z(outline, -100.0, 700.0) ^ box(x0, dim("tunnel_mouth_x") + 50, -1100, 1100, -100, 700))
+    return cav
 
 
 def front_wing(flap_angle, profiles_only=False):
@@ -210,7 +223,7 @@ def front_wing(flap_angle, profiles_only=False):
     flap_le = (te_x - dim("slot_overlap_x"), te_z + dim("slot_gap_z"))
     flap = extrude_y(inverted_element(dim("fw_flap_naca"), dim("fw_flap_chord"), *flap_le, flap_angle),
                      -dim("fw_flap_span_y"), dim("fw_flap_span_y"))
-    if _dims.SHAPE_REVISION == "B":
+    if _dims.at_least("B"):
         # D-65: the flap is flatter outboard, so the wing loads inboard and turns less air
         # onto the front tyres
         y_split, d_ang = dim("fw_flap_outer")
@@ -482,10 +495,10 @@ def build_car(params=None, half=True, detail=False, fine=False):
         p.update(params)
     check_params(p)
     floor = floor_solid(p["diffuser_exit_height"])
-    if _dims.SHAPE_REVISION == "B":
+    if _dims.at_least("B"):
         floor = floor_edge_cut(floor)
     body = body_loft() + sidepods() + floor
-    rev_b = _dims.SHAPE_REVISION == "B"
+    rev_b = _dims.at_least("B")
     fw = front_wing(p["fw_flap_angle"])
     # revision B adds the front wing inside the nudge loop below (D-60): it is far from every
     # cut that follows, so adding it last gives the same solid

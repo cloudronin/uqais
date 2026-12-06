@@ -61,7 +61,7 @@ def _drum_zone(w):
 
 def check_one(params, nominal_volume=None):
     from . import dims as _dims
-    rev_b = _dims.SHAPE_REVISION == "B"
+    rev_b = _dims.at_least("B")
     parts = build_car(params, half=True, detail=rev_b)
     detail = {k: parts.pop(k) for k in list(parts) if k.startswith("_")}
     res = {}

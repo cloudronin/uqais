@@ -39,6 +39,8 @@ DIMS = {
     "floor_keel_halfwidth": ([(430, 50), (575, 50), (1800, 270), (2220, 270), (3050, 150),
                               (4100, 150)], "A1-3.1"),
     "floor_skirt_width": (70.0, "D-09"),
+    # revision C: the skirt runs along the side edge only, from the end of the leading-edge sweep
+    "tunnel_mouth_x": (960.0, "D-66"),
     "tunnel_roof": ([(550, 180), (1000, 150), (1500, 95), (2000, 50), (3150, 50)], "A1-5.4"),
     "diffuser_exit_x": (4050.0, "A1-5.4"),       # XR=450
     "bib": ([(430, 0), (1000, 0), (1000, 200), (430, 200)], "R-3.5.4"),
@@ -173,8 +175,15 @@ PARAMS = {
     "diffuser_exit_height": {"unit": "mm", "train": (150.0, 280.0), "oor": None, "source": "D-24"},
 }
 
-# Which body shape the script builds: "original" (D-10, D-11) or "B" (D-50..D-65; in use from 2026-12-06).
-SHAPE_REVISION = "B"
+# Which body shape the script builds: "original" (D-10, D-11), "B" (D-50..D-65) or "C" (B plus
+# D-66; in use from 2026-12-06). Each revision keeps every change of the ones before it.
+REVISIONS = ("original", "B", "C")
+SHAPE_REVISION = "C"
+
+
+def at_least(rev):
+    """True when the shape being built includes revision `rev`'s changes."""
+    return REVISIONS.index(SHAPE_REVISION) >= REVISIONS.index(rev)
 
 NOMINAL = {"front_ride_height": 40.0, "rear_ride_height": 95.0, "fw_flap_angle": 22.0,
            "rw_flap_angle": 35.0, "diffuser_exit_height": 215.0}
