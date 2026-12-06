@@ -44,3 +44,11 @@ CFD against reality: **not assessed**.
 | Revision B aero balance, y+ | 58 % front (186 N, 135 N); body y+ mean 188, ground 904 | measured |
 | Revision B solver rate | 3.63 s/iteration, 1.36 s per iteration per million cells, CPU not shared | measured |
 | Tunnels stalled in revisions A and B | inside the tunnel Ux ≈ 0 from X = 1.0 to 2.5 m; cause: the D-09 skirt also ran along the swept leading edge and closed every tunnel mouth (a script error); fixed in revision C (D-66) | measured (flow), our finding (cause) |
+| H0.5 rerun, revision C (tunnel mouths open) | 2,676,446 cells; CLA −0.04 m², CDA 1.19 m²; downforce −60 N (lift), standard deviation 154 N; **fails the band** | measured |
+| Revision C force breakdown | front wing +961 N, rear wing +710 N, underfloor +346 N, upper body −1336 N, wheels −685 N | measured |
+| Revision C tunnels | air flows through (Ux 0.60–0.83 U∞) but slower than the free stream, at Cp +0.06 to +0.19: the floor pushes up; tunnel walls and roof −98 N (revision B's closed pocket: +408 N from recirculating suction) | measured |
+| Revision C outboard diffuser | 54 % of sampled points reversed at Y = 0.45 m, X = 3.7–4.05 m (24 % in revision B) | measured |
+| Revision C top-of-body lift by part | sidepods −607 N, survival cell −386 N (−209 N on its underside), front suspension −191 N, airbox −113 N, rear suspension −93 N; sum −1371 N | measured |
+| Revision C solver rate | 3.73 s/iteration, 1.39 s per iteration per million cells (CPU partly shared) | measured |
+| Whole-car revisions stopped | after four runs that each got worse; a known-answer case and a floor-alone loop come first; one more whole-car revision (D) allowed after both pass | design (Vishnu, 2026-12-06) |
+| Planned CFD cases | 280 (192 train, 48 in-range test, 40 out-of-range test); 345 = these + nominal + 32 corners + 32 reserve, checked by the preflight only | design |

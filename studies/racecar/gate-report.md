@@ -4,13 +4,17 @@ Answers to gates H0.1 to H0.7 of [the work package H spec](../../docs/work-packa
 Every number carries one label: **measured** (we ran it and read the result), **claimed**
 (someone else says so; we have not checked) or **not assessed**.
 
-**Status, 2026-12-06 (updated):** H0.1–H0.3 pass. H0.5 failed on the original shape
-(CLA 0.58 m² against a floor of 1.0), on revision A (mesh only, CLA 0.47) and on revision B
-(new shape, CLA 0.21). Revision B's flow planes showed why the floor was weak in all three:
-the skirt closed each tunnel's mouth, a script error. Revision C opens them and is running.
-Shape revisions continue until the nominal car passes the band as written; the shape freezes
-before the batch. H0.6, H0.7 and the batch have not run. No variant runs before the nominal
-car passes H0.5.
+**Status, 2026-12-06 (updated after revision C):** H0.1–H0.3 pass. H0.5 has failed on four
+whole-car runs:
+- the original, CLA 0.58 m²;
+- revision A, mesh only, 0.47;
+- revision B, new shape, 0.21;
+- revision C, tunnel mouths opened, −0.04.
+
+Vishnu changed the plan: whole-car revisions stop until a known-answer case shows the CFD
+setup is sound (step 1) and the floor alone works (step 2). Step 1 is proposed and waits for
+his confirmation and the paper's full text. H0.6, H0.7 and the batch have not run, and no
+variant runs before the nominal car passes H0.5.
 
 **First: nothing here is a claim about any real car.** The car is a scripted shape built to
 the public 2022 rulebook. "CFD against reality" is **not assessed**.
@@ -227,6 +231,14 @@ Stage 1 over every car, shape revision B, coarse mesh (h0 = 0.32 m), measured 20
 | Cars | Pass | Rejected | With a warning |
 |---|---|---|---|
 | Nominal, 32 corners, 280 planned, 32 reserve: 345 | 345 | 0 | 25 |
+
+**How many cars are planned: 280.** That is the CFD plan (192 train, 48 in-range test, 40
+out-of-range test; design.csv). The other 65 here are checked but not planned for CFD:
+- the nominal car;
+- the 32 corners of the parameter box, which are a geometry stress test only;
+- the 32 reserve cars, which are solved only when a planned car is rejected.
+
+The H0.3 count of 313 is the same set without the reserve list, which did not exist yet.
 
 - **Warnings:** all 25 are M1, a floor gap of 2.2–3.0 cells of the level-5 gap box. They fall on
   the 14 out-of-range test cases and 3 out-of-range reserve cases with the lowest front ride
@@ -483,10 +495,237 @@ What it shows:
 ![Revision B: total pressure and in-plane velocity near the floor](figures/h05b/diag_floor.png)
 ![Revision A: the same near-floor planes, for comparison](figures/h05a/diag_floor.png)
 
-### Revision C: open the tunnel mouths (running)
+### H0.5 rerun, revision C: tunnel mouths open. **Fails the band.** (measured, 2026-12-06)
 
 One change, so that its effect can be read on its own: the skirt is built along the side edge
 only, from XF = 960 mm (the end of the leading-edge sweep), and each tunnel's mouth is open
 across the swept leading edge (sources.md D-66). Material is only removed from the floor.
 Probes along the tunnels now hit only the fences. The nominal car passes gate H0.3.
-Everything else from revision B stays, including the drums and suspension.
+Everything else from revision B stays, including the drums and suspension. Same nominal
+parameters, coarse mesh (h0 = 0.32 m), 3000 iterations, full-car values over the last 500.
+
+| Item | Revision B | Revision C |
+|---|---|---|
+| Cells | 2,667,420 | 2,676,446 (mesh gate: pass, 1 warning, 9 highly skewed faces) |
+| Mesh time | 396 s | 469 s |
+| Solve time, 3000 iterations | 10,903 s | 11,185 s (3.73 s/iteration, 1.39 s per iteration per million cells; post-processing of revision B shared the CPU for about 20 minutes) |
+| Peak memory | simpleFoam 3.9 GB | simpleFoam 3.7 GB, snappyHexMesh 3.3 GB |
+
+| Check | Revision B | Revision C | Result (revision C) |
+|---|---|---|---|
+| Downforce points down | +320 N | **−60 N** | **fail** |
+| CDA | 1.20 m² | 1.19 m² | pass |
+| CLA | 0.21 m² | **−0.04 m²** | **fail** (band starts at 1.0) |
+| CLA/CDA | 0.18 | **−0.03** | **fail** |
+| Converged (scatter under 1 %) | 34 % (109 N) | standard deviation 154 N about a mean near zero | **fail** |
+| p residual under 1e-2 | 1.3e-2 | 1.8e-2 | fail |
+| Aero balance | front 186 N, rear 135 N | front +32 N, rear −92 N | reported only |
+| y+ (mean) | body 188, ground 904 | body 195, ground 779 | reported only |
+
+Where the forces come from (`cfd/breakdown.py`, last iteration, full car, downforce positive):
+
+| Region | Revision B downforce (N) | Revision C downforce (N) | Revision C drag (N) |
+|---|---|---|---|
+| Front wing | +953 | +961 | 104 |
+| Rear wing | +611 | +710 | 155 |
+| Underfloor | +1297 | **+346** | 449 |
+| Upper body | −1897 | −1336 | −70 |
+| Four wheels | −658 | −685 | 963 |
+| Total | +305 | −4 | 1602 |
+
+What it shows (measured unless labelled):
+
+- **The fix did what it was meant to: the tunnels now carry air.** Same planes and the same
+  averaging as revision B (Y = 0.30–0.60 m; tunnel Z = 0.07–0.15 m, gap below Z < 0.035 m):
+
+  | Plane | B: tunnel Ux/U∞, Cp0, Cp | C: tunnel Ux/U∞, Cp0, Cp | C: gap below Ux/U∞, Cp |
+  |---|---|---|---|
+  | X = 0.8 m | 0.23, 0.59, +0.35 | 0.63, 0.62, +0.11 | 0.86, +0.08 |
+  | X = 1.0 m | −0.01, −0.25, −0.27 | 0.60, 0.66, +0.19 | 0.87, +0.21 |
+  | X = 1.2 m | 0.02, −0.16, −0.23 | 0.67, 0.73, +0.15 | 0.89, +0.19 |
+  | X = 1.5 m | −0.01, −0.14, −0.17 | 0.83, 0.85, +0.07 | 0.92, +0.06 |
+  | X = 2.5 m | −0.07, −0.06, −0.07 | 0.65, 0.63, +0.06 | 0.93, +0.06 |
+
+- **But the floor lost three quarters of its load: +1297 N to +346 N.** The air under the floor
+  moves *slower* than the free stream (Ux 0.6–0.9 U∞), so its static pressure is *above*
+  ambient (Cp +0.06 to +0.21) along the whole tunnel. A floor that works runs its air faster
+  than the free stream, at Cp below zero. By part (below), the tunnel walls and roof went from
+  +408 N to −98 N.
+- **What revision B's floor load actually was.** In revision B the closed pocket held slow,
+  recirculating air at Cp −0.07 to −0.27, and that suction gave the +408 N on the pocket's
+  roof. It was not tunnel flow. Revision B's floor number cannot be read as "a working floor
+  minus something".
+- **The diffuser is not pulling.** On the plane Y = 0.45 m, between X = 3.7 and 4.05 m and below
+  Z = 0.3 m, 54 % of the sampled points have reversed flow (24 % in revision B). At Y = 0.15 m
+  it is 9 %. That the outboard diffuser separates, perhaps in the rear tyre's wake, is our
+  **inference** from these planes. It is not diagnosed.
+- **The same setup gives the same wing and wheel loads in every run** (front wing 950–1280 N,
+  wheels −660 to −830 N). The floor is the part that has moved between runs, in both directions.
+- **Not done, by Vishnu's instruction:** no revision D design. Whole-car revisions stop here
+  until the known-answer case (step 1) and the floor-alone loop (step 2) pass.
+
+![Revision C: surface pressure](figures/h05c/surface.png)
+![Revision C: underfloor](figures/h05c/underfloor.png)
+![Revision C: wake and symmetry plane](figures/h05c/wake.png)
+![Revision C: total pressure on six planes](figures/h05c/diag_planes.png)
+![Revision C: total pressure and in-plane velocity near the floor](figures/h05c/diag_floor.png)
+
+### All whole-car runs so far
+
+| Run | What changed | Cells | CLA (m²) | CDA (m²) | Front wing (N) | Rear wing (N) | Underfloor (N) | Upper body (N) | Wheels (N) |
+|---|---|---|---|---|---|---|---|---|---|
+| H0.4 original | | 1.49 M | 0.58 | 0.99 | +1283 | +993 | +919 | −1450 | −797 |
+| Revision A | mesh only: 10 mm cells in the floor-to-ground gap | 1.79 M | 0.47 | 1.01 | +1273 | +979 | +542 | −1410 | −830 |
+| Revision B | 16 shape changes (D-50..D-65): bib, airbox, cockpit, helmet, halo, mirrors, beam wing, drums, suspension, floor edge, edge wing, fences, sidepods, front flap | 2.67 M | 0.21 | 1.20 | +953 | +611 | +1297 | −1897 | −658 |
+| Revision C | one change: tunnel mouths opened (D-66) | 2.68 M | −0.04 | 1.19 | +961 | +710 | +346 | −1336 | −685 |
+
+CLA and CDA: solver forces, mean of the last 500 iterations. Region forces: `cfd/breakdown.py`,
+last iteration. The skirt error of D-66 was present in H0.4, A and B, so their tunnels were
+closed pockets.
+
+## Change of plan (Vishnu, 2026-12-06, after revision C)
+
+Four runs, each worse. No diagnosis so far has been confirmed, and a bad car cannot yet be told
+apart from a bad CFD setup. Whole-car revisions stop. In order:
+
+0. Close out revision C (above).
+1. One known-answer case through the same setup, with its pass band written here before the
+   run. If it fails, the setup is the problem: stop, tell Vishnu, do not touch the car.
+2. Only if step 1 passes: the floor alone, with "the floor works" defined before the run, and
+   a fast loop of one change per run.
+3. Where the top-of-body lift sits, by region, from revision C. Report it; do not fix it yet.
+4. A reviewer package in one folder under runs/. It is not sent to anyone.
+
+**Stop rule:** one more whole-car revision (D) is allowed, only after steps 1 and 2 pass. After
+D, no whole-car revision until the reviewer has given a diagnosis or Vishnu says otherwise.
+Unchanged: the band as written; the shape unfrozen; no variant before the nominal car passes;
+the cleanroom rule; $0; every case inside the mini's 8 GB.
+
+### Step 3: where the top-of-body lift sits (revision C, measured)
+
+Each surface face of the solved car is assigned to the scripted part whose own surface it lies
+on: the parts are rebuilt from the script at the nominal parameters, placed as the car is, and
+sampled every 6 mm. Surfaces made by a cut (the tunnels, the cockpit opening, the airbox inlet)
+are labelled by the cut. Every car face found a part within 3 cm, except the tyres, which are
+not scripted parts here. Totals agree with `cfd/breakdown.py` to the newton (−4 N, 1602 N).
+Code: [`cfd/parts_breakdown.py`](cfd/parts_breakdown.py). Full car, newtons, downforce positive
+(so a negative number is lift); "up-facing" means faces whose outward normal points more than
+17° above horizontal.
+
+| Part | Net | Up-facing | Down-facing | Side | Revision B net |
+|---|---|---|---|---|---|
+| Sidepods | **−607** | −434 | −102 | −71 | −553 |
+| Nose and survival cell | **−386** | −114 | −209 | −63 | −271 |
+| Front suspension (6 members) | −191 | −410 | +220 | −1 | −171 |
+| Airbox and engine cover | −113 | −104 | 0 | −9 | −131 |
+| Rear suspension (6 members) | −93 | −393 | +300 | 0 | −54 |
+| Helmet | −27 | −11 | −14 | −1 | −21 |
+| Mirrors | −18 | −67 | +49 | −1 | −13 |
+| Brake drums | −15 | −70 | +54 | +1 | +14 |
+| Halo | +24 | −34 | +59 | 0 | +23 |
+| Cockpit opening (cut) | +55 | +55 | 0 | −1 | +18 |
+| Airbox inlet (cut) | 0 | +18 | −18 | 0 | +2 |
+| **Top of body, sum** | **−1371** | | | | **−1157** |
+| Tyres (for comparison) | −685 | −866 | +189 | −8 | −666 |
+
+Along the car (net, newtons, per 0.5 m of X):
+
+| Part | X −1.5–0 | 0–0.5 | 0.5–1.0 | 1.0–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.0 | 3.0–3.5 | 3.5–4.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| Sidepods | | | | **−247** | −187 | −112 | −37 | −22 | −4 |
+| Nose and survival cell | +64 | −67 | −15 | −64 | **−109** | −85 | −51 | −28 | −26 |
+| Airbox and engine cover | | | | | −53 | −51 | −7 | −1 | −1 |
+| Front suspension | −111 | −76 | | | | | | | |
+| Rear suspension | | | | | | | | −49 | −45 |
+
+What it shows:
+
+- **The sidepods carry 44 % of the top-of-body lift, mostly on their top surface, and most of it
+  in their front metre (X = 1.0–2.0 m).** That is where the faired sidepod nose of D-64 turns
+  the flow over the shoulder.
+- **The survival cell's lift is mostly on its underside (−209 N),** between X = 1.0 and 2.5 m:
+  the keel strip between the two tunnels, which sees the same above-ambient pressure as the
+  tunnels.
+- **The airbox is no longer a large term (−113 N).** The blend of revision B removed the bluff
+  hump's wake; the lift that remains on top of the car sits on the sidepods and the cell.
+- **Each suspension member works like a small wing at an angle:** strong suction on its upper
+  face (−400 N per axle) and pressure under it (+220 to +300 N). The net is −191 N at the front
+  and −93 N at the rear.
+- **Not done, by instruction:** no fix. Whether a top-of-body lift of about 1.4 kN is out of
+  line for a body shape like this one in ground effect is **not assessed**. Our **inference**,
+  not checked: a curved top surface in free air is expected to make suction. That would make
+  the missing floor load the larger problem, not the top.
+
+### Step 1: the known-answer case. **Proposed, not run; waiting for Vishnu's confirmation and the paper.**
+
+**Proposed case: the Southampton diffuser-equipped bluff body, 17° diffuser, over a moving
+ground.** Sources:
+- Senior, A.E. and Zhang, X. (2001), "The force and pressure of a diffuser-equipped bluff body
+  in ground effect", *J. Fluids Eng.* 123(1), 105–111, doi:10.1115/1.1340637.
+- Ruhrmann, A. and Zhang, X. (2003), "Influence of diffuser angle on a bluff body in ground
+  effect", *J. Fluids Eng.* 125(2), 332–338.
+- Senior, A.E. (2002), PhD thesis, University of Southampton.
+
+What their abstracts and repository pages say, read 2026-12-06 (**claimed**, not yet checked
+against the full text):
+- The model is a generic bluff body with a 17° rear diffuser and side plates.
+- It was tested in a low-speed tunnel with a moving ground, using a force balance, pressure
+  taps and surface flow visualisation.
+- Over h/d = 0.764 down to 0.064 the diffuser flow passes through four regimes, A to D. Below
+  the peak, downforce falls because of vortex breakdown and separation.
+- The 2003 paper tested diffuser angles of 5, 10, 15, 17 and 20°.
+
+**Why this one.** It tests what our car fails, and little else:
+- Underbody flow and a diffuser in ground effect, over a moving ground, giving downforce
+  against ride height.
+- The shape is generic, so no real car is involved, and it is symmetric, so the half model and
+  the doubling are tested as they are used.
+- The body is built by our own script from the published dimensions.
+
+**Candidates not chosen:**
+- **Inverted wing in ground effect (Zerihan and Zhang, 2000, *J. Aircraft* 37(6)):** the
+  section tested is the main element of the front wing of a real 1998 Formula 1 car (the
+  Tyrrell 026). Scripting that profile would copy another party's design and tie the result to
+  a real car, so it conflicts with the cleanroom rule. It also tests our wings, which already
+  give the same load in every run, not the floor.
+- **Ahmed body at 35°:** its geometry is fully published, and SST is known to handle the fully
+  separated 35° case better than 25° (**claimed**, general CFD literature). But the experiments
+  use a fixed ground and measure drag only. It would not test the moving ground, ground-effect
+  downforce or the underbody. Kept as the fallback if the diffuser paper cannot be had.
+
+**Blocker.** The full texts (Southampton ePrints, Cranfield and CORE copies) sit behind bot
+checks that refuse this machine's fetches and the in-app browser. We do not get around them.
+The dimensions and the measured CL and CD need the full paper, so a run cannot be set up
+from the abstracts.
+
+**Pass band (form fixed now; numbers to be copied from the paper here before any run):**
+- **Two ride heights:**
+  - one high, in the regime where the diffuser flow is attached;
+  - the measured peak-downforce height.
+- **CL within ±15 % of the measured value at each height.** This is a pass/fail check, and the
+  tolerance is our stated choice. It is wide enough for a coarse steady RANS. It is tight
+  enough that a setup which underpredicts underbody suction by half, the size of our car's
+  floor deficit, cannot pass.
+- **The trend must be right:** CL at the peak height must exceed CL at the high height. This is
+  a pass/fail check; it shows that ground effect builds suction in our setup.
+- **CD within ±20 %.** This is a pass/fail check; RANS drag on a separated bluff body is less
+  reliable than lift.
+- **Everything as on the car:** solver, turbulence model, wall functions, moving ground, the
+  refinement levels near the floor, force integration and half-model doubling. The tunnel
+  speed and Reynolds number are the experiment's. The model's mounting strut is left out, and
+  that is stated as a simplification.
+
+### Step 4: reviewer package (assembled; not sent)
+
+`/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
+- the revision C case files (without the mesh);
+- the force histories for revisions A, B and C, and every case's summary;
+- all pictures and cross-sections, with their data;
+- surface fields for B and C;
+- the breakdowns by region and by part;
+- the table of all runs;
+- the setup choices and simplifications;
+- the post-processing scripts and the car script at the committed version.
+
+The known-answer result is not in it yet; that folder holds a status note. Nothing has been
+sent. Vishnu publishes the job post and invites the reviewer.
