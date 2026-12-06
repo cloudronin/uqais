@@ -14,8 +14,10 @@ adds only what the spec asks the freeze to fix, each by a rule that involves no 
 Monitoring and pilot cars are the training cars in order of SHA-256("uqais-drivaerml-e:" + run ID):
 the first 10 are the monitoring cars, the first 20 are the pilot cars. Nobody picks them by hand.
 
-The epoch count is not here. It is fixed by a rule (see "epochs" in the output) and committed
-after the cost pilot and before the full run. The pilot reports no accuracy, so it cannot steer it.
+The epoch count was fixed by a rule (see "epochs" in the output) after the cost pilot and before
+the full run: 500. The pilot reports no accuracy, so it could not steer it. The budget-stop rule
+says which checkpoint is scored if the money runs out first: the last one saved, labeled
+"stopped by budget". Repeat control: 5 held-out cars, picked by the same SHA-256 order.
 """
 import argparse
 import hashlib
@@ -49,7 +51,9 @@ def derive():
     in_max = max(score[i] for i in train + val)
     out_min = min(score[i] for i in test)
 
-    order = sorted(train, key=lambda i: hashlib.sha256(f"{SALT}run_{i}".encode()).hexdigest())
+    key = lambda i: hashlib.sha256(f"{SALT}run_{i}".encode()).hexdigest()  # noqa: E731
+    order = sorted(train, key=key)
+    held_order = sorted(val + test, key=key)
     run = lambda i: f"run_{i}"  # noqa: E731
     return {
         "dataset": DATASET,
@@ -71,17 +75,28 @@ def derive():
             "runs": [run(i) for i in subgroup],
             "parameters_outside": {run(i): outside[i] for i in subgroup},
         },
-        "selection_rule": f"training cars sorted by SHA-256('{SALT}' + run ID); monitoring = first 10, pilot = first 20",
+        "selection_rule": f"training cars sorted by SHA-256('{SALT}' + run ID); monitoring = first 10, pilot = first 20."
+                          f" Held-out cars (in range and out of range) sorted the same way; repeat control = first 5",
         "monitoring": [run(i) for i in order[:10]],
         "pilot": [run(i) for i in order[:20]],
+        "repeat_control": [run(i) for i in held_order[:5]],
         "checkpoint_rule": "train a fixed number of epochs and score the last epoch's checkpoint; in-range and "
                            "out-of-range cars are never used in training or to pick a checkpoint",
+        "budget_stop_rule": "if the run is stopped by the budget before the last epoch, score the last saved "
+                            "checkpoint, report the epoch reached, and label the result 'stopped by budget'. No "
+                            "other checkpoint is chosen, and no accuracy number is looked at before that checkpoint "
+                            "is fixed (its name and SHA-256 are written down before any inference runs)",
         "epochs": {
-            "value": None,
+            "value": 500,
             "rule": "fixed after the cost pilot and before the full run, in its own commit: the largest count whose "
                     "projected cost, from the pilot's measured times, stays within 90% of the approved cap after "
                     "inference and controls, and never more than 500 (NVIDIA's model card)",
+            "fixed": "2026-12-06, from the GPU cost pilot: 592 epochs fit under $108 (price_full_run.py, pilot "
+                     "spend $1.37), so the cap of 500 applies. Approved by Vishnu on 2026-12-06",
         },
+        "training": {"checkpoint_interval_epochs": 10, "seed": 42,
+                     "note": "a save every 10 epochs (about 30 minutes, measured epoch time 179 s). The seed is "
+                             "recorded; training on 2 GPUs does not repeat exactly even with it (GPU cost pilot)"},
     }
 
 

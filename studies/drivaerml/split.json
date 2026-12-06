@@ -603,7 +603,7 @@
    ]
   }
  },
- "selection_rule": "training cars sorted by SHA-256('uqais-drivaerml-e:' + run ID); monitoring = first 10, pilot = first 20",
+ "selection_rule": "training cars sorted by SHA-256('uqais-drivaerml-e:' + run ID); monitoring = first 10, pilot = first 20. Held-out cars (in range and out of range) sorted the same way; repeat control = first 5",
  "monitoring": [
   "run_145",
   "run_139",
@@ -638,9 +638,23 @@
   "run_410",
   "run_165"
  ],
+ "repeat_control": [
+  "run_442",
+  "run_420",
+  "run_396",
+  "run_337",
+  "run_142"
+ ],
  "checkpoint_rule": "train a fixed number of epochs and score the last epoch's checkpoint; in-range and out-of-range cars are never used in training or to pick a checkpoint",
+ "budget_stop_rule": "if the run is stopped by the budget before the last epoch, score the last saved checkpoint, report the epoch reached, and label the result 'stopped by budget'. No other checkpoint is chosen, and no accuracy number is looked at before that checkpoint is fixed (its name and SHA-256 are written down before any inference runs)",
  "epochs": {
-  "value": null,
-  "rule": "fixed after the cost pilot and before the full run, in its own commit: the largest count whose projected cost, from the pilot's measured times, stays within 90% of the approved cap after inference and controls, and never more than 500 (NVIDIA's model card)"
+  "value": 500,
+  "rule": "fixed after the cost pilot and before the full run, in its own commit: the largest count whose projected cost, from the pilot's measured times, stays within 90% of the approved cap after inference and controls, and never more than 500 (NVIDIA's model card)",
+  "fixed": "2026-12-06, from the GPU cost pilot: 592 epochs fit under $108 (price_full_run.py, pilot spend $1.37), so the cap of 500 applies. Approved by Vishnu on 2026-12-06"
+ },
+ "training": {
+  "checkpoint_interval_epochs": 10,
+  "seed": 42,
+  "note": "a save every 10 epochs (about 30 minutes, measured epoch time 179 s). The seed is recorded; training on 2 GPUs does not repeat exactly even with it (GPU cost pilot)"
  }
 }
