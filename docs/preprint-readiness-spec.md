@@ -294,7 +294,7 @@ Each verifies from a clean install with `uqais verify`. Each folder carries the 
 - **Cap reached** before a full result: stop, destroy the instance, report what exists. Do not ask for more in the same session.
 - **Integration control fails:** no drag claim. Fall back to surface-pressure error at the dataset's own cell centres, or report the case as not usable.
 - **No usable in-range and out-of-range pair** from the official splits: report one context only and say so. Do not invent a split after training.
-- **Cannot finish before April 2, 2027:** the talk uses NACA with the three model types, which is already covered by A and M1.
+- **Cannot finish before April 2, 2027:** the talk uses the NACA result from A (one Gaussian process surrogate) plus the two-ends result from M1. Running boosted trees and a DeepONet on NACA as well is not in this spec.
 - **$0 fallback, only if Vishnu asks for it:** a small model trained on `geo_parameters_all.csv` and `force_mom_all.csv` on a laptop. Same data, but it is our model and not NVIDIA's.
 
 ### E is done when
