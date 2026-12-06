@@ -22,6 +22,15 @@ Two facts the plan rests on:
 - **The PhysMAP flag never looks at the prediction.** Swapping in a trained surrogate gives the same population bound. What a real model adds is measured model error. That is why gap 1 and gap 2 are one work package.
 - **The NACA TN-1451 data is public domain and already ships** in physmap (`data/REDISTRIBUTION.md`, row `naca_tn1451`). There is no licence blocker.
 
+## Priority (decided 2026-12-05)
+
+**Work package A goes first, and it is pulled ahead of the post-expo rule.** It must be released, registered in uqais and verified from a PyPI install before **January 23, 2027**. That is the session where Vishnu finishes the NWC27 extended abstract (deadline January 31), and A is the only new measured result that abstract can show.
+
+- Start A as soon as the build session's current work is done.
+- A needs one physmap tag pushed by Vishnu. Hand him the tag command as soon as the physmap release PR is merged, so the wait is his and not the session's.
+- B, C and D keep their place after the WA State Gaming Expo (February 19 to 21, 2027), unless Vishnu says otherwise.
+- If A cannot land by January 23, say so as early as you know, with what is done and what is left. The abstract then uses the existing paired demo only.
+
 ## Rules for the build session
 
 - Spend stays at $0. No paid API calls.
