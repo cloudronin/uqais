@@ -51,6 +51,16 @@ DIMS = {
                        (2430, 210, 20, 760), (3550, 140, 60, 520), (3900, 80, 150, 420),
                        (4300, 50, 200, 360), (4330, 10, 260, 300)], "D-11"),
     "body_exponent": (2.6, "D-11"),
+    # --- design revision B (after H0.5 failed twice; see gate report) ----------------------
+    # Body: the same stations without the airbox station at XF=1980, so the top runs smoothly
+    # from the chassis (1830) to the engine cover (2430). Bib: front rounded in side and plan
+    # view (half-ellipses), material removed only.
+    "body_stations_b": ([(-1200, 40, 150, 230), (-1100, 95, 130, 290), (-800, 120, 140, 370),
+                         (-400, 135, 160, 450), (0, 150, 200, 540), (500, 190, 150, 600),
+                         (955, 245, 20, 645), (1830, 255, 20, 800),
+                         (2430, 210, 20, 760), (3550, 140, 60, 520), (3900, 80, 150, 420),
+                         (4300, 50, 200, 360), (4330, 10, 260, 300)], "D-51"),
+    "bib_nose_b": ((150.0, 100.0, 120.0), "D-50"),   # side semi-axes (x, z), plan semi-axis x
     # --- sidepods (XF, y_inner, y_outer, z_bottom, z_top) ---------------------------------
     "sidepod_stations": ([(1100, 330, 540, 250, 500), (1200, 240, 640, 40, 580),
                           (1700, 240, 720, 40, 565), (2400, 220, 600, 40, 500),
@@ -102,6 +112,9 @@ PARAMS = {
     "rw_flap_angle": {"unit": "deg", "train": (20.0, 50.0), "oor": None, "source": "D-23"},
     "diffuser_exit_height": {"unit": "mm", "train": (150.0, 280.0), "oor": None, "source": "D-24"},
 }
+
+# Which body shape the script builds: "original" (D-10, D-11) or "B" (D-50, D-51).
+SHAPE_REVISION = "original"
 
 NOMINAL = {"front_ride_height": 40.0, "rear_ride_height": 95.0, "fw_flap_angle": 22.0,
            "rw_flap_angle": 35.0, "diffuser_exit_height": 215.0}

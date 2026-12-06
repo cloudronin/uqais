@@ -14,6 +14,7 @@ import numpy as np
 from manifold3d import CrossSection, Manifold, Mesh
 from scipy.interpolate import PchipInterpolator
 
+from . import dims as _dims
 from .dims import NOMINAL, PARAMS, dim
 
 SEG = 64  # points around a loft section and around a wheel (design choice D-18)
@@ -119,7 +120,7 @@ def _interp(table, x):
 
 # ---------------------------------------------------------------------- components ---
 def body_loft():
-    st = dim("body_stations")
+    st = dim("body_stations_b") if _dims.SHAPE_REVISION == "B" else dim("body_stations")
     xs = np.array([s[0] for s in st], float)
     cols = [PchipInterpolator(xs, [s[k] for s in st]) for k in (1, 2, 3)]
     rings = []
@@ -152,7 +153,24 @@ def floor_solid(diffuser_exit_height):
     top = [(x, float(roof(x)) + t) for x in xs]
     profile = extrude_y([(550.0, 0.0)] + top + [(dim("diffuser_exit_x"), 0.0)], -900, 900)
     bib = extrude_y(dim("bib"), -dim("bib_halfwidth"), dim("bib_halfwidth"))
+    if _dims.SHAPE_REVISION == "B":
+        bib = bib ^ rounded_bib_trim()
     return (slab ^ profile) + bib
+
+
+def rounded_bib_trim():
+    """Design revision B (D-50): a solid that rounds the bib's front in side and plan view."""
+    (x0, x1), (z0, z1) = (lambda b: ((min(p[0] for p in b), max(p[0] for p in b)),
+                                     (min(p[1] for p in b), max(p[1] for p in b))))(dim("bib"))
+    ax, az, apx = dim("bib_nose_b")
+    hw = dim("bib_halfwidth")
+    zc, bz = 0.5 * (z0 + z1), 0.5 * (z1 - z0)
+    t = np.linspace(0.5 * np.pi, 1.5 * np.pi, 33)
+    side = [(x0 + ax + ax * np.cos(a), zc + bz * np.sin(a)) for a in t] + [(x1 + 10, z0 - 10), (x1 + 10, z1 + 10)]
+    side[0], side[-3] = (x0 + ax, z1 + 10), (x0 + ax, z0 - 10)
+    plan = [(x0 + apx + apx * np.cos(a), hw * np.sin(a)) for a in t] + [(x1 + 10, -hw - 10), (x1 + 10, hw + 10)]
+    plan[0], plan[-3] = (x0 + apx, hw + 10), (x0 + apx, -hw - 10)
+    return extrude_y(side, -hw - 10, hw + 10) ^ extrude_z(plan, z0 - 10, z1 + 10)
 
 
 def roof_profile(diffuser_exit_height):

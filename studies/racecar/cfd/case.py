@@ -34,6 +34,9 @@ BOXES = [
     ("floor4", 4, (0.3, 0.0, 0.0), (4.4, 0.85, 0.25)),
     ("fwing4", 4, (-1.5, 0.0, 0.0), (-0.3, 1.0, 0.45)),
     ("rwing4", 4, (3.6, 0.0, 0.55), (4.45, 0.55, 1.05)),
+    # revision A (H0.5 rerun): the gap between floor and ground, up to 0.15 m, which is above the
+    # floor's lowest point for every planned car (0.05-0.14 m). Level 5 = h0/32 (10 mm at coarse).
+    ("gap5", 5, (0.3, 0.0, 0.0), (4.4, 0.85, 0.15)),
 ]
 SURF_LEVELS = {"body": (5, 6), "wheel_front": (4, 5), "wheel_rear": (4, 5)}
 FEATURE_LEVEL = 6

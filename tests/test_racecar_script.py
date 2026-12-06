@@ -112,6 +112,30 @@ class Watertight(unittest.TestCase):
             r = check_one(p, v0)
             self.assertTrue(r["pass"], (p, r["fails"]))
 
+    def test_design_revision_b_is_watertight_and_drops_the_hump(self):
+        import numpy as np
+
+        import carscript.dims as dims
+        from carscript.check import check_one, corner_sets
+        from carscript.geometry import build_car
+
+        old = dims.SHAPE_REVISION
+        try:
+            tops = {}
+            for rev in ("original", "B"):
+                dims.SHAPE_REVISION = rev
+                body = build_car(dims.NOMINAL, half=True)["body"]
+                v = np.asarray(body.to_mesh().vert_properties)[:, :3]
+                tops[rev] = v[np.abs(v[:, 0] - 1.98) < 0.03, 2].max()
+                if rev == "B":
+                    corners = list(corner_sets())
+                    for p in (dims.NOMINAL, corners[0], corners[-1]):
+                        r = check_one(p, body.volume())
+                        self.assertTrue(r["pass"], (p, r["fails"]))
+            self.assertLess(tops["B"], tops["original"] - 0.08)
+        finally:
+            dims.SHAPE_REVISION = old
+
     def test_out_of_declared_range_is_refused(self):
         from carscript.dims import NOMINAL
         from carscript.geometry import build_car
