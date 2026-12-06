@@ -244,10 +244,12 @@ def stage2(case):
     val["mem_estimate_MB"] = round(est)
     if est > MEM_LIMIT_MB:
         rej.append(f"S5 memory estimate {est:.0f} MB over {MEM_LIMIT_MB:.0f} MB")
-    m = re.search(r"^\s*ground\s+\d+\s+([\d.]+)\s+[\d.eE+-]+\s+([\d.]+)\s*$", sn, re.M)
-    if m:
-        val["ground_layers_mean"] = float(m.group(1))
-        val["ground_layer_thickness_pct"] = float(m.group(2))
+    # final layer table: patch, faces, layers asked, layers made (mean), thickness [m], thickness [%]
+    rows = re.findall(r"^\s*ground\s+\d+\s+\d+\s+([\d.]+)\s+([\d.eE+-]+)\s+([\d.]+)\s*$", sn, re.M)
+    if rows:
+        val["ground_layers_mean"] = float(rows[-1][0])
+        val["ground_layer_thickness_m"] = float(rows[-1][1])
+        val["ground_layer_thickness_pct"] = float(rows[-1][2])
     cover = _layer_cover(sn, val.get("ground_layers_mean"))
     if cover is not None:
         val["ground_layer_cover_pct"] = cover

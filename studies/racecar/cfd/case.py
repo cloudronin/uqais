@@ -43,7 +43,15 @@ BOXES = [
 ]
 FINE_LEVEL = 7          # cells within FINE_DIST of the thin parts (fences, floor-edge wing), D-44
 FINE_DIST = 0.004
-GROUND_LAYERS = 3       # prism layers on the ground patch only (lessons B4), D-44
+# Ground prism layers (lessons B4): tried on the revision B nominal car and dropped (D-44).
+# Relative sizes (a 52 mm stack) inverted 868 cells under the front wing and floor; absolute sizes
+# (2 mm x 1.25) still left an inverted face and 100 illegal faces and doubled the mesh time. Both
+# meshes were rejected by the mesh gate. Without layers the same mesh has no errors. Layer success
+# would also depend on ride height, which would make rejections depend on the parameters.
+GROUND_LAYERS = 0
+# kept for a later try: absolute layer sizes (m)
+GROUND_FIRST_LAYER = 0.002
+GROUND_EXPANSION = 1.25
 SURF_LEVELS = {"body": (5, 6), "wheel_front": (4, 5), "wheel_rear": (4, 5)}
 FEATURE_LEVEL = 6
 
@@ -174,11 +182,11 @@ snapControls
 }}
 addLayersControls
 {{
-    relativeSizes true;
+    relativeSizes false;
     layers {{ {layers} }}
-    expansionRatio 1.2;
-    finalLayerThickness 0.5;
-    minThickness 0.1;
+    firstLayerThickness {GROUND_FIRST_LAYER};
+    expansionRatio {GROUND_EXPANSION};
+    minThickness {GROUND_FIRST_LAYER / 4};
     nGrow 0;
     featureAngle 60;
     nRelaxIter 3;

@@ -58,7 +58,7 @@ Status column:
 | B1 | Domain at least 3 car lengths ahead and 5 behind; blockage at most 1–1.5 % | Lanfrit §2.3 (claimed, industry guide); Loução et al. 2022 used 4L / 8L | The car is about 5.7 m long: we have 1.2L ahead, 2.75L behind, blockage about 2.3 % (D-43) | **done** (D-43) |
 | B2 | Moving ground and rotating wheels change the underbody flow (2–8 % base-pressure change from the moving ground) | Duell and George, via secondary peer-reviewed papers (measured) | Both in place (D-46) | **done** |
 | B3 | Wall functions want y+ 30–300 | Lanfrit §4.3 (claimed) | No prism layers; y+ not yet reported | **done:** `yplus` in each case's summary.json |
-| B4 | Prism layers on the floor underside and the ground (first ground cell about 1/5 of the floor's surface cell) | Lanfrit §3.4.1 (claimed) | None (D-44: layers are fragile unattended) | **done** (D-44, agreed by Vishnu): three layers on the ground only; checked on the nominal car before the freeze |
+| B4 | Prism layers on the floor underside and the ground (first ground cell about 1/5 of the floor's surface cell) | Lanfrit §3.4.1 (claimed) | None (D-44: layers are fragile unattended) | **tried and dropped** (D-44): three ground layers failed the mesh gate on the revision B nominal car twice (868 inverted cells with relative sizes; 1 inverted face and 100 illegal faces with 2 mm absolute sizes). Layer success would vary with ride height and bias rejections. The moving ground carries almost no boundary layer of its own |
 | B5 | If the force monitors oscillate, run transient and average (Strouhal 0.25, at least 10 periods) | Lanfrit §4.4 (claimed) | Steady; downforce scatter was 20 % in H0.4 | **propose** only if revision B still oscillates. A transient run would cost several times a steady one per case |
 | B6 | Refine around stagnation zones, the front contact patch and the floor edge | Lanfrit §3.3 (claimed); Shaalan abstract (CFD) | Gap box added (revision A); nothing at the contact patch | **done** (D-44): level-5 boxes at the front and rear contact patches |
 | B7 | Converged residuals do not validate a mesh | Loução et al. 2022 §2.3/§4 (their 3D mesh had skewness 0.96 yet residuals fell to 1e-4) | Our rule already uses forces, not only residuals (D-45) | **done** |
@@ -103,7 +103,7 @@ shape freezes. The preflight checks what the five parameters can break:
 | S3 ≤ 100 highly skewed faces, non-orthogonality ≤ 80 (warn on any skewed face) | reject / warn | the mesh | |
 | S4 every car patch has faces | reject | no part lost in meshing | |
 | S5 memory estimate fits | reject | the run can finish on this machine | measured 1.9 GB per million cells |
-| S6 ground layers cover ≥ 80 % | warn | lessons B4 | lessons B4 |
+| S6 ground layers cover ≥ 80 % (only when layers are on; they are off, D-44) | warn | lessons B4 | lessons B4 |
 
 Stages: P, R and M run before any OpenFOAM work (seconds). S runs between the mesh and the
 solver (minutes, against hours of solving).
