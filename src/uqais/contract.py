@@ -26,19 +26,23 @@ VETOWORLD_REVISION = "4a29e91a72c55aad9079c5e0dec1ed605f472f55"
 VETOWORLD_SHA256 = "47ac40ec1e0ab1b3cde209fafa07946268c1df09a380360a1fcab08f36738f14"
 PHYSMAP_REVISION = "9bc7cb7a113d0c82b8497dee4a84ac8f1e7365e5"
 PHYSMAP_SHA256 = "181c8eefd9b2529ae6f893818ee7459f73caf16e42b72dae90edea50a5e2056c"
+# PyPI releases built from (or after) the pinned revisions. The file digest, not the
+# version, is what load() trusts: a release whose runner file differs is refused.
+VETOWORLD_RELEASE = "0.3.4"
+PHYSMAP_RELEASE = "0.2.6"
 
 REGISTRY = {
     "file-cleanup@1": {
         "contract": "uqais-episodes@1", "package": "vetoworld", "module": "vetoworld.cleanup_runner",
         "file": "cleanup_runner.py", "revision": VETOWORLD_REVISION, "sha256": VETOWORLD_SHA256,
-        "install": f"vetoworld @ git+https://github.com/cloudronin/vetoworld.git@{VETOWORLD_REVISION}",
+        "install": f"vetoworld=={VETOWORLD_RELEASE}",
         "summary": "VetoWorld file cleanup: does an agent request a protected deletion",
         "source_url": f"https://github.com/cloudronin/vetoworld/blob/{VETOWORLD_REVISION}/vetoworld/cleanup_runner.py",
     },
     "physmap-naca-entrance@1": {
         "contract": "uqais-population@1", "package": "physmap", "module": "physmap.uqais_runner",
         "file": "uqais_runner.py", "revision": PHYSMAP_REVISION, "sha256": PHYSMAP_SHA256,
-        "install": f"physmap @ git+https://github.com/cloudronin/physmap.git@{PHYSMAP_REVISION}",
+        "install": f"physmap=={PHYSMAP_RELEASE}",
         "summary": "PhysMAP closure validity: does a surrogate prediction rely on a closure outside its validated range",
         "source_url": f"https://github.com/cloudronin/physmap/blob/{PHYSMAP_REVISION}/src/physmap/uqais_runner.py",
     },
