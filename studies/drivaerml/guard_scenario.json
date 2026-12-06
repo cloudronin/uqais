@@ -1,0 +1,18 @@
+{
+  "note": "Made-up timeline for budget_guard.py's dry run. Option 2's rate (2x H200, about $2.70/h with disk). Not real readings.",
+  "expect_destroy": true,
+  "snapshots": [
+    {"t_hours": 0.0,  "credit": 150.00, "instance": {"actual_status": "loading", "intended_status": "running", "dph_total": 2.70}},
+    {"t_hours": 0.5,  "credit": 148.65, "instance": {"actual_status": "running", "intended_status": "running", "dph_total": 2.70}},
+    {"t_hours": 10.0, "credit": 123.00, "instance": {"actual_status": "running", "intended_status": "running", "dph_total": 2.70}},
+    {"t_hours": 10.1, "credit": null,   "instance": null},
+    {"t_hours": 10.2, "credit": 122.46, "instance": {"actual_status": "stopped", "intended_status": "running", "dph_total": 0.22}},
+    {"t_hours": 11.0, "credit": 122.28, "instance": {"actual_status": "stopped", "intended_status": "running", "dph_total": 0.22}},
+    {"t_hours": 12.3, "credit": 122.00, "instance": {"actual_status": "stopped", "intended_status": "running", "dph_total": 0.22}},
+    {"t_hours": 12.5, "credit": 121.95, "instance": {"actual_status": "running", "intended_status": "running", "dph_total": 2.70}},
+    {"t_hours": 30.0, "credit": 74.70,  "instance": {"actual_status": "running", "intended_status": "running", "dph_total": 2.70}},
+    {"t_hours": 39.0, "credit": 50.40,  "instance": {"actual_status": "running", "intended_status": "running", "dph_total": 2.70}},
+    {"t_hours": 39.2, "credit": 49.86,  "instance": {"actual_status": "running", "intended_status": "running", "dph_total": 2.70}},
+    {"t_hours": 40.0, "credit": 47.70,  "instance": {"actual_status": "running", "intended_status": "running", "dph_total": 2.70}}
+  ]
+}

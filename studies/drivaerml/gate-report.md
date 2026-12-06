@@ -1,8 +1,8 @@
 # Work package E, gate E0: DrivAerML and DoMINO
 
-Checked 2026-12-05 (Pacific). Spend: $0. Nothing was rented. The only downloads were small tables (about 300 KB) and file listings.
+Checked 2026-12-05 (Pacific). Spend: $0. Nothing was rented. The gates used only small tables (about 300 KB) and file listings. The dry run the same day downloaded two cars (1.43 GB) to this laptop; see "Dry run" below.
 
-**Bottom line.** NVIDIA's checkpoint cannot be tied to a named list of training cars, so path 1 is blocked and path 2 (train DoMINO ourselves) is the default. Path 2 is priced at about $80 to $86 for one clean run. A $100 cap covers one clean run and no rerun. Recommendation: conditional go on path 2, after the $0 dry run passes. Details below.
+**Bottom line.** NVIDIA's checkpoint cannot be tied to a named list of training cars, so path 1 is blocked and path 2 (train DoMINO ourselves) is the default. Path 2 is priced at about $80 to $86 for one clean run. A $100 cap covers one clean run and no rerun. The $0 dry run has now passed: every script ran end to end on CPU, and the integration control matched the dataset's drag to under 0.0001 counts. Recommendation: conditional go on path 2. Details below.
 
 Labels, as everywhere in uqais:
 
@@ -16,9 +16,9 @@ Labels, as everywhere in uqais:
 |---|---|---|---|
 | E0.1 | Does the `geometry` family have a training set, an in-range held-out set and an out-of-range held-out set? | **Pass**, with one catch: "out of range" means an isolated surface shape, not outside the geometry parameters | measured |
 | E0.2 | Can NVIDIA's checkpoint be tied to a named list of held-out cars? | **Could not determine.** A matching named list exists, but nothing ties the weights to it. Gate not met, so path 2 | measured (the list) and claimed (what NVIDIA says) |
-| E0.3 | How is drag computed, against which file, with which reference values? | **Pass.** Use `force_mom_constref` (A = 2.17 m², ρ = 1, U = 38.889 m/s). The integration gap itself is not assessed yet | measured (reference values), claimed (code path) |
-| E0.4 | Is surface-only training and inference supported, and how is it selected? | **Pass.** `model.model_type: surface`. One trap: the current Curator recipe reads the volume files | claimed (code), measured (sizes) |
-| E0.5 | Can inference be seeded? Is it repeatable on the same GPU? | Seeding: **pass**. Repeatable: **could not determine** without running it | claimed |
+| E0.3 | How is drag computed, against which file, with which reference values? | **Pass.** Use `force_mom_constref` (A = 2.17 m², ρ = 1, U = 38.889 m/s). Integration gap, dry run: under 0.0001 counts on 2 cars | measured |
+| E0.4 | Is surface-only training and inference supported, and how is it selected? | **Pass.** `model.model_type: surface`. Traps: the current Curator recipe reads the volume files, and the raw VTK reader is a stub. Our `prepare.py` route ran end to end | measured (dry run) |
+| E0.5 | Can inference be seeded? Is it repeatable on the same GPU? | Seeding: **pass**. Repeatable on CPU: **yes**, two runs bit-identical (dry run). On the GPU: **could not determine** until it runs | claimed (seeding), measured (CPU) |
 | E0.6 | Do the licences allow publishing per-car reference and predicted drag, and what notice is needed? | **Pass, with notices.** Not legal advice; three points flagged below | claimed |
 
 ## E0.1 Split families
@@ -86,19 +86,19 @@ One way to unblock path 1 at $0: ask NVIDIA to confirm in writing (an issue on `
 
 **A trap to record.** The DoMINO config sets `inlet_velocity: 30` and `air_density: 1.205`. Those are scaling constants used in training, not DrivAerML's flow conditions. They cancel only if training and inference use the same values. The integration control and the first predictions will catch a mismatch.
 
-**Not assessed:** the integration gap itself (how close the integrated CFD fields come to the reported Cd). It needs the boundary files, about 800 MB per car. That is the first step of the $0 dry run.
+**Integration gap, measured in the dry run:** on `run_18` and `run_415`, integrating the boundary file's `pMeanTrim` and `wallShearStressMeanTrim` gives the reported constant-area Cd to within 0.00002 counts (0.24383172 vs 0.24383170, and 0.22358739 vs 0.22358740). See "Dry run" below.
 
 ## E0.4 Surface-only support
 
-**Verdict: pass. Label: claimed from code. Sizes measured.**
+**Verdict: pass. Label: measured in the dry run (this section was first written from code; corrected below).**
 
 - The model: `model.model_type: surface` ([config.yaml line 103](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/examples/cfd/external_aerodynamics/domino/src/conf/config.yaml#L103); default `combined`). NVIDIA's own published checkpoint is a separate surface-only model (`model_type: surface`).
 - The data pipeline in PhysicsNeMo v2.3.0 (released 2026-11-21) reads volume data only for `volume` or `combined` ([domino_datapipe.py line 781](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/physicsnemo/datapipes/cae/domino_datapipe.py#L781)). It can read the raw car folders directly (STL plus boundary VTP) through `VTKFileReader`, which refuses VTU files outright ([cae_dataset.py lines 475 to 548](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/physicsnemo/datapipes/cae/cae_dataset.py#L475-L548)).
 - **The trap:** the DoMINO README sends you to PhysicsNeMo-Curator. Curator's current DrivAerML example builds a `DomainMesh` from the volume files ([main.py line 88, `mesh_type="multi"`](https://github.com/NVIDIA/physicsnemo-curator/blob/ee6aedaf1eecb932adeb8941ff5f23006b799bac/examples/cae/drivaerml/main.py#L88)). That would pull 49 GB per car. Two surface-only routes exist:
   1. Curator tag `PNM-25.11-Compatible`, `etl.common.model_type: surface`, writing Zarr ([config line 28](https://github.com/NVIDIA/physicsnemo-curator/blob/1cde7d8e494f3f2bbfee321182e5158633814fe5/examples/external_aerodynamics/config/external_aero_etl_drivaerml.yaml#L28)). Not checked against PhysicsNeMo v2.3.0.
-  2. DoMINO's raw VTK reader. No preprocessing, but it parses a 640 MB VTP per car per epoch, which may starve the GPUs.
+  2. ~~DoMINO's raw VTK reader.~~ **Does not work in v2.3.0** (measured in the dry run): `VTKFileReader` is a stub with an unimplemented abstract method, and its read methods raise `NotImplementedError`.
 
-  The dry run picks one, and the scripts pin it.
+  The dry run used neither. Our `prepare.py` writes one `.npz` per car with the same eight arrays and scaling as route 1's recipe, and DoMINO's datapipe reads it. Route 1 was not tried.
 - Sizes (measured from file listings): all 484 cars, STL 68.9 GB plus boundary VTP 310.8 GB = **379.7 GB**. Volume would be 23.1 TB. Median per car is 772 MB. NVIDIA's 48 cars are 37.1 GB.
 
 ## E0.5 Seeding and repeatability
@@ -108,6 +108,7 @@ One way to unblock path 1 at $0: ask NVIDIA to confirm in writing (an issue on `
 - DoMINO's `test.py` sets no seed. At inference it evaluates every boundary cell in batches (no random point sampling on the surface path) and finds neighbours by k-nearest search.
 - PhysicsNeMo-CFD's benchmark seeds numpy, Python and torch (CUDA included) per car, from SHA-256 of `run.seed` and the car ID ([engine.py line 762](https://github.com/NVIDIA/physicsnemo-cfd/blob/06846c9fbc08b8e82551841897b5294f7e5ef82d/physicsnemo/cfd/evaluation/benchmarks/engine.py#L762)).
 - Mixed precision (float16) and GPU atomics can still change the last bits between runs. Whether two runs on the same GPU match exactly was not run.
+- **Dry run, measured:** on CPU, two runs of `predict.py` on `run_415` wrote byte-identical prediction files (SHA-256 `d106224b…376be5` both times). So `test.py` has no hidden random sampling at inference. This does not settle the GPU.
 
 So predictions stay **occasion pins**, as the spec says, until the repeat control (three runs on five cars) shows identical output. The repeat control runs either way.
 
@@ -155,9 +156,9 @@ Prices were read from Vast.ai's public offer list at 04:29 UTC on 2026-12-06 ([v
 | GPUs (bid $1.50/h; the minimum bid was $1.333/h) | 31.5 h × $1.50 | $47.25 |
 | Disk, 800 GB allocated | 31.5 h × $0.728/h | $22.93 |
 | Download in, about 400 GB | × $0.0378/GB | $15.10 |
-| Upload out (results plus checkpoint copies, about 4 GB) | | $0.15 |
-| **One clean run** | | **$85.43** |
-| At the minimum bid | | $80.17 |
+| Upload out (results plus checkpoint copies: about 50 saves at 113 MB each, measured size; about 6 GB) | | $0.23 |
+| **One clean run** | | **$85.51** |
+| At the minimum bid | | $80.25 |
 | One training rerun | +25 h × $2.23 | +$55.70, total about $141 |
 | Each 24 hours paused (disk only) | | +$17.50 |
 
@@ -167,10 +168,38 @@ Prices were read from Vast.ai's public offer list at 04:29 UTC on 2026-12-06 ([v
 
 **If the interruptible instance is reclaimed.** Vast pauses an outbid interruptible instance. It does not delete it, and the disk keeps billing (Vast docs, "Instance Types & Pricing", claimed). The run is built for that:
 
-1. `train.sh` saves a checkpoint every 2 epochs (DoMINO's `checkpoint_interval: 2`), and at most every 30 minutes, with the interval set from the pilot's timing. On restart, DoMINO resumes from the latest checkpoint by itself ([train.py line 661](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/examples/cfd/external_aerodynamics/domino/src/train.py#L661)).
-2. After each save, the checkpoint (73 MB) and the scaling factors are copied off the instance to storage Vishnu holds. A lost instance therefore costs under 30 minutes of training.
+1. `train.sh` saves a checkpoint about every 30 minutes and never less often: the epoch interval (`CHECKPOINT_INTERVAL`, DoMINO's default is 2) is set from the pilot's epoch time. On restart, DoMINO resumes from the latest checkpoint by itself (weights, optimizer, scheduler and scaler all reload, measured in the dry run) ([train.py line 661](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/examples/cfd/external_aerodynamics/domino/src/train.py#L661)).
+2. Every minute, `train.sh` copies new saves (113 MB each: 40 MB weights plus 73 MB optimizer state, measured) and the scaling factors off the instance to storage Vishnu holds. A lost instance therefore costs under 30 minutes of training.
 3. `budget_guard.py`, running on Vishnu's side with his key, checks every 5 minutes. It alerts on a pause. After 2 hours paused, Vishnu picks one: raise the bid within the cap, or destroy the instance and restart on another host from the copied checkpoint. A restart costs about 3 hours of setup (about $7 to $9, plus $15 of download on the spec's host).
 4. At the cap, the guard destroys the instance. A second full training is never started inside the same cap.
+
+## Dry run, 2026-12-05 ($0)
+
+Every script ran end to end on this laptop's CPU (Apple silicon, 32 GB), with two cars and a one-epoch training. Nothing was rented. Downloads: 1.43 GB. Both cars (`run_18`, `run_415`) are `geometry` training cars, so no held-out car was touched before the split is frozen. PhysicsNeMo 2.3.0, torch 2.15.0, DoMINO source at the v2.3.0 tag.
+
+| Step | Result | Label |
+|---|---|---|
+| `fetch.sh` | 12 files, 1.43 GB, 53 s. All 6 large files match Hugging Face's SHA-256 | measured, [`dryrun_fetch_manifest.tsv`](dryrun_fetch_manifest.tsv) |
+| Integration control (`integrate.py`) | Integrating the dataset's own surface fields gives the reported constant-area Cd to within 0.00002 counts on both cars. Lift matches to 5 decimals. Our cell areas match the dataset's to 6 × 10⁻⁸ | measured, [`integration_control_dryrun.jsonl`](integration_control_dryrun.jsonl) |
+| `prepare.py` | 9 s per car. One `.npz` of about 350 MB per car, no cells dropped | measured, [`dryrun_prepare_manifest.tsv`](dryrun_prepare_manifest.tsv) |
+| `stats.py` | Scaling factors from the training car in 10 s | measured |
+| `prepare.sh` (fetch, convert, stats in one command) | 41 s on the two cars. Its `.npz` and scaling factors are byte-identical to the step-by-step run | measured |
+| `train.sh` | One epoch on one car: 10.5 s training, 8.4 s validation, 6.9 GB peak memory, 17.9 M parameters. The save was copied off. A second run reloaded weights, optimizer, scheduler and scaler. With empty data folders, train.py failed and `train.sh` still made its final copy and passed on the exit code | measured |
+| `predict.py` | NVIDIA's `test.py`, unmodified, predicted all 7,367,342 surface cells of `run_415` in 988 s (12.2 GB peak). Integrating the predicted fields gave Cd 0.064 against 0.224: meaningless after one epoch on one car, and not a model result. Integrating the original fields from the same output file gives the reported Cd exactly, so `test.py` keeps the mesh and cell order intact. A second run wrote a byte-identical file | measured, [`predictions_dryrun.jsonl`](predictions_dryrun.jsonl) |
+| `budget_guard.py` | On a made-up timeline it alerts on the pause, asks for Vishnu's call after 2 hours paused, and destroys at $99.60 + $0.45 margin under a $100 cap. Live mode not run: no key, no instance | measured (logic), claimed (Vast API names, from Vast's own CLI) |
+
+**The integration control is the main result.** The reported Cd is exactly the integral of the published surface fields, with our sign conventions and areas. So in the final report, any gap between predicted and reported drag is model error, not bookkeeping. The spec's stop rule (median integration gap larger than model error) cannot trigger on these two cars.
+
+**What the dry run changed.** Four things in this report and the spec were wrong or did not work as written:
+
+1. PhysicsNeMo v2.3.0's raw VTK reader is a stub: `VTKFileReader` cannot be built, and its read methods raise `NotImplementedError`. Route 2 in E0.4 is gone. `prepare.py` writes the `.npz` files instead.
+2. DoMINO's `compute_statistics.py` always asks for volume fields, so it fails on surface-only files. `stats.py` calls the same DoMINO function on the surface keys only.
+3. DoMINO v2.3.0 does not save a `best_model`. It tracks the best validation loss, leaves the folder empty, and saves every `checkpoint_interval` epochs. Each save is 113 MB. The plan (fixed epochs, final checkpoint) already fits this.
+4. DoMINO's requirements list leaves out `pandas` (imported by `test.py`), and `test.py` imports `cupy` without using it. The GPU image must have both. On a CPU the neighbour search needs `scipy`, or it falls back to a brute-force search that ran out of memory.
+
+One quirk to know: a save made at epoch 0 resumes at epoch 0 again (train.py treats epoch 0 as "no checkpoint"). With saves every 2 or more epochs this never happens.
+
+`cpu_shim.py` lets NVIDIA's unmodified scripts start without an NVIDIA GPU. It stands in for the GPU memory monitor, the profiler ranges and the unused `cupy` import. The GPU run does not use it.
 
 ## Go or no-go
 
@@ -178,7 +207,7 @@ Prices were read from Vast.ai's public offer list at 04:29 UTC on 2026-12-06 ([v
 
 **Path 2: conditional go.** I would go, on these conditions, in this order:
 
-1. **The $0 dry run passes first** (spec E3): every script end to end on CPU with two cars and a one-epoch training. Its first step is the integration control on two cars, which is the cheapest early read on the biggest technical risk. It needs about 1.6 GB of downloads to this machine. Not done here, because the brief said to stop at the gates.
+1. **The $0 dry run passes first** (spec E3). **Done 2026-12-05: passed** (see "Dry run" above). The integration control, the biggest technical risk, came back clean.
 2. **Freeze the split** in a commit before renting: `geometry` train, validation and test IDs, the dataset revision, the 10 training cars used for in-sample loss monitoring, and the 22-car subgroup.
 3. **Vishnu sets the cap.** $100 covers one clean run on either option, with about $15 of slack, but no rerun. My pick is **option 2 (H200)** if it is still listed on the day. Its 141 GB of memory leaves room for NVIDIA's surface settings (256,000 surface points per step, trained on a GB200), and a paused day costs $5 instead of $17.50. That means accepting a non-datacenter host. If you want to keep the spec's filter, option 1 costs about the same.
 4. **The pilot hour is a hard gate.** If its projection puts the total over 90% of the cap, stop and report.
@@ -193,9 +222,9 @@ Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
 2. **NVIDIA's training time.** The README says "just over 4 hours, with eight H100 GPUs". It does not say 300 epochs or which model. The card says up to 500 epochs on one GB200 node with Muon. The shipped config says Adam and 1000 epochs.
 3. **GPU hours did not add up.** E1 said about 35 GPU hours. E4 said about 25 hours on 2 GPUs, which is 50 GPU hours. Neither was measured. Now a paid pilot hour measures epoch time before training commits.
 4. **The envelope.** For `geometry`, out of range is defined by STL isolation, not by the parameters (only 22 of 97 test cars leave the parameter box). The contexts now state the isolation-score threshold, and the 22-car subgroup is declared in advance.
-5. **The validation set.** DoMINO saves a `best_model` by validation loss, and the dataset README allows validation for model selection. But E uses `geometry_val` as the in-range test set. The fix: train a fixed number of epochs, use the final checkpoint, and point `input_dir_val` at 10 fixed training cars.
+5. **The validation set.** The dataset README allows validation for model selection, and DoMINO tracks the best validation loss. (This report first said DoMINO saves a `best_model`. The dry run showed v2.3.0 does not: the folder stays empty and only periodic saves are written. The fix below is unchanged.) But E uses `geometry_val` as the in-range test set. The fix: train a fixed number of epochs, use the final checkpoint, and point `input_dir_val` at 10 fixed training cars.
 6. **Drag reference.** The spec asked which file. The answer is `force_mom_constref` with A = 2.17 m², ρ = 1 and U = 38.889 m/s. The code compares fields with fields, never with the file. DoMINO's 30 m/s and 1.205 kg/m³ are scaling constants.
-7. **Preprocessing.** Curator's current DrivAerML recipe reads the volume files. `prepare.sh` must use the pinned surface-only route chosen in the dry run.
+7. **Preprocessing.** Curator's current DrivAerML recipe reads the volume files. The other route the spec named, PhysicsNeMo v2.3.0's raw VTK reader, is a stub (measured in the dry run), and DoMINO's `compute_statistics.py` needs volume fields. `prepare.sh` now converts each car to `.npz` with our `prepare.py` and computes the scaling factors with our `stats.py`, which calls DoMINO's own function.
 8. **Cost.** The offer filter matched one host, whose disk and download charges were missing from the estimate. The estimate was $35 clean and $70 with one rerun. It is now about $80 to $86 clean and about $141 with one rerun. Disk is 800 GB, not 1 TB, because disk is billed per allocated GB.
 9. **Path 1's held-out set.** Even with NVIDIA's confirmation, path 1 cannot use an official family (the checkpoint would have seen 85 of 97 `geometry` test cars). It would use NVIDIA's 48.
 
@@ -204,3 +233,5 @@ Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
 - [`e0_checks.py`](e0_checks.py): re-runs every measured number in E0.1 to E0.3, plus the download size, from pinned public files. Standard library only, $0.
 - [`e0_checks.out.txt`](e0_checks.out.txt): its output from this run.
 - [`vast_offers.txt`](vast_offers.txt): the offers and rates the pricing used, with the query.
+- Dry run scripts: [`fetch.sh`](fetch.sh), [`integrate.py`](integrate.py), [`prepare.py`](prepare.py), [`stats.py`](stats.py), [`prepare.sh`](prepare.sh), [`train.sh`](train.sh), [`predict.py`](predict.py), [`budget_guard.py`](budget_guard.py) (with [`guard_scenario.json`](guard_scenario.json)), [`cpu_shim.py`](cpu_shim.py). Car list: [`dryrun_ids.txt`](dryrun_ids.txt).
+- Dry run outputs: [`dryrun_fetch_manifest.tsv`](dryrun_fetch_manifest.tsv), [`integration_control_dryrun.jsonl`](integration_control_dryrun.jsonl), [`dryrun_prepare_manifest.tsv`](dryrun_prepare_manifest.tsv), [`predictions_dryrun.jsonl`](predictions_dryrun.jsonl), [`budget_guard_dryrun.out.txt`](budget_guard_dryrun.out.txt).

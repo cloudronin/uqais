@@ -1,6 +1,6 @@
 # Chapter 13 notes: the car (DrivAerML and DoMINO)
 
-Status: started 2026-12-05, at the end of gate E0. No GPU run yet, so there are no results, demo folders or report extracts. Facts only, no chapter prose. Each fact carries its label: measured, claimed, or not assessed.
+Status: started 2026-12-05, at the end of gate E0; integration control and CPU dry run added the same day. No GPU run yet, so there are no model results, demo folders or report extracts. Facts only, no chapter prose. Each fact carries its label: measured, claimed, or not assessed.
 
 ## The case in one paragraph of facts
 
@@ -36,11 +36,13 @@ Decision owner, subject, environment and consequence are still to be written whe
 
 - NVIDIA's model card names no training cars. A 436 / 48 list in NVIDIA's PhysicsNeMo-CFD repository matches the card's counts and has been public since 2025-06-09, but nothing ties the weights to it. (measured: the list; claimed: what NVIDIA says)
 - So the held-out cars are named by the dataset authors, not by us and not by NVIDIA. The split is to be frozen in a commit before any GPU is rented.
+- Training and inference use NVIDIA's own `train.py` and `test.py` from PhysicsNeMo v2.3.0, unmodified. Our code only converts the files (`prepare.py`), computes the scaling factors with DoMINO's own function (`stats.py`), and integrates drag (`integrate.py`). (measured: the dry run ran this way end to end on CPU)
+- `train.py` sets no random seed, so a retrain will not give the same weights bit for bit. It also saves no best-validation model, only periodic checkpoints; we score the last one. (no seed: claimed, read from the code; no best model: measured in the dry run)
 
-## Controls (planned, not run)
+## Controls
 
-- Integration control: integrate the dataset's own surface fields with our code and compare with the reported Cd, per car. Not assessed yet; needs about 800 MB per car.
-- Repeat control: inference three times on five held-out cars. Not assessed yet.
+- Integration control, on 2 cars so far (run_18 and run_415, dry run 2026-12-05): integrating the dataset's own mean surface fields with our code gives the reported constant-area Cd to within 0.00002 counts (0.24383172 vs 0.24383170; 0.22358739 vs 0.22358740). Lift matches to 5 decimals. Our cell areas match the dataset's own to 6 × 10⁻⁸ relative. (measured, `integration_control_dryrun.jsonl`) So the reported Cd is exactly the integral of the published surface fields, under our sign conventions. Any gap in the final report is model error, not bookkeeping. To be re-run on every held-out car.
+- Repeat control: inference three times on five held-out cars. Not assessed yet (needs the trained model). In the dry run, two CPU runs on one car gave byte-identical predictions (measured); the GPU may differ.
 
 ## Fixed report lines (from the spec)
 
@@ -69,8 +71,16 @@ python studies/drivaerml/e0_checks.py --sizes
 
 This re-derives the split counts, the envelope numbers, the overlap with NVIDIA's list, the drag reference check and the download size, all from pinned public files. It costs $0.
 
+```bash
+studies/drivaerml/fetch.sh studies/drivaerml/dryrun_ids.txt data
+python studies/drivaerml/integrate.py data studies/drivaerml/dryrun_ids.txt
+```
+
+This re-runs the integration control on the two dry-run cars (1.43 GB download, $0). Needs numpy and pyvista.
+
 ## Numbers and sources
 
 - Gate report: `studies/drivaerml/gate-report.md`
 - Measured output: `studies/drivaerml/e0_checks.out.txt`
 - GPU offers used for pricing: `studies/drivaerml/vast_offers.txt`
+- Dry run: the "Dry run" section of the gate report, `integration_control_dryrun.jsonl`, `predictions_dryrun.jsonl`
