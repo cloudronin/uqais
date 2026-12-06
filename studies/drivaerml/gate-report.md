@@ -18,7 +18,7 @@ Labels, as everywhere in uqais:
 | E0.2 | Can NVIDIA's checkpoint be tied to a named list of held-out cars? | **Could not determine.** A matching named list exists, but nothing ties the weights to it. Gate not met, so path 2 | measured (the list) and claimed (what NVIDIA says) |
 | E0.3 | How is drag computed, against which file, with which reference values? | **Pass.** Use `force_mom_constref` (A = 2.17 m², ρ = 1, U = 38.889 m/s). Integration gap, dry run: under 0.0001 counts on 2 cars | measured |
 | E0.4 | Is surface-only training and inference supported, and how is it selected? | **Pass.** `model.model_type: surface`. Traps: the current Curator recipe reads the volume files, and the raw VTK reader is a stub. Our `prepare.py` route ran end to end | measured (dry run) |
-| E0.5 | Can inference be seeded? Is it repeatable on the same GPU? | Seeding: **pass**. Repeatable on CPU: **yes**, two runs bit-identical (dry run). On the GPU: **could not determine** until it runs | claimed (seeding), measured (CPU) |
+| E0.5 | Can inference be seeded? Is it repeatable on the same GPU? | Seeding: **pass**. Inference repeatable: **yes** on CPU (dry run) and on the H200 (GPU pilot, one car twice, byte-identical). Training is **not** repeatable on 2 GPUs: two runs with the same seed differ after 3 epochs | claimed (seeding), measured (the rest) |
 | E0.6 | Do the licences allow publishing per-car reference and predicted drag, and what notice is needed? | **Pass, with notices.** Not legal advice; three points flagged below | claimed |
 
 ## E0.1 Split families
@@ -103,12 +103,13 @@ One way to unblock path 1 at $0: ask NVIDIA to confirm in writing (an issue on `
 
 ## E0.5 Seeding and repeatability
 
-**Verdict: seeding passes (claimed). Repeatability: could not determine.**
+**Verdict: seeding passes (claimed). Inference repeats exactly on CPU and on the H200 (measured, one car). Training does not repeat exactly on 2 GPUs (measured).**
 
 - DoMINO's `test.py` sets no seed. At inference it evaluates every boundary cell in batches (no random point sampling on the surface path) and finds neighbours by k-nearest search.
 - PhysicsNeMo-CFD's benchmark seeds numpy, Python and torch (CUDA included) per car, from SHA-256 of `run.seed` and the car ID ([engine.py line 762](https://github.com/NVIDIA/physicsnemo-cfd/blob/06846c9fbc08b8e82551841897b5294f7e5ef82d/physicsnemo/cfd/evaluation/benchmarks/engine.py#L762)).
 - Mixed precision (float16) and GPU atomics can still change the last bits between runs. Whether two runs on the same GPU match exactly was not run.
 - **Dry run, measured:** on CPU, two runs of `predict.py` on `run_415` wrote byte-identical prediction files (SHA-256 `d106224b…376be5` both times). So `test.py` has no hidden random sampling at inference. This does not settle the GPU.
+- **GPU cost pilot, measured (2026-12-06):** on the 2× H200 host, two `predict.py` runs on one pilot car wrote byte-identical files (SHA-256 `45e459e7…5e63219` both times). Two 3-epoch trainings with the same seed (`seeded.py`, 2 GPUs) did not match: 141 of 381 weight tensors identical, largest difference 8.4 × 10⁻⁵. Likely causes: the order the two GPUs sum gradients in, and GPU kernels without a fixed order (claimed, not isolated). On CPU the same two trainings were bit-identical. So a retrain gives a slightly different model; the checkpoint we score is the pin.
 
 So predictions stay **occasion pins**, as the spec says, until the repeat control (three runs on five cars) shows identical output. The repeat control runs either way.
 
@@ -210,8 +211,8 @@ One quirk to know: a save made at epoch 0 resumes at epoch 0 again (train.py tre
 1. **The $0 dry run passes first** (spec E3). **Done 2026-12-05: passed** (see "Dry run" above). The integration control, the biggest technical risk, came back clean.
 2. **Freeze the split** in a commit before renting. **Done 2026-12-05, commit `94bce32`:** [`split.json`](split.json), re-derived from pinned files by `python studies/drivaerml/freeze_split.py --check`. It holds the 339 / 48 / 97 IDs, the dataset revision, the 22-car subgroup, the 10 monitoring cars, the 20 pilot cars and the epoch-count rule.
 3. **Vishnu sets the cap. Done 2026-12-05: $120 for E**, replacing the $100 proposal. E only; F and G stay at $0. **Host: option 2**, the 2× H200 host in Canada. Vishnu accepts that it is not a datacenter host, because the cheaper pause matters more to him. If it is not listed on the day, ask him; no fallback to the H100 host.
-4. **A GPU cost pilot comes before the full download** (Vishnu's change, 2026-12-05). It replaces the "pilot hour" inside the full run, which would have come after the 380 GB download was paid for. Limit $10, inside the $120. Plan below.
-5. **New price, then Vishnu's call.** The full run starts only after Vishnu confirms or changes the cap on the pilot-based price.
+4. **A GPU cost pilot comes before the full download** (Vishnu's change, 2026-12-05). **Done 2026-12-06: every measurement taken, $1.37 spent** of the $10 limit (three attempts; the first two found bugs, fixed). Results below. The instance is destroyed and the charges have stopped.
+5. **New price, then Vishnu's call.** The pilot-based price is below: about $92 for the full run at 500 epochs, about $94 for E with the pilot. **Waiting for Vishnu** to confirm or change the cap. The full run does not start before that.
 
 ## Decision record, 2026-12-05
 
@@ -226,7 +227,73 @@ One quirk to know: a save made at epoch 0 resumes at epoch 0 again (train.py tre
 | Reporting | Spend to date in every report |
 | End | Destroy the instance once checkpoints are copied off, and confirm charges have stopped |
 
-## Cost pilot plan (not run yet)
+## Cost pilot, run 2026-12-06
+
+**Every measurement was taken. Spend: $1.37 of the $10 limit**, from the Vast credit ($50.05 before, all three attempts). No accuracy number was printed, kept or looked at. Raw results: [`pilot_results_gpu.txt`](pilot_results_gpu.txt).
+
+**Three attempts, two bugs found** (all on machine 156634, the approved host):
+
+1. Vast stopped the interruptible instance about 2 minutes in (outbid). The restart then failed on the half-built environment. Fixed: the setup reuses it. The guard also missed the pause, because Vast reports it as intended "stopped"; fixed. And `vastai destroy` asks "are you sure?" and aborts with no answer, so the guard's emergency destroy would have failed. Fixed: it passes `-y` and checks the instance is gone.
+2. Training exited 127: `train.sh` called `torchrun` by bare name, which is not on the path. My laptop rehearsal never ran the 2-GPU path, so it missed this. Fixed, plus `rsync` installed (checkpoint copies would have failed quietly) and a 1-GPU fallback.
+3. Everything ran, in 608 s.
+
+**Results (all measured, attempt 3, 2× H200):**
+
+| Measurement | Result |
+|---|---|
+| Download speed | One stream: 763 MB in 12.2 s, 63 MB/s. Eight at a time: 15.93 GB in 39.1 s, **407 MB/s** (3.3 Gbit/s). Attempt 2 got the same to within 0.4 s |
+| Prep time per car | 14.6 s alone (20.2 s on attempt 2). Eight at a time: 20 cars in 40.4 s, **2.0 s per car** of wall time. 413 MB of `.npz` per car |
+| Scaling factors | 16.0 s for 20 cars |
+| Seconds per training step | **1.027 s** (epochs 2 and 3 of both runs: 10.23 to 10.29 s for 10 steps per GPU). Epoch 1: 11.9 to 16.1 s |
+| Steps per epoch at full scale | **170 per GPU** (339 cars over 2 GPUs at batch size 1; the pilot's 20 cars gave the expected 10). Validation: 5 steps on the 10 monitoring cars, 4.29 s |
+| Peak GPU memory | **113.3 GB of 143.8 GB** per GPU (79%), at 256,000 surface points, batch size 1 |
+| Same seed, same result? | Training: **no** (141 of 381 tensors identical after 3 epochs, largest difference 8.4 × 10⁻⁵). Inference: **yes** (one car twice, byte-identical) |
+| Inference time | 75.8 s and 82.4 s for one car, model load included |
+| Checkpoint size | 113 MB per save (40 MB weights, 73 MB optimizer state) |
+| Environment | 77 s to build. cuml 26.10, cupy 14.2, torch 2.15.0 with CUDA 13.2 |
+
+**Missing: nothing.**
+
+### New price for the full run
+
+From [`price_full_run.py`](price_full_run.py), `--pilot-spend 1.37`. Its output:
+
+```
+rate: $2.90/h bid + $0.216/h for 800 GB disk = $3.116/h
+step 1.0267 s x 170 steps + validation 4.29 s = 178.8 s per epoch = $0.1548 per epoch
+fixed hours:
+   0.100 h  startup and environment (estimate)
+   0.275 h  download 484 cars, 404 GB at 407 MB/s (measured speed)
+   0.190 h  prep 339 training cars at 2.02 s each (measured)
+   0.075 h  scaling factors, 271 s (scaled from 20 cars: estimate)
+   0.001 h  first-epoch warm-up (measured)
+   3.186 h  inference 145 cars at 79 s each, one GPU (measured per car)
+   0.100 h  integration control (estimate)
+   0.250 h  copy off and teardown (estimate)
+   0.250 h  gaps between steps (estimate)
+   4.428 h  total = $13.80, plus download $1.04
+room for training under $108: $108 - $1.37 pilot - $13.80 fixed - $1.04 download = $91.79 -> 592 epochs fit; the rule caps at 500 -> 500 epochs
+500 epochs = 24.84 h training. Full run: (24.84 + 4.43) h x $3.116 + $1.04 = $92.24
+E total with the pilot: $93.61 of $120 (stop line $108; margin $14.39)
+  if steps run 10% slower at full scale: $101.35
+  if steps run 20% slower at full scale: $109.09
+a training rerun would add about $77.40
+checkpoint every 10 epochs (about 30 min); 50 saves x 113 MB = 5.7 GB
+disk: 404 GB raw + 140 GB npz + checkpoints + predicted files (deleted after scoring) within 800 GB
+```
+
+**Which inputs are measured and which are not:**
+
+- Measured in the pilot: seconds per step, validation time, download speed, bytes per car, prep time per car, inference time per car, checkpoint size, the hourly rate the guard read ($2.927/h with 100 GB of disk).
+- Arithmetic: 484 cars to download, 339 to prep, 170 steps per GPU per epoch, 145 cars to score, disk at Vast's listed $0.197 per GB per month.
+- Still estimates: that a step takes as long with 339 cars as with 20 (both fit in the host's 2 TB of memory); scaling factors scaled linearly from 20 cars; startup, controls, copying and gaps (about 0.7 h together); inference time per car on the other 144 cars (it varies with cell count); and the bid staying at $2.90.
+- Not in the price: pauses. A pause bills disk only, $0.216/h. Each restart after one loses up to one checkpoint interval (about 30 minutes, about $1.55) plus setup. The pilot's first attempt was stopped after 2 minutes, so this will likely happen.
+
+**What this means.** 500 epochs, the rule's maximum, fit under $108 with about $14 to spare. A step 10% slower at full scale still fits ($101); 20% slower would not ($109), and the first-hour re-check would stop it. A training rerun (about $77) does not fit in the $120.
+
+**Before the full run** (not done yet): a launch script for the full run that resumes after a pause without redoing finished steps (the pilot's starts from scratch); 800 GB of disk; the guard at $108 minus the pilot spend; and the epoch count (500) committed to `split.json`, as the freeze rule says.
+
+### The plan, as written before the run
 
 **What runs.** On the Canada host, with the 20 pilot cars from `split.json` (training cars only), at the planned settings: PhysicsNeMo v2.3.0 defaults plus NVIDIA's surface checkpoint's three differences (surface model, 256,000 surface points per step, SDF scale 0.04), batch size 1 per GPU, 2 GPUs. The 10 monitoring cars are the validation folder, as in the full run.
 
@@ -262,11 +329,11 @@ One quirk to know: a save made at epoch 0 resumes at epoch 0 again (train.py tre
 | `pilot_launch.sh` against a fake Vast CLI | No 2-GPU offer: rents nothing, exit 2. Price above $2.90: rents nothing, exit 3. Machine listing 1, 2 and 4 GPUs (as it does now): picks the 2-GPU offer and builds its rent command |
 | `budget_guard.py`, credit that never updates | Rate × time alone destroys at $9.67 + $0.45 margin under a $10 cap, 3.6 hours in |
 | `budget_guard.py`, 26 hours paused | Alerts at the pause, at 2 hours, and at 24 hours ("tell Vishnu, do not let it sit") |
-| Live Vast calls | Not run: no rental yet. The CLI command names are claimed, from Vast's CLI help |
+| Live Vast calls | Run in the pilot, 2026-12-06 (measured). Two fixes came out of it: `destroy` needs `-y`, and an outbid instance reports intended "stopped" |
 
 **Found while building it: the GPU host needs cuml** (claimed, read from PhysicsNeMo's code; the CPU half was measured in the dry run). DoMINO's neighbour search on a GPU uses NVIDIA's `cuml` library (version 26.2 or later, with `cupy` 13.6 or later). Without it, it falls back to a brute-force search that builds a table of every point against every query: for one car that is far more memory than any GPU has. DoMINO's requirements list does not include `cuml`. So `pilot_env.sh` installs it and stops before training if it is not usable. That failure would cost only the setup minutes, not a training run.
 
-**Blocker before renting.** The rental runs on Vishnu's Vast account. The build session has no Vast CLI and no key, and must not see the key. Renting needs Vishnu to act first (see the report to Vishnu, 2026-12-05).
+**Access.** The rental runs on Vishnu's Vast account. On 2026-12-06 Vishnu set the key in Vast's CLI himself, at its hidden prompt. The build session drove the CLI and never read the key.
 
 
 **If it is no-go**, the spec's fallback applies: the talk uses the NACA result from work package A (one Gaussian process surrogate) plus the two-ends result from M1. The $0 laptop model on `geo_parameters_all.csv` and `force_mom_all.csv` happens only if Vishnu asks for it. It is our model, not NVIDIA's.
@@ -291,5 +358,6 @@ Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
 - [`e0_checks.out.txt`](e0_checks.out.txt): its output from this run.
 - [`vast_offers.txt`](vast_offers.txt): the offers and rates the pricing used, with the query.
 - Dry run scripts: [`fetch.sh`](fetch.sh), [`integrate.py`](integrate.py), [`prepare.py`](prepare.py), [`stats.py`](stats.py), [`prepare.sh`](prepare.sh), [`train.sh`](train.sh), [`predict.py`](predict.py), [`budget_guard.py`](budget_guard.py) (with [`guard_scenario.json`](guard_scenario.json)), [`cpu_shim.py`](cpu_shim.py). Car list: [`dryrun_ids.txt`](dryrun_ids.txt).
-- Cost pilot scripts (not run on a GPU yet): [`pilot_launch.sh`](pilot_launch.sh), [`pilot.sh`](pilot.sh), [`pilot_env.sh`](pilot_env.sh), [`pilot_measure.py`](pilot_measure.py), [`seeded.py`](seeded.py). Split: [`freeze_split.py`](freeze_split.py), [`split.json`](split.json).
+- GPU cost pilot results: [`pilot_results_gpu.txt`](pilot_results_gpu.txt). New price: [`price_full_run.py`](price_full_run.py), output [`price_full_run.out.txt`](price_full_run.out.txt).
+- Cost pilot scripts (run on the GPU 2026-12-06): [`pilot_launch.sh`](pilot_launch.sh), [`pilot.sh`](pilot.sh), [`pilot_env.sh`](pilot_env.sh), [`pilot_measure.py`](pilot_measure.py), [`seeded.py`](seeded.py). Split: [`freeze_split.py`](freeze_split.py), [`split.json`](split.json).
 - Dry run outputs: [`dryrun_fetch_manifest.tsv`](dryrun_fetch_manifest.tsv), [`integration_control_dryrun.jsonl`](integration_control_dryrun.jsonl), [`dryrun_prepare_manifest.tsv`](dryrun_prepare_manifest.tsv), [`predictions_dryrun.jsonl`](predictions_dryrun.jsonl), [`budget_guard_dryrun.out.txt`](budget_guard_dryrun.out.txt).
