@@ -1,0 +1,206 @@
+# Work package E, gate E0: DrivAerML and DoMINO
+
+Checked 2026-12-05 (Pacific). Spend: $0. Nothing was rented. The only downloads were small tables (about 300 KB) and file listings.
+
+**Bottom line.** NVIDIA's checkpoint cannot be tied to a named list of training cars, so path 1 is blocked and path 2 (train DoMINO ourselves) is the default. Path 2 is priced at about $80 to $86 for one clean run. A $100 cap covers one clean run and no rerun. Recommendation: conditional go on path 2, after the $0 dry run passes. Details below.
+
+Labels, as everywhere in uqais:
+
+- **measured**: a command was run and its output is in [`e0_checks.out.txt`](e0_checks.out.txt) (re-run with `python studies/drivaerml/e0_checks.py --sizes`), or a public number was read from a pinned file.
+- **claimed**: read from code, documentation or a licence, but not run.
+- **not assessed**: not looked at, with the reason.
+
+## Gate summary
+
+| Gate | Question | Verdict | Label |
+|---|---|---|---|
+| E0.1 | Does the `geometry` family have a training set, an in-range held-out set and an out-of-range held-out set? | **Pass**, with one catch: "out of range" means an isolated surface shape, not outside the geometry parameters | measured |
+| E0.2 | Can NVIDIA's checkpoint be tied to a named list of held-out cars? | **Could not determine.** A matching named list exists, but nothing ties the weights to it. Gate not met, so path 2 | measured (the list) and claimed (what NVIDIA says) |
+| E0.3 | How is drag computed, against which file, with which reference values? | **Pass.** Use `force_mom_constref` (A = 2.17 m², ρ = 1, U = 38.889 m/s). The integration gap itself is not assessed yet | measured (reference values), claimed (code path) |
+| E0.4 | Is surface-only training and inference supported, and how is it selected? | **Pass.** `model.model_type: surface`. One trap: the current Curator recipe reads the volume files | claimed (code), measured (sizes) |
+| E0.5 | Can inference be seeded? Is it repeatable on the same GPU? | Seeding: **pass**. Repeatable: **could not determine** without running it | claimed |
+| E0.6 | Do the licences allow publishing per-car reference and predicted drag, and what notice is needed? | **Pass, with notices.** Not legal advice; three points flagged below | claimed |
+
+## E0.1 Split families
+
+**Verdict: pass. Label: measured.**
+
+The dataset ships eight split families in `splits/manifest.json`, at dataset revision `5d448b209bf654503c64ce7261c34fa125f46392` (manifest SHA-256 `032a2e9f…a1edb`). The splits were added on 2026-08-17 by the dataset authors ([splits/README.md](https://huggingface.co/datasets/neashton/drivaerml/blob/5d448b209bf654503c64ce7261c34fa125f46392/splits/README.md)).
+
+| Family | Train | Val | Test | How the test set is chosen |
+|---|---:|---:|---:|---|
+| `full` | 400 | 34 | 50 | seed-42 random |
+| `medium`, `scarce`, `super_scarce` | 133, 67, 11 | 34 | 50 | nested subsets of `full_train` |
+| `geometry` | 339 | 48 | 97 | top 20% by STL-surface isolation |
+| `high_drag`, `low_drag` | 339 | 48 | 97 | top or bottom 20% by Cd |
+| `rear_separation` | 339 | 48 | 97 | top 20% by an image-derived wake score |
+
+No family overlaps itself, and the large families each cover all 484 public cars (measured).
+
+So `geometry` gives what E2 needs: 339 training cars, 48 in-range held-out cars (validation, "sampled from the training-side population") and 97 out-of-range held-out cars (test).
+
+**The catch.** The `geometry` test set is out of range in *surface shape*, not in the 16 geometry parameters. The score is the mean Chamfer distance from a car's sampled STL surface to its 10 nearest public cars ([chamfer_metrics.csv](https://huggingface.co/datasets/neashton/drivaerml/blob/5d448b209bf654503c64ce7261c34fa125f46392/splits/chamfer_metrics.csv)). Measured:
+
+- Only **22 of the 97** test cars fall outside the min-to-max box of the training cars' 16 parameters, and none by more than 2 parameters. Four of the 48 validation cars do too.
+- Isolation score: in range ≤ 0.008292, out of range ≥ 0.008298. Medians: train 0.007922, validation 0.007875, test 0.008505 (about 7% further). The most isolated test car scores 0.011422.
+
+What this means: most "out-of-range" cars are a mild step beyond the training shapes, and a few are a large step. The spec said the envelope is stated in the geometry parameters. For this family it has to be stated as the isolation score, which a user can compute from a new car's STL before running the model. Fixed in the spec (E2).
+
+**The known concern, settled.** The official `geometry` split is 339 / 48 / 97. NVIDIA's checkpoint used 436 / 48. If the checkpoint trained on NVIDIA's list, it saw **85 of the 97** `geometry` test cars, 82 of 97 `high_drag` test cars, 83 of 97 `low_drag` test cars, and 46 of 50 `full` test cars (measured, from NVIDIA's list below). So NVIDIA's checkpoint cannot be scored on any official family. Path 1 could only use NVIDIA's own 48.
+
+## E0.2 Can the checkpoint be tied to a named held-out list?
+
+**Verdict: could not determine. The gate is not met, so path 2 is the default.**
+
+What exists:
+
+1. **The model card** ([README.md at revision 35b1bf1](https://huggingface.co/nvidia/domino_drivaerml/blob/35b1bf1edafdaa2600d16182825890cd51c07427/README.md)) says: 436 training files; 48 test cars, about 20% of them drag extremes; "up to 500 epochs on a single NVIDIA GB200 node using the Muon optimizer". It lists no run IDs. It also calls the same 48 a "validation" split of "90% for training and 10% for validation". (claimed by NVIDIA)
+2. **The checkpoint's own config** ([domino_drivaerml_surface_checkpoint/config.yaml](https://huggingface.co/nvidia/domino_drivaerml/blob/35b1bf1edafdaa2600d16182825890cd51c07427/domino_drivaerml_surface_checkpoint/config.yaml)) points training and validation at the same folder, `.../datasets/domino/train/`, on NVIDIA's cluster. It lists no run IDs. It says optimizer Adam and 1000 epochs, which does not match the card. The shipped weights are `DoMINO.0.501.mdlus` (SHA-256 `ad45e947…7b662b`), a periodic save, not the `best_model`. (measured: read the file)
+3. **A named list in PhysicsNeMo-CFD.** [`workflows/benchmarking/drivaer_ml_files/`](https://github.com/NVIDIA/physicsnemo-cfd/tree/06846c9fbc08b8e82551841897b5294f7e5ef82d/workflows/benchmarking/drivaer_ml_files) holds `train.csv` (436 cars) and `validation.csv` (48 cars), described as a "proposed" 90/10 split: 10% of the validation cars from each end of the drag ranking, the rest random. Measured:
+   - The counts match the card (436 / 48).
+   - The 48 include 12 cars from the lowest 10% of Cd and 7 from the highest 10%.
+   - The same 48 IDs were already in the repository's first public commit, [e52b660 on 2025-06-09](https://github.com/NVIDIA/physicsnemo-cfd/blob/e52b660d7d0bfb3fd9357d6204aefa2333e6e9d4/workflows/bench_example/drivaer_ml_files/validation.csv), ten months before the checkpoint (2026-04-29). The ID sets are identical.
+   - The repository's benchmark loads exactly this checkpoint revision ([builtin_packages.py, lines 51 to 53](https://github.com/NVIDIA/physicsnemo-cfd/blob/06846c9fbc08b8e82551841897b5294f7e5ef82d/physicsnemo/cfd/evaluation/assets/builtin_packages.py#L51-L53)).
+
+What is missing: no file, card or config says the checkpoint was trained on `train.csv`. The weights cannot show which cars they saw. A model-error gap between NVIDIA's training and validation cars would be a hint, not proof.
+
+So, plainly: **we cannot show which cars the checkpoint trained on.** The list is strong circumstantial evidence and nothing more. Path 2 is priced below.
+
+One way to unblock path 1 at $0: ask NVIDIA to confirm in writing (an issue on `NVIDIA/physicsnemo-cfd`) that the `domino_drivaerml` v1.0.0 checkpoint was trained only on `train.csv`. That is a public post in Vishnu's name, so it is his call. Even then, path 1's out-of-range set would be about 10 cars picked by drag, which selects on the answer.
+
+## E0.3 How drag is computed, and against what
+
+**Verdict: pass. Labels: the reference values are measured; the code path is claimed.**
+
+**Reference values** (DrivAerML paper, arXiv 2408.11969, Table 3 and the CFD setup section): U∞ = 38.889 m/s and ρ = 1 kg/m³ for both force files. Pressure is kinematic (p/ρ, m²/s²). `force_mom_i.csv` uses each car's own frontal area and wheelbase (in `geo_ref_i.csv`; car 1 has A = 2.223 m²). `force_mom_constref_i.csv` uses the constant A = 2.17 m² and L = 2.78618 m. (claimed from the paper)
+
+**Measured cross-check.** NVIDIA's `drag` column in `train.csv` and `validation.csv` equals Cd from `force_mom_constref` × 1640.914 N for all 484 cars, with a spread of 0.0025%. The paper's values give ½ · 1 · 38.889² · 2.17 = 1640.904 N. Against the per-car-area file, the same ratio spreads by 39%. So NVIDIA's drag numbers are constant-reference drag forces, and the paper's reference values are confirmed from the data.
+
+**How the code computes drag** (claimed, from reading code):
+
+- DoMINO `test.py` ([v2.3.0, around line 788](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/examples/cfd/external_aerodynamics/domino/src/test.py#L788)) sums pressure × normal × area plus shear × area over every boundary cell, for the prediction and for the CFD fields on the same mesh. It prints forces, not coefficients.
+- PhysicsNeMo-CFD's drag metric ([forces.py, line 77](https://github.com/NVIDIA/physicsnemo-cfd/blob/06846c9fbc08b8e82551841897b5294f7e5ef82d/physicsnemo/cfd/evaluation/metrics/builtin/forces.py#L77); [aero_forces.py, lines 63 to 64](https://github.com/NVIDIA/physicsnemo-cfd/blob/06846c9fbc08b8e82551841897b5294f7e5ef82d/physicsnemo/cfd/postprocessing_tools/metrics/aero_forces.py#L63-L64)) does the same with a user-set `coeff` (default 1.0).
+- **Neither one compares against `force_mom` or `force_mom_constref`.** Both compare predicted fields with CFD fields, integrated on the same mesh. That is why the spec's integration control matters: it measures how far the integrated CFD fields sit from the dataset's reported Cd.
+
+**Choice for E:** compare against `force_mom_constref`. The decision is to rank shape variants by drag. With a constant area, Cd is proportional to the drag force, so the ranking means what it says. One drag count is 0.001 in Cd. `predict.py` integrates with ρ = 1, U = 38.889 m/s and A = 2.17 m².
+
+**A trap to record.** The DoMINO config sets `inlet_velocity: 30` and `air_density: 1.205`. Those are scaling constants used in training, not DrivAerML's flow conditions. They cancel only if training and inference use the same values. The integration control and the first predictions will catch a mismatch.
+
+**Not assessed:** the integration gap itself (how close the integrated CFD fields come to the reported Cd). It needs the boundary files, about 800 MB per car. That is the first step of the $0 dry run.
+
+## E0.4 Surface-only support
+
+**Verdict: pass. Label: claimed from code. Sizes measured.**
+
+- The model: `model.model_type: surface` ([config.yaml line 103](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/examples/cfd/external_aerodynamics/domino/src/conf/config.yaml#L103); default `combined`). NVIDIA's own published checkpoint is a separate surface-only model (`model_type: surface`).
+- The data pipeline in PhysicsNeMo v2.3.0 (released 2026-11-21) reads volume data only for `volume` or `combined` ([domino_datapipe.py line 781](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/physicsnemo/datapipes/cae/domino_datapipe.py#L781)). It can read the raw car folders directly (STL plus boundary VTP) through `VTKFileReader`, which refuses VTU files outright ([cae_dataset.py lines 475 to 548](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/physicsnemo/datapipes/cae/cae_dataset.py#L475-L548)).
+- **The trap:** the DoMINO README sends you to PhysicsNeMo-Curator. Curator's current DrivAerML example builds a `DomainMesh` from the volume files ([main.py line 88, `mesh_type="multi"`](https://github.com/NVIDIA/physicsnemo-curator/blob/ee6aedaf1eecb932adeb8941ff5f23006b799bac/examples/cae/drivaerml/main.py#L88)). That would pull 49 GB per car. Two surface-only routes exist:
+  1. Curator tag `PNM-25.11-Compatible`, `etl.common.model_type: surface`, writing Zarr ([config line 28](https://github.com/NVIDIA/physicsnemo-curator/blob/1cde7d8e494f3f2bbfee321182e5158633814fe5/examples/external_aerodynamics/config/external_aero_etl_drivaerml.yaml#L28)). Not checked against PhysicsNeMo v2.3.0.
+  2. DoMINO's raw VTK reader. No preprocessing, but it parses a 640 MB VTP per car per epoch, which may starve the GPUs.
+
+  The dry run picks one, and the scripts pin it.
+- Sizes (measured from file listings): all 484 cars, STL 68.9 GB plus boundary VTP 310.8 GB = **379.7 GB**. Volume would be 23.1 TB. Median per car is 772 MB. NVIDIA's 48 cars are 37.1 GB.
+
+## E0.5 Seeding and repeatability
+
+**Verdict: seeding passes (claimed). Repeatability: could not determine.**
+
+- DoMINO's `test.py` sets no seed. At inference it evaluates every boundary cell in batches (no random point sampling on the surface path) and finds neighbours by k-nearest search.
+- PhysicsNeMo-CFD's benchmark seeds numpy, Python and torch (CUDA included) per car, from SHA-256 of `run.seed` and the car ID ([engine.py line 762](https://github.com/NVIDIA/physicsnemo-cfd/blob/06846c9fbc08b8e82551841897b5294f7e5ef82d/physicsnemo/cfd/evaluation/benchmarks/engine.py#L762)).
+- Mixed precision (float16) and GPU atomics can still change the last bits between runs. Whether two runs on the same GPU match exactly was not run.
+
+So predictions stay **occasion pins**, as the spec says, until the repeat control (three runs on five cars) shows identical output. The repeat control runs either way.
+
+## E0.6 Licences
+
+**Verdict: pass, with notices. Label: claimed (read the texts). This is not legal advice.**
+
+**DrivAerML, CC BY-SA 4.0** ([LICENSE.txt](https://huggingface.co/datasets/neashton/drivaerml/blob/5d448b209bf654503c64ce7261c34fa125f46392/LICENSE.txt)). Section 2 allows sharing; Section 4 allows extracting and sharing database contents. Section 3(a) requires: credit to the creators, a link to the licence, a link to the material, and a note that we changed it. Section 3(b), ShareAlike, says that adapted material we share must carry CC BY-SA 4.0 or a compatible licence, with no added restrictions.
+
+**NVIDIA Open Model Agreement** (v. March 9, 2026, [text](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-agreement/)). It says "NVIDIA does not claim ownership to any outputs generated using the Works". The redistribution conditions (a copy of the agreement, and the line "Licensed by NVIDIA Corporation under the NVIDIA Open Model Agreement.") apply when you distribute the model or derivative works, not outputs. It also has an export and sanctions clause and Delaware law.
+
+What each demo folder needs:
+
+- A `NOTICE.md` that credits Ashton et al. (arXiv 2408.11969), links the dataset at its pinned revision, says the per-car values were extracted and rounded by us, and states that the data files in the folder are CC BY-SA 4.0. The uqais code stays MIT.
+- Path 1 only: a line saying the predictions were made with NVIDIA's DoMINO DrivAerML checkpoint (revision `35b1bf1`), licensed by NVIDIA Corporation under the NVIDIA Open Model Agreement. We never ship the weights, only their SHA-256.
+
+Three things for Vishnu:
+
+1. A CC BY-SA folder inside an MIT repository is common, but the folder must say clearly which licence covers which files.
+2. In path 2, our predictions come from a model trained on CC BY-SA data. Whether they are "adapted material" is unsettled. Treating them as CC BY-SA is the safe default, and it costs nothing.
+3. In path 2 we do not publish the trained weights, only their digest. That keeps the open question about weights and ShareAlike out of scope.
+
+## Priced plan for the GPU run
+
+Prices were read from Vast.ai's public offer list at 04:29 UTC on 2026-12-06 ([vast_offers.txt](vast_offers.txt)). They move by the hour, so read them again on the day.
+
+**What the spec's offer filter finds.** The filter is: verified datacenter host, H100 SXM, reliability 99% or better, at least 1 TB disk, at least 1 Gbps, and 7 days or more. It matched **one host**, in Czechia. That host charges **$0.664 per GB per month for disk** and **$0.0378 per GB of download**. Vast bills disk for every hour the instance exists, paused or not, and the docs say paused disk can cost more. Those two charges were missing from the spec's estimate.
+
+**Path 2 run, step by step** (wall hours on the instance; only the pilot is a measurement, the rest are planning estimates):
+
+| Step | Hours | Basis |
+|---|---:|---|
+| Start, download 380 GB of surface files plus a container of about 20 GB | 1.0 | 380 GB at about 150 MB/s (claimed) |
+| Surface-only preprocessing | 2.0 | DoMINO README: "a couple of hours" (claimed) |
+| Paid pilot: time 20 epochs, project the training hours, stop if the projection breaks the cap | 1.0 | this is the measurement |
+| Training, 2 GPUs | 25.0 | spec planning estimate (claimed; see the spec fix on 35 vs 50 GPU-hours) |
+| Inference on 145 held-out cars, repeat control, integration control | 2.0 | claimed |
+| Copy results off, destroy | 0.5 | |
+| **Total** | **31.5** | |
+
+**Option 1: the spec's host.** 2× H100 SXM, interruptible, Czechia, verified datacenter.
+
+| Item | Rate | Cost |
+|---|---|---:|
+| GPUs (bid $1.50/h; the minimum bid was $1.333/h) | 31.5 h × $1.50 | $47.25 |
+| Disk, 800 GB allocated | 31.5 h × $0.728/h | $22.93 |
+| Download in, about 400 GB | × $0.0378/GB | $15.10 |
+| Upload out (results plus checkpoint copies, about 4 GB) | | $0.15 |
+| **One clean run** | | **$85.43** |
+| At the minimum bid | | $80.17 |
+| One training rerun | +25 h × $2.23 | +$55.70, total about $141 |
+| Each 24 hours paused (disk only) | | +$17.50 |
+
+**Option 2: the cheapest offer with more memory.** 2× H200 (141 GB each), interruptible, Canada. It is verified and shows 99.5% reliability, but it is not a datacenter-class host, so it fails the spec's filter. The bid is $2.90/h (minimum $2.632/h). Disk is 800 GB at $0.216/h. Download costs about $1. If the H200 is about 1.25× an H100 here (claimed, not measured), training takes about 20 hours and the run takes 26.5 hours: **about $84 for one clean run**, about $146 with one rerun, and $5.20 per day paused.
+
+**Path 1, for reference**, if NVIDIA confirms its list: 1× H100 SXM on the spec's host, 3 hours, 150 GB disk, 57 GB download. **About $5.**
+
+**If the interruptible instance is reclaimed.** Vast pauses an outbid interruptible instance. It does not delete it, and the disk keeps billing (Vast docs, "Instance Types & Pricing", claimed). The run is built for that:
+
+1. `train.sh` saves a checkpoint every 2 epochs (DoMINO's `checkpoint_interval: 2`), and at most every 30 minutes, with the interval set from the pilot's timing. On restart, DoMINO resumes from the latest checkpoint by itself ([train.py line 661](https://github.com/NVIDIA/physicsnemo/blob/84ffe103a9e228335ca59987ed3674c0c2715195/examples/cfd/external_aerodynamics/domino/src/train.py#L661)).
+2. After each save, the checkpoint (73 MB) and the scaling factors are copied off the instance to storage Vishnu holds. A lost instance therefore costs under 30 minutes of training.
+3. `budget_guard.py`, running on Vishnu's side with his key, checks every 5 minutes. It alerts on a pause. After 2 hours paused, Vishnu picks one: raise the bid within the cap, or destroy the instance and restart on another host from the copied checkpoint. A restart costs about 3 hours of setup (about $7 to $9, plus $15 of download on the spec's host).
+4. At the cap, the guard destroys the instance. A second full training is never started inside the same cap.
+
+## Go or no-go
+
+**Path 1: no-go**, unless NVIDIA confirms its training list in writing.
+
+**Path 2: conditional go.** I would go, on these conditions, in this order:
+
+1. **The $0 dry run passes first** (spec E3): every script end to end on CPU with two cars and a one-epoch training. Its first step is the integration control on two cars, which is the cheapest early read on the biggest technical risk. It needs about 1.6 GB of downloads to this machine. Not done here, because the brief said to stop at the gates.
+2. **Freeze the split** in a commit before renting: `geometry` train, validation and test IDs, the dataset revision, the 10 training cars used for in-sample loss monitoring, and the 22-car subgroup.
+3. **Vishnu sets the cap.** $100 covers one clean run on either option, with about $15 of slack, but no rerun. My pick is **option 2 (H200)** if it is still listed on the day. Its 141 GB of memory leaves room for NVIDIA's surface settings (256,000 surface points per step, trained on a GB200), and a paused day costs $5 instead of $17.50. That means accepting a non-datacenter host. If you want to keep the spec's filter, option 1 costs about the same.
+4. **The pilot hour is a hard gate.** If its projection puts the total over 90% of the cap, stop and report.
+
+**If it is no-go**, the spec's fallback applies: the talk uses the NACA result from work package A (one Gaussian process surrogate) plus the two-ends result from M1. The $0 laptop model on `geo_parameters_all.csv` and `force_mom_all.csv` happens only if Vishnu asks for it. It is our model, not NVIDIA's.
+
+## What in the spec was wrong or underspecified
+
+Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
+
+1. **Sizes.** Surface data is 379.7 GB, not about 320 GB. Boundary files run about 640 MB, not 500 MB. Volume is 23.1 TB.
+2. **NVIDIA's training time.** The README says "just over 4 hours, with eight H100 GPUs". It does not say 300 epochs or which model. The card says up to 500 epochs on one GB200 node with Muon. The shipped config says Adam and 1000 epochs.
+3. **GPU hours did not add up.** E1 said about 35 GPU hours. E4 said about 25 hours on 2 GPUs, which is 50 GPU hours. Neither was measured. Now a paid pilot hour measures epoch time before training commits.
+4. **The envelope.** For `geometry`, out of range is defined by STL isolation, not by the parameters (only 22 of 97 test cars leave the parameter box). The contexts now state the isolation-score threshold, and the 22-car subgroup is declared in advance.
+5. **The validation set.** DoMINO saves a `best_model` by validation loss, and the dataset README allows validation for model selection. But E uses `geometry_val` as the in-range test set. The fix: train a fixed number of epochs, use the final checkpoint, and point `input_dir_val` at 10 fixed training cars.
+6. **Drag reference.** The spec asked which file. The answer is `force_mom_constref` with A = 2.17 m², ρ = 1 and U = 38.889 m/s. The code compares fields with fields, never with the file. DoMINO's 30 m/s and 1.205 kg/m³ are scaling constants.
+7. **Preprocessing.** Curator's current DrivAerML recipe reads the volume files. `prepare.sh` must use the pinned surface-only route chosen in the dry run.
+8. **Cost.** The offer filter matched one host, whose disk and download charges were missing from the estimate. The estimate was $35 clean and $70 with one rerun. It is now about $80 to $86 clean and about $141 with one rerun. Disk is 800 GB, not 1 TB, because disk is billed per allocated GB.
+9. **Path 1's held-out set.** Even with NVIDIA's confirmation, path 1 cannot use an official family (the checkpoint would have seen 85 of 97 `geometry` test cars). It would use NVIDIA's 48.
+
+## Evidence files
+
+- [`e0_checks.py`](e0_checks.py): re-runs every measured number in E0.1 to E0.3, plus the download size, from pinned public files. Standard library only, $0.
+- [`e0_checks.out.txt`](e0_checks.out.txt): its output from this run.
+- [`vast_offers.txt`](vast_offers.txt): the offers and rates the pricing used, with the query.

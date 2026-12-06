@@ -1,0 +1,53 @@
+== Pinned inputs (SHA-256)
+dataset neashton/drivaerml@5d448b209bf654503c64ce7261c34fa125f46392
+benchmark lists NVIDIA/physicsnemo-cfd@06846c9fbc08b8e82551841897b5294f7e5ef82d
+  032a2e9f88926d9218a1943b51e650135cc78683cad6b0a38f3cf4f9dfba647d  5d448b209bf654503c64ce7261c34fa125f46392/splits/manifest.json
+  6e5b859d246f7e9a144fe1719fb35335de3a6af6eec5ad45047d6da7cf46a0d7  5d448b209bf654503c64ce7261c34fa125f46392/splits/chamfer_metrics.csv
+  2d4e8b3f166d1facab2a38821af2c3cc1dbba47cfbb7bf0814e3e0bf1fe3e829  5d448b209bf654503c64ce7261c34fa125f46392/geo_parameters_all.csv
+  360d0ea616ce5dec4c23f400e1d2e3436fcfab3837a5428688effd95f8f61dd8  5d448b209bf654503c64ce7261c34fa125f46392/force_mom_all.csv
+  4e9e003da38ccdcacad359451079888361eae221d3c8dad7fd5682250d257865  5d448b209bf654503c64ce7261c34fa125f46392/force_mom_constref_all.csv
+  00086d73a232153610e409d63b9cf76e018f768033725df31ae00c24cc35a1db  benchmarking/drivaer_ml_files/train.csv
+  dff5297ade2bb179759bdb3d76bb943225769c8219b5bd644fca04eb43a82115  benchmarking/drivaer_ml_files/validation.csv
+
+== E0.1 Split families in splits/manifest.json
+  full             train 400  val  34  test  50  overlap 0  union 484
+  geometry         train 339  val  48  test  97  overlap 0  union 484
+  high_drag        train 339  val  48  test  97  overlap 0  union 484
+  low_drag         train 339  val  48  test  97  overlap 0  union 484
+  medium           train 133  val  34  test  50  overlap 0  union 217
+  rear_separation  train 339  val  48  test  97  overlap 0  union 484
+  scarce           train  67  val  34  test  50  overlap 0  union 151
+  super_scarce     train  11  val  34  test  50  overlap 0  union 95
+
+== E0.1 Held-out cars outside the training box of the 16 geometry parameters
+  geometry         val  4/48   test 22/97   (most parameters outside for one test car: 2)
+  high_drag        val  4/48   test 15/97   (most parameters outside for one test car: 1)
+  low_drag         val  7/48   test  7/97   (most parameters outside for one test car: 1)
+  rear_separation  val  3/48   test 16/97   (most parameters outside for one test car: 2)
+  full             val  3/34   test  5/50   (most parameters outside for one test car: 1)
+
+== E0.1 Geometry split: STL-surface isolation score (mean Chamfer distance to 10 nearest public cars)
+  geometry_train n=339  min 0.007373  median 0.007922  max 0.008290
+  geometry_val   n= 48  min 0.007452  median 0.007875  max 0.008292
+  geometry_test  n= 97  min 0.008298  median 0.008505  max 0.011422
+  in range: score <= 0.008292;  out of range: score >= 0.008298
+
+== E0.2 NVIDIA's named list in PhysicsNeMo-CFD (workflows/benchmarking/drivaer_ml_files)
+  train 436  validation 48  overlap 0  same 484 cars as the force table: True
+  validation cars in the lowest 10% of Cd: 12; in the highest 10%: 7
+  NVIDIA train holds 85 of the 97 cars in geometry_test
+  NVIDIA train holds 82 of the 97 cars in high_drag_test
+  NVIDIA train holds 83 of the 97 cars in low_drag_test
+  NVIDIA train holds 46 of the 50 cars in full_test
+
+== E0.3 What NVIDIA's 'drag' column is
+  drag / Cd from force_mom_constref (A = 2.17 m^2): median 1640.914 N, spread 0.0025%
+  drag / Cd from force_mom (per-car A): median 1645.078 N, spread 39.3928%
+  paper Table 3: 0.5 * rho * U^2 * A = 0.5 * 1.0 * 38.889^2 * 2.17 = 1640.904 N
+
+== Surface download size (file listings only, no data downloaded)
+  all 484 cars: stl 68.9 GB, boundary vtp 310.8 GB, stl+vtp 379.7 GB, volume 23.1 TB
+  NVIDIA's 48 validation cars, stl+vtp: 37.1 GB
+  geometry_train, stl+vtp: 266.5 GB
+  geometry_val, stl+vtp: 37.8 GB
+  geometry_test, stl+vtp: 75.3 GB
