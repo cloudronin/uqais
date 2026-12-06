@@ -42,10 +42,11 @@ PROCS = ("snappyHexMesh", "simpleFoam", "potentialFoam", "checkMesh")
 class MemSampler(threading.Thread):
     """Peak summed RSS (MB) of the OpenFOAM processes, sampled every few seconds."""
 
-    def __init__(self, every=3.0):
+    def __init__(self, every=3.0, limit_mb=None, on_limit=None):
         super().__init__(daemon=True)
         self.every, self.peak, self.stop_flag = every, 0.0, False
         self.peak_by = {}
+        self.limit_mb, self.on_limit, self.tripped = limit_mb, on_limit, False
 
     def run(self):
         while not self.stop_flag:
@@ -64,6 +65,10 @@ class MemSampler(threading.Thread):
             self.peak = max(self.peak, tot)
             for k, v in by.items():
                 self.peak_by[k] = max(self.peak_by.get(k, 0.0), v)
+            if self.limit_mb and tot > self.limit_mb and not self.tripped:
+                self.tripped = True
+                if self.on_limit:
+                    self.on_limit()
             time.sleep(self.every)
 
 
@@ -237,15 +242,31 @@ def geometry_hash(case):
     return h.hexdigest()
 
 
-def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_procs=N_PROCS, keep_scratch=False):
+def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_procs=N_PROCS, keep_scratch=False,
+             mem_limit_mb=None):
+    """Run one case. mem_limit_mb: kill the run if the OpenFOAM processes together exceed it
+    (used by the mesh study to find the largest level that fits in memory)."""
     case = Path(runs_root) / case_id
     out = Path(data_root) / case_id
     meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs)
     ghash = geometry_hash(case)
-    mem = MemSampler()
-    mem.start()
     t0 = time.time()
-    proc = subprocess.run(["openfoam", "-c", "./Allrun"], cwd=case, capture_output=True, text=True)
+    proc = subprocess.Popen(["openfoam", "-c", "./Allrun"], cwd=case, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, start_new_session=True)
+
+    def _kill():
+        import os
+        import signal
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except OSError:
+            pass
+        subprocess.run(["pkill", "-f", "snappyHexMesh|simpleFoam|potentialFoam|checkMesh"], capture_output=True)
+
+    mem = MemSampler(limit_mb=mem_limit_mb, on_limit=_kill)
+    mem.start()
+    stdout, _ = proc.communicate()
+    proc.stdout_text = stdout or ""
     wall = time.time() - t0
     mem.stop_flag = True
     mem.join(timeout=10)
@@ -257,6 +278,8 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "end_iter": end_iter,
         "n_procs": n_procs,
         "allrun_returncode": proc.returncode,
+        "killed_for_memory": mem.tripped,
+        "mem_limit_MB": mem_limit_mb,
         "wall_s": round(wall, 1),
         "stage_s": stage_times(case),
         "peak_rss_MB": round(mem.peak, 1),
@@ -267,7 +290,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
         **meta,
     }
-    ok_run = proc.returncode == 0
+    ok_run = proc.returncode == 0 and not mem.tripped
     if ok_run:
         hist = {k: forces(case, f"forces{k.capitalize()}") for k in ("all", "body", "wheels")}
         summary["cells"] = n_cells(case)
@@ -279,7 +302,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         verified = verify_saved(out)
     else:
         out.mkdir(parents=True, exist_ok=True)
-        summary["error_tail"] = (proc.stdout + proc.stderr)[-3000:]
+        summary["error_tail"] = proc.stdout_text[-3000:]
         with tarfile.open(out / "logs.tar.gz", "w:gz") as tar:
             for p in sorted(case.glob("log.*")):
                 tar.add(p, arcname=p.name)
@@ -308,14 +331,16 @@ if __name__ == "__main__":
     ap.add_argument("--data", default="/Users/vishnu/racecar/dataset")
     ap.add_argument("--params", default=None, help="JSON object; default is the nominal car")
     ap.add_argument("--keep-scratch", action="store_true")
+    ap.add_argument("--mem-limit-mb", type=float, default=None)
     a = ap.parse_args()
     from carscript.dims import NOMINAL
 
     prm = dict(NOMINAL)
     if a.params:
         prm.update(json.loads(a.params))
-    s = run_case(a.case_id, prm, a.h0, a.runs, a.data, end_iter=a.iters, keep_scratch=a.keep_scratch)
+    s = run_case(a.case_id, prm, a.h0, a.runs, a.data, end_iter=a.iters, keep_scratch=a.keep_scratch,
+                 mem_limit_mb=a.mem_limit_mb)
     buf = io.StringIO()
-    json.dump({k: s.get(k) for k in ("case_id", "cells", "wall_s", "stage_s", "peak_rss_MB", "checks",
+    json.dump({k: s.get(k) for k in ("case_id", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks",
                                      "kept_files_verified")} | {"forces_all": s.get("forces", {}).get("all")}, buf, indent=1)
     print(buf.getvalue())

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Starts the work-package-H batch when Vishnu's session starts (after a restart or a login),
+  and starts it again if it crashes. It does not restart it after a clean exit (finished,
+  stopped with the STOP file, or paused for disk space). The batch itself skips finished cases.
+
+  Install:   cp com.uqais.racecar-batch.plist ~/Library/LaunchAgents/
+             launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.uqais.racecar-batch.plist
+  Remove:    launchctl bootout gui/$(id -u)/com.uqais.racecar-batch
+             rm ~/Library/LaunchAgents/com.uqais.racecar-batch.plist
+  Note: a LaunchAgent runs once the user session starts. After a power cut the Mac needs a
+  login (or automatic login) before the batch resumes.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.uqais.racecar-batch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/vishnu/racecar/.venv/bin/python</string>
+    <string>/Users/vishnu/racecar/uqais/studies/racecar/batch.py</string>
+    <string>--root</string>
+    <string>/Users/vishnu/racecar</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/vishnu/racecar/uqais/studies/racecar</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>600</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/Users/vishnu/racecar/batch.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/vishnu/racecar/batch.stderr.log</string>
+</dict>
+</plist>

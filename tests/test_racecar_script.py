@@ -207,3 +207,21 @@ class BatchRunner(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_GEOM, "numpy / scipy not installed")
+class MeshStudyMaths(unittest.TestCase):
+    def test_richardson_recovers_order_and_limit(self):
+        from cfd.mesh_study import richardson
+
+        hs = [0.40, 0.32, 0.25]
+        cells = [h**-3 for h in hs]
+        f = [100.0 + 30.0 * h**2 for h in hs]
+        r = richardson(f, cells)
+        self.assertAlmostEqual(r["observed_order"], 2.0, places=4)
+        self.assertAlmostEqual(r["extrapolated"], 100.0, places=4)
+
+    def test_richardson_refuses_oscillating_values(self):
+        from cfd.mesh_study import richardson
+
+        self.assertIsNone(richardson([100.0, 102.0, 101.0], [1.0, 2.0, 4.0]))
