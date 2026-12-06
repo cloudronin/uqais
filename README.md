@@ -1,5 +1,7 @@
 # UQAIS
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24884822.svg)](https://doi.org/10.5281/zenodo.24884822)
+
 UQAIS (Uncertainty Quantification for AI Systems) is a tool that performs the Roy and Oberkampf uncertainty framework for AI systems: surrogates, ML models and agents. Each step leaves signed evidence that a reader can re-check without trusting whoever ran it. Every step in a report is labeled **measured**, **claimed** or **not assessed**. A source nobody measured prints "not assessed", never zero.
 
 Every run declares its **quantity of interest**: what is counted, per what unit, and which statistic is reported. It also declares its **context of use**: the decision, the subject under test, the environment, the consequence of a wrong decision, who decides, and for a population claim the tolerance and operating envelope. Unknown fields are refused. Both are signed into the bundle and printed at the top of every report. A runner executes the tasks and writes receipts; uqais draws the tasks, computes the result, signs it, and verifies it again from the receipts. uqais never decides whether a result is acceptable. That belongs to the decision owner.
@@ -139,6 +141,10 @@ uqais verify-live bundle --trusted-key issuer.pub
 A model's reply carries a UofA occasion pin: it can be re-performed, never re-derived, and a second run may legitimately differ. So `verify-live` checks the rest without trusting the runner. It recomputes the seeded layout and arm for every episode, rebuilds the prompt and matches its digest, parses the raw reply again with the pinned parser, rebuilds and rescores the native trace from that parse, and compares the served model and provider with the request. Only matching identities are scored; mismatched, unverified, invalid and failed decisions stay in the report's denominators. It prints each check it passed and names the first one that fails. `uqais verify` refuses a live bundle.
 
 The [reviewer exercise](docs/reviewer-exercise.md) applies one signed package to two proposed uses. The registered task selection, attempt judge, state risks and signed evidence are implemented for the cleanup family. Custom family registration, live τ-bench capture and cross-task population certification are specified in the design.
+
+## Cite
+
+Cite the software by its DOI, [10.5281/zenodo.24884822](https://doi.org/10.5281/zenodo.24884822). That DOI always points to the latest version. Each version also has its own DOI, listed on the Zenodo record; 0.1.0 is [10.5281/zenodo.24884823](https://doi.org/10.5281/zenodo.24884823). [CITATION.cff](CITATION.cff) has the full metadata.
 
 ## License
 
