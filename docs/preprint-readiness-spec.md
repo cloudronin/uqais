@@ -46,6 +46,19 @@ Two facts the plan rests on:
 - Do not change the existing demos under `examples/` or the existing pins in `src/uqais/contract.py`, except through the runner release chain below.
 - Where this spec says **Investigation item**, confirm it first and record what you found in the PR description before building on it.
 
+### Chapter notes: every package feeds a book chapter
+
+The book, *Uncertainty Quantification for AI Systems*, gives each case its own chapter. Vishnu writes each chapter in one 2-hour session, so the notes have to be ready before he sits down. Every work package ends by banking a notes file in its PR:
+
+| Work package | Notes file | Feeds |
+|---|---|---|
+| A | `studies/naca/chapter-notes.md` | Chapter 12 (the pipe) and Chapter 7 (model error) |
+| E | `studies/drivaerml/chapter-notes.md` | Chapter 13 (the car) |
+| F | `studies/shiftwing/chapter-notes.md` | Chapter 14 (the wing) |
+| G | `studies/bloodflow/chapter-notes.md` | Chapter 15 (the patient) |
+
+Each notes file holds, in plain words: the two contexts of use as declared; the result table with every number traced to a demo folder; one report extract; the controls and what they showed; each limit and each "not assessed" line with its reason; licence and attribution; and the commands a reader runs to re-check it. Facts only, no chapter prose. A package is not done until its notes file is merged.
+
 ### The runner release chain
 
 uqais trusts a runner by the SHA-256 of its file, not by its version. Any new or changed runner file goes through these steps in order:
