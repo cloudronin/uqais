@@ -743,6 +743,12 @@ What it shows:
   steady force. On the car, the same setup never converges: p stalls at 1e-2, and downforce
   swings by ±20–34 % in every run. Our **inference**, not tested: the car's flow has separated
   or unsteady regions, which the outboard diffuser's reversed flow in revision C shows.
+- **Mesh sensitivity (an extra run, not part of the band):** the 120 mm case on the medium
+  mesh (h0 = 0.25 m; 308,324 cells; 17 min) gives CL 1.060 (+7.9 % against the measurement)
+  and CD 0.325 (+3.4 %).
+  - Coarse to medium moves CL by 11 %, so the coarse mesh's −3 % is partly luck of the mesh.
+  - Both levels sit inside the band.
+  - The H0.6 mesh study on the car should expect changes of this size.
 - **By Vishnu's rule, step 2 (the floor alone) may now start.**
 
 ![Known-answer body, 120 mm: underside centreline Cp against the published inlet value](figures/known_answer/hr120_underside.png)
@@ -781,6 +787,142 @@ The diffuser ramp is about 11° to the ground.
 **The loop:** one change per run. Each run is logged with its reason, cells, minutes and
 pictures. The loop ends when F1–F5 all pass. Only then may whole-car revision D be built,
 once, with the floor as it ends here.
+
+### Step 2A: the donor floor. Written before its run (2026-12-06)
+
+**The instruction (Vishnu, 2026-12-06):** keep the revision C floor-alone run as the baseline,
+stop repairing that floor and start from one known to work: the Southampton test body's
+underside, at the car's floor length and width, inside the 2022 volumes. Grade it on F1–F5 as
+committed above; F1–F5 and the 1850 N mark do not change.
+
+**The test piece** (`carscript/donor_floor.py`, picture `figures/donor_floor/d00_geometry.png`):
+- **Roof:** a flat roof 53 mm above the reference plane, from XF=2000 to the diffuser. Ahead
+  of that, the inlet follows the lowest legal roof line (§5.4: 178 mm at XF=550).
+- **Diffuser:** a 17° ramp from XF=3150 with its inlet rounded at R = 227 mm, up to XF=3763.
+  From there to the exit at XR=450 it runs at 11.5° under the top limit. The exit roof is
+  299 mm above the reference plane; the mean angle is 15.3°.
+- **Keel:** RS-FLOOR-MID on Z=0, ending at XR=-550 with a straight tail up to the roof. Behind
+  it the two tunnels merge into one diffuser.
+- **Side plates:** the floor reaches Z=0 outboard of the §5.2 boundary along the whole tunnel,
+  so the sides are sealed.
+- **Not included:** fences, floor-edge wing, edge shelf cut and tunnel plan shaping. The bib
+  is as in the car.
+- **Placement and setup:** placed at the nominal ride height and rake (40/95 mm, 0.875°),
+  with the same setup as the baseline floor-alone run (`python -m cfd.floor_alone run <case>
+  --floor donor`).
+
+**What the regulations do to the idea.** A single flat underside across the floor is not legal
+in 2022:
+- Art. 3.5.1(d) puts the keel strip (RS-FLOOR-MID, up to 270 mm each side of the centre line)
+  on Z=0.
+- Inside the §5.2 boundary, RV-FLOOR-BODY keeps the floor above the §5.4 line, which is 50 mm
+  in the throat.
+
+So the nearest legal form of the test body's flat underside is two flat-roofed channels at the
+lowest legal roof, between the keel and the plates, merging into one diffuser behind the keel.
+- §5.12 caps the floor's top at Z=310 at the exit, and §5.4 does not allow the ramp to start
+  later and lower. Together they leave no room for a straight 17° ramp to the exit, hence the
+  bend at XF=3763.
+- Each tunnel in the throat is 300–330 mm wide (half-width 150–165 mm), close to the test
+  body's d = 157 mm.
+
+#### 2A item 1. Scaling: where the car's ride heights fall on the test body's downforce curve
+
+The test body's measured curve (moving ground, 17° diffuser), all **measured** by Senior:
+- **Type A (enhancement):** h_r/d from 0.764 down to 0.382; downforce rises as the body
+  lowers.
+- **Type B (plateau):** 0.382 to 0.210.
+- **Maximum downforce:** at h_r/d = 0.210–0.217.
+- **Type C:** a sharp drop below that (the flow switched at random between B and C at
+  0.204–0.217), then a low, flat level (type D).
+
+Ruhrmann and Zhang 2003 (**measured**, 5–20° diffusers) put the maximum at h_r/(d·θ) ≈ 0.7,
+θ in radians; for 17° that is h_r/d ≈ 0.21.
+
+Our analogue of h_r is the **roof-to-ground gap at the diffuser inlet** (XF=3150). With rake
+it is 53 + hf + 0.875 (hr − hf) mm.
+
+| Ride heights (front, rear) | Gap at diffuser inlet | (i) h/d, d = diffuser half-width 455 mm | (ii) h/(d·θ), θ = 17° | (iii) same diffuser area ratio: Senior h_r/d | (iv) h/d, d = floor half-width 790 mm |
+|---|---|---|---|---|---|
+| Nominal (40, 95) | 141 mm | 0.31 (type B) | 1.05 | 0.60 (type A) | 0.18 (past the drop) |
+| Training, lowest corner (25, 60) | 109 mm | 0.24 (type B) | 0.80 | 0.46 (type A) | 0.14 (past the drop) |
+| Training, highest corner (55, 130) | 174 mm | 0.38 (A/B edge) | 1.29 | 0.74 (type A) | 0.22 |
+| Out of range, lowest (15, 60) | 107 mm | 0.24 (type B) | 0.80 | 0.46 (type A) | 0.14 (past the drop) |
+| Out of range, highest (25, 130) | 170 mm | 0.37 (type B) | 1.26 | 0.72 (type A) | 0.22 |
+| Drop-off on this reading | | at 96 mm | at 94 mm (0.7) | at about 37 mm | at 166 mm |
+
+The committed sample (`design.csv`) spans 111–171 mm in training, 109–173 mm in the in-range
+test and 109–168 mm in the out-of-range test.
+
+**Which reading applies is not settled by the sources.** Both papers keep the body's width
+and length fixed and vary only height (and angle), so they cannot say which length sets the
+scale.
+- **Our judgement (inference):**
+  - (i)–(iii) are the relevant ones. The diffuser is bounded by the plates (±455 mm at its
+    inlet); the flat strips outboard of the plates are not part of it, so (iv) uses the wrong
+    width.
+  - On (i) and (ii) every planned height sits on the plateau or at its top edge. None is past
+    the drop-off, but the lowest cases are only 11–13 mm above it.
+  - On (iii) every height sits in the enhancement region, well clear.
+- **The front ride height barely moves the diffuser gap** (it enters at 0.125×). The
+  out-of-range band (front 15–25 mm) therefore sits on the same part of the curve as training.
+  Only a low **rear** ride height brings the diffuser near the drop-off.
+- **Cautions:**
+  - Ruhrmann and Zhang found the plateau and everything below it unsteady, with hysteresis
+    near the maximum. A steady RANS answer near the lowest heights is less trustworthy than at
+    nominal.
+  - Senior suspected the underbody boundary layer in the drop at very low heights. Ours is
+    relatively thinner: a flat-plate estimate gives about 39 mm at the diffuser inlet against
+    a 107 mm gap, a ratio of 0.37, against about 18 mm and a 33 mm gap (0.55) on the test
+    body at its maximum (**inference**).
+  - The Reynolds number is about 8× Senior's.
+- **The ranges are not moved** (they are committed, and the instruction says not to). 2C will
+  check the low-rear corner directly.
+
+#### 2A item 2. Legality: what the test piece must stay inside, and the check
+
+| Article | Requirement | Donor floor | How checked |
+|---|---|---|---|
+| 3.5.1(a), App. 1 §5.1–5.20 | Floor Body inside RV-FLOOR-BODY | Inside; volume outside 0.0 L | Built by intersection with RV-FLOOR-BODY scripted from §5 (`carscript/rv_floor.py`); the trim removed 9.8 L of the raw shape, all outboard (§5.8 front plane, §5.14–5.17 floor-edge region); nothing in the tunnels or the diffuser |
+| 3.5.1(b), App. 1 §2 | RS-FLOOR-PLAN obscured from below | Uncovered area 0 mm² (of 4.21 m²) | Plan projection against §2.1 less 10 mm (§2.2), trimmed by §2.3–2.4 |
+| 3.5.1(c), App. 1 §4 | RS-FLOOR-REAR (triangle on Y=350) obscured from the side | Uncovered 0 mm² | Side projection |
+| 3.5.1(d), App. 1 §3 | Floor on Z=0 over RS-FLOOR-MID | Off Z=0: 6 mm² of 1.05 m² (arc sampling) | Section at Z=0.5 mm |
+| 3.4.1 | Nothing outboard of Y=1000 | Max Y 790 | Bounding box |
+| 3.5.4 | Bib inside its region | Unchanged from the car (D-10, D-50) | As before |
+| 3.5.1(e)–(h) | One continuous section per X/Y plane; tangent continuity, radii > 25 mm | **Not met for the radii and tangency** (sharp corners at plates, keel, sheet and the 11.5° bend), as in the car; one connected piece | Not scripted: a known simplification of the whole scripted car |
+| 3.5.2, 3.5.3, 3.5.9 | Fences, floor-edge wing, plank | None in 2A; plank omitted (D-19) | – |
+
+The scripted RV-FLOOR-BODY also showed **two compliance errors in the revision C car's floor**:
+- **Planform:** the polyline runs up to 31 mm outside the §2.1e arc at the rear and stops up
+  to 39 mm short of the §2.1g leading-edge arc (D-77).
+- **Keel:** it joins RS-FLOOR-MID's points with straight lines, so 0.044 m² per side of
+  RS-FLOOR-MID is not on Z=0 (D-78).
+
+Both are listed for revision D below. Neither is fixed in the car now.
+
+#### 2A item 3. Where each dimension comes from
+
+| From the thesis (Senior 2002, logged as design choices) | From the rulebook (2022, Issue 13) | Our own choice |
+|---|---|---|
+| Ramp angle 17° (D-70) | Keel = RS-FLOOR-MID on Z=0 (A1-3.1, Art. 3.5.1d) | 3 mm margins under and over the legal lines (D-72) |
+| Inlet radius = d/2 (D-71) | Lowest roof: §5.4 line, so a 50 mm throat and the ramp start at XR=-450 | d taken as the diffuser half-width, so R = 227 mm (D-71) |
+| A flat roof close to the ground ahead of the diffuser (D-72) | Top limit §5.12, which ends the 17° ramp at XF=3763 and caps the exit | The 11.5° last part and its 8 mm sheet (D-73) |
+| Side plates sealing the diffuser (D-75) | Plate position: outboard of the §5.2 boundary | Plates along the whole tunnel, not only the diffuser (Vishnu's "sealed sides"; D-75) |
+| One diffuser between the plates; square base, sharp exit (D-74) | Planform §2.1, exit at XR=450, floor-edge region §5.14–5.17, front plane §5.8 | Keel tail ramp (D-76); 15 mm floor thickness (D-08); outer edge at 790 mm (D-09) |
+
+**Grading:** F1–F5 exactly as committed. The grader also prints the same measures inside the
+donor's own walls (between the keel and the plate), marked "diagnostics". The committed band
+of Y = 0.30–0.60 m reaches past the donor's plate behind XF ≈ 1.67 m. The plate stands at
+590 mm at XF=2000 and 455 mm at the diffuser inlet, so there the committed band also samples
+the gap under the flat outboard floor. These diagnostics are
+not part of the pass or fail.
+
+**Order for 2B (only if 2A passes):** decided after the 2A result, one change per run.
+
+**Candidates for revision D (not fixed now):**
+- the suspension-arm lift and the sidepod-top lift (step 3);
+- the planform outline (D-77);
+- the keel arcs (D-78).
 
 ### Step 4: reviewer package (assembled; not sent)
 

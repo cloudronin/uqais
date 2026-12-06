@@ -62,11 +62,46 @@ def floor_parts(params=None):
     return out, p, alpha
 
 
-def roof_z(x, p, alpha):
+def donor_parts(params=None):
+    """Step 2A: the donor floor (carscript/donor_floor.py), placed as floor_parts places the floor."""
+    from carscript import donor_floor as D
+    p = dict(NOMINAL)
+    if params:
+        p.update(params)
+    floor, info = D.donor_floor()
+    hf, hr = p["front_ride_height"], p["rear_ride_height"]
+    alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
+    place = lambda m: m.rotate([0, -alpha, 0]).translate([0, 0, hf])  # noqa: E731
+    out = {"body": place(floor).trim_by_plane([0, 1, 0], dim("half_car_trim_y")).scale([1e-3] * 3)}
+    # D-73: the diffuser's last part is an 8 mm sheet; refine it as the car's thin parts (level 7)
+    rear = floor ^ g.box(3650.0, 4100.0, -1000.0, 1000.0, -10.0, 400.0)
+    out["_fine"] = place(rear).trim_by_plane([0, 1, 0], 0.0).scale([1e-3] * 3)
+    return out, p, alpha, info
+
+
+FLOORS = {"revC": lambda params: floor_parts(params) + ({},), "donor": donor_parts}
+
+
+def roof_z(x, p, alpha, floor="revC"):
     """Height of the tunnel roof above the ground (m) at CFD x (m), from the script."""
-    roof = g.roof_profile(p["diffuser_exit_height"])
     xf = x * 1000.0
-    return (p["front_ride_height"] + xf * math.tan(math.radians(alpha)) + float(roof(xf))) / 1000.0
+    if floor == "donor":
+        from carscript import donor_floor as D
+        r = D.roof_mm(xf)
+    else:
+        r = float(g.roof_profile(p["diffuser_exit_height"])(xf))
+    return (p["front_ride_height"] + xf * math.tan(math.radians(alpha)) + r) / 1000.0
+
+
+def tunnel_band(x, floor):
+    """Diagnostic only (not part of F1-F5): the y range (m) inside the donor's own tunnel walls,
+    20 mm clear of the keel and the plate."""
+    if floor != "donor":
+        return TUNNEL_Y
+    from carscript import rv_floor as rv
+    xf = x * 1000.0
+    keel = rv.keel_halfwidth(xf)
+    return ((keel + 20.0) / 1000.0, (rv.inner_boundary_5_2(max(xf, 960.0)) - 20.0) / 1000.0)
 
 
 def settings():
@@ -114,14 +149,22 @@ surfaces
 """)
 
 
-def run(case, iters=3000, params=None, n_procs=C.N_PROCS):
+def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC"):
+    """Write the case (geometry, dictionaries, planes) without running it."""
     case = Path(case)
-    parts, p, alpha = floor_parts(params)
+    parts, p, alpha, finfo = FLOORS[floor](params)
     with _patched(settings()):
         meta = C.write_case(case, None, C.MESH_LEVELS["coarse"], end_iter=iters, n_procs=n_procs, parts=parts)
     write_planes(case)
-    info = {"params": p, "alpha_deg": alpha, "iters": iters, "shape_revision": _dims.SHAPE_REVISION, **meta}
+    info = {"floor": floor, "floor_info": finfo, "params": p, "alpha_deg": alpha, "iters": iters,
+            "shape_revision": _dims.SHAPE_REVISION, **meta}
     (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
+    return info
+
+
+def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC"):
+    case = Path(case)
+    info = prepare(case, iters, params, n_procs, floor)
     t0 = time.time()
     for phase in ("mesh", "solve"):
         r = subprocess.run(["openfoam", "-c", f"./Allrun {phase}"], cwd=case)
@@ -148,6 +191,7 @@ def grade(case):
     case = Path(case)
     info = json.loads((case / "floor_alone.json").read_text())
     p, alpha = info["params"], info["alpha_deg"]
+    floor = info.get("floor", "revC")
     q = 0.5 * C.U_INF ** 2
     out = {"forces_solver_mean_last500": _forces(case)}
     # ---- surface: underside force, F2 underside Cp, F3, F4
@@ -187,13 +231,35 @@ def grade(case):
         pm = read_polydata(sorted(fs)[-1])
         pts, U = pm["points"], pm["point_data"]["U"]
         cpp = pm["point_data"]["p"] / q
-        rz = roof_z(xp, p, alpha)
+        rz = roof_z(xp, p, alpha, floor)
         s = (pts[:, 1] > TUNNEL_Y[0]) & (pts[:, 1] < TUNNEL_Y[1]) & (pts[:, 2] < rz - 0.005)
         if s.sum() == 0:
             continue
         planes[n] = {"x": xp, "roof_z_m": rz, "Ux_over_U": float(U[s, 0].mean() / C.U_INF),
                      "reversed_fraction": float((U[s, 0] < 0).mean()), "Cp": float(cpp[s].mean()), "n": int(s.sum())}
     out["planes"] = planes
+    # ---- diagnostics only (not part of F1-F5): the same measures inside the floor's own tunnel walls
+    diag = {}
+    for n, xp in PLANES:
+        fs = glob.glob(str(case / f"postProcessing/diagPlanes/*/{n}.vtk"))
+        if not fs:
+            continue
+        pm = read_polydata(sorted(fs)[-1])
+        pts, U = pm["points"], pm["point_data"]["U"]
+        y0, y1 = tunnel_band(xp, floor)
+        s_ = (pts[:, 1] > y0) & (pts[:, 1] < y1) & (pts[:, 2] < roof_z(xp, p, alpha, floor) - 0.005)
+        if s_.sum():
+            diag[n] = {"y_band": [round(y0, 3), round(y1, 3)], "Ux_over_U": float(U[s_, 0].mean() / C.U_INF),
+                       "reversed_fraction": float((U[s_, 0] < 0).mean()), "Cp": float((pm["point_data"]["p"][s_] / q).mean())}
+    xg = np.linspace(x.min(), x.max(), 400)
+    bg = np.array([tunnel_band(xx, floor) for xx in xg])
+    bands = np.column_stack([np.interp(x, xg, bg[:, 0]), np.interp(x, xg, bg[:, 1])])
+    inb = down & (y > bands[:, 0]) & (y < bands[:, 1])
+    thr2 = inb & (x > THROAT[0]) & (x < THROAT[1])
+    roof2 = inb & (x > DIFF_IN) & (x < DIFF_OUT) & (nz < -0.5)
+    diag["underside_Cp_throat_mean"] = float(np.average(cp[thr2], weights=area[thr2])) if thr2.any() else None
+    diag["diffuser_roof_reversed_area_fraction"] = float(area[roof2 & (tau[:, 0] < 0)].sum() / area[roof2].sum()) if roof2.any() else None
+    out["diagnostics_inside_own_tunnel"] = diag
     thr_planes = [v for v in planes.values() if THROAT[0] <= v["x"] <= THROAT[1]]
     out["checks"] = {
         "F1_forward_everywhere": bool(planes) and all(v["Ux_over_U"] > 0 and v["reversed_fraction"] < 0.10 for v in planes.values()),
@@ -221,12 +287,15 @@ def grade(case):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "grade"])
+    ap.add_argument("cmd", choices=["run", "grade", "write"])
     ap.add_argument("case")
     ap.add_argument("--iters", type=int, default=3000)
+    ap.add_argument("--floor", choices=sorted(FLOORS), default="revC")
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        run(a.case, iters=a.iters)
+        run(a.case, iters=a.iters, floor=a.floor)
+    elif a.cmd == "write":
+        prepare(a.case, iters=a.iters, floor=a.floor)
     else:
         grade(a.case)
 

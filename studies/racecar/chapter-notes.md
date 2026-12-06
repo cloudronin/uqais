@@ -52,3 +52,4 @@ CFD against reality: **not assessed**.
 | Revision C solver rate | 3.73 s/iteration, 1.39 s per iteration per million cells (CPU partly shared) | measured |
 | Whole-car revisions stopped | after four runs that each got worse; a known-answer case and a floor-alone loop come first; one more whole-car revision (D) allowed after both pass | design (Vishnu, 2026-12-06) |
 | Planned CFD cases | 280 (192 train, 48 in-range test, 40 out-of-range test); 345 = these + nominal + 32 corners + 32 reserve, checked by the preflight only | design |
+| PERRINN licence | Vishnu read only the LICENSE tab of the PERRINN F1 Onshape document ("Open access licence for non-commercial purposes", © 2011-Present PERRINN); no geometry measured, exported or passed on. PERRINN geometry not used (open dataset, sold book); its published force numbers kept as a plausibility reference only | design (Vishnu, 2026-12-06) |
