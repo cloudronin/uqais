@@ -11,8 +11,8 @@
 # - It prints the instance id. Then start the guard at once, in another terminal:
 #     python studies/drivaerml/budget_guard.py --cli --instance <id> --cap 10 --interval 120
 #   and read the results with: vastai logs <id> | sed -n '/PILOT-RESULTS-BEGIN/,/PILOT DONE/p'
-# - The host waits 10 minutes after "PILOT DONE" so the log can be read. Then at once:
-#     vastai destroy instance <id>
+# - The host waits 5 minutes after "PILOT DONE" so the log can be read. Then at once:
+#     vastai destroy instance <id> -y      (without -y the CLI asks "are you sure?" and aborts)
 #   and
 #     python studies/drivaerml/budget_guard.py --cli --instance <id> --confirm-stopped
 set -euo pipefail
@@ -44,9 +44,10 @@ python3 -c "import sys; sys.exit(0 if float('$min_bid') <= $BID and '$ngpu' == '
 
 ONSTART="set -x; export DEBIAN_FRONTEND=noninteractive
 apt-get update -q && apt-get install -yq git curl python3 ca-certificates libgl1 libxrender1 libx11-6 libxext6 libglib2.0-0
-git clone -q https://github.com/cloudronin/uqais.git /root/uqais && git -C /root/uqais checkout -q $COMMIT
+[ -d /root/uqais/.git ] || git clone -q https://github.com/cloudronin/uqais.git /root/uqais
+git -C /root/uqais fetch -q origin && git -C /root/uqais checkout -q $COMMIT
 bash /root/uqais/studies/drivaerml/pilot.sh
-sleep 600"
+sleep 300"
 
 vastai create instance "$offer_id" --image "$IMAGE" --disk "$DISK_GB" --bid_price "$BID" \
   --label uqais-e-pilot --entrypoint bash --args -c "$ONSTART"

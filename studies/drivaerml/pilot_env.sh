@@ -17,7 +17,7 @@ SRC_DIR="${2:?usage: pilot_env.sh <venv-dir> <domino-src-dir>}"
 PNM_TAG_SHA="84ffe103a9e228335ca59987ed3674c0c2715195"  # PhysicsNeMo v2.3.0
 
 command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH="$HOME/.local/bin:$PATH"; }
-uv venv --python 3.12 "$VENV"
+uv venv --allow-existing --python 3.12 "$VENV"  # a restarted instance keeps its disk
 PY="$VENV/bin/python"
 uv pip install --python "$PY" \
   "nvidia-physicsnemo==2.3.0" "torch==2.15.0" "warp-lang==1.20.0" "numpy==2.5.5" \

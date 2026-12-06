@@ -82,7 +82,9 @@ def decide(state, snap, cap, interval_s):
         actions.append(("destroy", f"spend ${spend:.2f} + margin ${margin:.2f} reaches the ${cap:.2f} cap"))
         return actions, state
 
-    paused = intended == "running" and actual != "running" and actual not in ("loading", "created")
+    # We never stop the instance on purpose (only destroy it), so any other state is a pause. When Vast
+    # outbids an interruptible instance it reports intended "stopped", actual "exited" (seen 2026-12-06).
+    paused = actual not in ("running", "loading", "created")
     if paused:
         if state.get("paused_since") is None:
             state["paused_since"] = t
@@ -164,7 +166,14 @@ class VastCLI:
             return {"t": time.time(), "credit": None, "instance": None}
 
     def destroy(self, instance_id):
-        return self._run("destroy", "instance", str(instance_id))
+        # -y: without it the CLI asks "are you sure?", gets no answer and aborts (seen 2026-12-06).
+        done = subprocess.run([self.exe, "destroy", "instance", str(instance_id), "-y"],
+                              capture_output=True, text=True, timeout=120)
+        time.sleep(5)
+        if instance_id in self.instance_ids():  # never trust the exit code alone: check it is gone
+            raise RuntimeError(f"instance {instance_id} still on the account after destroy "
+                               f"(exit {done.returncode}: {done.stdout.strip()[-80:]})")
+        return {"destroyed": instance_id}
 
 
 def confirm_stopped(vast, instance_id, wait_s=600):
@@ -207,6 +216,8 @@ def main():
     ap.add_argument("--cli", action="store_true", help="use Vast's CLI (vastai) instead of the REST API")
     ap.add_argument("--confirm-stopped", action="store_true", help="check the destroyed instance stopped billing")
     ap.add_argument("--instance", type=int)
+    ap.add_argument("--start-credit", type=float,
+                    help="credit before the rental, so a restarted guard still counts what was already spent")
     ap.add_argument("--interval", type=int, default=300, help="seconds between polls (default 300)")
     ap.add_argument("--alert-cmd", help="command run with the alert text as its last argument")
     ap.add_argument("--replay", type=pathlib.Path, help="dry run: replay snapshots from this JSON file")
@@ -226,7 +237,7 @@ def main():
         vast = Vast(key)
     if args.confirm_stopped:
         return confirm_stopped(vast, args.instance)
-    state = {}
+    state = {"start_credit": args.start_credit} if args.start_credit is not None else {}
     while True:
         snap = vast.snapshot(args.instance)
         actions, state = decide(state, snap, args.cap, args.interval)
