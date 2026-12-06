@@ -1,0 +1,235 @@
+"""Step 2 of the 2026-12-06 plan: the floor alone, through the car's CFD setup.
+
+The test piece is the car's floor as the script builds it (floor solid with bib, edge cut,
+tunnels, fences, floor-edge wing), placed at the car's ride height and rake, with nothing else.
+The setup is the car's (cfd/case.py, the same write_case): 50 m/s, the car's domain, moving
+ground, and the car's refinement boxes and levels in the floor region. The boxes for the wings
+and the tyre contact patches are left out because those parts are absent.
+
+Graded against F1-F5 in the gate report (written before the first run).
+
+Usage (from studies/racecar):
+    python -m cfd.floor_alone run <case_dir> [--iters 3000]
+    python -m cfd.floor_alone grade <case_dir>
+"""
+
+import argparse
+import contextlib
+import glob
+import json
+import math
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from carscript import dims as _dims
+from carscript import geometry as g
+from carscript.dims import NOMINAL, dim
+from cfd import case as C
+from cfd.breakdown import face_geometry
+from cfd.vtkio import read_polydata
+
+DIFF_IN, DIFF_OUT = 3.15, 4.05          # diffuser inlet and exit, CFD frame x (m)
+THROAT = (2.0, 3.15)
+TUNNEL_Y = (0.30, 0.60)                 # the band of the earlier tunnel tables
+NEED_N = 1850.0                         # F5
+
+
+def floor_parts(params=None):
+    """The floor and its thin parts, placed as build_car places the body (metres)."""
+    p = dict(NOMINAL)
+    if params:
+        p.update(params)
+    de = p["diffuser_exit_height"]
+    floor = g.floor_solid(de)
+    if _dims.at_least("B"):
+        floor = g.floor_edge_cut(floor)
+    floor = floor - g.tunnel_cavity(de)
+    thin = None
+    if _dims.at_least("B"):
+        thin = g.floor_edge_wing() + g.floor_fences(de)
+        floor = floor + thin
+    hf, hr = p["front_ride_height"], p["rear_ride_height"]
+    alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
+    place = lambda m: m.rotate([0, -alpha, 0]).translate([0, 0, hf])  # noqa: E731
+    floor = place(floor).trim_by_plane([0, 1, 0], dim("half_car_trim_y"))
+    out = {"body": floor.scale([1e-3] * 3)}
+    if thin is not None:
+        out["_fine"] = place(thin).trim_by_plane([0, 1, 0], 0.0).scale([1e-3] * 3)
+    return out, p, alpha
+
+
+def roof_z(x, p, alpha):
+    """Height of the tunnel roof above the ground (m) at CFD x (m), from the script."""
+    roof = g.roof_profile(p["diffuser_exit_height"])
+    xf = x * 1000.0
+    return (p["front_ride_height"] + xf * math.tan(math.radians(alpha)) + float(roof(xf))) / 1000.0
+
+
+def settings():
+    keep = {"wake1", "wake2", "near3", "floor4", "gap5"}
+    return {
+        "BOXES": [b for b in C.BOXES if b[0] in keep],
+        "SURF_LEVELS": {"body": (5, 6)},
+        "wheel_centres": lambda: {},
+    }
+
+
+@contextlib.contextmanager
+def _patched(values):
+    old = {k: getattr(C, k) for k in values}
+    try:
+        for k, v in values.items():
+            setattr(C, k, v)
+        yield
+    finally:
+        for k, v in old.items():
+            setattr(C, k, v)
+
+
+PLANES = [("x080", 0.8), ("x100", 1.0), ("x120", 1.2), ("x150", 1.5), ("x250", 2.5), ("x300", 3.0),
+          ("x360", 3.6), ("x390", 3.9)]
+
+
+def write_planes(case):
+    surf = "\n".join(f"    {n} {{ type cuttingPlane; point ({x} 0 0); normal (1 0 0); interpolate true; "
+                     f"bounds ({x - 0.1} 0 0) ({x + 0.1} 1.2 0.8); }}" for n, x in PLANES)
+    surf += ("\n    y045 { type cuttingPlane; point (0 0.45 0); normal (0 1 0); interpolate true; "
+             "bounds (0 0 0) (5 1 0.6); }")
+    (Path(case) / "system/diagPlanes").write_text(f"""FoamFile {{ version 2.0; format ascii; class dictionary; object diagPlanes; }}
+functions {{ diagPlanes {{
+type surfaces; libs (sampling);
+surfaceFormat vtk;
+formatOptions {{ vtk {{ format binary; legacy true; }} }}
+fields (p pTotal U);
+interpolationScheme cellPoint;
+surfaces
+{{
+{surf}
+}}
+}}}}
+""")
+
+
+def run(case, iters=3000, params=None, n_procs=C.N_PROCS):
+    case = Path(case)
+    parts, p, alpha = floor_parts(params)
+    with _patched(settings()):
+        meta = C.write_case(case, None, C.MESH_LEVELS["coarse"], end_iter=iters, n_procs=n_procs, parts=parts)
+    write_planes(case)
+    info = {"params": p, "alpha_deg": alpha, "iters": iters, "shape_revision": _dims.SHAPE_REVISION, **meta}
+    (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
+    t0 = time.time()
+    for phase in ("mesh", "solve"):
+        r = subprocess.run(["openfoam", "-c", f"./Allrun {phase}"], cwd=case)
+        if r.returncode:
+            raise SystemExit(f"{phase} failed ({r.returncode})")
+    subprocess.run(["openfoam", "-c", f"mpirun -np {n_procs} postProcess -parallel -latestTime "
+                    "-fields '(p pTotal U)' -dict system/diagPlanes > log.diagPlanes 2>&1"], cwd=case)
+    info["wall_s"] = time.time() - t0
+    (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
+    return grade(case)
+
+
+def _forces(case, avg=C.AVG_ITERS):
+    rows = [[float(v) for v in ln.split()[:4]] for ln in (case / "postProcessing/forcesAll/0/force.dat").read_text().splitlines()
+            if ln and not ln.startswith("#")]
+    f = np.array(rows)
+    w = f[f[:, 0] > f[-1, 0] - avg]
+    dn = -2 * w[:, 3]
+    return {"iterations": int(f[-1, 0]), "downforce_N": float(dn.mean()), "drag_N": float(2 * w[:, 1].mean()),
+            "downforce_std_N": float(dn.std())}
+
+
+def grade(case):
+    case = Path(case)
+    info = json.loads((case / "floor_alone.json").read_text())
+    p, alpha = info["params"], info["alpha_deg"]
+    q = 0.5 * C.U_INF ** 2
+    out = {"forces_solver_mean_last500": _forces(case)}
+    # ---- surface: underside force, F2 underside Cp, F3, F4
+    vt = sorted(glob.glob(str(case / "postProcessing/surfacesOut/*/car.vtk")))[-1]
+    m = read_polydata(vt)
+    sizes = np.array([len(c) for c in m["faces"]])
+    conn = np.concatenate(m["faces"])
+    av, cen = face_geometry(m["points"].astype(float), sizes, conn)
+    pk, tau = m["cell_data"]["p"], m["cell_data"]["wallShearStress"]
+    area = np.linalg.norm(av, axis=1)
+    f = (pk[:, None] * av + tau * area[:, None]) * C.RHO * 2.0
+    nz = -av[:, 2] / area                     # outward normal of the solid, z component
+    down = nz < -0.05
+    out["underside_downforce_N"] = float(-f[down, 2].sum())
+    out["top_and_sides_downforce_N"] = float(-f[~down, 2].sum())
+    out["total_downforce_N"] = float(-f[:, 2].sum())
+    out["drag_N"] = float(f[:, 0].sum())
+    x, y, z = cen.T
+    cp = pk / q
+    thr = down & (x > THROAT[0]) & (x < THROAT[1]) & (y > TUNNEL_Y[0]) & (y < TUNNEL_Y[1])
+    out["F2_underside_Cp_throat_mean"] = float(np.average(cp[thr], weights=area[thr])) if thr.any() else None
+    line = down & (np.abs(y - 0.45) < 0.02) & (x > 0.6) & (x < DIFF_OUT)
+    xs = x[line]
+    out["F3_min_Cp_x"] = float(xs[np.argmin(cp[line])]) if line.any() else None
+    out["F3_min_Cp"] = float(cp[line].min()) if line.any() else None
+    roof = down & (x > DIFF_IN) & (x < DIFF_OUT) & (y > 0.15) & (y < 0.70) & (nz < -0.5)
+    rev = roof & (tau[:, 0] < 0)
+    out["F4_reversed_area_fraction"] = float(area[rev].sum() / area[roof].sum()) if roof.any() else None
+    ex = roof & (x > DIFF_OUT - 0.10)
+    out["F4_exit_mean_tau_x"] = float(np.average(tau[ex, 0], weights=area[ex])) if ex.any() else None
+    # ---- planes: F1, F2
+    planes = {}
+    for n, xp in PLANES:
+        fs = glob.glob(str(case / f"postProcessing/diagPlanes/*/{n}.vtk"))
+        if not fs:
+            continue
+        pm = read_polydata(sorted(fs)[-1])
+        pts, U = pm["points"], pm["point_data"]["U"]
+        cpp = pm["point_data"]["p"] / q
+        rz = roof_z(xp, p, alpha)
+        s = (pts[:, 1] > TUNNEL_Y[0]) & (pts[:, 1] < TUNNEL_Y[1]) & (pts[:, 2] < rz - 0.005)
+        if s.sum() == 0:
+            continue
+        planes[n] = {"x": xp, "roof_z_m": rz, "Ux_over_U": float(U[s, 0].mean() / C.U_INF),
+                     "reversed_fraction": float((U[s, 0] < 0).mean()), "Cp": float(cpp[s].mean()), "n": int(s.sum())}
+    out["planes"] = planes
+    thr_planes = [v for v in planes.values() if THROAT[0] <= v["x"] <= THROAT[1]]
+    out["checks"] = {
+        "F1_forward_everywhere": bool(planes) and all(v["Ux_over_U"] > 0 and v["reversed_fraction"] < 0.10 for v in planes.values()),
+        "F2_throat_fast_and_low": bool(thr_planes) and all(v["Ux_over_U"] > 1.0 and v["Cp"] < 0 for v in thr_planes)
+        and (out["F2_underside_Cp_throat_mean"] or 1) < 0,
+        "F3_min_at_diffuser_inlet": out["F3_min_Cp_x"] is not None and abs(out["F3_min_Cp_x"] - DIFF_IN) <= 0.3,
+        "F4_diffuser_attached": out["F4_reversed_area_fraction"] is not None and out["F4_reversed_area_fraction"] < 0.25
+        and (out["F4_exit_mean_tau_x"] or -1) > 0,
+        "F5_underside_downforce": out["underside_downforce_N"] >= NEED_N,
+    }
+    out["all_pass"] = all(out["checks"].values())
+    log = (case / "log.checkMesh").read_text() if (case / "log.checkMesh").exists() else ""
+    out["cells"] = next((int(ln.split()[-1]) for ln in log.splitlines() if ln.strip().startswith("cells:")), None)
+    st = {}
+    for ln in (case / "stages.txt").read_text().split("\n"):
+        if ln.strip():
+            t, name = ln.split()
+            st[name] = int(t)
+    out["mesh_min"] = round((st.get("mesh_end", 0) - st.get("mesh_start", 0)) / 60, 1)
+    out["solve_min"] = round((st.get("solve_end", 0) - st.get("solve_start", 0)) / 60, 1) if "solve_end" in st else None
+    (case / "floor_alone_grade.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run", "grade"])
+    ap.add_argument("case")
+    ap.add_argument("--iters", type=int, default=3000)
+    a = ap.parse_args(argv)
+    if a.cmd == "run":
+        run(a.case, iters=a.iters)
+    else:
+        grade(a.case)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

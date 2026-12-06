@@ -12,8 +12,9 @@ whole-car runs:
 - revision C, tunnel mouths opened, −0.04.
 
 Vishnu changed the plan: whole-car revisions stop until a known-answer case shows the CFD
-setup is sound (step 1) and the floor alone works (step 2). Step 1 is proposed and waits for
-his confirmation and the paper's full text. H0.6, H0.7 and the batch have not run, and no
+setup is sound (step 1) and the floor alone works (step 2). **Step 1 passed:** the setup
+reproduces the published downforce of a diffuser bluff body over a moving ground within 3 %
+and its drag within 5 %. Step 2 is next. H0.6, H0.7 and the batch have not run, and no
 variant runs before the nominal car passes H0.5.
 
 **First: nothing here is a claim about any real car.** The car is a scripted shape built to
@@ -656,7 +657,7 @@ What it shows:
   not checked: a curved top surface in free air is expected to make suction. That would make
   the missing floor load the larger problem, not the top.
 
-### Step 1: the known-answer case. Band written before the run (2026-12-06)
+### Step 1: the known-answer case. Band written before the run; **passed** (2026-12-06)
 
 **Case: the Southampton diffuser-equipped bluff body.** Vishnu supplied three documents:
 - Senior's PhD thesis (2002);
@@ -705,6 +706,81 @@ on the trend, not on a number.
 
 **If it fails, the setup is the problem:** the work stops and Vishnu is told. The car is not
 touched.
+
+#### Step 1 result: **PASS** (measured, 2026-12-06)
+
+| Check | Published (measured) | This setup | Gap | Band | Result |
+|---|---|---|---|---|---|
+| CL at h_r/d = 0.764 (downforce) | 0.983 ± 0.028 | **0.954** | **−3.0 %** | ±15 % | **pass** |
+| CD at h_r/d = 0.764 | 0.314 ± 0.0038 | **0.298** | **−5.0 %** | ±20 % | **pass** |
+| Trend: CL at h_r/d = 0.382 | rises from 0.764 (§3.1) | **1.608**, up from 0.954 | | more than at 0.764 | **pass** |
+| Centreline Cp, diffuser inlet, 0.764 (reported only) | −1.529 | −1.318 | 0.21 less suction | | reported |
+| Senior's own RANS at 0.764 (context) | | CL 0.878 (−10.7 %), CD 0.311, inlet Cp −1.369 | | | |
+
+| Run | Cells | Mesh | Solve, 3000 iterations | Converged (D-45) | Final p residual | y+ on the body (mean) |
+|---|---|---|---|---|---|---|
+| h_r = 120 mm | 174,711 (2 highly skewed faces) | 20 s | 557 s | yes: CL std 1e-8 of the mean | 1e-7 | 77 |
+| h_r = 60 mm | 150,832 (2 highly skewed faces) | 19 s | 487 s | yes | 8e-8 | 78 |
+
+What it shows:
+
+- **The setup reproduces the published body's downforce within 3 % and drag within 5 %,**
+  closer than the published RANS on the same body. The surface pressure follows the published
+  shape along the underside: nose stagnation, suction under the nose, a flat region, the
+  suction peak at the diffuser inlet, recovery along the ramp. The inlet peak is 14 % short
+  of the measured value; Senior's CFD was 10 % short.
+- **It gains suction as the gap closes:** CL rises by 69 % from 120 mm to 60 mm, and the inlet
+  peak deepens from −1.32 to −2.02.
+- **What this tests:** the solver, SST with these wall functions, the moving ground, 10 mm
+  cells under a body and in a diffuser, the force integration, the half model and the
+  doubling, in steady, attached ground-effect flow.
+- **What it does not test:**
+  - separated diffuser flow (Senior's regions b to e);
+  - rotating wheels;
+  - thin multi-element wings;
+  - a body with a car's complexity.
+- **One difference from the car stands out.** This case converges to residuals of 1e-7 with a
+  steady force. On the car, the same setup never converges: p stalls at 1e-2, and downforce
+  swings by ±20–34 % in every run. Our **inference**, not tested: the car's flow has separated
+  or unsteady regions, which the outboard diffuser's reversed flow in revision C shows.
+- **By Vishnu's rule, step 2 (the floor alone) may now start.**
+
+![Known-answer body, 120 mm: underside centreline Cp against the published inlet value](figures/known_answer/hr120_underside.png)
+![Known-answer body, 60 mm](figures/known_answer/hr060_underside.png)
+
+### Step 2: the floor alone. What "the floor works" means, written before any run (2026-12-06)
+
+**The test piece:** the revision C floor and nothing else. That is the floor solid with its
+bib, edge cut, tunnels (mouths open), two fences per side and floor-edge wing. There are no
+wheels, no wings, no body above and no suspension. It sits at the nominal ride height and
+rake: front 40 mm, rear 95 mm, 0.875°.
+- **Setup:** the car's, through the same `write_case`: 50 m/s, the car's domain, the moving
+  ground, and the car's refinement boxes in the floor region (floor4, gap5 at 10 mm, near3,
+  the wake boxes), with level 7 at the fences and edge wing. The wing and contact-patch boxes
+  are left out because those parts are absent.
+- **The floor's top is open to the air here** (in the car the body covers most of it). So the
+  force on the faces that look down, the "underside", is graded. The top is reported
+  separately.
+
+Its geometry, in the CFD frame (front axle x = 0, ground z = 0):
+
+| | Inlet (x ≈ 0.55–1.0 m) | Throat (x ≈ 2.0–3.15 m) | Diffuser exit (x ≈ 4.05 m) |
+|---|---|---|---|
+| Tunnel roof above the ground | 230–200 mm | about 120–140 mm | about 317 mm |
+
+The diffuser ramp is about 11° to the ground.
+
+| # | The floor works when | Measured how | Source or reasoning |
+|---|---|---|---|
+| F1 | **The tunnel air goes forward the whole way:** on every sampled X plane in the tunnel (x = 0.8, 1.0, 1.2, 1.5, 2.5 m and in the diffuser), mean Ux > 0 and under 10 % of points reversed | the same planes and averaging as revision C (Y = 0.30–0.60 m) | A working underbody passes air from front to rear (Ruhrmann and Zhang 2003, intro). Revision B's stalled pocket is the failure case |
+| F2 | **The air in the throat is faster than the free stream, so pressure under the floor is below ambient:** throat Ux/U∞ > 1 and Cp < 0 | the planes at x = 2.5 m, and the underside surface pressure from x = 2.0 to 3.15 m | Bernoulli. Step 1's body, measured and computed, runs its whole flat underside below ambient (Cp −0.3) with this setup. Revision C's tunnels ran at Cp +0.06 to +0.21, which is the failure |
+| F3 | **The lowest pressure sits at the diffuser inlet:** the minimum underside Cp along the tunnel centre lies within ±0.3 m of x = 3.15 m | underside surface Cp along y = 0.45 m | Senior §3.1 and step 1: the suction peak is at the diffuser inlet |
+| F4 | **The diffuser flow stays attached:** on the diffuser roof, faces with wall shear pointing upstream cover under 25 % of the roof's area, and the flow points downstream at the exit | wall shear on the roof faces, x = 3.15–4.05 m | Senior's type A, and Ruhrmann and Zhang on 10° diffusers: at most a closed bubble that reattaches before the exit. Ours is about 11° |
+| F5 | **Downforce to beat: underside downforce ≥ 1850 N** (full floor, 50 m/s; CLA ≥ 1.23 m²) | the force on faces whose outward normal points down, doubled | Arithmetic: the band's floor is CLA 1.0 m² (1500 N). In revision C everything but the floor summed to −350 N (wings +1671, top of body −1336, wheels −685), so the floor must give at least 1850 N inside the car. Cross-check by **inference**: step 1's body loaded its planform at CLA/area 0.24 (120 mm) and 0.41 (60 mm). Our floor has 4.35 m² of planform and sits relatively lower (gap/length 0.02–0.03 against 0.09 and 0.05), so a floor that works like that body should reach 1.7 m² or more |
+
+**The loop:** one change per run. Each run is logged with its reason, cells, minutes and
+pictures. The loop ends when F1–F5 all pass. Only then may whole-car revision D be built,
+once, with the floor as it ends here.
 
 ### Step 4: reviewer package (assembled; not sent)
 
