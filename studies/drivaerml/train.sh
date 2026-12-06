@@ -12,10 +12,13 @@
 # CHECKPOINT_INTERVAL  epochs between saves (default 2). Set it from the pilot's epoch time so a
 #               lost instance loses under 30 minutes.
 # NGPU          GPUs to use (default: all that nvidia-smi lists). More than 1 runs under torchrun.
+# SEED          if set, every process seeds random, numpy and torch with it first (seeded.py).
 # DRY_RUN=1     CPU, 1 epoch, small point samples, through cpu_shim.py. For the $0 dry run only.
 #
+# Settings: PhysicsNeMo v2.3.0 defaults plus the three ways NVIDIA's published surface checkpoint
+# differs (surface model, 256,000 surface points per step, SDF scale 0.04). Batch size 1 per GPU.
 # Re-running the same command resumes from the latest checkpoint (train.py does that by itself).
-# train.py sets no random seed, so two runs are not identical. Saves are kept, all of them:
+# train.py sets no random seed of its own: without SEED, two runs are not identical. Saves are kept, all of them:
 # about 113 MB each (40 MB weights + 73 MB optimizer state), measured in the dry run.
 set -euo pipefail
 
@@ -32,20 +35,25 @@ overrides=(
   "project.name=drivaerml_e" "output=$OUT" "hydra.run.dir=$OUT" "resume_dir=$OUT/models"
   "data.input_dir=$WORK/data/train" "data.input_dir_val=$WORK/data/val"
   "data.scaling_factors=$WORK/stats/scaling_factors.pkl"
-  "model.model_type=surface" "data.volume_sample_from_disk=false"
+  "model.model_type=surface" "model.geometry_rep.geo_processor.surface_sdf_scaling_factor=[0.04]"
+  "data.volume_sample_from_disk=false"
 )
-launcher=("$PY")
+prefix=("$PY")
+wrapper=()
+[ -n "${SEED:-}" ] && wrapper=("$HERE/seeded.py" --seed "$SEED")
 if [ "${DRY_RUN:-0}" = "1" ]; then
   overrides+=("train.epochs=1" "train.checkpoint_interval=1" "train.amp.enabled=false"
               "train.dataloader.pin_memory=false" "data.gpu_preprocessing=false" "data.gpu_output=false"
               "model.surface_points_sample=1024" "model.geom_points_sample=20000")
-  launcher+=("$HERE/cpu_shim.py")
+  if [ ${#wrapper[@]} -gt 0 ]; then wrapper+=(--cpu); else wrapper=("$HERE/cpu_shim.py"); fi
 else
   : "${EPOCHS:?set EPOCHS to the frozen epoch count}"
-  overrides+=("train.epochs=$EPOCHS" "train.checkpoint_interval=${CHECKPOINT_INTERVAL:-2}")
+  overrides+=("model.surface_points_sample=256000"
+              "train.epochs=$EPOCHS" "train.checkpoint_interval=${CHECKPOINT_INTERVAL:-2}")
   NGPU="${NGPU:-$(nvidia-smi -L | wc -l | tr -d ' ')}"
-  if [ "$NGPU" -gt 1 ]; then launcher=(torchrun --standalone --nproc_per_node="$NGPU"); fi
+  if [ "$NGPU" -gt 1 ]; then prefix=(torchrun --standalone --nproc_per_node="$NGPU"); fi
 fi
+launcher=("${prefix[@]}" ${wrapper[@]+"${wrapper[@]}"})
 
 copy() {  # rsync sends only new or changed files. A failed copy is logged and retried next minute.
   rsync -a "$WORK/stats/scaling_factors.pkl" "$OUT/hydra" "$OUT/train_command.txt" "$COPY_TO/" 2>/dev/null || true

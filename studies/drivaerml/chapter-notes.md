@@ -2,12 +2,17 @@
 
 Status: started 2026-12-05, at the end of gate E0; integration control and CPU dry run added the same day. No GPU run yet, so there are no model results, demo folders or report extracts. Facts only, no chapter prose. Each fact carries its label: measured, claimed, or not assessed.
 
+**Two things the chapter must say plainly:**
+
+1. **The model is a DoMINO we trained, not NVIDIA's checkpoint.** We train NVIDIA's DoMINO architecture with NVIDIA's own training code (PhysicsNeMo v2.3.0) on the dataset authors' `geometry` training cars. NVIDIA's published checkpoint is not used, because nothing shows which cars it trained on.
+2. **"Out of range" means the dataset's shape score.** A car is out of range when the dataset authors' STL isolation score is 0.008298 or more. It does not mean outside the 16 geometry parameters, and it does not mean a different speed or flow.
+
 ## The case in one paragraph of facts
 
 - Dataset: DrivAerML, 500 morphed variants of the DrivAer notchback, simulated with hybrid RANS-LES in OpenFOAM v2212. 484 runs are public. Licence CC BY-SA 4.0. Pinned revision `5d448b209bf654503c64ce7261c34fa125f46392`. (claimed, dataset card)
 - Flow: incompressible, U∞ = 38.889 m/s (140 km/h), kinematic viscosity 1.507 × 10⁻⁵ m²/s, Re = 7.19 × 10⁶ on the 2.786 m wheelbase. Force coefficients use ρ = 1 and either each car's own frontal area or a constant 2.17 m². (claimed, arXiv 2408.11969, CFD setup and Table 3)
 - The constant-area convention is confirmed from the data: NVIDIA's drag list equals constant-area Cd × 1640.914 N for all 484 cars (spread 0.0025%), and ½ · 1 · 38.889² · 2.17 = 1640.904 N. (measured, `e0_checks.out.txt`)
-- Surrogate: NVIDIA's DoMINO, a point-cloud neural operator, 19.7 M parameters, predicting surface pressure and wall shear. (claimed, model card)
+- Surrogate: a DoMINO model trained by us, surface only, predicting surface pressure and wall shear. DoMINO is NVIDIA's point-cloud neural operator. With DoMINO's default settings our surface model has 17.9 M parameters (measured, dry run). NVIDIA's published checkpoint, which we do not use, has 19.7 M (claimed, model card).
 
 ## Contexts of use (proposed, not yet signed)
 

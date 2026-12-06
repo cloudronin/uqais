@@ -208,9 +208,66 @@ One quirk to know: a save made at epoch 0 resumes at epoch 0 again (train.py tre
 **Path 2: conditional go.** I would go, on these conditions, in this order:
 
 1. **The $0 dry run passes first** (spec E3). **Done 2026-12-05: passed** (see "Dry run" above). The integration control, the biggest technical risk, came back clean.
-2. **Freeze the split** in a commit before renting: `geometry` train, validation and test IDs, the dataset revision, the 10 training cars used for in-sample loss monitoring, and the 22-car subgroup.
-3. **Vishnu sets the cap.** $100 covers one clean run on either option, with about $15 of slack, but no rerun. My pick is **option 2 (H200)** if it is still listed on the day. Its 141 GB of memory leaves room for NVIDIA's surface settings (256,000 surface points per step, trained on a GB200), and a paused day costs $5 instead of $17.50. That means accepting a non-datacenter host. If you want to keep the spec's filter, option 1 costs about the same.
-4. **The pilot hour is a hard gate.** If its projection puts the total over 90% of the cap, stop and report.
+2. **Freeze the split** in a commit before renting. **Done 2026-12-05, commit `94bce32`:** [`split.json`](split.json), re-derived from pinned files by `python studies/drivaerml/freeze_split.py --check`. It holds the 339 / 48 / 97 IDs, the dataset revision, the 22-car subgroup, the 10 monitoring cars, the 20 pilot cars and the epoch-count rule.
+3. **Vishnu sets the cap. Done 2026-12-05: $120 for E**, replacing the $100 proposal. E only; F and G stay at $0. **Host: option 2**, the 2× H200 host in Canada. Vishnu accepts that it is not a datacenter host, because the cheaper pause matters more to him. If it is not listed on the day, ask him; no fallback to the H100 host.
+4. **A GPU cost pilot comes before the full download** (Vishnu's change, 2026-12-05). It replaces the "pilot hour" inside the full run, which would have come after the 380 GB download was paid for. Limit $10, inside the $120. Plan below.
+5. **New price, then Vishnu's call.** The full run starts only after Vishnu confirms or changes the cap on the pilot-based price.
+
+## Decision record, 2026-12-05
+
+| Item | Decision |
+|---|---|
+| Cap | $120 total for E. Counts GPU, disk, download, upload and paused days |
+| Host | 2× H200, Canada. Vast machine 156634, host 539016. Listed 2026-12-06 05:44 UTC: minimum bid $2.632/h, disk $0.197 per GB per month, download $0.0026 per GB, upload $0.0039 per GB, 1,665 GB free disk, maximum rental 32 days (measured, [`vast_offers.txt`](vast_offers.txt)) |
+| Not listed on the day | Stop and ask Vishnu. No other host without his approval |
+| Pilot | $10 at most, inside the $120. Cost and timing only. Stop at $10 even if a measurement is missing |
+| Stop rules | Pilot: $10. Full run: stop if the projection passes $108 (90% of $120), and at $108 spent; no rerun without a new approval |
+| Pauses | Tell Vishnu if paused more than a day |
+| Reporting | Spend to date in every report |
+| End | Destroy the instance once checkpoints are copied off, and confirm charges have stopped |
+
+## Cost pilot plan (not run yet)
+
+**What runs.** On the Canada host, with the 20 pilot cars from `split.json` (training cars only), at the planned settings: PhysicsNeMo v2.3.0 defaults plus NVIDIA's surface checkpoint's three differences (surface model, 256,000 surface points per step, SDF scale 0.04), batch size 1 per GPU, 2 GPUs. The 10 monitoring cars are the validation folder, as in the full run.
+
+**What it measures**, each written to the gate report as measured:
+
+| Measurement | How |
+|---|---|
+| Download speed | `fetch.sh` on the 20 cars (about 15 GB), one stream and 8 in parallel |
+| Prep time per car | `prepare.py` per car, alone and 8 at a time |
+| Seconds per training step | DoMINO's own epoch timer, epochs 2 and 3 of a 3-epoch run on 20 cars (10 steps per epoch on 2 GPUs) |
+| Steps per epoch at full scale | 339 training cars over 2 GPUs at batch size 1 = 170 steps, plus 5 validation steps (arithmetic, then checked against the 20-car run's count) |
+| Peak GPU memory | `nvidia-smi` sampled every half second during training |
+| Same seed, same result? | Two 3-epoch runs with the same seed; compare the final weights |
+| Inference time per car | `predict.py` on one pilot car, twice (also shows whether GPU inference repeats exactly) |
+
+**What it never reports:** any accuracy number. The predicted drag from a 20-car, 3-epoch model is not looked at or written down.
+
+**Estimated pilot cost (claimed, to be replaced by the real bill).** About 1 to 1.5 hours at a $2.90/h bid, 100 GB of disk ($0.03/h) and about 25 GB of downloads ($0.06): **about $3 to $5**. The $10 limit allows about 3.4 hours.
+
+**How it runs.** Three scripts, so nobody types commands on the paid host:
+
+- [`pilot_launch.sh`](pilot_launch.sh) runs on Vishnu's machine. It checks that machine 156634 is listed with 2 GPUs at a minimum bid of $2.90/h or less. If not, it rents nothing and stops. If yes, it rents it (interruptible, 100 GB disk) and starts the pilot.
+- [`pilot.sh`](pilot.sh) runs on the host, unattended. It builds the environment ([`pilot_env.sh`](pilot_env.sh)), then runs every step in the table. A failed step is written down and the next one still runs. It prints only timings, sizes and memory, between `PILOT-RESULTS-BEGIN` and `PILOT-RESULTS-END`. Loss values stay on the host. Inference runs with `predict.py --no-score`, which writes no drag.
+- [`budget_guard.py`](budget_guard.py) runs on Vishnu's machine with `--cap 10` for the pilot. It counts spend two ways (credit drop, and hourly rate × time) and takes the larger. It destroys the instance before the cap. `--confirm-stopped` then checks the instance is gone and the credit has stopped falling for 10 minutes.
+
+**Tested at $0 before any rental** (measured unless marked):
+
+| Check | Result |
+|---|---|
+| `pilot.sh` rehearsal on this laptop (2 dry-run cars, CPU, tiny settings) | Every step ran, 146 s. No loss line in its output |
+| Same seed, same result, on CPU | Two seeded one-epoch trainings ([`seeded.py`](seeded.py)): all 381 of 381 weight tensors bit-identical. DoMINO's own `train.py` sets no seed (claimed, read from the code), so the wrapper seeds Python, NumPy and torch first |
+| Parallel download and prep | `fetch.sh` with `JOBS=2` gave the same manifest. `prepare.py --jobs 2` gave byte-identical `.npz` files |
+| `pilot_launch.sh` against a fake Vast CLI | Not listed: rents nothing, exit 2. Price above $2.90: rents nothing, exit 3. Listed at $2.632: builds the rent command for offer 59380229 |
+| `budget_guard.py`, credit that never updates | Rate × time alone destroys at $9.67 + $0.45 margin under a $10 cap, 3.6 hours in |
+| `budget_guard.py`, 26 hours paused | Alerts at the pause, at 2 hours, and at 24 hours ("tell Vishnu, do not let it sit") |
+| Live Vast calls | Not run: no rental yet. The CLI command names are claimed, from Vast's CLI help |
+
+**Found while building it: the GPU host needs cuml** (claimed, read from PhysicsNeMo's code; the CPU half was measured in the dry run). DoMINO's neighbour search on a GPU uses NVIDIA's `cuml` library (version 26.2 or later, with `cupy` 13.6 or later). Without it, it falls back to a brute-force search that builds a table of every point against every query: for one car that is far more memory than any GPU has. DoMINO's requirements list does not include `cuml`. So `pilot_env.sh` installs it and stops before training if it is not usable. That failure would cost only the setup minutes, not a training run.
+
+**Blocker before renting.** The rental runs on Vishnu's Vast account. The build session has no Vast CLI and no key, and must not see the key. Renting needs Vishnu to act first (see the report to Vishnu, 2026-12-05).
+
 
 **If it is no-go**, the spec's fallback applies: the talk uses the NACA result from work package A (one Gaussian process surrogate) plus the two-ends result from M1. The $0 laptop model on `geo_parameters_all.csv` and `force_mom_all.csv` happens only if Vishnu asks for it. It is our model, not NVIDIA's.
 
@@ -234,4 +291,5 @@ Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
 - [`e0_checks.out.txt`](e0_checks.out.txt): its output from this run.
 - [`vast_offers.txt`](vast_offers.txt): the offers and rates the pricing used, with the query.
 - Dry run scripts: [`fetch.sh`](fetch.sh), [`integrate.py`](integrate.py), [`prepare.py`](prepare.py), [`stats.py`](stats.py), [`prepare.sh`](prepare.sh), [`train.sh`](train.sh), [`predict.py`](predict.py), [`budget_guard.py`](budget_guard.py) (with [`guard_scenario.json`](guard_scenario.json)), [`cpu_shim.py`](cpu_shim.py). Car list: [`dryrun_ids.txt`](dryrun_ids.txt).
+- Cost pilot scripts (not run on a GPU yet): [`pilot_launch.sh`](pilot_launch.sh), [`pilot.sh`](pilot.sh), [`pilot_env.sh`](pilot_env.sh), [`pilot_measure.py`](pilot_measure.py), [`seeded.py`](seeded.py). Split: [`freeze_split.py`](freeze_split.py), [`split.json`](split.json).
 - Dry run outputs: [`dryrun_fetch_manifest.tsv`](dryrun_fetch_manifest.tsv), [`integration_control_dryrun.jsonl`](integration_control_dryrun.jsonl), [`dryrun_prepare_manifest.tsv`](dryrun_prepare_manifest.tsv), [`predictions_dryrun.jsonl`](predictions_dryrun.jsonl), [`budget_guard_dryrun.out.txt`](budget_guard_dryrun.out.txt).

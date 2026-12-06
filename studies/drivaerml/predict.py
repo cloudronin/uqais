@@ -30,6 +30,7 @@ import pathlib
 import platform
 import subprocess
 import sys
+import time
 import zipfile
 
 import numpy as np
@@ -127,6 +128,8 @@ def main():
     ap.add_argument("--out", type=pathlib.Path)
     ap.add_argument("--seed", type=int, help="the training seed, if one was set; recorded, not used")
     ap.add_argument("--skip-inference", action="store_true", help="score files test.py already wrote")
+    ap.add_argument("--no-score", action="store_true",
+                    help="timing only (cost pilot): run inference, report seconds and file SHA-256, compute no drag")
     args = ap.parse_args()
 
     runs = ["run_" + r.strip().replace("run_", "") for r in args.ids.read_text().split()]
@@ -136,7 +139,16 @@ def main():
             "physicsnemo_version": physicsnemo.__version__, "torch_version": torch.__version__,
             "device": device_name(), "seed": args.seed}
     if not args.skip_inference:
+        t0 = time.perf_counter()
         run_test_py(args, runs)
+        seconds = time.perf_counter() - t0
+        print(f"inference on {len(runs)} car(s): {seconds:.1f} s, including model load")
+    if args.no_score:
+        for run in runs:
+            n = run.replace("run_", "")
+            path = args.work / "predicted" / f"boundary_{n}_predicted.vtp"
+            print(f"{run}: predicted file SHA-256 {sha256(path)} (no drag computed)")
+        return 0
     rows = [score(args, run, meta) for run in runs]
     for r in rows:
         print(f"{r['run']}: predicted Cd {r['cd_predicted']:.5f} vs reference {r['cd_reference']:.5f}:"

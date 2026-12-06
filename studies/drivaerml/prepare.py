@@ -15,13 +15,16 @@ AIR_DENSITY and STREAM_VELOCITY are DoMINO's training scaling constants (1.205 a
 DrivAerML's flow conditions (rho = 1 with kinematic pressure, U = 38.889 m/s). predict.py undoes the
 same constants, and integrate.py uses the dataset's conventions, so the two never mix.
 
-Writes <out-dir>/<run>.npz, and <out-dir>.manifest.tsv beside it with the SHA-256 of every output.
+Writes <out-dir>/<run>.npz, and <out-dir>.manifest.tsv beside it with the SHA-256 and the seconds
+for every car. --jobs N converts N cars at a time.
 The manifest sits outside <out-dir> because DoMINO refuses a data folder holding anything but .npz.
 """
 import argparse
 import hashlib
+import multiprocessing
 import pathlib
 import sys
+import time
 
 import numpy as np
 
@@ -62,19 +65,38 @@ def convert(data, run, out):
     return dest, int((~keep).sum()), int(len(keep))
 
 
+def _one(job):
+    data, run, out = job
+    t0 = time.perf_counter()
+    dest, dropped, total = convert(data, run, out)
+    seconds = time.perf_counter() - t0
+    digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+    return run, dest, dropped, total, seconds, digest
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("data", type=pathlib.Path)
     ap.add_argument("ids", type=pathlib.Path)
     ap.add_argument("out", type=pathlib.Path)
+    ap.add_argument("--jobs", type=int, default=1, help="cars converted at the same time (default 1)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    lines = ["run\tfile\tbytes\tsha256\tcells_dropped\tcells_total"]
-    for run in args.ids.read_text().split():
-        dest, dropped, total = convert(args.data, run.strip(), args.out)
-        digest = hashlib.sha256(dest.read_bytes()).hexdigest()
-        lines.append(f"{run}\t{dest.name}\t{dest.stat().st_size}\t{digest}\t{dropped}\t{total}")
-        print(f"{run}: {dest.stat().st_size / 1e6:.0f} MB, {dropped} of {total} cells dropped (zero area or normal)")
+    runs = ["run_" + r.strip().replace("run_", "") for r in args.ids.read_text().split()]
+    jobs = [(args.data, run, args.out) for run in runs]
+    t0 = time.perf_counter()
+    if args.jobs > 1:
+        with multiprocessing.get_context("spawn").Pool(args.jobs) as pool:
+            results = pool.map(_one, jobs, chunksize=1)
+    else:
+        results = [_one(j) for j in jobs]
+    lines = ["run\tfile\tbytes\tsha256\tcells_dropped\tcells_total\tseconds"]
+    for run, dest, dropped, total, seconds, digest in results:
+        lines.append(f"{run}\t{dest.name}\t{dest.stat().st_size}\t{digest}\t{dropped}\t{total}\t{seconds:.2f}")
+        print(f"{run}: {dest.stat().st_size / 1e6:.0f} MB in {seconds:.1f} s,"
+              f" {dropped} of {total} cells dropped (zero area or normal)")
+    wall = time.perf_counter() - t0
+    print(f"{len(results)} cars in {wall:.1f} s wall with {args.jobs} job(s)")
     args.out.with_name(args.out.name + ".manifest.tsv").write_text("\n".join(lines) + "\n")
     return 0
 

@@ -1,23 +1,35 @@
 """Watch one Vast.ai instance: destroy it when spend reaches the cap, alert when it is paused.
 
-Live (runs on Vishnu's machine, with his key in the environment; the key is never printed or saved):
+Live, through Vast's own CLI (the key stays in the CLI's config, set by Vishnu with
+`vastai set api-key`; this script never reads, prints or saves it):
+
+    python studies/drivaerml/budget_guard.py --cli --instance <id> --cap <dollars>
+
+Live, through the REST API with the key in the environment (never printed or saved):
 
     VAST_API_KEY=... python studies/drivaerml/budget_guard.py --instance <id> --cap <dollars>
+
+After the instance is destroyed, confirm the charges have stopped (instance gone, credit unchanged
+over 10 minutes):
+
+    python studies/drivaerml/budget_guard.py --cli --instance <id> --confirm-stopped
 
 Dry run (no key, no network; replays a timeline of made-up snapshots):
 
     python studies/drivaerml/budget_guard.py --replay studies/drivaerml/guard_scenario.json --cap 100
 
 Rules:
-- Spend = account credit when the guard started minus credit now. That counts compute, disk and
-  download, whatever Vast bills. Credit is read from GET /api/v0/users/current.
+- Spend = the larger of two readings: account credit when the guard started minus credit now
+  (counts compute, disk and download, whatever Vast bills; GET /api/v0/users/current), and the
+  instance's hourly rate added up over time (in case the credit balance updates late).
 - The guard destroys the instance (DELETE /api/v0/instances/<id>/) when spend plus a margin reaches
   the cap. The margin is two polling intervals at the instance's current hourly rate, so the cap
   holds even if one poll is late.
 - Paused means Vast wants the instance running but it is not (an outbid interruptible instance).
   A paused instance still bills disk. The guard alerts at once, and again after 2 hours paused with
   the choice that is Vishnu's: raise the bid within the cap, or destroy and restart elsewhere from
-  the copied checkpoint. It never makes that choice itself.
+  the copied checkpoint. It never makes that choice itself. After 24 hours paused it alerts again:
+  Vishnu's rule is that a paused run must not sit for more than a day.
 - If Vast cannot be reached for 3 polls in a row, it alerts: it cannot enforce the cap blind.
 
 The API paths, the Bearer header and the field names (credit, actual_status, intended_status,
@@ -56,8 +68,12 @@ def decide(state, snap, cap, interval_s):
     state["api_failures"] = 0
     if state.get("start_credit") is None:
         state["start_credit"] = snap["credit"]
-    spend = state["start_credit"] - snap["credit"]
     rate = float(inst.get("dph_total") or 0.0)
+    if state.get("prev") is not None:
+        prev_t, prev_rate = state["prev"]
+        state["accrued"] = state.get("accrued", 0.0) + prev_rate * (t - prev_t) / 3600
+    state["prev"] = (t, rate)
+    spend = max(state["start_credit"] - snap["credit"], state.get("accrued", 0.0))
     margin = 2 * rate * interval_s / 3600
     actual, intended = inst.get("actual_status"), inst.get("intended_status")
     actions.append(("info", f"spend ${spend:.2f} of ${cap:.2f}; rate ${rate:.3f}/h; status {actual}"))
@@ -77,10 +93,14 @@ def decide(state, snap, cap, interval_s):
             state["pause_decision_sent"] = True
             actions.append(("alert", f"paused {hours:.1f} h. Your call: raise the bid within the cap, or destroy"
                                      " and restart on another host from the copied checkpoint"))
+        if hours >= 24 and not state.get("pause_day_sent"):
+            state["pause_day_sent"] = True
+            actions.append(("alert", f"paused {hours:.1f} h, more than a day: tell Vishnu, do not let it sit"))
     elif state.get("paused_since") is not None:
         hours = (t - state["paused_since"]) / 3600
         actions.append(("alert", f"instance running again after {hours:.1f} h paused"))
         state["paused_since"] = None
+        state["pause_day_sent"] = False
     return actions, state
 
 
@@ -111,6 +131,54 @@ class Vast:
         return self._call("DELETE", f"/instances/{instance_id}/")
 
 
+class VastCLI:
+    """The same calls through Vast's own CLI, so the key never leaves the CLI's config."""
+
+    def __init__(self, exe="vastai"):
+        self.exe = exe
+
+    def _run(self, *args):
+        done = subprocess.run([self.exe, *args, "--raw"], capture_output=True, text=True, timeout=120)
+        if done.returncode != 0:
+            raise RuntimeError(f"vastai {' '.join(args[:2])} failed with exit code {done.returncode}")
+        return json.loads(done.stdout)
+
+    def credit(self):
+        return float(self._run("show", "user")["credit"])
+
+    def instance(self, instance_id):
+        body = self._run("show", "instance", str(instance_id))
+        inst = body.get("instances", body) if isinstance(body, dict) else body
+        return inst[0] if isinstance(inst, list) else inst
+
+    def instance_ids(self):
+        body = self._run("show", "instances")
+        rows = body.get("instances", body) if isinstance(body, dict) else body
+        return {int(r["id"]) for r in rows}
+
+    def snapshot(self, instance_id):
+        try:
+            return {"t": time.time(), "credit": self.credit(), "instance": self.instance(instance_id)}
+        except Exception as e:  # never let one bad poll kill the guard
+            print(f"poll failed: {type(e).__name__}: {e}", flush=True)
+            return {"t": time.time(), "credit": None, "instance": None}
+
+    def destroy(self, instance_id):
+        return self._run("destroy", "instance", str(instance_id))
+
+
+def confirm_stopped(vast, instance_id, wait_s=600):
+    """Instance gone from the account, and credit unchanged over wait_s seconds."""
+    gone = instance_id not in vast.instance_ids()
+    c0 = vast.credit()
+    print(f"instance {instance_id} gone from the account: {gone}; credit now ${c0:.4f}", flush=True)
+    time.sleep(wait_s)
+    c1 = vast.credit()
+    same = abs(c1 - c0) < 0.005
+    print(f"credit after {wait_s // 60} min: ${c1:.4f} ({'unchanged: charges have stopped' if same else 'STILL FALLING'})")
+    return 0 if gone and same else 1
+
+
 def emit(actions, alert_cmd, stamp):
     for kind, msg in actions:
         print(f"[{stamp}] {kind.upper():7s} {msg}", flush=True)
@@ -135,18 +203,30 @@ def replay(path, cap, interval_s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cap", type=float, required=True, help="dollars, as approved by Vishnu")
+    ap.add_argument("--cap", type=float, help="dollars, as approved by Vishnu")
+    ap.add_argument("--cli", action="store_true", help="use Vast's CLI (vastai) instead of the REST API")
+    ap.add_argument("--confirm-stopped", action="store_true", help="check the destroyed instance stopped billing")
     ap.add_argument("--instance", type=int)
     ap.add_argument("--interval", type=int, default=300, help="seconds between polls (default 300)")
     ap.add_argument("--alert-cmd", help="command run with the alert text as its last argument")
     ap.add_argument("--replay", type=pathlib.Path, help="dry run: replay snapshots from this JSON file")
     args = ap.parse_args()
+    if args.cap is None and not args.confirm_stopped:
+        sys.exit("--cap is required")
     if args.replay:
         return replay(args.replay, args.cap, args.interval)
-    key = os.environ.get("VAST_API_KEY")
-    if not key or args.instance is None:
-        sys.exit("live mode needs --instance and VAST_API_KEY in the environment")
-    vast, state = Vast(key), {}
+    if args.instance is None:
+        sys.exit("live mode needs --instance")
+    if args.cli:
+        vast = VastCLI()
+    else:
+        key = os.environ.get("VAST_API_KEY")
+        if not key:
+            sys.exit("live mode needs --cli, or VAST_API_KEY in the environment")
+        vast = Vast(key)
+    if args.confirm_stopped:
+        return confirm_stopped(vast, args.instance)
+    state = {}
     while True:
         snap = vast.snapshot(args.instance)
         actions, state = decide(state, snap, args.cap, args.interval)

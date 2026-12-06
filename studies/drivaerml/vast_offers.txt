@@ -131,3 +131,10 @@ queried 2026-12-06T04:29+00:00
    4x RTX PRO 6000 WS  gpu $/h  8.910 | disk(700GB) $/h 0.320 | 380GB in $  0.00 | British Columbia, CA other verified rel 0.997 down 4911Mbps maxdays 26
    8x RTX PRO 6000 WS  gpu $/h 11.201 | disk(700GB) $/h 0.089 | 380GB in $  1.98 | British Columbia, CA other unverified rel 0.995 down 2807Mbps maxdays 46
    8x RTX PRO 6000 WS  gpu $/h 18.137 | disk(700GB) $/h 0.320 | 380GB in $ 12.37 | Indiana, US other verified rel 0.996 down 691Mbps maxdays 50
+
+== Re-check of the chosen host, 2026-12-06 05:44 UTC (public bundles API, no key) ==
+Query: {"gpu_name":{"in":["H200"]},"num_gpus":{"eq":2},"geolocation":{"in":["CA"]},"verified":{"eq":true},"type":"<bid|on-demand>"}
+bid:       offer 59380229, machine 156634, host 539016, 2x H200, min bid $2.632/h, storage $0.19737/GB/month,
+           download $0.002570/GB, upload $0.003855/GB, disk free 1665 GB, reliability 0.9949, down 31323 Mbps,
+           hosting_type 0 (not datacenter), max rental 32 days, CUDA 13.2, rentable
+on-demand: offer 59380238, same machine, $9.213/h, not rentable at the time
