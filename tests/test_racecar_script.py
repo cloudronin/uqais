@@ -97,6 +97,23 @@ class SamplingPlan(unittest.TestCase):
             for n in design.NAMES:
                 self.assertAlmostEqual(a[n], float(b[n]), places=2)
 
+    def test_committed_reserve_is_reproducible_and_in_its_pools(self):
+        import design
+
+        with open(RACECAR / "reserve.csv") as f:
+            committed = list(csv.DictReader(f))
+        fresh = design.reserve()
+        self.assertEqual(len(committed), design.N_RES_IN + design.N_RES_OUT)
+        for a, b in zip(fresh, committed):
+            self.assertEqual((a["case_id"], a["pool"]), (b["case_id"], b["pool"]))
+            for n in design.NAMES:
+                self.assertAlmostEqual(a[n], float(b[n]), places=2)
+            frh = float(b["front_ride_height"])
+            lo, hi = design.PARAMS["front_ride_height"]["train" if b["pool"] == "in" else "oor"]
+            self.assertTrue(lo <= frh <= hi)
+        plan_ids = {r["case_id"] for r in design.plan()}
+        self.assertFalse(plan_ids & {r["case_id"] for r in committed})
+
 
 @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
 class Watertight(unittest.TestCase):
@@ -179,6 +196,51 @@ class Watertight(unittest.TestCase):
         self.assertEqual(high["wheel_front"].bounding_box(), low["wheel_front"].bounding_box())
 
 
+@unittest.skipUnless(HAVE_GEOM, "numpy / scipy not installed")
+class MeshGate(unittest.TestCase):
+    """Preflight stage 2 reads snappyHexMesh and checkMesh logs; rejects only a broken mesh."""
+
+    CHECK = """    cells:            1785058
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points  Surface topology
+                    body   258921   272682  ok (non-closed singly connected)
+             wheel_front     6736     8101  ok (non-closed singly connected)
+              wheel_rear     8293     9753  ok (non-closed singly connected)
+    Number of regions: 1 (OK).
+    Mesh non-orthogonality Max: 64.98813 average: 8.2254821
+ ***Max skewness = 5.1774948, 1 highly skew faces detected which may impair the quality of the results
+"""
+    SNAPPY = "Extruding 900 out of 1000 faces (90%)\nExtruding 950 out of 1000 faces (95%)\nFinished meshing without any errors\n"
+
+    def _gate(self, check, snappy):
+        from carscript.preflight import stage2
+
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "log.checkMesh").write_text(check)
+            (Path(d) / "log.snappyHexMesh").write_text(snappy)
+            return stage2(Path(d))
+
+    def test_a_good_mesh_passes_with_a_warning_for_one_skewed_face(self):
+        g = self._gate(self.CHECK, self.SNAPPY)
+        self.assertEqual(g["reject"], [])
+        self.assertEqual(g["values"]["cells"], 1785058)
+        self.assertEqual(g["values"]["ground_layer_cover_pct"], 95.0)
+        self.assertTrue(any(w.startswith("S3") for w in g["warn"]))
+
+    def test_broken_meshes_are_rejected(self):
+        bad = self.CHECK.replace(" ***Max skewness", " ***Zero or negative cell volume detected.\n ***Max skewness")
+        self.assertTrue(any(r.startswith("S2") for r in self._gate(bad, self.SNAPPY)["reject"]))
+        self.assertTrue(any(r.startswith("S1") for r in self._gate(self.CHECK, "aborted")["reject"]))
+        lost = self.CHECK.replace("wheel_rear     8293", "wheel_rear        0")
+        self.assertTrue(any(r.startswith("S4") for r in self._gate(lost, self.SNAPPY)["reject"]))
+        big = self.CHECK.replace("1785058", "4000000")
+        self.assertTrue(any(r.startswith("S5") for r in self._gate(big, self.SNAPPY)["reject"]))
+
+
+def _PASS(params, h0):
+    return {"reject": [], "warn": [], "values": {}}
+
+
 class BatchRunner(unittest.TestCase):
     """Resume without redoing finished cases; one log line per case; disk guard."""
 
@@ -212,10 +274,10 @@ class BatchRunner(unittest.TestCase):
             design = self._design(d)
             calls = []
             args = ["--root", d, "--design", str(design), "--h0", "0.32", "--iters", "10"]
-            self.assertEqual(batch.main(args + ["--max-cases", "2"], run_case=self._fake_run_case(calls)), 0)
+            self.assertEqual(batch.main(args + ["--max-cases", "2"], run_case=self._fake_run_case(calls), preflight=_PASS), 0)
             self.assertEqual(calls, ["c000", "c001"])
             # "restart": a fresh process sees two finished cases and does only the rest
-            self.assertEqual(batch.main(args, run_case=self._fake_run_case(calls)), 0)
+            self.assertEqual(batch.main(args, run_case=self._fake_run_case(calls), preflight=_PASS), 0)
             self.assertEqual(calls, ["c000", "c001", "c002", "c003"])
             lines = [ln for ln in (Path(d) / "batch.log").read_text().splitlines() if not ln.startswith("#")]
             self.assertEqual(len(lines), 4)
@@ -231,7 +293,7 @@ class BatchRunner(unittest.TestCase):
             batch.MIN_FREE_GB = 1e9  # any real disk is "too full"
             try:
                 batch.main(["--root", d, "--design", str(design), "--h0", "0.32", "--iters", "10"],
-                           run_case=self._fake_run_case(calls))
+                           run_case=self._fake_run_case(calls), preflight=_PASS)
             finally:
                 batch.MIN_FREE_GB = old
             self.assertEqual(calls, [])
@@ -250,9 +312,71 @@ class BatchRunner(unittest.TestCase):
                 s["checks"] = {"all_pass": False, "downforce_points_down": False}
                 return s
 
-            batch.main(["--root", d, "--design", str(design), "--h0", "0.32", "--iters", "10"], run_case=bad)
+            batch.main(["--root", d, "--design", str(design), "--h0", "0.32", "--iters", "10"], run_case=bad,
+                       preflight=_PASS)
             self.assertEqual(calls, ["c000"])
             self.assertTrue((Path(d) / "PAUSED").exists())
+
+    def _reserve(self, d, pools=(("in", 3), ("out", 1))):
+        p = Path(d) / "reserve.csv"
+        with open(p, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["use_order", "case_id", "pool", "front_ride_height", "rear_ride_height",
+                        "fw_flap_angle", "rw_flap_angle", "diffuser_exit_height"])
+            for pool, n in pools:
+                for i in range(n):
+                    w.writerow([i, f"{'r' if pool == 'in' else 'q'}{i:03d}", pool, 41, 96, 23, 36, 216])
+        return p
+
+    def test_rejected_cases_are_replaced_from_the_reserve_and_resume_follows_them(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            design = self._design(d, 4)
+            reserve = self._reserve(d)
+            calls = []
+            seen = []
+
+            def pf(params, h0):  # reject the planned case c001 (by its parameters) at stage 1
+                seen.append(params["fw_flap_angle"])
+                return {"reject": ["R2 test"] if len(seen) == 2 else [], "warn": [], "values": {}}
+
+            def mesh_rejects_c002(cid, *a, **k):
+                if cid == "c002":
+                    calls.append(cid)
+                    return {"case_id": cid, "rejected_at": "mesh", "kept_files_verified": False,
+                            "preflight_mesh": {"reject": ["S5 test"], "warn": [], "values": {}}}
+                return self._fake_run_case(calls)(cid, *a, **k)
+
+            args = ["--root", d, "--design", str(design), "--reserve", str(reserve), "--h0", "0.32",
+                    "--iters", "10"]
+            self.assertEqual(batch.main(args, run_case=mesh_rejects_c002, preflight=pf), 0)
+            # c001 rejected before any CFD -> r000 runs in its slot; c002 rejected at the mesh -> r001
+            self.assertEqual(calls, ["c000", "r000", "c002", "r001", "c003"])
+            rj = json.loads((Path(d) / "dataset" / "c001" / "rejected.json").read_text())
+            self.assertEqual((rj["replaced_by"], rj["rejected_at"], rj["split"]), ("r000", "geometry", "train"))
+            s = json.loads((Path(d) / "dataset" / "r000" / "summary.json").read_text())
+            self.assertEqual((s["split"], s["plan_case"]), ("train", "c001"))
+            log = (Path(d) / "batch.log").read_text()
+            self.assertIn("rejected-geometry", log)
+            self.assertIn("rejected-mesh", log)
+            # a restart redoes nothing and uses no further reserve case
+            calls.clear()
+            self.assertEqual(batch.main(args, run_case=mesh_rejects_c002, preflight=_PASS), 0)
+            self.assertEqual(calls, [])
+
+    def test_rejections_in_a_row_pause_the_batch(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            design = self._design(d, 4)
+            reserve = self._reserve(d, (("in", 5),))
+            calls = []
+            reject_all = lambda p, h0: {"reject": ["P2 test"], "warn": [], "values": {}}  # noqa: E731
+            batch.main(["--root", d, "--design", str(design), "--reserve", str(reserve), "--h0", "0.32",
+                        "--iters", "10"], run_case=self._fake_run_case(calls), preflight=reject_all)
+            self.assertEqual(calls, [])
+            self.assertIn("in a row", (Path(d) / "PAUSED").read_text())
 
 
 if __name__ == "__main__":

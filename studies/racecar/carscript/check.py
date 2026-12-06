@@ -122,6 +122,7 @@ def check_one(params, nominal_volume=None):
         if abs(-zmin * 1000 - dim("tyre_squash")) > 0.5:
             fails.append(f"{w}:ground_contact")
     zmin = body.bounding_box()[2]
+    res["body_bbox_m"] = [round(float(v), 4) for v in body.bounding_box()]
     res["body_ground_clearance_mm"] = round(zmin * 1000, 1)
     if zmin < MIN_CLEARANCE_M:
         fails.append("body:ground_clearance")

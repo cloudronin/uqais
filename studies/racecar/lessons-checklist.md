@@ -76,3 +76,40 @@ Status column:
 - **"Sidepods cut drag by a factor of 7 to 13":** the review gives no source; not used.
 - **Component splits (front wing 25–40 %, rear wing 30–35 %, floor 35–50 %):** these describe
   pre-2022 cars, from student sources. They are context only, not targets.
+
+## D. What every variant must pass before its CFD (preflight)
+
+Asked for by Vishnu on 2026-12-06: reject a bad variant before the expensive run and draw a new
+one. Code: [`carscript/preflight.py`](carscript/preflight.py); replacements come from
+[`reserve.csv`](reserve.csv), drawn with its own seeds and committed before any batch case.
+
+Most lessons in sections A and B are properties of the base car or of the CFD setup. The
+variants share them by construction, so they are checked once, on the nominal car, before the
+shape freezes. The preflight checks what the five parameters can break:
+
+| Check | Kind | What it guards | From |
+|---|---|---|---|
+| P1 parameters in the declared box | reject | the plan | D-20..D-24 |
+| P2 the car builds | reject | the script | H0.3, D-60 |
+| P3 gate H0.3 (watertight, one piece, gaps, ground contact, drum overlap) | reject | the mesh's input | H0.3 |
+| R1 rear main plane and flap inside RV-RW-PROFILES | reject | the rules, as the rear flap angle moves | A1-28.1, 28.2 |
+| R2 front main plane and flap inside RV-FW-PROFILES | reject | the rules, as the front flap angle moves | A1-21 |
+| R3 diffuser roof under the A1-5.12 line, exit ≤ 310 mm | reject | the rules, as the exit height moves | A1-5.12 |
+| M1 floor-to-ground gap ≥ 1 cell of the gap box (warn under 3) | reject / warn | B4, B6: the underfloor is resolved | lessons B4, B6 |
+| M2 the car inside its refinement boxes | reject | every variant meshed by one rule | D-44 |
+| M3 thinnest part spans ≥ 2 fine cells | warn | fences and edge wing resolved | D-44 |
+| S1 snappyHexMesh finished cleanly | reject | the mesh | |
+| S2 no hard checkMesh error | reject | the mesh | lessons B7 (residuals alone prove nothing) |
+| S3 ≤ 100 highly skewed faces, non-orthogonality ≤ 80 (warn on any skewed face) | reject / warn | the mesh | |
+| S4 every car patch has faces | reject | no part lost in meshing | |
+| S5 memory estimate fits | reject | the run can finish on this machine | measured 1.9 GB per million cells |
+| S6 ground layers cover ≥ 80 % | warn | lessons B4 | lessons B4 |
+
+Stages: P, R and M run before any OpenFOAM work (seconds). S runs between the mesh and the
+solver (minutes, against hours of solving).
+
+**What may never be a reason to reject:** predicted forces, or anything else about how good a
+variant would be. Rejecting on that would bias the dataset the surrogate learns from.
+Borderline items are warnings, recorded with the case. y+ (lessons B3), convergence and the
+plausibility band can only be read after the solve. They stay in the post-run checks; a case
+that fails them is kept and labelled, not replaced.

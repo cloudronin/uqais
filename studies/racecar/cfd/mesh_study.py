@@ -62,7 +62,7 @@ def main():
         if lv in results and results[lv].get("status") in ("ok", "did-not-fit"):
             continue  # resumable
         s = run_case(f"mesh_{lv}", dict(NOMINAL), LEVELS[lv], a.runs, data, end_iter=a.iters,
-                     mem_limit_mb=a.mem_limit_mb)
+                     mem_limit_mb=a.mem_limit_mb, mesh_gate=False)  # the study measures fit itself
         if s.get("killed_for_memory"):
             results[lv] = {"status": "did-not-fit", "h0": LEVELS[lv], "peak_rss_MB": s["peak_rss_MB"],
                            "mem_limit_MB": a.mem_limit_mb}

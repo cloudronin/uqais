@@ -8,6 +8,11 @@ Committed before any case runs and before any held-out case is scored.
   (PARAMS[...]["oor"]); every other parameter is a Latin hypercube over its training range.
 - Run order: shuffled with a fixed seed, so that a batch stopped early still covers the
   space and both test sets.
+- Reserve (reserve.csv): extra cases drawn with their own seeds, committed with the plan and
+  before any batch case runs. When the preflight (carscript/preflight.py) rejects a planned case
+  as invalid, the batch runs the next unused reserve case of the same pool in its place: pool
+  "in" (training range) replaces train and test_in cases, pool "out" replaces test_out cases.
+  The replacement takes the rejected case's split. Rejections are on validity only.
 """
 
 import csv
@@ -24,6 +29,8 @@ SEED = 20261206
 N_IN = 240
 N_OUT = 40
 TEST_FRACTION_IN = 0.2
+N_RES_IN = 24
+N_RES_OUT = 8
 NAMES = list(PARAMS)
 
 
@@ -54,6 +61,36 @@ def plan():
     return rows
 
 
+def _bounds(out_of_range):
+    lo = np.array([PARAMS[n]["train"][0] for n in NAMES])
+    hi = np.array([PARAMS[n]["train"][1] for n in NAMES])
+    if out_of_range:
+        k = NAMES.index("front_ride_height")
+        lo[k], hi[k] = PARAMS["front_ride_height"]["oor"]
+    return lo, hi
+
+
+def reserve():
+    """Reserve cases, in the order they are used within each pool."""
+    rows = []
+    for pool, n, seed, prefix in (("in", N_RES_IN, SEED + 2, "r"), ("out", N_RES_OUT, SEED + 3, "q")):
+        lhs = qmc.LatinHypercube(d=len(NAMES), optimization="random-cd", seed=seed)
+        x = qmc.scale(lhs.random(n), *_bounds(pool == "out"))
+        for i, v in enumerate(x):
+            rows.append({"use_order": i, "case_id": f"{prefix}{i:03d}", "pool": pool,
+                         **{k: round(float(a), 2) for k, a in zip(NAMES, v)}})
+    return rows
+
+
+def write_reserve(path):
+    rows = reserve()
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["use_order", "case_id", "pool"] + NAMES)
+        w.writeheader()
+        w.writerows(rows)
+    return rows
+
+
 def write(path):
     rows = plan()
     with open(path, "w", newline="") as f:
@@ -65,6 +102,7 @@ def write(path):
 
 if __name__ == "__main__":
     rows = write(Path(__file__).parent / "design.csv")
+    write_reserve(Path(__file__).parent / "reserve.csv")
     from collections import Counter
 
     print(len(rows), Counter(r["split"] for r in rows))

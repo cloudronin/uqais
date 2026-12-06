@@ -21,6 +21,13 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
   or kill the process; a killed case is redone on the next start.
 - A failed case is logged and skipped, never retried in a loop. Delete its dataset folder to
   retry it.
+- **Preflight** (carscript/preflight.py; Vishnu, 2026-12-06). Before a case's CFD, stage 1
+  checks its geometry and the parameter-dependent rules (seconds). Between the mesh and the
+  solver, stage 2 checks the mesh (cfd/run_case.py). A rejected case leaves
+  <root>/dataset/<case_id>/rejected.json naming its replacement: the next unused case of the
+  same pool in reserve.csv, which takes the rejected case's split and runs at once. Rejections
+  are on validity only, never on expected aerodynamics. After MAX_REJECT_STREAK rejections in
+  a row the batch pauses, since that points at a systematic fault rather than a bad variant.
 """
 
 import argparse
@@ -37,6 +44,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 MIN_FREE_GB = 15.0
+MAX_REJECT_STREAK = 3
 
 
 def done(data_root, cid):
@@ -51,6 +59,50 @@ def done(data_root, cid):
 
 def failed(data_root, cid):
     return (data_root / cid / "failed.json").exists()
+
+
+def rejected(data_root, cid):
+    p = data_root / cid / "rejected.json"
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def used_reserves(data_root):
+    used = set()
+    for p in data_root.glob("*/rejected.json"):
+        try:
+            rb = json.loads(p.read_text()).get("replaced_by")
+        except (OSError, ValueError):
+            continue
+        if rb:
+            used.add(rb)
+    return used
+
+
+def read_reserve(path):
+    path = Path(path)
+    if not path.exists():
+        return []
+    with open(path) as f:
+        return sorted(csv.DictReader(f), key=lambda r: (r["pool"], int(r["use_order"])))
+
+
+def next_reserve(reserve, pool, data_root):
+    used = used_reserves(data_root)
+    for r in reserve:
+        if r["pool"] == pool and r["case_id"] not in used and not done(data_root, r["case_id"]) \
+                and not failed(data_root, r["case_id"]) and not rejected(data_root, r["case_id"]):
+            return r
+    return None
+
+
+def _default_preflight(params, h0):
+    from carscript.preflight import stage1
+    return stage1(params, h0)
 
 
 def free_gb(path):
@@ -107,10 +159,20 @@ def acquire_lock(root):
     return lock
 
 
-def main(argv=None, run_case=None):
+def _utc():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def reject_line(cid, split, stage, reasons, replaced_by):
+    return (f"{_utc():20s}  {cid:4s}  {split:8s}  {'rejected-' + stage:12s}  "
+            f"replaced by {replaced_by or 'nothing (reserve empty)'}: {' | '.join(reasons)}")
+
+
+def main(argv=None, run_case=None, preflight=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="/Users/vishnu/racecar")
     ap.add_argument("--design", default=str(HERE / "design.csv"))
+    ap.add_argument("--reserve", default=str(HERE / "reserve.csv"))
     ap.add_argument("--h0", type=float, default=None)
     ap.add_argument("--iters", type=int, default=None)
     ap.add_argument("--max-cases", type=int, default=None)
@@ -136,49 +198,114 @@ def main(argv=None, run_case=None):
     if run_case is None:
         from cfd.run_case import run_case as _rc
         run_case = _rc
+    if preflight is None:
+        preflight = _default_preflight
     from carscript.dims import PARAMS
 
     try:
         with open(a.design) as f:
             rows = sorted(csv.DictReader(f), key=lambda r: int(r["run_order"]))
-        first_in_this_batch = not any(done(data_root, r["case_id"]) for r in rows)
+        reserve = read_reserve(a.reserve)
+        by_id = {r["case_id"]: r for r in reserve}
+
+        def pause(msg):
+            (root / "PAUSED").write_text(msg + "\n")
+            log_line(log, f"# {_utc()}  PAUSED: {msg}")
+            notify(msg)
+
+        def replace(cid, split, pool, stage, record):
+            nxt = next_reserve(reserve, pool, data_root)
+            record.update({"replaced_by": nxt["case_id"] if nxt else None, "split": split,
+                           "rejected_at": stage, "rejected_utc": _utc()})
+            (data_root / cid).mkdir(parents=True, exist_ok=True)
+            (data_root / cid / "rejected.json").write_text(json.dumps(record, indent=2))
+            reasons = (record.get("preflight_geometry") if stage == "geometry"
+                       else record.get("preflight_mesh", {})).get("reject", [])
+            log_line(log, reject_line(cid, split, stage, reasons, record["replaced_by"]))
+            return nxt
+
+        first_in_this_batch = not any(done(data_root, r["case_id"]) for r in rows + reserve)
         n_run = 0
-        for r in rows:
-            cid = r["case_id"]
-            if done(data_root, cid) or failed(data_root, cid):
-                continue
-            if (root / "STOP").exists():
-                log_line(log, f"# {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}  STOP file found; batch stopped before {cid}")
-                return 0
-            free = free_gb(root)
-            if free < MIN_FREE_GB:
-                msg = f"free disk {free:.1f} GB is under {MIN_FREE_GB:.0f} GB; paused before {cid}"
-                (root / "PAUSED").write_text(msg + "\n")
-                log_line(log, f"# {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}  PAUSED: {msg}")
-                notify(msg)
-                return 0
-            if a.max_cases is not None and n_run >= a.max_cases:
-                return 0
-            params = {n: float(r[n]) for n in PARAMS}
-            s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters)
-            s["split"] = r["split"]
-            if s.get("kept_files_verified"):
-                (data_root / cid / "summary.json").write_text(json.dumps(s, indent=2))
-            n_run += 1
-            log_line(log, case_line(s, free_gb(root)))
-            if first_in_this_batch:
-                first_in_this_batch = False
-                if not s.get("checks", {}).get("all_pass"):
-                    msg = f"first case {cid} failed its sanity checks; batch paused for a look"
+        streak = 0
+        for plan_row in rows:
+            split = plan_row["split"]
+            pool = "out" if split == "test_out" else "in"
+            r = plan_row
+            while True:  # one plan slot: the planned case, or its replacement chain
+                cid = r["case_id"]
+                rj = rejected(data_root, cid)
+                if rj is not None:
+                    rb = rj.get("replaced_by")
+                    if rb is None:  # the reserve was empty when it was rejected; try again
+                        nxt = next_reserve(reserve, pool, data_root)
+                        if nxt is None:
+                            pause(f"reserve pool '{pool}' is empty; cannot replace {cid}")
+                            return 0
+                        rj["replaced_by"] = nxt["case_id"]
+                        (data_root / cid / "rejected.json").write_text(json.dumps(rj, indent=2))
+                        rb = rj["replaced_by"]
+                    r = by_id[rb]
+                    continue
+                if done(data_root, cid) or failed(data_root, cid):
+                    break
+                if (root / "STOP").exists():
+                    log_line(log, f"# {_utc()}  STOP file found; batch stopped before {cid}")
+                    return 0
+                free = free_gb(root)
+                if free < MIN_FREE_GB:
+                    msg = f"free disk {free:.1f} GB is under {MIN_FREE_GB:.0f} GB; paused before {cid}"
                     (root / "PAUSED").write_text(msg + "\n")
-                    log_line(log, f"# PAUSED: {msg}")
+                    log_line(log, f"# {_utc()}  PAUSED: {msg}")
                     notify(msg)
                     return 0
-                try:
-                    from cfd.pictures import all_pictures
-                    all_pictures(data_root / cid, root / "first-case-pictures")
-                except Exception as e:  # noqa: BLE001 - pictures must never stop the batch
-                    log_line(log, f"# pictures for {cid} failed: {e}")
+                if a.max_cases is not None and n_run >= a.max_cases:
+                    return 0
+                params = {n: float(r[n]) for n in PARAMS}
+                pf = preflight(params, h0)
+                if pf["reject"]:
+                    nxt = replace(cid, split, pool, "geometry",
+                                  {"case_id": cid, "params": params, "plan_case": plan_row["case_id"],
+                                   "preflight_geometry": pf})
+                    streak += 1
+                    if streak >= MAX_REJECT_STREAK:
+                        pause(f"{streak} cases rejected in a row (last {cid}); looks systematic")
+                        return 0
+                    if nxt is None:
+                        pause(f"reserve pool '{pool}' is empty; cannot replace {cid}")
+                        return 0
+                    r = nxt
+                    continue
+                s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters)
+                s["split"] = split
+                s["plan_case"] = plan_row["case_id"]
+                s["preflight_geometry"] = pf
+                if s.get("rejected_at") == "mesh":
+                    nxt = replace(cid, split, pool, "mesh", s)
+                    streak += 1
+                    if streak >= MAX_REJECT_STREAK:
+                        pause(f"{streak} cases rejected in a row (last {cid}); looks systematic")
+                        return 0
+                    if nxt is None:
+                        pause(f"reserve pool '{pool}' is empty; cannot replace {cid}")
+                        return 0
+                    r = nxt
+                    continue
+                streak = 0
+                if s.get("kept_files_verified"):
+                    (data_root / cid / "summary.json").write_text(json.dumps(s, indent=2))
+                n_run += 1
+                log_line(log, case_line(s, free_gb(root)))
+                if first_in_this_batch:
+                    first_in_this_batch = False
+                    if not s.get("checks", {}).get("all_pass"):
+                        pause(f"first case {cid} failed its sanity checks; batch paused for a look")
+                        return 0
+                    try:
+                        from cfd.pictures import all_pictures
+                        all_pictures(data_root / cid, root / "first-case-pictures")
+                    except Exception as e:  # noqa: BLE001 - pictures must never stop the batch
+                        log_line(log, f"# pictures for {cid} failed: {e}")
+                break
         log_line(log, f"# {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}  batch complete")
         return 0
     finally:

@@ -389,11 +389,15 @@ boundaryField
 """)
 
     (case / "Allrun").write_text(f"""#!/bin/sh
-# Runs inside the OpenFOAM environment: openfoam -c ./Allrun
+# Runs inside the OpenFOAM environment: openfoam -c "./Allrun [mesh|solve|all]"
+# "mesh" stops after checkMesh so the mesh gate (carscript/preflight.py, stage 2) can look at the
+# mesh before any solver time is spent; "solve" carries on from there; "all" (default) does both.
 # Each stage appends "<unix time> <stage>" to stages.txt so wall times are measured, not guessed.
 cd "${{0%/*}}" || exit 1
 set -e
+phase="${{1:-all}}"
 mark() {{ echo "$(date +%s) $1" >> stages.txt; }}
+if [ "$phase" != solve ]; then
 mark start
 blockMesh > log.blockMesh 2>&1
 surfaceFeatureExtract > log.surfaceFeatureExtract 2>&1
@@ -402,11 +406,14 @@ mark mesh_start
 mpirun -np {n_procs} snappyHexMesh -overwrite -parallel > log.snappyHexMesh 2>&1
 mark mesh_end
 mpirun -np {n_procs} checkMesh -parallel -constant > log.checkMesh 2>&1 || true
+fi
+if [ "$phase" != mesh ]; then
 for d in processor*; do rm -rf "$d/0"; cp -r 0.orig "$d/0"; done
 mpirun -np {n_procs} potentialFoam -parallel -writephi > log.potentialFoam 2>&1
 mark solve_start
 mpirun -np {n_procs} simpleFoam -parallel > log.simpleFoam 2>&1
 mark solve_end
+fi
 """)
     (case / "Allrun").chmod(0o755)
     return {"cells_background": nx * ny * nz, "h0": h0}

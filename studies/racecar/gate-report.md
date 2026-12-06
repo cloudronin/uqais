@@ -4,10 +4,11 @@ Answers to gates H0.1 to H0.7 of [the work package H spec](../../docs/work-packa
 Every number carries one label: **measured** (we ran it and read the result), **claimed**
 (someone else says so; we have not checked) or **not assessed**.
 
-**Status, 2026-12-06 02:30 local: stopped at H0.5 for review.** H0.1–H0.3 pass. H0.4 runs
-unattended but does not converge under our rule. H0.5 fails the plausibility band written in
-advance (CLA 0.58 m² against a floor of 1.0). H0.6, H0.7 and the batch have not run. Details
-and the two candidate fixes are under H0.5.
+**Status, 2026-12-06 (updated):** H0.1–H0.3 pass. H0.5 failed on the original shape
+(CLA 0.58 m² against a floor of 1.0). Vishnu then asked for a mesh-only rerun first
+(revision A, running), followed by shape revisions until the nominal car passes the band as
+written (revision B: built and checked, not yet run). The shape freezes before the batch.
+H0.6, H0.7 and the batch have not run. No variant runs before the nominal car passes H0.5.
 
 **First: nothing here is a claim about any real car.** The car is a scripted shape built to
 the public 2022 rulebook. "CFD against reality" is **not assessed**.
@@ -195,6 +196,49 @@ Five parameters, each a design choice recorded in [sources.md](sources.md#the-va
 - The run order is a fixed shuffle, so a batch stopped early still covers all three groups.
 
 Total 280, inside the spec's planning figure of 200–300. H0.7 checks that it fits the calendar.
+
+## Preflight: what every variant must pass before its CFD
+
+Asked for by Vishnu (2026-12-06): reject a bad variant before the expensive run and draw a new
+one. Code: [`carscript/preflight.py`](carscript/preflight.py). Full check list, with the
+lessons each check enforces: [lessons-checklist.md §D](lessons-checklist.md).
+
+- **Stage 1 (geometry and rules, seconds):** the parameters, the build, gate H0.3, and the rules
+  the five parameters can break. Those are the rear flap in RV-RW-PROFILES (A1-28), the front
+  flap in RV-FW-PROFILES (A1-21, without the §21.7–21.8 trim of the low centre part), and the
+  diffuser roof under A1-5.12. It also checks the floor gap in cells and that the car sits
+  inside its refinement boxes.
+- **Stage 2 (mesh, minutes; between snappyHexMesh and the solver):** snappy finished cleanly,
+  checkMesh hard errors, skewed faces and non-orthogonality, no car patch lost, a memory
+  estimate, and ground-layer coverage. The Allrun now runs as two phases (`./Allrun mesh`,
+  `./Allrun solve`), so a rejected mesh costs no solver time.
+- **Replacement:** a rejected case is replaced by the next unused case of the same pool in
+  [`reserve.csv`](reserve.csv): 24 in-range cases and 8 out-of-range ones, drawn with their own
+  seeds (SEED+2, SEED+3) and committed before any batch case. The replacement takes the
+  rejected case's split, and both are logged. Three rejections in a row pause the batch.
+- **Never a reason to reject:** expected forces. That would bias the dataset. Borderline items
+  are warnings, kept with the case.
+
+Stage 1 over every car, shape revision B, coarse mesh (h0 = 0.32 m), measured 2026-12-06
+([`preflight-stage1.csv`](preflight-stage1.csv)):
+
+| Cars | Pass | Rejected | With a warning |
+|---|---|---|---|
+| Nominal, 32 corners, 280 planned, 32 reserve: 345 | 345 | 0 | 25 |
+
+- **Warnings:** all 25 are M1, a floor gap of 2.2–3.0 cells of the level-5 gap box. They fall on
+  the 14 out-of-range test cases and 3 out-of-range reserve cases with the lowest front ride
+  height, and on the 8 corners at 15 mm. This is expected for "lower than anything trained
+  on". It is recorded, not rejected, since rejecting it would hollow out the out-of-range test.
+- **Rule margins:** no vertex of either wing leaves its volume, at any flap angle. The diffuser
+  roof stays 16–25 mm under the A1-5.12 line.
+- **One fix found on the way:** on revision B, car c207 pinched at 32-bit STL precision where
+  the front flap meets the nose. The D-60 nudge now moves the front wing by the same 0.7–1.4 mm
+  as the suspension points, and c207 builds (sources.md D-60). Gate H0.3 on revision B is
+  therefore 345 of 345.
+
+Stage 2 runs inside each case (cfd/run_case.py). On revision A's mesh it passes with one
+warning (1 highly skewed face; 1.79 million cells; memory estimate 3.4 GB).
 
 ## H0.4: one case, steady RANS, k-omega SST, half car
 

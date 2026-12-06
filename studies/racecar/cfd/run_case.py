@@ -273,33 +273,48 @@ def geometry_hash(case):
 
 
 def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_procs=N_PROCS, keep_scratch=False,
-             mem_limit_mb=None):
+             mem_limit_mb=None, mesh_gate=True):
     """Run one case. mem_limit_mb: kill the run if the OpenFOAM processes together exceed it
-    (used by the mesh study to find the largest level that fits in memory)."""
+    (used by the mesh study to find the largest level that fits in memory).
+    mesh_gate: run the preflight's stage 2 between the mesh and the solver. A case the gate
+    rejects is not solved; its summary says "rejected_at": "mesh" and it leaves rejected.json."""
     case = Path(runs_root) / case_id
     out = Path(data_root) / case_id
     meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs)
     ghash = geometry_hash(case)
     t0 = time.time()
-    proc = subprocess.Popen(["openfoam", "-c", "./Allrun"], cwd=case, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    current = {}
 
     def _kill():
         import os
         import signal
         try:
-            os.killpg(proc.pid, signal.SIGTERM)
-        except OSError:
+            os.killpg(current["proc"].pid, signal.SIGTERM)
+        except (KeyError, OSError):
             pass
         subprocess.run(["pkill", "-f", "snappyHexMesh|simpleFoam|potentialFoam|checkMesh"], capture_output=True)
 
+    def _phase(name):
+        current["proc"] = subprocess.Popen(["openfoam", "-c", f"./Allrun {name}"], cwd=case, stdout=subprocess.PIPE,
+                                           stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        out_text, _ = current["proc"].communicate()
+        return current["proc"].returncode, out_text or ""
+
     mem = MemSampler(limit_mb=mem_limit_mb, on_limit=_kill)
     mem.start()
-    stdout, _ = proc.communicate()
-    proc.stdout_text = stdout or ""
+    rc, stdout = _phase("mesh")
+    gate = None
+    if rc == 0 and not mem.tripped and mesh_gate:
+        from carscript.preflight import stage2
+        gate = stage2(case)
+    if rc == 0 and not mem.tripped and not (gate and gate["reject"]):
+        rc, more = _phase("solve")
+        stdout += more
     wall = time.time() - t0
     mem.stop_flag = True
     mem.join(timeout=10)
+    proc = current["proc"]
+    proc.stdout_text = stdout
     summary = {
         "case_id": case_id,
         "params": params,
@@ -321,6 +336,20 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
         **meta,
     }
+    if gate is not None:
+        summary["preflight_mesh"] = gate
+    if gate and gate["reject"]:
+        out.mkdir(parents=True, exist_ok=True)
+        summary["rejected_at"] = "mesh"
+        summary["cells"] = gate["values"].get("cells")
+        summary["kept_files_verified"] = False
+        with tarfile.open(out / "logs.tar.gz", "w:gz") as tar:
+            for p in sorted(case.glob("log.*")):
+                tar.add(p, arcname=p.name)
+        (out / "rejected.json").write_text(json.dumps(summary, indent=2))
+        if not keep_scratch:
+            shutil.rmtree(case, ignore_errors=True)
+        return summary
     ok_run = proc.returncode == 0 and not mem.tripped
     if ok_run:
         hist = {k: forces(case, f"forces{k.capitalize()}") for k in ("all", "body", "wheels")}

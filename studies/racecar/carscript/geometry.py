@@ -200,7 +200,8 @@ def tunnel_cavity(diffuser_exit_height):
     return side ^ pl
 
 
-def front_wing(flap_angle):
+def front_wing(flap_angle, profiles_only=False):
+    """profiles_only=True: the main plane and flap alone (what must lie in RV-FW-PROFILES)."""
     sweep = dim("fw_sweep")
     x_le = dim("fw_le_x_at_y0")
     c_m, z_m, a_m = dim("fw_main_chord"), dim("fw_main_le_z"), dim("fw_main_angle_deg")
@@ -222,10 +223,13 @@ def front_wing(flap_angle):
     ep = box(ex0, ex1, y0, y1, ez0, ez1)
     wing = main + flap
     wing = wing.warp_batch(lambda p: np.column_stack([p[:, 0] + sweep * np.abs(p[:, 1]), p[:, 1], p[:, 2]]))
+    if profiles_only:
+        return wing
     return wing + ep + ep.mirror([0, 1, 0])
 
 
-def rear_wing(flap_angle):
+def rear_wing(flap_angle, profiles_only=False):
+    """profiles_only=True: the main plane and flap alone (what must lie in RV-RW-PROFILES)."""
     xr0 = dim("wheelbase")
     c_m, a_m = dim("rw_main_chord"), dim("rw_main_angle_deg")
     le = (xr0 + dim("rw_main_le_xr"), dim("rw_main_le_z"))
@@ -234,6 +238,8 @@ def rear_wing(flap_angle):
     te_x, te_z = te_of(c_m, *le, a_m)
     flap_le = (te_x - dim("slot_overlap_x"), te_z + dim("slot_gap_z"))
     flap = extrude_y(inverted_element(dim("rw_flap_naca"), dim("rw_flap_chord"), *flap_le, flap_angle), -span, span)
+    if profiles_only:
+        return main + flap
     y0, y1, ex0, ex1, ez0, ez1 = dim("rw_endplate")
     ep = box(xr0 + ex0, xr0 + ex1, y0, y1, ez0, ez1)
     hw, px0, px1, pz0, pz1 = dim("rw_pylon")
@@ -479,8 +485,11 @@ def build_car(params=None, half=True, detail=False, fine=False):
     if _dims.SHAPE_REVISION == "B":
         floor = floor_edge_cut(floor)
     body = body_loft() + sidepods() + floor
-    body = body + front_wing(p["fw_flap_angle"]) + rear_wing(p["rw_flap_angle"])
     rev_b = _dims.SHAPE_REVISION == "B"
+    fw = front_wing(p["fw_flap_angle"])
+    # revision B adds the front wing inside the nudge loop below (D-60): it is far from every
+    # cut that follows, so adding it last gives the same solid
+    body = (body if rev_b else body + fw) + rear_wing(p["rw_flap_angle"])
     if rev_b:
         body = body + airbox() + rw_beam() + mirrors()
     body = body - tunnel_cavity(p["diffuser_exit_height"])
@@ -501,13 +510,14 @@ def build_car(params=None, half=True, detail=False, fine=False):
         for nudge in dim("susp_nudge"):
             drums, members = corner_parts(p, alpha, nudge)
             corners = Manifold.batch_boolean(drums + [m for _, m in members], OpType.Add)
-            body = bare + (corners if half else _mirror_pair(corners))
+            fw_n = fw.translate([nudge, 0, 0]).rotate([0, -alpha, 0]).translate([0, 0, hf])
+            body = bare + fw_n + (corners if half else _mirror_pair(corners))
             if not _pinches_at_float32(body.scale([1e-3, 1e-3, 1e-3])):
                 break
         else:
             raise ValueError("every nudge gives a surface that pinches at STL precision")
         if detail:
-            extra = {"_bare_body": bare, "_drums": drums, "_members": members, "_nudge": nudge}
+            extra = {"_bare_body": bare + fw_n, "_drums": drums, "_members": members, "_nudge": nudge}
 
     r = dim("tyre_diameter") / 2
     zc = r - dim("tyre_squash")
