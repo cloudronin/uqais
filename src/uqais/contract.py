@@ -2,11 +2,14 @@
 
 A runner is an installed module that executes tasks and writes native receipts. uqais
 pins each runner by family, package, file digest and source revision, and refuses to
-replay with any other copy. Two contracts exist:
+replay with any other copy. Three contracts exist:
 
 - uqais-episodes@1: scripted or live episodes of one workflow (VetoWorld cleanup).
 - uqais-population@1: tasks drawn from a declared population, each run many times,
   with a deterministic receipt per run (PhysMAP closure-validity flags).
+- uqais-validation@1: a trained surrogate's predictions against independent reference
+  data, one receipt per reference point, with the rows each fit was trained on
+  (PhysMAP Gaussian process on NACA TN-1451 Fig. 10).
 
 Every plan names its quantity of interest (QoI): what is counted, per what unit, and
 which statistic is reported. The QoI comes from the family, so it always matches the
@@ -26,10 +29,12 @@ VETOWORLD_REVISION = "4a29e91a72c55aad9079c5e0dec1ed605f472f55"
 VETOWORLD_SHA256 = "47ac40ec1e0ab1b3cde209fafa07946268c1df09a380360a1fcab08f36738f14"
 PHYSMAP_REVISION = "9bc7cb7a113d0c82b8497dee4a84ac8f1e7365e5"
 PHYSMAP_SHA256 = "181c8eefd9b2529ae6f893818ee7459f73caf16e42b72dae90edea50a5e2056c"
+PHYSMAP_VALIDATION_REVISION = "11441ca8cddd5c94b1eebd629a7d4755a0642300"
+PHYSMAP_VALIDATION_SHA256 = "efa6b1e33bb288ecca510e32f0e42bd5c74cbb25a76f2d13dcb536e7cc8db700"
 # PyPI releases built from (or after) the pinned revisions. The file digest, not the
 # version, is what load() trusts: a release whose runner file differs is refused.
 VETOWORLD_RELEASE = "0.3.4"
-PHYSMAP_RELEASE = "0.2.6"
+PHYSMAP_RELEASE = "0.2.7"
 
 REGISTRY = {
     "file-cleanup@1": {
@@ -46,12 +51,25 @@ REGISTRY = {
         "summary": "PhysMAP closure validity: does a surrogate prediction rely on a closure outside its validated range",
         "source_url": f"https://github.com/cloudronin/physmap/blob/{PHYSMAP_REVISION}/src/physmap/uqais_runner.py",
     },
+    "physmap-naca-gp@1": {
+        "contract": "uqais-validation@1", "package": "physmap", "module": "physmap.uqais_validation",
+        "file": "uqais_validation.py", "revision": PHYSMAP_VALIDATION_REVISION, "sha256": PHYSMAP_VALIDATION_SHA256,
+        "install": f"physmap=={PHYSMAP_RELEASE}",
+        "summary": "PhysMAP Gaussian-process surrogate: measured model error against NACA TN-1451 Fig. 10",
+        "source_url": f"https://github.com/cloudronin/physmap/blob/{PHYSMAP_VALIDATION_REVISION}"
+                      "/src/physmap/uqais_validation.py",
+    },
+}
+RUNNER_API = {
+    "uqais-population@1": ("CONTRACT", "FAMILY", "QOI", "population", "run_task", "score", "known_share"),
+    "uqais-validation@1": ("CONTRACT", "FAMILY", "QOI", "contexts", "reference", "train_ids", "run", "rows", "group"),
 }
 
 COU_TEXT_FIELDS = ("decision", "subject", "environment", "consequence", "decision_owner")
 COU_LABELS = {"decision": "Decision", "subject": "Subject under test", "environment": "Environment",
               "consequence": "Consequence of a wrong decision", "decision_owner": "Decision owner"}
 QOI_FIELDS = ("quantity", "event", "unit", "task_unit", "statistic")
+VALIDATION_QOI_FIELDS = ("quantity", "unit", "reference", "statistic")
 
 
 class Check(Exception):
@@ -84,8 +102,8 @@ def load(family):
         raise ValueError(f"installed {entry['package']} runner differs from the registered revision "
                          f"{entry['revision'][:7]}; pip install '{entry['install']}'")
     module = import_module(entry["module"])
-    if entry["contract"] == "uqais-population@1":
-        for name in ("CONTRACT", "FAMILY", "QOI", "population", "run_task", "score", "known_share"):
+    if entry["contract"] in RUNNER_API:
+        for name in RUNNER_API[entry["contract"]]:
             if not hasattr(module, name):
                 raise ValueError(f"{entry['module']} does not provide {name}")
         if module.CONTRACT != entry["contract"] or module.FAMILY != family:
@@ -129,11 +147,11 @@ def pin_summary(p):
     return pins.summary({"sourcePin": kinds})
 
 
-def qoi(raw):
-    if not isinstance(raw, dict) or set(raw) != set(QOI_FIELDS) or not all(
-            isinstance(raw[k], str) and raw[k].strip() for k in QOI_FIELDS):
-        raise ValueError(f"a quantity of interest needs non-empty {', '.join(QOI_FIELDS)}")
-    return {k: raw[k] for k in QOI_FIELDS}
+def qoi(raw, fields=QOI_FIELDS):
+    if not isinstance(raw, dict) or set(raw) != set(fields) or not all(
+            isinstance(raw[k], str) and raw[k].strip() for k in fields):
+        raise ValueError(f"a quantity of interest needs non-empty {', '.join(fields)}")
+    return {k: raw[k] for k in fields}
 
 
 def context_of_use(raw, needs_tolerance=False, needs_envelope=False):

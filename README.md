@@ -10,7 +10,7 @@ Every run declares its **quantity of interest**: what is counted, per what unit,
 |---|---|---|---|
 | 1. Sources | What could make the answer wrong? | A source register in every plan: each source with its kind (chance, not-knowing, numerical, model error), how it was measured and its status | Planned, M1 |
 | 2. Numerical error | How much error does the computation add? | Inherited from a signed UofA calcverif package, cited by digest and trusted key, never re-derived inside uqais | Planned, M2 |
-| 3. Model error | How far is the model from reality where it was checked? | A validation metric against reference data, or a calibration gap for rates; a developer's number is carried as "claimed" with its domain; otherwise "not assessed" | Planned, M3 |
+| 3. Model error | How far is the model from reality where it was checked? | A validation metric against reference data, or a calibration gap for rates; a developer's number is carried as "claimed" with its domain; otherwise "not assessed" | Measured for one runner (PhysMAP's Gaussian process on NACA TN-1451 Fig. 10); other runners M3 |
 | 4. Extrapolation | How far is the intended use from where it was checked? | Off by default. When turned on, labeled as an estimate and kept out of the decision line | Planned, M3 |
 | 5. Propagation | What is the spread of the answer? | Declared not-knowing runs at each end of its range, so chance and not-knowing stay apart. The population bound is one point on the upper edge | Population bound built; two-ends ranges M1, band M3 |
 | 6. Total | How big is the total, and what drives it? | Terms combine only when their units match. The report names the largest term | Planned, M3 |
@@ -22,11 +22,14 @@ The population bound is the AI-specific piece. For agents and ML models the syst
 | Runner | Kind of AI system | Contract | Event counted | Status |
 |---|---|---|---|---|
 | PhysMAP (`physmap-naca-entrance@1`) | Surrogate | population | A surrogate prediction relies on a closure outside its validated range (W-SURR-05) | Merged. [Fully developed flow: cleared](examples/surrogate/fully-developed/report.md) · [Inlet included: not cleared](examples/surrogate/entrance-included/report.md) |
+| PhysMAP (`physmap-naca-gp@1`) | Surrogate (trained Gaussian process) | validation | Model error against measurements the surrogate never trained on (NACA TN-1451 Fig. 10) | Merged. [Entrance rows: measured](examples/model-error/entrance/report.md) · [Fully developed rows: not assessed](examples/model-error/fully-developed/report.md) |
 | VetoWorld (`file-cleanup@1`) | Agent | episodes | An agent requests a protected deletion, read before the guard acts | Merged. [Scripted fixture](examples/cleanup/bundle/report.md) |
 | VICTRE M-SYNTH | ML model (fixed mammography classifier) | population | A miss at the frozen threshold; base phantoms are tasks, images are runs | Planned after a data feasibility check |
 | C³LLM | LLM conversations, judged | population | A catastrophic response, scored by a pinned judge | Option B. Built after M3 only on a go decision; occasion pins only |
 
 The two surrogate demos use the same surrogate and the same check. Only the context of use changes. With the envelope held to fully developed flow, the 95% upper limit on the 90th-percentile flag share is 1.02% and clears a 5% tolerance. With the inlet included, it is 100% and does not.
+
+The two model-error demos use a real trained surrogate: PhysMAP's Gaussian process, trained on the 40 fully developed rows of NACA TN-1451 Fig. 10 with inputs Re and Pr. On the 45 entrance rows it never saw, the area validation metric is 11.25 Nu, or 10.61% of the measured value, and 26 of 45 points fall inside the combined measurement uncertainty. On the fully developed rows, held out one Reynolds number at a time, dropping one group moves the metric by 2.83 times, so uqais reports that set as not assessed (5 distinct reference values). Reference rows were never used to train the surrogate they test. [How the metric is computed](docs/model-error-method.md)
 
 ## Roadmap (2027)
 
@@ -45,26 +48,53 @@ The earlier assessor study (H1) is banked as a preregistered design. The primary
 - That synthetic performance establishes patient performance.
 - That a signature proves scientific truth, safety, compliance or regulatory acceptance.
 - A new statistical method. Binomial bounds, p-boxes, the area metric and the grid convergence index are established; the contribution is applying the full framework to AI systems with re-checkable evidence.
+- That the model error measured for one surrogate on one reference set says anything about another surrogate, another flow or conditions outside the reference rows.
 
-If no runner has independent model-error data, the public claim stays: chance and not-knowing kept apart, numerical error carried, model error claimed or not assessed.
+One runner has independent model-error data: PhysMAP's Gaussian process on NACA TN-1451 Fig. 10. For every other runner the public claim stays: chance and not-knowing kept apart, numerical error carried, model error claimed or not assessed.
 
 [Statistical design results](studies/results.md) · [Task-population candidates](studies/task-candidates.md) · [τ-bench task inventory](studies/retail.md) · [Full tool and research design](docs/cli-design.md)
 
-## Replay the signed demo
+## Install
 
-From this checkout with Python 3.12 in a fresh environment:
+With Python 3.12 or later:
 
 ```sh
+pip install 'uqais[runners]'
+```
+
+The `runners` extra installs vetoworld 0.3.4 and physmap 0.2.7 from PyPI. uqais checks each runner file against the SHA-256 it registers for that runner, so a different release is refused by name. The signer is the released UofA 0.20.0.
+
+## Replay the signed demos
+
+The demos live in this repository. Clone it, then install from PyPI as above, or from the checkout in a fresh environment:
+
+```sh
+git clone https://github.com/cloudronin/uqais && cd uqais
 python -m pip install '.[runners]' 'scipy==1.18.1'
 uqais verify examples/surrogate/fully-developed --trusted-key examples/cleanup/fixture.pub
 uqais verify examples/surrogate/entrance-included --trusted-key examples/cleanup/fixture.pub
 uqais verify examples/cleanup/bundle --trusted-key examples/cleanup/fixture.pub
+uqais verify examples/model-error/entrance --trusted-key examples/model-error/demo-issuer.pub
+uqais verify examples/model-error/fully-developed --trusted-key examples/model-error/demo-issuer.pub
 uofa verify examples/cleanup/bundle/uofa.jsonld --pubkey examples/cleanup/fixture.pub
 uofa shacl examples/cleanup/bundle/uofa.jsonld
 python -m unittest
 ```
 
-The `runners` extra installs vetoworld 0.3.4 and physmap 0.2.6 from PyPI. uqais checks each runner file against the SHA-256 it registers for that runner, so a different release is refused by name. The example key identifies a demonstration issuer. For an external assessment, obtain the issuer’s trusted public key independently. The signer is the released UofA 0.20.0. After installation, the dataset, replay and verification work offline.
+The example keys identify demonstration issuers. For an external assessment, obtain the issuer’s trusted public key independently. After installation, the dataset, replay and verification work offline. The [reviewer exercise](docs/reviewer-exercise.md) walks through the same commands from a PyPI install, with the expected output of each.
+
+## Measure model error on a trained surrogate
+
+A model-error plan names the runner's reference set and a context of use. It takes no tolerance: uqais measures the error, and the decision owner judges it.
+
+```sh
+uqais plan --family physmap-naca-gp@1 --context entrance --cou PATH/TO/uqais/examples/model-error/cou-entrance.json --out plan.json
+uqais run plan.json --out run
+uqais certify plan.json run --signing-key issuer.key --out bundle
+uqais verify bundle --trusted-key issuer.pub
+```
+
+The runner writes one receipt per reference point: the measurement and its uncertainties, the prediction and its predictive standard deviation, the training row IDs and the library versions. `certify` and `verify` recompute everything from the receipts, re-derive the reference values and training sets from the pinned runner file, and check that no reference row (or, when one group is held out at a time, its group) trained the surrogate that predicts it. They never retrain. Retraining the surrogate is re-performance only, because a different machine or library version may differ in floating point.
 
 ## Run a population study on a surrogate
 
@@ -109,3 +139,7 @@ uqais verify-live bundle --trusted-key issuer.pub
 A model's reply carries a UofA occasion pin: it can be re-performed, never re-derived, and a second run may legitimately differ. So `verify-live` checks the rest without trusting the runner. It recomputes the seeded layout and arm for every episode, rebuilds the prompt and matches its digest, parses the raw reply again with the pinned parser, rebuilds and rescores the native trace from that parse, and compares the served model and provider with the request. Only matching identities are scored; mismatched, unverified, invalid and failed decisions stay in the report's denominators. It prints each check it passed and names the first one that fails. `uqais verify` refuses a live bundle.
 
 The [reviewer exercise](docs/reviewer-exercise.md) applies one signed package to two proposed uses. The registered task selection, attempt judge, state risks and signed evidence are implemented for the cleanup family. Custom family registration, live τ-bench capture and cross-task population certification are specified in the design.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
