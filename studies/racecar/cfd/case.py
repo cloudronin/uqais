@@ -20,7 +20,7 @@ NU = 1.5e-5           # m^2/s, air at about 15 C, D-41
 RHO = 1.2             # kg/m^3, used only to turn kinematic pressure into newtons, D-41
 TURB_I = 0.005        # inlet turbulence intensity, D-42
 TURB_L = 0.1          # inlet turbulence length scale (m), D-42
-DOMAIN = {"x": (-8.0, 20.0), "y": (0.0, 6.0), "z": (0.0, 5.0)}   # D-43
+DOMAIN = {"x": (-18.0, 34.0), "y": (0.0, 9.0), "z": (0.0, 8.0)}  # D-43 (enlarged in revision B)
 N_PROCS = 6           # D-47
 MESH_LEVELS = {"coarse": 0.32, "medium": 0.25, "fine": 0.20}       # h0 in metres, D-44
 END_ITER = 2500       # D-45
@@ -37,7 +37,13 @@ BOXES = [
     # revision A (H0.5 rerun): the gap between floor and ground, up to 0.15 m, which is above the
     # floor's lowest point for every planned car (0.05-0.14 m). Level 5 = h0/32 (10 mm at coarse).
     ("gap5", 5, (0.3, 0.0, 0.0), (4.4, 0.85, 0.15)),
+    # revision B: the tyre contact patches and the flow they send under the floor (lessons B6)
+    ("contactF5", 5, (-0.30, 0.60, 0.0), (0.45, 1.03, 0.08)),
+    ("contactR5", 5, (3.30, 0.50, 0.0), (3.95, 1.03, 0.08)),
 ]
+FINE_LEVEL = 7          # cells within FINE_DIST of the thin parts (fences, floor-edge wing), D-44
+FINE_DIST = 0.004
+GROUND_LAYERS = 3       # prism layers on the ground patch only (lessons B4), D-44
 SURF_LEVELS = {"body": (5, 6), "wheel_front": (4, 5), "wheel_rear": (4, 5)}
 FEATURE_LEVEL = 6
 
@@ -62,15 +68,16 @@ def turb_inlet():
     return k, omega
 
 
-def write_geometry(case, params):
+def write_geometry(case, params, parts=None):
     tri = case / "constant" / "triSurface"
     tri.mkdir(parents=True, exist_ok=True)
-    parts = build_car(params, half=True)
     import numpy as np
     import trimesh
 
     out = {}
+    parts = build_car(params, half=True, fine=True) if parts is None else parts
     for name, solid in parts.items():
+        name = name.lstrip("_")
         mesh = solid.to_mesh()
         tm = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
         p = tri / f"{name}.stl"
@@ -85,7 +92,8 @@ def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS):
     if case.exists():
         shutil.rmtree(case)
     (case / "system").mkdir(parents=True)
-    write_geometry(case, params)
+    stls = write_geometry(case, params)
+    has_fine = "fine" in stls
     k_in, om_in = turb_inlet()
     (x0, x1), (y0, y1), (z0, z1) = DOMAIN["x"], DOMAIN["y"], DOMAIN["z"]
     nx, ny, nz = (max(1, round((b - a) / h0)) for a, b in (DOMAIN["x"], DOMAIN["y"], DOMAIN["z"]))
@@ -110,16 +118,21 @@ boundary
 """)
 
     geom = "\n".join(f'    {n}.stl {{ type triSurfaceMesh; name {n}; }}' for n in SURF_LEVELS)
+    if has_fine:
+        geom += "\n    fine.stl { type triSurfaceMesh; name fine; }"
     boxes = "\n".join(f"    {n} {{ type searchableBox; min ({a[0]} {a[1]} {a[2]}); max ({b[0]} {b[1]} {b[2]}); }}"
                       for n, _, a, b in BOXES)
     feats = "\n".join(f'        {{ file "{n}.eMesh"; level {FEATURE_LEVEL if n == "body" else SURF_LEVELS[n][1]}; }}'
                       for n in SURF_LEVELS)
     surfs = "\n".join(f"        {n} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for n, (a, b) in SURF_LEVELS.items())
     regions = "\n".join(f"        {n} {{ mode inside; levels ((1e15 {lv})); }}" for n, lv, _, _ in BOXES)
+    if has_fine:
+        regions += f"\n        fine {{ mode distance; levels (({FINE_DIST} {FINE_LEVEL})); }}"
+    layers = f"ground {{ nSurfaceLayers {GROUND_LAYERS}; }}" if GROUND_LAYERS else ""
     _w(case / "system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
 castellatedMesh true;
 snap            true;
-addLayers       false;
+addLayers       {"true" if GROUND_LAYERS else "false"};
 geometry
 {{
 {geom}
@@ -162,7 +175,7 @@ snapControls
 addLayersControls
 {{
     relativeSizes true;
-    layers {{ }}
+    layers {{ {layers} }}
     expansionRatio 1.2;
     finalLayerThickness 0.5;
     minThickness 0.1;

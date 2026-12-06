@@ -94,6 +94,27 @@ DIMS = {
                    ("toe_link", (3760, 70, 330), (110, 20, 90), 80, 22),
                    ("pull_rod", (3450, 100, 200), (0, 20, 150), 80, 26)], "D-60"),
     "susp_section_centroid": (0.42, "D-60"),
+    # floor edge (A1-5.14..5.17): plan of the region where the floor body must stay low, as
+    # (x, inner y) with the outer side at Y=800; the tunnels' outer wall stays 30 mm inboard
+    "floor_edge_region": ([(1000, 700), (2000, 700), (2300, 688), (2600, 652), (2900, 591), (3250, 495)], "D-61"),
+    "floor_edge_shelf_z": ((20.0, 35.0), "D-61"),
+    "tunnel_edge_wall": (30.0, "D-61"),
+    # floor-edge wing (A1-8): section in an X-plane (symmetric NACA, chord across the edge),
+    # chord, thickness ratio, incidence (deg, outer edge down), centre z, plan path (x, y)
+    "floor_edge_wing": ((70.0, 0.18, 15.0, 58.0,
+                         [(1700, 765), (2000, 765), (2300, 735), (2600, 690), (2900, 640), (3200, 580)]), "D-62"),
+    # struts holding the floor-edge wing to the shelf: x positions, chord, thickness ratio
+    "floor_edge_wing_struts": (((2100.0, 2900.0), 60.0, 0.20), "D-62"),
+    # floor fences (Art. 3.5.2, A1-7): per fence (y at x0, x0, x1, angle at x0, angle at x1), 8 mm thick
+    "floor_fences": ([(300.0, 620.0, 1450.0, 5.0, 25.0), (470.0, 700.0, 1450.0, 10.0, 30.0)], "D-63"),
+    "floor_fence_thickness": (8.0, "D-63"),
+    # sidepods (XF, y_inner, y_outer, z_bottom, z_top): a faired nose instead of D-12's blunt front
+    "sidepod_stations_b": ([(1100, 380, 480, 300, 440), (1250, 290, 610, 90, 560),
+                            (1450, 245, 690, 30, 580), (1700, 240, 720, 30, 565),
+                            (2400, 220, 600, 30, 500), (3000, 150, 420, 30, 420),
+                            (3500, 120, 250, 30, 340), (3560, 150, 220, 60, 300)], "D-64"),
+    # front-wing flap split: outboard of this half-span the flap runs this many degrees flatter
+    "fw_flap_outer": ((400.0, -8.0), "D-65"),
     # how far each member runs on inside the body past its inboard point (mm)
     "susp_burial": (40.0, "D-60"),
     # sub-millimetre shifts (x, mm) of every inboard point, tried in turn only if the welded

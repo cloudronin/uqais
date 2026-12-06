@@ -151,6 +151,36 @@ def summarise_forces(it, f):
     return res
 
 
+def balance(case, n=None):
+    """Front/rear split of the downforce (lessons A10), from the pitching moment about the
+    mid-wheelbase point on the ground (CofR (1.8, 0, 0)). With the aero load reacted at the two
+    axles on the ground: Fz = Ff + Fr and My = 1.8 (Ff - Fr), forces positive up. Full car."""
+    n = n or AVG_ITERS
+    m = _dat(next((case / "postProcessing" / "forcesAll").glob("*/moment.dat")))
+    f = _dat(next((case / "postProcessing" / "forcesAll").glob("*/force.dat")))
+    my = 2.0 * m[-n:, 2].mean()
+    fz = 2.0 * f[-n:, 3].mean()
+    half_wb = 1.8
+    ff = 0.5 * (fz + my / half_wb)
+    fr = 0.5 * (fz - my / half_wb)
+    down_f, down_r = -ff, -fr
+    tot = down_f + down_r
+    return {"downforce_front_N": float(down_f), "downforce_rear_N": float(down_r),
+            "front_share": float(down_f / tot) if tot else float("nan")}
+
+
+def yplus(case):
+    """y+ min / max / area-weighted mean per wall patch at the last write (lessons B3)."""
+    path = next((case / "postProcessing" / "yPlus1").glob("*/yPlus.dat"), None)
+    if path is None:
+        return {}
+    rows = [ln.split() for ln in open(path) if ln.strip() and not ln.startswith("#")]
+    if not rows:
+        return {}
+    last = rows[-1][0]
+    return {r[1]: {"min": float(r[2]), "max": float(r[3]), "mean": float(r[4])} for r in rows if r[0] == last}
+
+
 def wheel_contact(case):
     """Mean x-velocity of tyre faces near the ground; should match the ground speed (D-46)."""
     tdir = sorted((case / "postProcessing" / "surfacesOut").iterdir(), key=lambda p: float(p.name))[-1]
@@ -302,6 +332,8 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         summary["residuals"] = residuals(case)
         summary["forces"] = {k: summarise_forces(*v) for k, v in hist.items()}
         summary["wheel_contact"] = wheel_contact(case)
+        summary["balance"] = balance(case)
+        summary["yplus"] = yplus(case)
         summary["checks"] = sanity(summary, end_iter)
         save_dataset(case, out, summary, hist)
         verified = verify_saved(out)

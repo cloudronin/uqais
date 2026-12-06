@@ -7,6 +7,7 @@ installed (the package's own test run does not need them).
 import csv
 import importlib.util
 import json
+import math
 import re
 import sys
 import tempfile
@@ -146,6 +147,18 @@ class Watertight(unittest.TestCase):
                 self.assertEqual(len(dim(key)), 6)   # Art. 10.3.2
             v = np.asarray(body.to_mesh().vert_properties)[:, :3]
             self.assertGreater(v[:, 2].max(), 0.968)
+            # Art. 3.5.2: at most four fences a side, each within 4 mm of its virtual surface,
+            # plan angle to X at most 50 degrees
+            self.assertLessEqual(len(dim("floor_fences")), 4)
+            self.assertLessEqual(dim("floor_fence_thickness"), 8.0)
+            for _, _, _, a0, a1 in dim("floor_fences"):
+                self.assertLessEqual(max(a0, a1), 40.0)
+            # Art. 3.5.3(c): floor-edge wing section area at most 2000 mm^2 (NACA 00xx area ~0.685 t c^2)
+            chord, tc, ang, zc, _ = dim("floor_edge_wing")
+            self.assertLessEqual(0.685 * tc * chord**2, 2000.0)
+            # A1-8.2: RV-FLOOR-EDGE reaches Z=75 (body frame)
+            top = zc + 0.5 * chord * math.sin(math.radians(ang)) + 0.5 * tc * chord
+            self.assertLessEqual(top, 75.0)
         finally:
             dims.SHAPE_REVISION = old
 

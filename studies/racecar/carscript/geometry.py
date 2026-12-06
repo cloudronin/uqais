@@ -131,7 +131,7 @@ def body_loft():
 
 
 def sidepods():
-    st = dim("sidepod_stations")
+    st = dim("sidepod_stations_b") if _dims.SHAPE_REVISION == "B" else dim("sidepod_stations")
     xs = np.array([s[0] for s in st], float)
     cols = [PchipInterpolator(xs, [s[k] for s in st]) for k in (1, 2, 3, 4)]
     rings_r = []
@@ -191,6 +191,9 @@ def tunnel_cavity(diffuser_exit_height):
     plan = dim("floor_planform")
     edge = np.array([_interp(plan, x) for x in xs2])
     outer = np.maximum(edge - dim("floor_skirt_width"), keel + 40.0)
+    if _dims.SHAPE_REVISION == "B":
+        inner_edge = np.array([_edge_region_inner(x) for x in xs2])
+        outer = np.maximum(np.minimum(outer, inner_edge - dim("tunnel_edge_wall")), keel + 40.0)
     right = [(x, k) for x, k in zip(xs2, keel)] + [(x, o) for x, o in zip(xs2[::-1], outer[::-1])]
     left = [(x, -y) for x, y in right]
     pl = extrude_z(right, -30.0, 600.0) + extrude_z(left, -30.0, 600.0)
@@ -206,6 +209,15 @@ def front_wing(flap_angle):
     flap_le = (te_x - dim("slot_overlap_x"), te_z + dim("slot_gap_z"))
     flap = extrude_y(inverted_element(dim("fw_flap_naca"), dim("fw_flap_chord"), *flap_le, flap_angle),
                      -dim("fw_flap_span_y"), dim("fw_flap_span_y"))
+    if _dims.SHAPE_REVISION == "B":
+        # D-65: the flap is flatter outboard, so the wing loads inboard and turns less air
+        # onto the front tyres
+        y_split, d_ang = dim("fw_flap_outer")
+        span = dim("fw_flap_span_y")
+        sec_o = inverted_element(dim("fw_flap_naca"), dim("fw_flap_chord"), *flap_le, flap_angle + d_ang)
+        sec_i = inverted_element(dim("fw_flap_naca"), dim("fw_flap_chord"), *flap_le, flap_angle)
+        flap = (extrude_y(sec_i, -y_split - 5.0, y_split + 5.0) + extrude_y(sec_o, y_split - 5.0, span)
+                + extrude_y(sec_o, -span, -y_split + 5.0))
     y0, y1, ex0, ex1, ez0, ez1 = dim("fw_endplate")
     ep = box(ex0, ex1, y0, y1, ez0, ez1)
     wing = main + flap
@@ -318,6 +330,68 @@ def rw_beam():
     return extrude_y(inverted_element(naca, c, dim("wheelbase") + le_xr, le_z, ang), -span, span)
 
 
+def _edge_region_inner(x):
+    return float(_interp(dim("floor_edge_region"), x))
+
+
+def floor_edge_cut(floor):
+    """D-61: in the floor-edge region (A1-5.14..5.17) keep only a thin shelf of the floor."""
+    pts = dim("floor_edge_region")
+    poly = [(x, y) for x, y in pts] + [(pts[-1][0], 900.0), (pts[0][0], 900.0)]
+    region = extrude_z(poly, -100.0, 700.0)
+    z0, z1 = dim("floor_edge_shelf_z")
+    region_lr = region + region.mirror([0, 1, 0])
+    shelf_lr = floor ^ region_lr ^ box(pts[0][0] - 10, pts[-1][0] + 10, -1000, 1000, z0, z1)
+    return (floor - region_lr) + shelf_lr
+
+
+def floor_edge_wing():
+    """D-62: a small wing along the floor edge inside RV-FLOOR-EDGE (Art. 3.5.3)."""
+    chord, tc, ang, zc, path = dim("floor_edge_wing")
+    sec = naca4(0.0, 0.5, tc, chord, 40)               # (u along chord, v thickness)
+    sec[:, 0] -= 0.5 * chord
+    a = math.radians(ang)
+    # chord across the edge (y), outer end lower; section given as (y, z) about (0, zc)
+    yz = [(u * math.cos(a) + v * math.sin(a), zc - u * math.sin(a) + v * math.cos(a)) for u, v in sec]
+    xs, ys = zip(*path)
+    w = extrude_x(yz, xs[0], xs[-1])
+    w = w.refine_to_length(60.0)
+    w = w.warp_batch(lambda q: np.column_stack([q[:, 0], q[:, 1] + np.interp(q[:, 0], xs, ys), q[:, 2]]))
+    sx, sc, stc = dim("floor_edge_wing_struts")
+    z_shelf = dim("floor_edge_shelf_z")[1]
+    for x in sx:
+        sec = naca4(0.0, 0.5, stc, sc, 30)
+        sec[:, 0] += x - 0.5 * sc
+        sec[:, 1] += float(np.interp(x, xs, ys))
+        w = w + extrude_z(sec, z_shelf - 5.0, zc + 5.0)
+    return _mirror_pair(w)
+
+
+def floor_fences(diffuser_exit_height):
+    """D-63: plate fences hanging from the tunnel roof (Art. 3.5.2, RV-FLOOR-FENCE)."""
+    t = dim("floor_fence_thickness")
+    roof = roof_profile(diffuser_exit_height)
+    # the plane of A1-5.8; fence material below it is discarded
+    p1, p2, p3 = np.array([635.0, 630, 42]), np.array([550.0, 0, 25]), np.array([2200.0, 800, 0])
+    n = np.cross(p2 - p1, p3 - p1)
+    n = n if n[2] > 0 else -n
+    n = n / np.linalg.norm(n)
+    right = None
+    for y0, x0, x1, a0, a1 in dim("floor_fences"):
+        xs = np.linspace(x0, x1, 40)
+        ang = np.radians(np.interp(xs, [x0, x1], [a0, a1]))
+        ys = y0 + np.concatenate([[0.0], np.cumsum(np.tan(0.5 * (ang[1:] + ang[:-1])) * np.diff(xs))])
+        nx, ny = -np.sin(ang), np.cos(ang)
+        outline = ([(x + 0.5 * t * a, y + 0.5 * t * b) for x, y, a, b in zip(xs, ys, nx, ny)]
+                   + [(x - 0.5 * t * a, y - 0.5 * t * b) for x, y, a, b in zip(xs[::-1], ys[::-1], nx[::-1], ny[::-1])])
+        plate = extrude_z(outline, -50.0, 500.0)
+        under_roof = extrude_y([(x0 - 50, -60.0)] + [(x, float(roof(x)) + 10.0) for x in np.linspace(x0 - 50, x1 + 50, 60)]
+                               + [(x1 + 50, -60.0)], -1100, 1100)
+        f = (plate ^ under_roof).trim_by_plane(list(n), float(n @ p1))
+        right = f if right is None else right + f
+    return _mirror_pair(right)
+
+
 def _body_to_ground(p, alpha_deg, hf):
     a = math.radians(alpha_deg)
     x, y, z = p
@@ -392,14 +466,19 @@ def check_params(params):
         raise KeyError(f"unknown parameters {sorted(extra)}")
 
 
-def build_car(params=None, half=True, detail=False):
+def build_car(params=None, half=True, detail=False, fine=False):
     """Return {'body': Manifold, 'wheel_front': Manifold, 'wheel_rear': Manifold} in metres.
-    detail=True also returns the revision-B pieces the H0.3 check looks at separately."""
+    detail=True also returns the revision-B pieces the H0.3 check looks at separately.
+    fine=True also returns '_fine': the thin parts (fences, floor-edge wing) for the CFD's extra
+    refinement region (they are already part of the body)."""
     p = dict(NOMINAL)
     if params:
         p.update(params)
     check_params(p)
-    body = body_loft() + sidepods() + floor_solid(p["diffuser_exit_height"])
+    floor = floor_solid(p["diffuser_exit_height"])
+    if _dims.SHAPE_REVISION == "B":
+        floor = floor_edge_cut(floor)
+    body = body_loft() + sidepods() + floor
     body = body + front_wing(p["fw_flap_angle"]) + rear_wing(p["rw_flap_angle"])
     rev_b = _dims.SHAPE_REVISION == "B"
     if rev_b:
@@ -407,12 +486,15 @@ def build_car(params=None, half=True, detail=False):
     body = body - tunnel_cavity(p["diffuser_exit_height"])
     if rev_b:
         body = body - cockpit_cut() - airbox_inlet()
-        body = body + helmet() + halo()
+        body = body + helmet() + halo() + floor_edge_wing() + floor_fences(p["diffuser_exit_height"])
 
     # Ride height: rigid pitch of the sprung body about the front axle, then lift (D-20, D-21).
     hf, hr = p["front_ride_height"], p["rear_ride_height"]
     alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
     body = body.rotate([0, -alpha, 0]).translate([0, 0, hf])   # rotate about y: rear goes up
+    thin = None
+    if rev_b and fine:
+        thin = (floor_edge_wing() + floor_fences(p["diffuser_exit_height"])).rotate([0, -alpha, 0]).translate([0, 0, hf])
     extra = {}
     if rev_b:
         bare = body
@@ -440,6 +522,8 @@ def build_car(params=None, half=True, detail=False):
         wr = wr + wr.mirror([0, 1, 0])
     parts = {"body": body, "wheel_front": wf, "wheel_rear": wr}
     out = {k: v.scale([1e-3, 1e-3, 1e-3]) for k, v in parts.items()}
+    if thin is not None:
+        out["_fine"] = (thin.trim_by_plane([0, 1, 0], 0.0) if half else thin).scale([1e-3, 1e-3, 1e-3])
     if detail and extra:
         sc = lambda m: m.scale([1e-3, 1e-3, 1e-3])  # noqa: E731
         out["_bare_body"] = sc(extra["_bare_body"])
