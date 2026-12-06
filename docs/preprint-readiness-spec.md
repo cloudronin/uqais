@@ -1,4 +1,4 @@
-# Spec: make a uqais preprint stand on real evidence
+# Spec: make a uqais preprint, and the NWC27 talk, stand on real evidence
 
 Status: ready for a build session · Written 2026-12-05 · Owner: Vishnu Vettrivel
 
@@ -14,6 +14,7 @@ This spec closes four gaps:
 | B. Claims ledger | Novelty has not been checked against the closest prior work |
 | C. Release uqais 0.1.0 | uqais cannot be installed from PyPI or cited (no tag, no DOI) |
 | D. One outside re-check | No one outside the project has re-run a demo |
+| E. DrivAerML and DoMINO (added 2026-12-05) | The NWC27 talk needs a case the NAFEMS room knows, on a surrogate we did not build |
 
 The preprint these support claims only this: uqais declares a quantity of interest and context of use, bounds a task population, measures model error for one real trained surrogate against independent measurements, and leaves signed evidence anyone can re-derive. It does not need the full six steps (M1 to M3).
 
@@ -28,12 +29,13 @@ Two facts the plan rests on:
 
 - Start A as soon as the build session's current work is done.
 - A needs one physmap tag pushed by Vishnu. Hand him the tag command as soon as the physmap release PR is merged, so the wait is his and not the session's.
+- E comes after A, because it reuses A's validation contract. It is due before the talk upload on April 2, 2027, and it is the only package that spends money. See its spend cap.
 - B, C and D keep their place after the WA State Gaming Expo (February 19 to 21, 2027), unless Vishnu says otherwise.
 - If A cannot land by January 23, say so as early as you know, with what is done and what is left. The abstract then uses the existing paired demo only.
 
 ## Rules for the build session
 
-- Spend stays at $0. No paid API calls.
+- Spend stays at $0. No paid API calls. The one exception is work package E, which has its own cap and needs Vishnu's explicit approval before anything is rented.
 - Never commit `*.key` files.
 - One branch and one PR per repository. End commit messages with the attribution lines your session gives you.
 - You cannot push git tags (the proxy refuses with 403). Stop at a merged release PR and hand Vishnu the exact tag commands.
@@ -184,9 +186,128 @@ The build session prepares these. Vishnu finds the person and records the result
 
 Done when: one row in `studies/outside-checks.md` is filled in by someone outside the project.
 
+## Work package E: DrivAerML and DoMINO, the NWC27 talk case
+
+**Why.** NACA is a pipe. The NAFEMS room knows road-car aerodynamics. DrivAerML with NVIDIA's DoMINO surrogate is the case the accepted NWC27 abstract named, and it was not in the 2026 Detroit talk, so it needs no reuse approval.
+
+**What it produces.** Measured error of a DoMINO surrogate's drag coefficient against the dataset's CFD, for cars the surrogate never trained on, under two contexts of use: inside the training range and outside it. Signed and re-checkable, like the NACA demos.
+
+**Depends on.** A3, the uqais validation contract. E extends it. E does not depend on B, C, D or on M1 to M3.
+
+**Due.** Before the talk upload on April 2, 2027. When it starts is Vishnu's call.
+
+### What is known (checked 2026-12-05)
+
+| Fact | Source |
+|---|---|
+| DrivAerML: 500 morphed variants of the DrivAer notchback, hybrid RANS-LES, 484 runs public, CC BY-SA 4.0 | https://huggingface.co/datasets/neashton/drivaerml |
+| Per run: `drivaer_i.stl` (about 135 MB), `boundary_i.vtp` (about 500 MB), `volume_i.vtu` (about 50 GB), `force_mom_i.csv`, `force_mom_constref_i.csv`. Combined: `force_mom_all.csv`, `force_mom_constref_all.csv`, `geo_parameters_all.csv` | same |
+| The dataset ships official splits in `splits/manifest.json`, documented in `splits/README.md`. Eight families: `full`, `medium`, `scarce`, `super_scarce`, `geometry`, `high_drag`, `low_drag`, `rear_separation` | same |
+| NVIDIA publishes a pretrained DoMINO checkpoint under the NVIDIA Open Model Agreement. Its model card holds out 48 cars, about a fifth of them the lowest and highest drag cases, and does not list the run IDs | https://huggingface.co/nvidia/domino_drivaerml |
+| DoMINO training reads a training directory and a validation directory (`data.input_dir`, `data.input_dir_val`). Point sampling is random. Multi-GPU runs through `torchrun`. NVIDIA's figure is just over 4 hours for 300 epochs on eight H100s | https://docs.nvidia.com/physicsnemo/26.05/physicsnemo/examples/cfd/external_aerodynamics/domino/README.html |
+| Surface data only is about 320 GB for all runs (stl plus boundary files). The volume files are not needed for drag | arithmetic from the sizes above |
+
+### E0. Gate: confirm before anything is rented (investigation items)
+
+| # | Question | Why it matters | Where to look |
+|---|---|---|---|
+| E0.1 | What do the split families hold out, exactly? Read `splits/README.md` and `splits/manifest.json`. Does the `geometry` family have a training set, an in-range held-out set and an out-of-range held-out set? | Decides the two contexts of use | The dataset repo |
+| E0.2 | Can NVIDIA's checkpoint be tied to a named list of held-out run IDs (training config, PhysicsNeMo-CFD benchmark files, or the manifest's `full` family)? | Decides path 1 or path 2 below | PhysicsNeMo and PhysicsNeMo-CFD repos; the model card |
+| E0.3 | How is drag computed from predicted surface pressure and wall shear, and which reference file does it compare to (`force_mom` or `force_mom_constref`)? Which reference area and velocity? | The number must mean what the dataset's number means | PhysicsNeMo-CFD; arXiv 2408.11969 |
+| E0.4 | Is surface-only training and inference supported in the current release, and which config keys select it? | Keeps the data at 320 GB and not 31 TB | DoMINO `conf/config.yaml` |
+| E0.5 | Can inference be seeded? Is it repeatable on the same GPU? | Decides how predictions are labeled | DoMINO `test.py` |
+| E0.6 | Do CC BY-SA 4.0 and the NVIDIA Open Model Agreement allow publishing per-car reference and predicted drag values in a public repo, and what notice is needed? | The demo folder ships those values | The two licence texts. Record what they say. This is not legal advice; flag anything unclear to Vishnu |
+
+Record every answer in the PR description. If E0.1 or E0.3 cannot be answered, stop and report.
+
+### E1. Choose the path
+
+- **Path 1, use NVIDIA's checkpoint.** Only if E0.2 gives a named held-out list. Inference only. About 2 to 4 GPU hours.
+- **Path 2, train DoMINO ourselves.** Default if E0.2 fails. Train surface-only on the training set of one official split family, so the held-out cars are named by the dataset authors and not by us. About 35 GPU hours.
+
+For path 2, default to the `geometry` family, because it holds out by shape, which is an input a user can check before running the model. Use `high_drag` or `low_drag` only if `geometry` does not give an in-range and an out-of-range held-out set. Holding out by drag selects on the answer, so say that plainly in the report if it is used.
+
+**Freeze the split first.** Commit the list of training, in-range and out-of-range run IDs, with the dataset revision hash, before any GPU is rented. The commit date is the evidence that the split was not chosen after seeing results.
+
+### E2. The two contexts of use
+
+Same surrogate, same check, two declared uses:
+
+- **In range:** rank shape variants inside the shape range the surrogate was trained on.
+- **Out of range:** the same decision for shapes outside that range.
+
+Each context of use declares the decision, subject, environment, consequence and decision owner, the same as every uqais plan. The envelope is stated in the dataset's geometry parameters.
+
+A third use, crosswind or a different speed, has no reference data in DrivAerML. Its report line reads "not assessed". Do not estimate it.
+
+### E3. The GPU run
+
+All scripts live in `studies/drivaerml/`. They are not a uqais runner and are not installed with uqais.
+
+- `fetch.sh`: downloads only the stl, boundary and force files for the runs in the frozen split, at the pinned dataset revision. Records a SHA-256 for every reference force file.
+- `prepare.sh`: PhysicsNeMo-Curator preprocessing into the training and validation directories.
+- `train.sh` (path 2 only): surface-only training with checkpoints saved often enough that a paused instance loses under 30 minutes. Resumes from the latest checkpoint.
+- `predict.py`: runs the model on every held-out car, integrates drag, and writes `predictions.jsonl`: run ID, predicted drag, reference drag, checkpoint SHA-256, PhysicsNeMo version, GPU model, seed if one exists.
+- `budget_guard.py`: destroys the instance when spend reaches the cap. Alerts if the instance is paused, because a paused instance still bills storage.
+
+Two controls, both required:
+
+- **Integration control.** Integrate the dataset's own surface fields with the same code and compare to the dataset's reported drag. Report the gap per car. If the median gap is larger than the model error, the drag comparison is not usable; stop and report.
+- **Repeat control.** Run inference three times on five held-out cars. Report the spread. This is the chance term for a model that samples points at random.
+
+Dry run before renting: every script must run end to end on CPU with two cars and a one-epoch training, in the build session's own workspace.
+
+### E4. Renting on Vast.ai
+
+- **Spend cap: $100 for this package. It needs Vishnu's explicit approval before anything is rented. Until then spend is $0.**
+- Vishnu rents the instance and holds the account and API key. The build session never holds payment details and never commits a key.
+- Offer filter: verified datacenter host, H100 SXM, reliability 99% or better, at least 1 TB disk, at least 1 Gbps download, maximum duration of 7 days or more. Check the bandwidth and storage rates on the offer before bidding.
+- Interruptible is fine. On 2026-12-05 a verified Czechia datacenter listed 1 H100 at $0.715 an hour and 2 H100s at $1.415 an hour on the same machine. Prefer 2 GPUs: about the same cost and about half the wall time.
+- Planning estimate, not a measurement: path 2 is about 25 hours on 2 GPUs, about $35 clean and about $70 with one rerun. Path 1 is under $10.
+- Destroy the instance as soon as `predictions.jsonl`, the logs and the final checkpoint digest are copied off. Stopping it is not enough; storage keeps billing.
+
+### E5. uqais side
+
+Extend `uqais-validation@1` with a recorded-predictions family, `drivaerml-domino@1`.
+
+- The runner is pure Python with no torch. It pairs `predictions.jsonl` with the reference values, declares the two contexts, and returns the training run IDs.
+- **Design choice, default given:** ship this runner inside uqais (`src/uqais/runners/drivaerml.py`), registered with its own file SHA-256. It has no natural home in physmap or vetoworld, and a third package would add a release chain for one file. Change this only if Vishnu says so.
+- Pins: the reference force files are artifact pins (dataset revision plus file digest; anyone can re-fetch and match). The predictions are occasion pins: they can be re-performed with the pinned checkpoint, not reproduced bit for bit, unless E0.5 shows inference is repeatable.
+- `certify` and `verify` recompute the metric from receipts and check that no held-out run ID is in the training list.
+- Metric: mean absolute drag difference in drag counts and in percent, per context. DoMINO gives no predictive distribution, so the u-pooling form from A1 does not apply here.
+
+Report wording, fixed:
+
+- Model error: "**measured against CFD** (hybrid RANS-LES), not against a wind tunnel".
+- Numerical error: "not assessed: no signed solver-verification package exists for this dataset". The dataset authors' own validation is cited as a developer claim with its source.
+- The integration gap and the repeat spread each get their own line.
+
+### E6. Demos
+
+- `examples/model-error/drivaerml-in-range/`
+- `examples/model-error/drivaerml-out-of-range/`
+
+Each verifies from a clean install with `uqais verify`. Each folder carries the attribution and licence notice E0.6 calls for.
+
+### Kill rules and fallbacks for E
+
+- **Cap reached** before a full result: stop, destroy the instance, report what exists. Do not ask for more in the same session.
+- **Integration control fails:** no drag claim. Fall back to surface-pressure error at the dataset's own cell centres, or report the case as not usable.
+- **No usable in-range and out-of-range pair** from the official splits: report one context only and say so. Do not invent a split after training.
+- **Cannot finish before April 2, 2027:** the talk uses NACA with the three model types, which is already covered by A and M1.
+- **$0 fallback, only if Vishnu asks for it:** a small model trained on `geo_parameters_all.csv` and `force_mom_all.csv` on a laptop. Same data, but it is our model and not NVIDIA's.
+
+### E is done when
+
+- The split was committed before the GPU run, and the commit predates the first training log line.
+- Both demos verify from a clean install. All earlier demos still verify.
+- The contamination test passes, and fails loudly when a held-out run ID is added to the training list on purpose.
+- The report shows the fixed wording above, the integration gap and the repeat spread.
+- Total spend is recorded in the PR description and is at or under the cap.
+
 ## Order and effort
 
-A, B and C have no dependency on each other and can run in parallel. D waits on C, so the reviewer installs from PyPI. Ideally it also waits on A, so they check the model-error demo.
+A, B and C have no dependency on each other and can run in parallel. D waits on C, so the reviewer installs from PyPI. Ideally it also waits on A, so they check the model-error demo. E waits on A3.
 
 | Package | Paired hours | Vishnu's own time |
 |---|---|---|
@@ -197,12 +318,18 @@ A, B and C have no dependency on each other and can run in parallel. D waits on 
 | B | 2 to draft | about 4 to check the five sources |
 | C | 1.5 | about 20 minutes of manual steps |
 | D | 1 | find one reviewer |
+| E0 to E2 | 2 | approve the path and the spend cap |
+| E3 scripts and dry run | 4 | |
+| E4 GPU run | 1, plus about 25 hours unattended | rent the instance, start the run, destroy it |
+| E5 to E6 | 4 | |
 
 ## Out of scope
 
 - The six-step milestones M1 to M3, the agent study, the M-SYNTH runner and the C³LLM runner.
+- The other two models in the accepted NWC27 abstract (NeuralGCM, MACE-MP-0).
+- DrivAerML volume fields, and any wind-tunnel comparison.
 - Any change to the population bound or the existing demos.
-- Claiming anything about a system other than the physmap GP surrogate on NACA TN-1451 Fig. 10.
+- Claiming anything about a system other than the physmap GP surrogate on NACA TN-1451 Fig. 10 and, for E, the one DoMINO model on the named DrivAerML held-out cars.
 - Writing the preprint itself.
 
 ## Open investigation items (summary)
@@ -212,3 +339,4 @@ A, B and C have no dependency on each other and can run in parallel. D waits on 
 | A0 | NACA split rule and counts (expected 40 training rows with 5 distinct values, 45 entrance rows) | PR description for A |
 | A1 | Area metric form, citation with page, and how measurement uncertainty enters | `docs/model-error-method.md` |
 | C | `uqais` still free on PyPI | PR description for C |
+| E0.1 to E0.6 | Split families, checkpoint held-out list, drag convention, surface-only support, repeatability, licences | PR description for E |
