@@ -286,6 +286,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "peak_rss_MB_by_process": {k: round(v, 1) for k, v in mem.peak_by.items()},
         "geometry_sha256": ghash,
         "machine": platform.platform(),
+        "boot_time_unix": boot_time(),
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
         **meta,
@@ -294,6 +295,10 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
     if ok_run:
         hist = {k: forces(case, f"forces{k.capitalize()}") for k in ("all", "body", "wheels")}
         summary["cells"] = n_cells(case)
+        st = summary["stage_s"]
+        if st.get("solve_s") and summary["cells"]:
+            summary["solve_s_per_iter"] = round(st["solve_s"] / end_iter, 3)
+            summary["solve_s_per_iter_per_Mcell"] = round(st["solve_s"] / end_iter / (summary["cells"] / 1e6), 3)
         summary["residuals"] = residuals(case)
         summary["forces"] = {k: summarise_forces(*v) for k, v in hist.items()}
         summary["wheel_contact"] = wheel_contact(case)
@@ -314,6 +319,15 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
     if not keep_scratch and (verified or not ok_run):
         shutil.rmtree(case, ignore_errors=True)
     return summary
+
+
+def boot_time():
+    """Unix time of the last boot (macOS sysctl), so cases before and after a restart can be told apart."""
+    try:
+        out = subprocess.run(["sysctl", "-n", "kern.boottime"], capture_output=True, text=True).stdout
+        return int(out.split("sec =")[1].split(",")[0])
+    except (OSError, IndexError, ValueError):
+        return None
 
 
 def disk_free_gb(path="/"):

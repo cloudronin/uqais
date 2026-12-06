@@ -25,11 +25,58 @@ Two facts that shape everything below:
 
 - **Memory is the binding limit.** 8 GB is shared with the OS and the desktop apps. At the
   start, about 3 GB was in use before any CFD ran.
-- **One core is already busy.** `fileproviderd` (the macOS file-provider daemon, used by
-  cloud-drive sync) was using about 1.2 cores continuously, and had been for 53 days. We did
-  not touch it. The CFD therefore runs on 6 processes, not 8.
+- **Background CPU load matters.** See "Background load: before and after" below. The CFD
+  runs on 6 processes, not 8.
 - **Disk is tight.** 37 GiB free with a 15 GiB floor leaves about 22 GiB for runs and the
   dataset. The batch runner checks free space before every case and pauses below 15 GiB.
+
+### Background load: before and after Dropbox and Google Drive were quit (measured)
+
+Vishnu quit Dropbox and Google Drive on the mini on 2026-12-06, shortly before 00:48 local time, while
+the H0.4 case was solving. Before: one `ps` sample at 00:04 and one at 00:35. After: `ps`
+every 5 s for 30 s at 00:48, then `top` every 10 s for 60 s at 00:49 (top's CPU is per 10 s
+interval; ps's is a decaying recent average, so the two are close but not identical).
+100 % = one core.
+
+| Process | Before (00:04) | Before (00:35) | After (00:48–00:50) |
+|---|---|---|---|
+| `fileproviderd` (file-provider daemon used by cloud-drive sync) | 117.5 % | 29.5 % | 0–92 % in the first 20 s after the quit, then 1–4 %; in 4 of 6 `top` intervals it was not among the top 12 processes; one interval at 31 % |
+| `chronod` (macOS widget and timeline daemon) | not in top 10 | 97 % | **97–145 %, every interval** |
+| `WindowServer` | 26 % | – | 18–26 %, 2.5 GB resident |
+| simpleFoam (6 processes, H0.4 case) | – | about 80 % each | 45–82 % each |
+
+What changed and what did not:
+
+- **fileproviderd: fixed.** It dropped from about one core to near zero.
+- **chronod: not fixed, and now the main competitor.** It uses about one core by itself, so
+  the solver did not speed up: 2.44 s per iteration before the quit, 2.46 after (iterations
+  250–450 of the H0.4 case). We have not touched `chronod`; it is a system process.
+- **Memory:** `memory_pressure` reported 37 % free at the start (no CFD running) and 51 % free
+  after the quit with the H0.4 solver holding about 2 GB. Swap in use: 3.5 GB of 4 GB.
+  Measured available memory for the CFD is in H0.6.
+
+H0.7 is timed on a case that **starts after** this change.
+
+#### `killall chronod`, once, at Vishnu's request (00:51:58, H0.4 at iteration 514)
+
+Just before: `chronod` at 199 % (about two cores), each simpleFoam process at about 45 %.
+launchd restarted `chronod` at once (new PID); it had already restarted itself twice since
+00:35. Solver rate, s per iteration, measured from the H0.4 log in 25-iteration windows:
+
+| Window | Rate | State |
+|---|---|---|
+| iterations 425–500 | 2.04–2.88 (mean about 2.5) | before the kill, `chronod` 100–200 % |
+| iterations 500–600 | 2.52–2.92 | kill at 514; for a few minutes the respawned `chronod` was still busy |
+| iterations 600–675 | **1.96–2.12** | `chronod` idle and out of the top 10; each simpleFoam process 91–93 % |
+
+So the kill helped: about **20 % faster** (about 2.5 to about 2.0 s per iteration). Vishnu
+is also removing the widgets by hand.
+
+**`fileproviderd` came back** at 82–90 % in every 10 s interval from 00:58 to 00:59,
+although Dropbox and Google Drive were quit. Dropbox's file-provider extension (`garcon`)
+was still running. We did not touch either. Taking both apps out of the login items and
+restarting (Vishnu's plan) should remove it; the batch log records each case's solver rate
+and the boot time, so the rate before and after that restart can be read straight from it.
 
 ## OpenFOAM install (measured)
 

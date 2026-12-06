@@ -65,8 +65,8 @@ def notify(msg):
         pass
 
 
-LOG_HEADER = ("# finished_utc        case  split     status        cells      hours  downforce_N  drag_N  "
-              "CLA_m2  CDA_m2  free_GB  checks_failed\n")
+LOG_HEADER = ("# finished_utc        case  split     status        cells      hours  s_per_iter  downforce_N  drag_N  "
+              "CLA_m2  CDA_m2  free_GB  boot_utc          checks_failed\n")
 
 
 def log_line(log, text):
@@ -83,9 +83,15 @@ def case_line(s, free):
     bad = [k for k, v in ch.items() if k != "all_pass" and not v]
     status = "ok" if ch.get("all_pass") else ("checks-failed" if ch else "run-failed")
     return (f"{s.get('finished_utc', '?'):20s}  {s['case_id']:4s}  {s.get('split', '?'):8s}  {status:12s}  "
-            f"{s.get('cells') or 0:9d}  {s.get('wall_s', 0) / 3600:5.2f}  {f.get('downforce_N', float('nan')):11.0f}  "
+            f"{s.get('cells') or 0:9d}  {s.get('wall_s', 0) / 3600:5.2f}  {s.get('solve_s_per_iter', float('nan')):10.2f}  "
+            f"{f.get('downforce_N', float('nan')):11.0f}  "
             f"{f.get('drag_N', float('nan')):6.0f}  {f.get('CLA_m2', float('nan')):6.2f}  {f.get('CDA_m2', float('nan')):6.2f}  "
-            f"{free:7.1f}  {','.join(bad) or '-'}")
+            f"{free:7.1f}  {_boot(s):16s}  {','.join(bad) or '-'}")
+
+
+def _boot(s):
+    b = s.get("boot_time_unix")
+    return time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(b)) if b else "?"
 
 
 def acquire_lock(root):
