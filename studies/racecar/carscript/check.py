@@ -8,6 +8,10 @@ case does, reads them back with an independent library (trimesh) and checks:
   3. each part is one connected piece                             -- per part
   4. volume is within 5 % of the nominal car (guards a lost part) -- body
   5. body and wheels do not touch: smallest gap >= 10 mm          -- body vs each wheel
+     (design revision B: the body meets each wheel only where the brake drum's seal overlaps
+     the wheel, D-59; that overlap must equal the drum disc times the overlap length, and the
+     gap is measured with the drum's surroundings removed. Drums clear the rest of the body by
+     >= 10 mm, and suspension members either intersect each other or clear by >= 10 mm.)
   6. the body clears the ground by >= 5 mm                        -- body
   7. each wheel sits 8 mm into the ground (the contact patch)     -- wheels
 
@@ -16,6 +20,7 @@ Exit status 1 if any case fails.
 """
 
 import csv
+import math
 import io
 import itertools
 import sys
@@ -40,8 +45,25 @@ def _to_trimesh(solid):
     return trimesh.load(buf, file_type="stl", process=True)
 
 
+def _drum_zone(w):
+    """Cylinder around wheel w's drum, a little larger than the drum (metres)."""
+    from manifold3d import Manifold
+    rd, ld_f, ld_r, ov = dim("drum")
+    ld = ld_f if w == "wheel_front" else ld_r
+    width = dim("tyre_width_front" if w == "wheel_front" else "tyre_width_rear")
+    y_in = dim("tyre_outer_y") - width
+    xc = 0.0 if w == "wheel_front" else dim("wheelbase")
+    zc = dim("tyre_diameter") / 2 - dim("tyre_squash")
+    h = ld + 120.0
+    z = Manifold.cylinder(h, rd + 20.0, rd + 20.0, 64).rotate([90, 0, 0]).translate([xc, y_in + 50.0, zc])
+    return z.scale([1e-3, 1e-3, 1e-3])
+
+
 def check_one(params, nominal_volume=None):
-    parts = build_car(params, half=True)
+    from . import dims as _dims
+    rev_b = _dims.SHAPE_REVISION == "B"
+    parts = build_car(params, half=True, detail=rev_b)
+    detail = {k: parts.pop(k) for k in list(parts) if k.startswith("_")}
     res = {}
     fails = []
     for name, solid in parts.items():
@@ -65,8 +87,33 @@ def check_one(params, nominal_volume=None):
         res["body_volume_rel_to_nominal"] = round(dv, 4)
         if dv > 0.05:
             fails.append("body:volume")
+    if rev_b:
+        rd, _, _, ov = dim("drum")
+        want = math.pi * rd**2 * ov * 1e-9
+        for w in ("wheel_front", "wheel_rear"):
+            ovl = (body ^ parts[w]).volume()
+            res[f"overlap_{w}_rel"] = round(ovl / want, 4)
+            if abs(ovl / want - 1) > 0.02:
+                fails.append(f"overlap:{w}")
+        dg = min(d.min_gap(detail["_bare_body"], 0.05) for d in detail["_drums"])
+        res["gap_drum_body_mm"] = round(dg * 1000, 1)
+        if dg < MIN_GAP_M:
+            fails.append("gap:drum_body")
+        mem = detail["_members"]
+        worst = 1.0
+        for i in range(len(mem)):
+            for j in range(i + 1, len(mem)):
+                a, b = mem[i][1], mem[j][1]
+                if (a ^ b).volume() > 0:
+                    continue
+                g = a.min_gap(b, 0.05)
+                worst = min(worst, g)
+                if g < MIN_GAP_M:
+                    fails.append(f"gap:{mem[i][0]}|{mem[j][0]}")
+        res["gap_member_member_mm"] = round(worst * 1000, 1)
+        res["susp_nudge_mm"] = detail["_nudge"]
     for w in ("wheel_front", "wheel_rear"):
-        gap = body.min_gap(parts[w], 0.2)
+        gap = (body - _drum_zone(w) if rev_b else body).min_gap(parts[w], 0.2)
         res[f"gap_body_{w}_mm"] = round(gap * 1000, 1)
         if gap < MIN_GAP_M:
             fails.append(f"gap:{w}")

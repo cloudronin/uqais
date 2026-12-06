@@ -11,7 +11,7 @@ ground. The front-axle plane is x=0. Air moves in +x; the ground moves with it.
 import math
 
 import numpy as np
-from manifold3d import CrossSection, Manifold, Mesh
+from manifold3d import CrossSection, Manifold, Mesh, OpType
 from scipy.interpolate import PchipInterpolator
 
 from . import dims as _dims
@@ -244,7 +244,141 @@ def wheel(width, x_c, y_inner):
     return solid.translate([x_c, y_inner + width, 0.0])
 
 
+# ------------------------------------------------- design revision B: realism parts ---
+def _ellipse(cx, cy, a, b, t0=0.0, t1=2 * np.pi, n=48, endpoint=False):
+    t = np.linspace(t0, t1, n, endpoint=endpoint)
+    return [(cx + a * np.cos(u), cy + b * np.sin(u)) for u in t]
+
+
+def extrude_x(pts_yz, x0, x1):
+    """2-D outline in (y, z) extruded along X from x0 to x1."""
+    # rotate([0,90,0]) maps (u, v, w) -> (w, v, -u): give the outline as (-z, y).
+    return Manifold.extrude(_cs([(-z, y) for y, z in pts_yz]), x1 - x0).rotate([0, 90, 0]).translate([x0, 0, 0])
+
+
+def capsule(p, q, r, seg=24):
+    return Manifold.batch_hull([Manifold.sphere(r, seg).translate(list(p)), Manifold.sphere(r, seg).translate(list(q))])
+
+
+def _mirror_pair(solid):
+    return solid + solid.mirror([0, 1, 0])
+
+
+def airbox():
+    """D-53: airbox and roll-hoop spine from C-C rearward, with a blind inlet (no engine flow)."""
+    st = dim("airbox_stations")
+    xs = np.array([s[0] for s in st], float)
+    cols = [PchipInterpolator(xs, [s[k] for s in st]) for k in (1, 2, 3)]
+    rings = []
+    for x in np.unique(np.concatenate([np.linspace(xs[0], xs[-1], 60), xs])):
+        w, zb, zt = (float(c(x)) for c in cols)
+        rings.append((x, superellipse(0.0, 0.5 * (zb + zt), w, 0.5 * (zt - zb), dim("body_exponent"))))
+    return loft(rings)
+
+
+def airbox_inlet():
+    x0, x1, zc, hw, hh = dim("airbox_inlet")
+    return extrude_x(_ellipse(0.0, zc, hw, hh), x0, x1)
+
+
+def cockpit_cut():
+    """D-54: the cockpit opening, cut down to the (unmodelled) driver at z_floor."""
+    xf, xr, hw, zf = dim("cockpit_opening")
+    rc = 50.0
+    front = _ellipse(xf + 150.0, 0.0, 150.0, hw, 0.5 * np.pi, 1.5 * np.pi, 33, True)
+    rear = (_ellipse(xr - rc, -hw + rc, rc, rc, 1.5 * np.pi, 2.0 * np.pi, 9, True)
+            + _ellipse(xr - rc, hw - rc, rc, rc, 0.0, 0.5 * np.pi, 9, True))
+    return extrude_z(front + rear, zf, 1300.0)
+
+
+def helmet():
+    x, z, ax, ay, az = dim("helmet")
+    return Manifold.sphere(1.0, 48).scale([ax, ay, az]).translate([x, 0.0, z])
+
+
+def halo():
+    pts = dim("halo_path")
+    r = dim("halo_radius")
+    right = None
+    for p, q in zip(pts[:-1], pts[1:]):
+        c = capsule(p, q, r)
+        right = c if right is None else right + c
+    return _mirror_pair(right)
+
+
+def mirrors():
+    x, y, z, ax, ay, az = dim("mirror")
+    p, q, r = dim("mirror_stalk")
+    right = Manifold.sphere(1.0, 32).scale([ax, ay, az]).translate([x, y, z]) + capsule(p, q, r, 16)
+    return _mirror_pair(right)
+
+
+def rw_beam():
+    naca, c, le_xr, le_z, ang, span = dim("rw_beam")
+    return extrude_y(inverted_element(naca, c, dim("wheelbase") + le_xr, le_z, ang), -span, span)
+
+
+def _body_to_ground(p, alpha_deg, hf):
+    a = math.radians(alpha_deg)
+    x, y, z = p
+    return np.array([x * math.cos(a) - z * math.sin(a), y, x * math.sin(a) + z * math.cos(a) + hf])
+
+
+def _faired_member(p_in, p_out, chord, thick, y_cut, burial=40.0):
+    """D-60: a suspension member in its fairing, a symmetric NACA section normal to the load line
+    (Art. 3.14.1, 10.3.6), chord flow-aligned, centroid on the load line; trimmed inside the drum."""
+    t = p_out - p_in
+    length = float(np.linalg.norm(t))
+    t = t / length
+    u = np.array([1.0, 0.0, 0.0]) - t[0] * t
+    u /= np.linalg.norm(u)
+    v = np.cross(t, u)
+    sec = naca4(0.0, 0.5, thick / chord, chord, 40)[:, :2]
+    sec[:, 0] -= dim("susp_section_centroid") * chord
+    m = Manifold.extrude(_cs(sec), length + burial).translate([0, 0, -burial])
+    m = m.transform(np.column_stack([u, v, t, p_in]))
+    return m.trim_by_plane([0.0, -1.0, 0.0], -y_cut)
+
+
+def corner_parts(p, alpha_deg, nudge=0.0):
+    """D-59, D-60: brake drums and the six faired suspension members per wheel, right side, in
+    the ground frame. Inboard ends move with the sprung body, outboard ends with the wheel."""
+    r = dim("tyre_diameter") / 2
+    zc = r - dim("tyre_squash")
+    yo = dim("tyre_outer_y")
+    rd, ld_f, ld_r, ov = dim("drum")
+    drums, members = [], []
+    for key, xc, width, ld in (("susp_front", 0.0, dim("tyre_width_front"), ld_f),
+                               ("susp_rear", dim("wheelbase"), dim("tyre_width_rear"), ld_r)):
+        y_in = yo - width
+        yc = yo - width / 2
+        drum = Manifold.cylinder(ld + ov, rd, rd, SEG).rotate([90, 0, 0]).translate([xc, y_in + ov, zc])
+        drums.append(drum)
+        for name, pin, pout, chord, thick in dim(key):
+            a = _body_to_ground((pin[0] + nudge, pin[1], pin[2]), alpha_deg, p["front_ride_height"])
+            b = np.array([xc + pout[0], yc + pout[1], zc + pout[2]])
+            y_cut = y_in - 15.0
+            s = (y_cut - a[1]) / (b[1] - a[1])
+            c = a + s * (b - a)
+            t = (b - a) / np.linalg.norm(b - a)
+            u = np.array([1.0, 0.0, 0.0]) - t[0] * t
+            u /= np.linalg.norm(u)
+            v = np.cross(t, u)
+            k = dim("susp_section_centroid")
+            for e in (c - k * chord * u, c + (1 - k) * chord * u, c + 0.5 * thick * v, c - 0.5 * thick * v):
+                if math.hypot(e[0] - xc, e[2] - zc) > rd - 5.0:
+                    raise ValueError(f"{key}.{name} leaves the drum at the cut plane")
+            members.append((f"{key}.{name}", _faired_member(a, b, chord, thick, y_cut, dim("susp_burial"))))
+    return drums, members
+
+
 # ------------------------------------------------------------------------- assembly ---
+def _pinches_at_float32(solid):
+    """True if two distinct vertices of the solid coincide once written as 32-bit floats (STL)."""
+    v = np.asarray(solid.to_mesh().vert_properties)[:, :3].astype(np.float32)
+    return len(np.unique(v, axis=0)) < len(v)
+
+
 def check_params(params):
     for k, spec in PARAMS.items():
         if k not in params:
@@ -258,20 +392,40 @@ def check_params(params):
         raise KeyError(f"unknown parameters {sorted(extra)}")
 
 
-def build_car(params=None, half=True):
-    """Return {'body': Manifold, 'wheel_front': Manifold, 'wheel_rear': Manifold} in metres."""
+def build_car(params=None, half=True, detail=False):
+    """Return {'body': Manifold, 'wheel_front': Manifold, 'wheel_rear': Manifold} in metres.
+    detail=True also returns the revision-B pieces the H0.3 check looks at separately."""
     p = dict(NOMINAL)
     if params:
         p.update(params)
     check_params(p)
     body = body_loft() + sidepods() + floor_solid(p["diffuser_exit_height"])
     body = body + front_wing(p["fw_flap_angle"]) + rear_wing(p["rw_flap_angle"])
+    rev_b = _dims.SHAPE_REVISION == "B"
+    if rev_b:
+        body = body + airbox() + rw_beam() + mirrors()
     body = body - tunnel_cavity(p["diffuser_exit_height"])
+    if rev_b:
+        body = body - cockpit_cut() - airbox_inlet()
+        body = body + helmet() + halo()
 
     # Ride height: rigid pitch of the sprung body about the front axle, then lift (D-20, D-21).
     hf, hr = p["front_ride_height"], p["rear_ride_height"]
     alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
     body = body.rotate([0, -alpha, 0]).translate([0, 0, hf])   # rotate about y: rear goes up
+    extra = {}
+    if rev_b:
+        bare = body
+        for nudge in dim("susp_nudge"):
+            drums, members = corner_parts(p, alpha, nudge)
+            corners = Manifold.batch_boolean(drums + [m for _, m in members], OpType.Add)
+            body = bare + (corners if half else _mirror_pair(corners))
+            if not _pinches_at_float32(body.scale([1e-3, 1e-3, 1e-3])):
+                break
+        else:
+            raise ValueError("every nudge gives a surface that pinches at STL precision")
+        if detail:
+            extra = {"_bare_body": bare, "_drums": drums, "_members": members, "_nudge": nudge}
 
     r = dim("tyre_diameter") / 2
     zc = r - dim("tyre_squash")
@@ -285,7 +439,14 @@ def build_car(params=None, half=True):
         wf = wf + wf.mirror([0, 1, 0])
         wr = wr + wr.mirror([0, 1, 0])
     parts = {"body": body, "wheel_front": wf, "wheel_rear": wr}
-    return {k: v.scale([1e-3, 1e-3, 1e-3]) for k, v in parts.items()}
+    out = {k: v.scale([1e-3, 1e-3, 1e-3]) for k, v in parts.items()}
+    if detail and extra:
+        sc = lambda m: m.scale([1e-3, 1e-3, 1e-3])  # noqa: E731
+        out["_bare_body"] = sc(extra["_bare_body"])
+        out["_drums"] = [sc(m) for m in extra["_drums"]]
+        out["_members"] = [(n, sc(m)) for n, m in extra["_members"]]
+        out["_nudge"] = extra["_nudge"]
+    return out
 
 
 def wheel_centres():

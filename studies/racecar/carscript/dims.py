@@ -51,15 +51,54 @@ DIMS = {
                        (2430, 210, 20, 760), (3550, 140, 60, 520), (3900, 80, 150, 420),
                        (4300, 50, 200, 360), (4330, 10, 260, 300)], "D-11"),
     "body_exponent": (2.6, "D-11"),
-    # --- design revision B (after H0.5 failed twice; see gate report) ----------------------
-    # Body: the same stations without the airbox station at XF=1980, so the top runs smoothly
-    # from the chassis (1830) to the engine cover (2430). Bib: front rounded in side and plan
-    # view (half-ellipses), material removed only.
+    # --- design revision B: realism and fairing (gate report, H0.5; sources D-50..D-60) ------
+    # Survival cell with the cockpit-side top at Z=640 (inside RV-BODY-FRONT's 645 line up to
+    # XC=-350) rising to 770 at C-C; engine cover unchanged. The airbox is a separate spine.
     "body_stations_b": ([(-1200, 40, 150, 230), (-1100, 95, 130, 290), (-800, 120, 140, 370),
                          (-400, 135, 160, 450), (0, 150, 200, 540), (500, 190, 150, 600),
-                         (955, 245, 20, 645), (1830, 255, 20, 800),
+                         (955, 245, 20, 640), (1480, 255, 20, 640), (1830, 255, 20, 770),
                          (2430, 210, 20, 760), (3550, 140, 60, 520), (3900, 80, 150, 420),
                          (4300, 50, 200, 360), (4330, 10, 260, 300)], "D-51"),
+    # airbox and roll-hoop spine (XF, half-width, z_bottom, z_top), from C-C rearward
+    "airbox_stations": ([(1832, 110, 690, 955), (1880, 125, 650, 969), (2000, 140, 600, 969),
+                         (2130, 160, 560, 960), (2430, 175, 500, 890), (2900, 150, 420, 740),
+                         (3400, 110, 350, 580), (3550, 90, 330, 540)], "D-53"),
+    "airbox_inlet": ((1815.0, 1990.0, 835.0, 80.0, 85.0), "D-53"),   # x0, x1, z centre, half-width, half-height
+    # cockpit opening: front x, rear x, half-width, floor z (the driver below is not modelled)
+    "cockpit_opening": ((1000.0, 1790.0, 170.0, 560.0), "D-54"),
+    "helmet": ((1600.0, 690.0, 145.0, 110.0, 135.0), "D-55"),        # x, z centre; semi-axes x, y, z
+    # halo: tube centre-line (XF, Y, Z) for the right half, mirrored; tube radius
+    "halo_path": ([(855, 0, 660), (1080, 0, 805), (1150, 120, 805), (1350, 205, 790),
+                   (1600, 225, 760), (1760, 225, 695)], "D-56"),
+    "halo_radius": (25.0, "D-56"),
+    # mirror housing (centre x, y, z; semi-axes) and stalk (from, to; radius)
+    "mirror": ((1150.0, 525.0, 660.0, 130.0, 95.0, 55.0), "D-57"),
+    "mirror_stalk": (((1150.0, 190.0, 540.0), (1150.0, 450.0, 650.0), 12.0), "D-57"),
+    # rear wing beam: naca, chord, LE x (XR), LE z, angle, half-span
+    "rw_beam": (((0.06, 0.4, 0.12), 220.0, 300.0, 360.0, 10.0, 440.0), "D-58"),
+    # brake drum: radius, inboard length from the tyre's inner face (front, rear), overlap into the wheel
+    "drum": ((225.0, 70.0, 45.0, 5.0), "D-59"),
+    # suspension members, right side: name, inboard (XF, Y, Z) in the sprung body's frame,
+    # outboard (XW, YW, ZW) from the wheel centre (YW outboard of the wheel centre plane),
+    # fairing chord, fairing thickness (mm). Six members per wheel (Art. 10.3.2).
+    "susp_front": ([("upper_front", (-200, 100, 440), (-15, 20, 175), 90, 24),
+                    ("upper_rear", (150, 100, 480), (15, 20, 175), 90, 24),
+                    ("lower_front", (-250, 100, 290), (-10, 20, -35), 90, 24),
+                    ("lower_rear", (150, 110, 290), (10, 20, -35), 90, 24),
+                    ("track_rod", (-120, 100, 330), (-120, 20, 30), 80, 22),
+                    ("push_rod", (130, 100, 520), (20, 20, -25), 80, 26)], "D-60"),
+    "susp_rear": ([("upper_front", (3420, 110, 420), (-20, 20, 160), 90, 24),
+                   ("upper_rear", (3720, 70, 400), (20, 20, 170), 90, 24),
+                   ("lower_front", (3300, 120, 140), (-15, 20, -35), 90, 24),
+                   ("lower_rear_driveshaft", (3640, 60, 245), (25, 20, -15), 140, 50),
+                   ("toe_link", (3760, 70, 330), (110, 20, 90), 80, 22),
+                   ("pull_rod", (3450, 100, 200), (0, 20, 150), 80, 26)], "D-60"),
+    "susp_section_centroid": (0.42, "D-60"),
+    # how far each member runs on inside the body past its inboard point (mm)
+    "susp_burial": (40.0, "D-60"),
+    # sub-millimetre shifts (x, mm) of every inboard point, tried in turn only if the welded
+    # surface would pinch (two vertices coinciding) at 32-bit STL precision
+    "susp_nudge": ((0.0, 0.7, -0.7, 1.4, -1.4), "D-60"),                         # chord fraction from the LE
     "bib_nose_b": ((150.0, 100.0, 120.0), "D-50"),   # side semi-axes (x, z), plan semi-axis x
     # --- sidepods (XF, y_inner, y_outer, z_bottom, z_top) ---------------------------------
     "sidepod_stations": ([(1100, 330, 540, 250, 500), (1200, 240, 640, 40, 580),
