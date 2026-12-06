@@ -332,3 +332,61 @@ so it may not fit; the fine level (about 6 million cells) does not fit.
 ![Surface pressure](figures/h04/surface.png)
 ![Underfloor](figures/h04/underfloor.png)
 ![Wake and symmetry plane](figures/h04/wake.png)
+
+### H0.5 rerun, revision A: mesh only. **Fails the band.** (measured, 2026-12-06)
+
+Vishnu's instruction: rerun with only the finer cell box in the floor-to-ground gap
+(`gap5`, level 5, 10 mm cells up to Z = 0.15 m; D-44), nothing else changed. Same nominal car,
+same shape, 3000 iterations, full-car values over the last 500 iterations:
+
+| Item | H0.4 (original) | Revision A |
+|---|---|---|
+| Cells | 1,487,564 | 1,785,058 (checkMesh: 1 highly skewed face) |
+| Mesh time | 222 s | 228 s |
+| Solve time, 3000 iterations | 6077 s | 7338 s (2.45 s/iteration, 1.37 s per iteration per million cells; shared the CPU with the preflight run for part of the time, so this overstates the cost) |
+| Peak memory | simpleFoam 2.8 GB | simpleFoam 3.2 GB, snappyHexMesh 2.8 GB |
+
+| Check | H0.4 | Revision A | Result (revision A) |
+|---|---|---|---|
+| Downforce points down | +871 N | +705 N | pass |
+| CDA | 0.99 m² | 1.01 m² | pass |
+| CLA | 0.58 m² | **0.47 m²** | **fail** (band starts at 1.0) |
+| CLA/CDA | 0.59 | **0.47** | **fail** |
+| Converged (scatter under 1 %) | 20 % | **24 %** | **fail** |
+| p residual under 1e-2 | 1.2e-2 | 1.2e-2 | fail (marginal) |
+| Aero balance, front share (lessons A10; design target about 40 %, claimed) | not reported | **97 %** (front 685 N, rear 20 N) | reported only, not a gate |
+
+Where the forces come from (`cfd/breakdown.py`, last iteration, full car, downforce positive):
+
+| Region | H0.4 downforce (N) | Revision A downforce (N) | Revision A drag (N) |
+|---|---|---|---|
+| Front wing | +1283 | +1273 | 144 |
+| Rear wing | +993 | +979 | 201 |
+| Underfloor | +919 | **+542** | 201 |
+| Upper body | −1450 | −1410 | 31 |
+| Four wheels | −797 | −830 | 820 |
+| Total | +949 | +556 | 1397 |
+
+What it shows (pictures below):
+
+- **The finer gap mesh did not rescue the floor; it took 377 N away.** With 4–9 cells across
+  the gap instead of 2–4, the tunnels still show only weak suction (Cp about −0.2 to −0.4).
+  The bib front is still a stagnation point. So the weak floor is the shape, not the mesh: the
+  floor has no edge sealing, no fences, and a bluff entry (lessons A1–A3, A6).
+- **The airbox wake is unchanged.** On the symmetry plane the lost total pressure starts at the
+  airbox and covers the engine cover and rear wing, as in H0.4. The upper body still lifts
+  by about 1400 N.
+- **Almost all the downforce is at the front (97 %).** The rear axle carries about 20 N. The
+  rear wing's load is cancelled by the lift of the rear body and rear wheels.
+- **y+ (lessons B3, measured):** body mean 219 (in the 30–300 range); ground mean 842, max
+  11,800. The ground has no prism layers here, so its wall function is far out of range.
+  Revision B adds three ground layers (D-44).
+- **Downforce still swings ±24 %,** almost all of it from the body (body 11 %, wheels 1.4 %).
+
+Under Vishnu's corrected instruction, the next step is a shape revision: revision B, built
+from these pictures and the literature checklist (sources.md D-51..D-65). Revision A's mesh
+box stays in.
+
+![Revision A: surface pressure](figures/h05a/surface.png)
+![Revision A: underfloor](figures/h05a/underfloor.png)
+![Revision A: wake and symmetry plane](figures/h05a/wake.png)

@@ -173,8 +173,8 @@ PARAMS = {
     "diffuser_exit_height": {"unit": "mm", "train": (150.0, 280.0), "oor": None, "source": "D-24"},
 }
 
-# Which body shape the script builds: "original" (D-10, D-11) or "B" (D-50, D-51).
-SHAPE_REVISION = "original"
+# Which body shape the script builds: "original" (D-10, D-11) or "B" (D-50..D-65; in use from 2026-12-06).
+SHAPE_REVISION = "B"
 
 NOMINAL = {"front_ride_height": 40.0, "rear_ride_height": 95.0, "fw_flap_angle": 22.0,
            "rw_flap_angle": 35.0, "diffuser_exit_height": 215.0}

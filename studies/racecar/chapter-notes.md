@@ -33,3 +33,8 @@ CFD against reality: **not assessed**.
 | Force breakdown | front wing +1283 N, rear wing +993 N, underfloor +919 N, upper body −1450 N, wheels −797 N (downforce positive) | measured |
 | Wheel lift and drag coefficients on frontal area | 0.46 and 0.47; similar in size to Fackrell and Harvey (1975) | measured; comparison claimed |
 | Memory per million cells, simpleFoam | 1.9 GB | measured |
+| H0.5 rerun, revision A (finer gap mesh only) | 1,785,058 cells; CLA 0.47 m², CDA 1.01 m²; downforce scatter 24 %; **fails the band** | measured |
+| Revision A force breakdown | front wing +1273 N, rear wing +979 N, underfloor +542 N, upper body −1410 N, wheels −830 N | measured |
+| Revision A aero balance | 97 % front (front 685 N, rear 20 N) | measured |
+| Revision A y+ | body mean 219; ground mean 842 (no ground layers) | measured |
+| Preflight stage 1, revision B | 345 of 345 cars pass; 25 warnings (floor gap 2.2–3.0 cells, all at the lowest front ride heights) | measured |
