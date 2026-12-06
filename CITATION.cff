@@ -15,6 +15,7 @@ authors:
   - family-names: Vettrivel
     given-names: Vishnu
 version: 0.1.0
+license: MIT
 repository-code: "https://github.com/cloudronin/uqais"
 url: "https://github.com/cloudronin/uqais"
 keywords:

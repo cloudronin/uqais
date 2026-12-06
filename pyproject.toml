@@ -1,5 +1,6 @@
 [build-system]
-requires = ["setuptools>=68"]
+# setuptools>=77 is required for the PEP 639 `license` / `license-files` spelling below.
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,6 +10,8 @@ requires-python = ">=3.12"
 description = "Uncertainty quantification for AI systems: the Roy and Oberkampf framework, with signed evidence anyone can re-check"
 readme = "README.md"
 authors = [{ name = "Vishnu Vettrivel" }]
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",

@@ -14,6 +14,12 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(cff, version)
         self.assertIn(f"## {version} ", (ROOT/"CHANGELOG.md").read_text())
 
+    def test_the_license_agrees_everywhere(self):
+        project = tomllib.loads((ROOT/"pyproject.toml").read_text())["project"]
+        self.assertEqual((project["license"], project["license-files"]), ("MIT", ["LICENSE"]))
+        self.assertTrue((ROOT/"LICENSE").read_text().startswith("MIT License"))
+        self.assertRegex((ROOT/"CITATION.cff").read_text(), r"(?m)^license: MIT$")
+
     def test_the_publish_workflow_checks_the_tag_and_uses_trusted_publishing(self):
         workflow = (ROOT/".github"/"workflows"/"publish.yml").read_text()
         for needed in ("tags: [\"v*\"]", "twine check --strict", "does not match pyproject.toml version",
