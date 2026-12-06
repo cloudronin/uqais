@@ -39,7 +39,7 @@ class SourceLog(unittest.TestCase):
     def test_every_dimension_the_geometry_reads_is_registered(self):
         from carscript.dims import DIMS
 
-        src = (RACECAR / "carscript" / "geometry.py").read_text()
+        src = (RACECAR / "carscript" / "geometry.py").read_text() + (RACECAR / "carscript" / "check.py").read_text()
         used = set(re.findall(r'dim\("([a-z0-9_]+)"\)', src))
         self.assertTrue(used)
         self.assertEqual(used - set(DIMS), set(), "geometry.py reads dimensions with no registry entry")
@@ -112,27 +112,40 @@ class Watertight(unittest.TestCase):
             r = check_one(p, v0)
             self.assertTrue(r["pass"], (p, r["fails"]))
 
-    def test_design_revision_b_is_watertight_and_drops_the_hump(self):
+    def test_design_revision_b_is_watertight_and_follows_the_rules(self):
         import numpy as np
 
         import carscript.dims as dims
         from carscript.check import check_one, corner_sets
+        from carscript.dims import dim
         from carscript.geometry import build_car
 
         old = dims.SHAPE_REVISION
         try:
-            tops = {}
-            for rev in ("original", "B"):
-                dims.SHAPE_REVISION = rev
-                body = build_car(dims.NOMINAL, half=True)["body"]
-                v = np.asarray(body.to_mesh().vert_properties)[:, :3]
-                tops[rev] = v[np.abs(v[:, 0] - 1.98) < 0.03, 2].max()
-                if rev == "B":
-                    corners = list(corner_sets())
-                    for p in (dims.NOMINAL, corners[0], corners[-1]):
-                        r = check_one(p, body.volume())
-                        self.assertTrue(r["pass"], (p, r["fails"]))
-            self.assertLess(tops["B"], tops["original"] - 0.08)
+            dims.SHAPE_REVISION = "B"
+            body = build_car(dims.NOMINAL, half=True)["body"]
+            corners = list(corner_sets())
+            for p in (dims.NOMINAL, corners[0], corners[-1]):
+                r = check_one(p, body.volume())
+                self.assertTrue(r["pass"], (p, r["fails"]))
+            # Art. 12.4.1: the principal roll structure reaches Z=968 at XC=35 (XF=1865);
+            # A1-9.1: nothing above Z=970. Body frame: undo the nominal ride height and rake.
+            st = dim("airbox_stations")
+            tops = {x: zt for x, _, _, zt in st}
+            self.assertGreaterEqual(max(z for x, z in tops.items() if 1830 <= x <= 2130), 968)
+            self.assertLessEqual(max(tops.values()), 970)
+            # Art. 12.5.2: the helmet's rearmost point lies between XC=-50 and XC=-125
+            x, z, ax, ay, az = dim("helmet")
+            xc_rear = x + ax - dim("cc_from_aa")   # XA=XF here (D-01), C-C at XA=1830
+            self.assertTrue(-125 <= xc_rear <= -50, xc_rear)
+            # Art. 3.14.1(e): no fairing dimension over 100 mm, 150 mm for the driveshaft fairing
+            for key in ("susp_front", "susp_rear"):
+                for name, _, _, chord, thick in dim(key):
+                    limit = 150 if "driveshaft" in name else 100
+                    self.assertLessEqual(max(chord, thick), limit, name)
+                self.assertEqual(len(dim(key)), 6)   # Art. 10.3.2
+            v = np.asarray(body.to_mesh().vert_properties)[:, :3]
+            self.assertGreater(v[:, 2].max(), 0.968)
         finally:
             dims.SHAPE_REVISION = old
 
