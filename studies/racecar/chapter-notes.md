@@ -26,3 +26,10 @@ CFD against reality: **not assessed**.
 | Watertight check | 313 of 313 cars pass (nominal, 32 corners, 280 planned cases), no hand repair | measured |
 | Plan | 280 cases: 192 train, 48 in-range test, 40 out-of-range test (front ride height 15–25 mm, below every training case) | design |
 | Surrogate training price | planning estimate only, taken from package E's spec (about $35 clean, $70 with a rerun, on rented H100s); H's dataset is smaller | claimed (estimate) |
+| H0.4 nominal case, coarse mesh | 1,487,564 cells; mesh 222 s; 3000 iterations in 6077 s; peak memory 2.8 GB | measured |
+| H0.4 convergence | downforce scatter 20 % over the last 500 iterations (rule: under 1 %); drag 3.1 % | measured |
+| H0.5 forces, full car, 50 m/s | downforce 871 N (CLA 0.58 m²), drag 1481 N (CDA 0.99 m²) | measured (this CFD) |
+| H0.5 plausibility band | **failed**: CLA below 1.0 m², CLA/CDA below 1 | measured against a band set in advance |
+| Force breakdown | front wing +1283 N, rear wing +993 N, underfloor +919 N, upper body −1450 N, wheels −797 N (downforce positive) | measured |
+| Wheel lift and drag coefficients on frontal area | 0.46 and 0.47; similar in size to Fackrell and Harvey (1975) | measured; comparison claimed |
+| Memory per million cells, simpleFoam | 1.9 GB | measured |

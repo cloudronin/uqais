@@ -72,16 +72,17 @@ def underfloor(data_dir, out):
     d = np.load(data_dir / "surface.npz")
     polys = _polys(d["points"], d["face_sizes"], d["face_conn"])
     cp = d["p"] / Q
-    # keep faces whose outward normal points down (visible from below) and that are low
+    # keep faces on the underside of the solid and low on the car. OpenFOAM patch normals point
+    # out of the fluid, i.e. into the solid, so an underside face has a normal pointing UP.
     keep = []
     for i, p in enumerate(polys):
         n = np.cross(p[1] - p[0], p[2] - p[0])
-        if n[2] < 0 and p[:, 2].mean() < 0.45:
+        if n[2] > 0 and p[:, 2].mean() < 0.45:
             keep.append(i)
     polys = [polys[i] for i in keep]
     cp = cp[keep]
     polys, cp = _mirror(polys, cp)
-    order = np.argsort([-p[:, 2].mean() for p in polys])  # draw high faces first, low faces on top
+    order = np.argsort([-p[:, 2].mean() for p in polys])  # draw high faces first, low faces on top (as seen from below)
     norm = matplotlib.colors.Normalize(-3.0, 1.0)
     fig, ax = plt.subplots(figsize=(14, 6))
     pc = PolyCollection([polys[i][:, :2] for i in order], array=cp[order], cmap="RdBu_r", norm=norm,

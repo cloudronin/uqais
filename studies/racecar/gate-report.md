@@ -4,6 +4,11 @@ Answers to gates H0.1 to H0.7 of [the work package H spec](../../docs/work-packa
 Every number carries one label: **measured** (we ran it and read the result), **claimed**
 (someone else says so; we have not checked) or **not assessed**.
 
+**Status, 2026-12-06 02:30 local: stopped at H0.5 for review.** H0.1–H0.3 pass. H0.4 runs
+unattended but does not converge under our rule. H0.5 fails the plausibility band written in
+advance (CLA 0.58 m² against a floor of 1.0). H0.6, H0.7 and the batch have not run. Details
+and the two candidate fixes are under H0.5.
+
 **First: nothing here is a claim about any real car.** The car is a scripted shape built to
 the public 2022 rulebook. "CFD against reality" is **not assessed**.
 
@@ -190,3 +195,96 @@ Five parameters, each a design choice recorded in [sources.md](sources.md#the-va
 - The run order is a fixed shuffle, so a batch stopped early still covers all three groups.
 
 Total 280, inside the spec's planning figure of 200–300. H0.7 checks that it fits the calendar.
+
+## H0.4: one case, steady RANS, k-omega SST, half car
+
+**Answer: the case runs unattended, but it does not converge under our rule.** Stop
+condition ("cannot be made to run unattended") does not hold. Treatment of the ground and
+wheels: moving ground plus rotating-wall wheels (D-46), checked on the saved surface
+(tyre-bottom velocity matches the ground after the sign fix).
+
+The nominal car, coarse mesh (h0 = 0.32 m), 3000 iterations, measured 2026-12-06:
+
+| Item | Value |
+|---|---|
+| Cells | 1,487,564 (checkMesh: 1 highly skewed face, otherwise OK) |
+| Mesh time (snappyHexMesh, 6 processes) | 222 s |
+| Solve time, 3000 iterations | 6077 s (2.03 s per iteration on average; 2.0–2.9 depending on background load, see above) |
+| Peak memory | simpleFoam 2.8 GB, snappyHexMesh 2.3 GB (sum of the 6 processes) |
+| Final initial residuals | p 1.2e-2, Ux 6e-4, Uy 4.6e-3, Uz 2.7e-3, k 1.6e-3, omega 1.3e-4 |
+| Downforce over the last 500 iterations | 871 N, standard deviation **20 %** of the mean (dominant period about 60 iterations) |
+| Drag over the last 500 iterations | 1481 N, standard deviation 3.1 % |
+| Kept dataset files | 11 MB |
+
+The downforce swings by ±20 % and does not settle: a steady solver on a flow with an
+unsteady separated region. Over the last 500 iterations the swing comes from the body, not
+the wheels (standard deviation 172 N for the body, 16 N for the wheels, full car). Fitting the
+pitching moment against the swing does not pin down where on the body it acts (R² = 0.15);
+by eye the candidates are the airbox wake and the floor (H0.5).
+
+## H0.5: plausibility. **FAILED. The work stops here for Vishnu's review.**
+
+The band was written down in advance (D-30): CLA 1.0–6.0 m², CDA 0.5–2.0 m², CLA/CDA 1–5,
+downforce pointing down. Measured, full car, mean of the last 500 iterations:
+
+| Check | Value | Result |
+|---|---|---|
+| Downforce points down | +871 N | pass |
+| CDA | 0.99 m² | pass |
+| CLA | **0.58 m²** | **fail** (band starts at 1.0) |
+| CLA/CDA | **0.59** | **fail** (band starts at 1) |
+| Converged (scatter under 1 %) | **20 %** | **fail** |
+| p residual under 1e-2 | 1.2e-2 | fail (marginal) |
+
+Where the forces come from (pressure and shear integrated over regions of the final
+surface, [`cfd/breakdown.py`](cfd/breakdown.py); its totals, 949 N downforce and 1393 N drag at
+the last iteration, agree with the solver's own force output within the swing):
+
+| Region | Downforce (N) | Drag (N) |
+|---|---|---|
+| Front wing | +1283 | 145 |
+| Rear wing | +993 | 200 |
+| Underfloor (faces seen from below) | +919 | 151 |
+| Upper body (faces seen from above or the side) | **−1450** | 84 |
+| Four wheels | −797 | 813 |
+| Total | +949 | 1393 |
+
+By eye (pictures below):
+
+- **Working as expected:** downforce points down; the front wing's underside is in strong
+  suction; there is a wake behind each wheel; the wheels' lift and drag (CL ≈ 0.46,
+  CD ≈ 0.47 on their frontal area) are of the size published for rotating wheels on the
+  ground (**claimed**: Fackrell and Harvey, 1975; not checked by us).
+- **Visibly wrong 1: the closed airbox is a bluff hump.** On the symmetry plane a large region
+  of lost total pressure starts at the airbox (x ≈ 2 m, the top of the body) and covers the
+  engine cover and the rear wing. In the script the airbox is a closed bump (D-11: no inlet,
+  no internal flow). The rear wing works in that wake, and the upper body makes 1450 N of lift.
+- **Visibly wrong 2: the underfloor does little work.** The tunnels show only weak suction
+  (Cp about −0.3 to −0.5). On this mesh the gap between the floor and the ground (40–90 mm)
+  holds only 2–4 cells of 20 mm, because the ground is not a refined surface. The blunt front
+  face of the bib (D-10) is a stagnation point (Cp ≈ +1).
+
+**Can it be fixed by a setup change?** Probably, but **not assessed**: no fix has been run.
+Two candidate changes, for Vishnu to decide:
+
+1. **Mesh (a CFD setup change):** a refinement box in the floor-to-ground gap, so the
+   tunnels get 8–10 cells across, not 2–4. Cost: roughly 0.4 million more cells on the
+   coarse mesh.
+2. **Shape (a change to our own design choices D-10 and D-11):** fair the airbox into the
+   engine cover (a lower, longer hump, or an open inlet), and round the bib's front face.
+   This changes the car after seeing a result, so it needs Vishnu's agreement first. It
+   would not tune toward any real car; it removes two bluff shapes that our simplification
+   introduced.
+
+Neither change is a way to land inside the band by construction. The band stays as written.
+
+**Memory, revised by this measurement:** simpleFoam used 1.9 GB per million cells, not the
+1.2 GB estimated from a 60-iteration trial. The medium level (h0 = 0.25 m, about 3.1 million
+cells) would need about 5.9 GB. That is near the limit of what this 8 GB machine has free,
+so it may not fit; the fine level (about 6 million cells) does not fit.
+
+**Not run, because H0.5 failed:** H0.6 (mesh study), H0.7 (timing for the batch), the batch.
+
+![Surface pressure](figures/h04/surface.png)
+![Underfloor](figures/h04/underfloor.png)
+![Wake and symmetry plane](figures/h04/wake.png)

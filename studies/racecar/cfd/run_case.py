@@ -224,7 +224,7 @@ def verify_saved(out):
         s = np.load(out / "surface.npz")
         assert len(s["points"]) > 0 and len(s["p"]) == len(s["face_sizes"])
         pl = np.load(out / "planes.npz")
-        assert any(k.endswith("/U") for k in pl.files)
+        assert any(k.endswith("/U") or k.endswith("/point_U") for k in pl.files)
         with gzip.open(out / "forces.csv.gz", "rt") as g:
             assert len(g.read().splitlines()) > 10
         with tarfile.open(out / "logs.tar.gz") as tar:
