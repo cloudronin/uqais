@@ -19,7 +19,8 @@ Dry run (no key, no network; replays a timeline of made-up snapshots):
     python studies/drivaerml/budget_guard.py --replay studies/drivaerml/guard_scenario.json --cap 100
 
 Rules:
-- Spend = the larger of two readings: account credit when the guard started minus credit now
+- Spend = the larger of two readings: account credit when the guard started, plus any top-ups (a
+  rise in credit of more than $1 between polls), minus credit now
   (counts compute, disk and download, whatever Vast bills; GET /api/v0/users/current), and the
   instance's hourly rate added up over time (in case the credit balance updates late).
 - The guard destroys the instance (DELETE /api/v0/instances/<id>/) when spend plus a margin reaches
@@ -73,7 +74,15 @@ def decide(state, snap, cap, interval_s):
         prev_t, prev_rate = state["prev"]
         state["accrued"] = state.get("accrued", 0.0) + prev_rate * (t - prev_t) / 3600
     state["prev"] = (t, rate)
-    spend = max(state["start_credit"] - snap["credit"], state.get("accrued", 0.0))
+    # Auto top-up (Vishnu's account adds $50 below $25): a rise in credit is money added, not spend
+    # coming back. Count it, so "credit at start - credit now" stays the spend.
+    last_credit = state.get("last_credit")
+    if last_credit is not None and snap["credit"] > last_credit + 1.0:
+        added = snap["credit"] - last_credit
+        state["topups"] = state.get("topups", 0.0) + added
+        actions.append(("alert", f"credit rose by ${added:.2f} (a top-up); counted as added money, not as spend"))
+    state["last_credit"] = snap["credit"]
+    spend = max(state["start_credit"] + state.get("topups", 0.0) - snap["credit"], state.get("accrued", 0.0))
     margin = 2 * rate * interval_s / 3600
     actual, intended = inst.get("actual_status"), inst.get("intended_status")
     actions.append(("info", f"spend ${spend:.2f} of ${cap:.2f}; rate ${rate:.3f}/h; status {actual}"))
