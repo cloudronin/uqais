@@ -22,6 +22,7 @@ The manifest sits outside <out-dir> because DoMINO refuses a data folder holding
 import argparse
 import hashlib
 import multiprocessing
+import os
 import pathlib
 import sys
 import time
@@ -61,13 +62,20 @@ def convert(data, run, out):
         "surface_fields": (fields[keep] / (AIR_DENSITY * STREAM_VELOCITY ** 2)).astype(np.float32),
     }
     dest = out / f"run_{n}.npz"
-    np.savez(dest, **arrays)
+    part = out / f"run_{n}.npz.part"
+    with open(part, "wb") as f:  # write whole, then rename: a bump never leaves a half-written .npz
+        np.savez(f, **arrays)
+    os.replace(part, dest)
     return dest, int((~keep).sum()), int(len(keep))
 
 
 def _one(job):
-    data, run, out = job
+    data, run, out, skip_existing = job
     t0 = time.perf_counter()
+    dest = out / f"run_{run.replace('run_', '')}.npz"
+    if skip_existing and dest.exists():  # finished before a restart
+        digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+        return run, dest, -1, -1, 0.0, digest
     dest, dropped, total = convert(data, run, out)
     seconds = time.perf_counter() - t0
     digest = hashlib.sha256(dest.read_bytes()).hexdigest()
@@ -80,10 +88,12 @@ def main():
     ap.add_argument("ids", type=pathlib.Path)
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("--jobs", type=int, default=1, help="cars converted at the same time (default 1)")
+    ap.add_argument("--skip-existing", action="store_true",
+                    help="keep .npz files already written (after a restart); their cell counts show as -1")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     runs = ["run_" + r.strip().replace("run_", "") for r in args.ids.read_text().split()]
-    jobs = [(args.data, run, args.out) for run in runs]
+    jobs = [(args.data, run, args.out, args.skip_existing) for run in runs]
     t0 = time.perf_counter()
     if args.jobs > 1:
         with multiprocessing.get_context("spawn").Pool(args.jobs) as pool:

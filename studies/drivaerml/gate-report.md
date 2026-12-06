@@ -212,7 +212,7 @@ One quirk to know: a save made at epoch 0 resumes at epoch 0 again (train.py tre
 2. **Freeze the split** in a commit before renting. **Done 2026-12-05, commit `94bce32`:** [`split.json`](split.json), re-derived from pinned files by `python studies/drivaerml/freeze_split.py --check`. It holds the 339 / 48 / 97 IDs, the dataset revision, the 22-car subgroup, the 10 monitoring cars, the 20 pilot cars and the epoch-count rule.
 3. **Vishnu sets the cap. Done 2026-12-05: $120 for E**, replacing the $100 proposal. E only; F and G stay at $0. **Host: option 2**, the 2× H200 host in Canada. Vishnu accepts that it is not a datacenter host, because the cheaper pause matters more to him. If it is not listed on the day, ask him; no fallback to the H100 host.
 4. **A GPU cost pilot comes before the full download** (Vishnu's change, 2026-12-05). **Done 2026-12-06: every measurement taken, $1.37 spent** of the $10 limit (three attempts; the first two found bugs, fixed). Results below. The instance is destroyed and the charges have stopped.
-5. **New price, then Vishnu's call.** The pilot-based price is below: about $92 for the full run at 500 epochs, about $94 for E with the pilot. **Waiting for Vishnu** to confirm or change the cap. The full run does not start before that.
+5. **New price, then Vishnu's call.** The pilot-based price is below: about $92 for the full run at 500 epochs, about $94 for E with the pilot. **Approved by Vishnu on 2026-12-06**, under the $120 cap, stop line $108 counting the pilot's $1.37. Rules and preparation below ("Full run").
 
 ## Decision record, 2026-12-05
 
@@ -291,7 +291,7 @@ disk: 404 GB raw + 140 GB npz + checkpoints + predicted files (deleted after sco
 
 **What this means.** 500 epochs, the rule's maximum, fit under $108 with about $14 to spare. A step 10% slower at full scale still fits ($101); 20% slower would not ($109), and the first-hour re-check would stop it. A training rerun (about $77) does not fit in the $120.
 
-**Before the full run** (not done yet): a launch script for the full run that resumes after a pause without redoing finished steps (the pilot's starts from scratch); 800 GB of disk; the guard at $108 minus the pilot spend; and the epoch count (500) committed to `split.json`, as the freeze rule says.
+**Before the full run:** done 2026-12-06, see "Full run" below.
 
 ### The plan, as written before the run
 
@@ -338,6 +338,39 @@ disk: 404 GB raw + 140 GB npz + checkpoints + predicted files (deleted after sco
 
 **If it is no-go**, the spec's fallback applies: the talk uses the NACA result from work package A (one Gaussian process surrogate) plus the two-ends result from M1. The $0 laptop model on `geo_parameters_all.csv` and `force_mom_all.csv` happens only if Vishnu asks for it. It is our model, not NVIDIA's.
 
+## Full run (approved 2026-12-06)
+
+**Rules from Vishnu's approval:**
+
+- Stop line $108 for all of E, counting the pilot's $1.37. The guard runs at **$106.63** and must be seen polling before training starts.
+- The first hour of training on the 339 cars is the timing check. If it projects over $108: stop, destroy, report the numbers. Never cut epochs or raise the bid without Vishnu.
+- Report every bump, with spend to date. If the minimum bid rises above $2.90, stop and ask. Report any pause over 2 hours.
+- After the run: copy the checkpoints and results off, destroy the instance, run the 10-minute credit check, and report the final spend from Vast's charge list. No rerun without a new approval. F and G stay at $0.
+
+**Frozen in `split.json` before renting, in one commit:** 500 epochs (592 fit under $108; the rule's cap of 500 applies), a save every 10 epochs (about 30 minutes), seed 42, the 5 repeat-control cars (held-out cars in the same SHA-256 order), and the **budget-stop rule**: if the budget stops the run before epoch 500, the last saved checkpoint is scored, the epoch reached is reported, and the result is labeled "stopped by budget". No other checkpoint is chosen. No accuracy number is looked at before the checkpoint is fixed: its name and SHA-256 are written to `checkpoint_fixed.txt` before any inference runs.
+
+**How the run is built:**
+
+- [`fullrun_launch.sh`](fullrun_launch.sh) rents machine 156634 only, 2 GPUs, at $2.90/h or less (else it rents nothing), with 800 GB of disk. It prints the budget arithmetic.
+- [`fullrun.sh`](fullrun.sh) runs on the host and **resumes after a bump**. Each step writes a marker when done and is skipped next time. Downloads keep files that already match their SHA-256. Prep writes each `.npz` whole, then renames it, and keeps finished ones. Training resumes from DoMINO's last save; a save left broken by a bump is set aside first.
+- **Budget stop on the host:** the host counts its own running time across restarts. Training stops at **29.95 hours** of running time = ($106.63 − $3.00 margin − $1.04 download) / $3.116/h − 2.98 h kept for inference on 2 GPUs, the repeat control, copy-off and safety. 500 epochs need about 24.8 h. The guard on Vishnu's machine stays the hard stop.
+- Progress lines carry epoch times only. Training and inference logs stay on the host.
+- **Copies off:** an SSH server on the host, with a key made for this run only (Vishnu's choice, 2026-12-06). Only its public half is on the host. [`fullrun_ssh.sh`](fullrun_ssh.sh) pulls the saves and results every 10 minutes. The key is deleted after the run.
+- After the results are bundled, the host waits up to 3 hours to be collected, then stops itself if Vast's in-container key allows it (GPU billing ends; disk stays). Whether that works is logged at start.
+
+**$0 rehearsals, measured** ([`fullrun_rehearsal.txt`](fullrun_rehearsal.txt); laptop CPU, 2 cars, tiny settings, inference stubbed):
+
+| Test | Result |
+|---|---|
+| A bump: everything killed inside epoch index 4, 8 s after the save at index 3, then restarted | Download, prep and scaling skipped; "resuming after DoMINO.0.3.mdlus"; each epoch appears once in DoMINO's log, in order; 6 of 6 epochs, the last save fixed and labeled complete |
+| Budget stop: training limit 120 s of running time, 6 epochs planned | Training stopped during epoch index 3, before its save; DoMINO.0.1 fixed, "2 of 6 epochs, stopped by budget"; inference and controls then ran; no training process left |
+| A broken save (a truncated epoch-7 pair planted) | Set aside; resumed after DoMINO.0.5; 10 of 10 epochs |
+| Loss lines in any progress log | None |
+
+Not rehearsed at $0: the 2-GPU launch (the laptop cannot open the local sockets it needs; it ran on the H200 in the pilot), SSH and the copies (checked in the first minutes of the rental, before training), and the self-stop.
+
+**Retrain-to-retrain variation: not assessed.** One training run cannot measure it, and the pilot showed training does not repeat exactly on the GPU (two runs with the same seed differed after 3 epochs).
+
 ## What in the spec was wrong or underspecified
 
 Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
@@ -358,6 +391,7 @@ Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
 - [`e0_checks.out.txt`](e0_checks.out.txt): its output from this run.
 - [`vast_offers.txt`](vast_offers.txt): the offers and rates the pricing used, with the query.
 - Dry run scripts: [`fetch.sh`](fetch.sh), [`integrate.py`](integrate.py), [`prepare.py`](prepare.py), [`stats.py`](stats.py), [`prepare.sh`](prepare.sh), [`train.sh`](train.sh), [`predict.py`](predict.py), [`budget_guard.py`](budget_guard.py) (with [`guard_scenario.json`](guard_scenario.json)), [`cpu_shim.py`](cpu_shim.py). Car list: [`dryrun_ids.txt`](dryrun_ids.txt).
+- Full run: [`fullrun_launch.sh`](fullrun_launch.sh), [`fullrun.sh`](fullrun.sh), [`fullrun_ssh.sh`](fullrun_ssh.sh); $0 rehearsals [`fullrun_rehearsal.txt`](fullrun_rehearsal.txt).
 - GPU cost pilot results: [`pilot_results_gpu.txt`](pilot_results_gpu.txt). New price: [`price_full_run.py`](price_full_run.py), output [`price_full_run.out.txt`](price_full_run.out.txt).
 - Cost pilot scripts (run on the GPU 2026-12-06): [`pilot_launch.sh`](pilot_launch.sh), [`pilot.sh`](pilot.sh), [`pilot_env.sh`](pilot_env.sh), [`pilot_measure.py`](pilot_measure.py), [`seeded.py`](seeded.py). Split: [`freeze_split.py`](freeze_split.py), [`split.json`](split.json).
 - Dry run outputs: [`dryrun_fetch_manifest.tsv`](dryrun_fetch_manifest.tsv), [`integration_control_dryrun.jsonl`](integration_control_dryrun.jsonl), [`dryrun_prepare_manifest.tsv`](dryrun_prepare_manifest.tsv), [`predictions_dryrun.jsonl`](predictions_dryrun.jsonl), [`budget_guard_dryrun.out.txt`](budget_guard_dryrun.out.txt).

@@ -42,7 +42,7 @@ prefix=("$PY")
 wrapper=()
 [ -n "${SEED:-}" ] && wrapper=("$HERE/seeded.py" --seed "$SEED")
 if [ "${DRY_RUN:-0}" = "1" ]; then
-  overrides+=("train.epochs=1" "train.checkpoint_interval=1" "train.amp.enabled=false"
+  overrides+=("train.epochs=${EPOCHS:-1}" "train.checkpoint_interval=${CHECKPOINT_INTERVAL:-1}" "train.amp.enabled=false"
               "train.dataloader.pin_memory=false" "data.gpu_preprocessing=false" "data.gpu_output=false"
               "model.surface_points_sample=1024" "model.geom_points_sample=20000")
   if [ ${#wrapper[@]} -gt 0 ]; then wrapper+=(--cpu); else wrapper=("$HERE/cpu_shim.py"); fi

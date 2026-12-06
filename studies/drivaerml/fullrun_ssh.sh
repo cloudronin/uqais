@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Reach the full-run host over SSH, with the key made for this run (fullrun_launch.sh put its public
+# half on the host). Runs on Vishnu's machine.
+#
+#   studies/drivaerml/fullrun_ssh.sh addr      <instance> <key>            # prints "ip port"
+#   studies/drivaerml/fullrun_ssh.sh events    <instance> <key> [lines]    # the host's progress log
+#   studies/drivaerml/fullrun_ssh.sh pull      <instance> <key> <local-dir> # copies, results, progress log
+#   studies/drivaerml/fullrun_ssh.sh collected <instance> <key>            # tell the host the copy is done
+#
+# The progress log and the copies never hold a loss value. Results (with drag) exist only after the
+# checkpoint is fixed.
+set -uo pipefail
+CMD="${1:?usage: fullrun_ssh.sh addr|events|pull|collected <instance> <key> [...]}"
+I="${2:?instance id}"; KEY="${3:?private key file}"
+KNOWN="$(dirname "$KEY")/uqais_vast_e_known_hosts"
+
+read -r IP PORT <<< "$(vastai show instance "$I" --raw 2>/dev/null | python3 -c '
+import json, sys
+d = json.load(sys.stdin); d = d[0] if isinstance(d, list) else d
+p = (d.get("ports") or {}).get("2222/tcp") or [{}]
+print(d.get("public_ipaddr") or "-", p[0].get("HostPort") or "-")' 2>/dev/null || echo "- -")"
+[ "$IP" != "-" ] && [ "$PORT" != "-" ] || { echo "no address for instance $I (not running, or port 2222 not mapped)" >&2; exit 2; }
+SSH=(ssh -i "$KEY" -p "$PORT" -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new
+     -o UserKnownHostsFile="$KNOWN" -o LogLevel=ERROR)
+
+case "$CMD" in
+  addr) echo "$IP $PORT" ;;
+  events) "${SSH[@]}" "root@$IP" "tail -n ${4:-20} /root/e/state/events.log" ;;
+  pull)
+    L="${4:?local dir}"; mkdir -p "$L/copied"
+    rsync -a --partial -e "${SSH[*]}" "root@$IP:/root/e/copied/" "$L/copied/" \
+      && rsync -a -e "${SSH[*]}" "root@$IP:/root/e/state/events.log" "$L/events.log" \
+      && echo "pulled at $(date -u +%H:%M:%SZ): $(du -sh "$L/copied" | cut -f1)" ;;
+  collected) "${SSH[@]}" "root@$IP" "date -u > /root/e/state/collected" && echo "host told: collected" ;;
+  *) echo "unknown command $CMD" >&2; exit 1 ;;
+esac
