@@ -1,0 +1,78 @@
+# Lessons from the literature for the base car (checklist)
+
+Source review: Bhalsakle and Deshmukh, "Aerodynamics in Formula 1: A Literature Review on
+Design Strategies, Performance, and Regulatory Evolutions", *Asian Journal of Convergence in
+Technology* XI(III), 81–90, plus the works it cites, read 2026-12-06.
+
+**How much weight these sources can bear.** Not much.
+- **The review itself:** it is a non-peer-reviewed survey. It still contains template text,
+  duplicates two references ([17]=[20], [10]=[27]), and presents Formula Student results as
+  F1 results.
+- **What it cites:** most of the citations are web explainers. The academic ones are mostly
+  student work. One reference (Sarucan 2023) could not be traced and is probably not real.
+  Another (JETIR 2105407) is credited to the wrong authors.
+- **Missing numbers:** none of the sources gives validated forces for a 2022-rules car.
+- **What carries the most weight:**
+  - Lanfrit's Fluent best-practice guide (2005), for CFD setup.
+  - Statements by the 2022 rules' author (Pat Symonds) and F1.com technical pieces, for what
+    the real cars do.
+  - The abstract of Shaalan et al., SAE 2024-01-2078. The full text is paywalled; only the
+    abstract was read.
+
+Labels used below:
+- **claimed:** a named source says it; we have not checked it.
+- **measured:** an experiment in the cited work.
+- **CFD:** a simulation result in the cited work.
+- **inference:** our own reasoning.
+
+Cleanroom: text and stated numbers only. No CAD, mesh or image of any real car was used.
+
+Status column:
+- **done:** in design revision B.
+- **adopt:** we will add it before the shape freezes.
+- **propose:** needs Vishnu's call.
+- **no:** we will not adopt it, with the reason.
+
+## A. Car shape
+
+| # | Lesson | Source and label | Our car now | Status |
+|---|---|---|---|---|
+| A1 | The floor is the main downforce source on a 2022-rules car: "up to 60 %" from floor and bodywork, against about 50 % before | Symonds, Autosport column, 21 Mar 2025 (claimed); several explainers say 50–60 % (claimed, unsourced) | Floor makes about 920 N (floor CLA ≈ 0.6 m²) out of a car total of 0.58 m², because the body and wheels cancel the rest. The floor is under-loaded relative to that share | **adopt:** floor work comes first in each revision |
+| A2 | Floor-inlet fences (up to four per side) make vortices that feed and seal the tunnels | Hughes, F1.com, 25 Jan 2022 (claimed); Art. 3.5.2 and RV-FLOOR-FENCE are text-defined in Appendix 1 | Omitted (D-09: "below this mesh's resolution") | **adopt:** two fences per side inside RV-FLOOR-FENCE, thick enough for the mesh (about 15 mm) |
+| A3 | Floor-edge wing and edge vortices seal the tunnels against side leakage | Hughes and Piola, F1.com, 1 Mar 2022 (claimed); RV-FLOOR-EDGE is text-defined | Omitted (D-09) | **adopt:** one simple floor-edge element per side |
+| A4 | The beam wing works with the diffuser: it lowers pressure above the diffuser exit and pulls more air through the floor; if either separates, both lose load | Anderson (The Race), Flowracers (claimed); F1.com (claimed) | Added (D-58) | **done:** check in the pictures that the beam wing's angle continues the diffuser ramp and that neither separates |
+| A5 | The 2022 rules aimed to minimise front-wheel outwash; the front wing should steer flow away from the front tyres | Hughes, F1.com (claimed); Hindustan Univ. report (wind tunnel, school-grade, 1/18 scale) | A plain two-element wing with a flat endplate | **propose:** inboard-loaded front-wing span (more chord or angle inboard, less outboard) inside RV-FW. Cheap, but it changes D-13 |
+| A6 | Blunt, closed sidepod inlets: no source quantifies them, but every source treats sidepods as shaped, not blunt | No source quantifies it (inference) | The sidepod front grows from 210 to 400 mm wide in 100 mm (D-12): a blunt face | **adopt:** fair the sidepod front (longer entry) or use a blind inlet like the airbox; choose from the revision-B pictures |
+| A7 | Wheels are a large share of frontal area ("may be as much as 65 %") and their wakes are separated | Gaware et al. 2017 §2.6 (claimed, student paper) | Wheels make 800 N of lift and 813 N of drag in H0.4 | **done:** drums and suspension added. **adopt:** check the wheel wake in the revision-B pictures |
+| A8 | The tyre "squish" region (front contact patch) sends flow structures into the diffuser | Shaalan et al. 2024, abstract (CFD, no numbers) | Contact patch: wheel sunk 8 mm, a flat patch (D-06) | **done** for the shape; see B6 for the mesh |
+| A9 | Smooth bodywork with no abrupt steps; close intakes as separate volumes | Lanfrit §2.2 (claimed); review §IV.B (claimed) | Bib rounded (D-50); airbox inlet is a blind cavity (D-53) | **done** |
+| A10 | Design balance about 40 % front / 60 % rear in free air | Hughes, F1.com, Jan 2022 (claimed) | Not reported yet | **adopt:** report the front/rear split from the pitching moment for every case (not a gate) |
+| A11 | Total downforce on a real car is much larger: one team says downforce equals the car's weight (795 kg) at about 150 km/h | Mercedes (claimed, generic); our arithmetic gives CLA ≈ 7 m² | The band written in advance is CLA 1–6 m² (D-30) | **no:** the band stays as written (Vishnu). Recorded only as context. The band's upper end may sit below a real car's value; that does not change the gate |
+| A12 | The 2023 rules raised the floor edges by 15 mm and the diffuser throat | FIA World Motor Sport Council, Aug 2022 (official) | We build to Issue 13 (2022) | **no:** stay on the pinned 2022 issue (H0.1) |
+| A13 | Ride height dominates floor load; at the lowest ride heights the throat can choke and downforce can stop rising | Symonds, Autosport, May 2022 (claimed); Zhang 2023 §3 (claimed) | Front and rear ride height are two of our five parameters; the out-of-range test is lower ride height | **done** by the design. Steady RANS cannot show porpoising; noted as a limit |
+
+## B. CFD setup
+
+| # | Lesson | Source and label | Our setup now | Status |
+|---|---|---|---|---|
+| B1 | Domain at least 3 car lengths ahead and 5 behind; blockage at most 1–1.5 % | Lanfrit §2.3 (claimed, industry guide); Loução et al. 2022 used 4L / 8L | The car is about 5.7 m long: we have 1.2L ahead, 2.75L behind, blockage about 2.3 % (D-43) | **adopt:** enlarge to x −18..+34 m, y 0..9 m, z 0..8 m (3L / 5L, about 1 % blockage). At coarse h0 this adds about 0.1M cells |
+| B2 | Moving ground and rotating wheels change the underbody flow (2–8 % base-pressure change from the moving ground) | Duell and George, via secondary peer-reviewed papers (measured) | Both in place (D-46) | **done** |
+| B3 | Wall functions want y+ 30–300 | Lanfrit §4.3 (claimed) | No prism layers; y+ not yet reported | **adopt:** report the y+ range on the car and the ground for every case, from the `yPlus` field we already write |
+| B4 | Prism layers on the floor underside and the ground (first ground cell about 1/5 of the floor's surface cell) | Lanfrit §3.4.1 (claimed) | None (D-44: layers are fragile unattended) | **propose:** try layers on the flat ground patch only (robust in snappyHexMesh), measured on the nominal car before the freeze |
+| B5 | If the force monitors oscillate, run transient and average (Strouhal 0.25, at least 10 periods) | Lanfrit §4.4 (claimed) | Steady; downforce scatter was 20 % in H0.4 | **propose** only if revision B still oscillates. A transient run would cost several times a steady one per case |
+| B6 | Refine around stagnation zones, the front contact patch and the floor edge | Lanfrit §3.3 (claimed); Shaalan abstract (CFD) | Gap box added (revision A); nothing at the contact patch | **adopt:** a small level-5 box around each front contact patch |
+| B7 | Converged residuals do not validate a mesh | Loução et al. 2022 §2.3/§4 (their 3D mesh had skewness 0.96 yet residuals fell to 1e-4) | Our rule already uses forces, not only residuals (D-45) | **done** |
+| B8 | Transition models need wall-resolved meshes (y+ ≈ 1) | Menter et al. 2006 (abstract); general knowledge | Fully turbulent SST with wall functions | **no:** stay fully turbulent |
+| B9 | Coarse full-car meshes are 2–5 million cells; real teams use 150–600 million | Lanfrit §3.1 (claimed); F1.com "In Numbers", Feb 2022 (official) | 1.8M half car (3.6M full equivalent) | Noted. The H0.6 mesh study measures our own error |
+| B10 | Always state CLA/CDA or the reference area | NASA Glenn; CFD Land (textbook) | Reported as CLA, CDA | **done** |
+| B11 | Measure on more than one ride height, as Shaalan does (two per speed) | Shaalan abstract | Five parameters including both ride heights | **done** |
+
+## C. What the review gets wrong or cannot support (do not use)
+
+- **JETIR 2105407 forces:** a 5 m car with 365 N of drag at 100 m/s implies CDA ≈ 0.06 m², and
+  its own figure contradicts its table. Do not use it as a benchmark.
+- **DRS reductions of 83 %, 70 % and 53 %:** these come from a Formula Student rear wing in
+  free air (Loução et al.) and do not transfer.
+- **"Sidepods cut drag by a factor of 7 to 13":** the review gives no source; not used.
+- **Component splits (front wing 25–40 %, rear wing 30–35 %, floor 35–50 %):** these describe
+  pre-2022 cars, from student sources. They are context only, not targets.
