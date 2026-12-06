@@ -125,3 +125,30 @@ on the ground.
 | D-45 | Iterations fixed per case; forces are the mean of the last 500. Converged means: drag and downforce standard deviation over those 500 below 1 % of the mean, the two halves of that window within 1 % of each other, final p residual below 1e-2 | A fixed rule written before any result, applied to every case |
 | D-46 | Moving ground: the ground is a wall moving at the free-stream speed. Rotating wheels: `rotatingWallVelocity` on the tyres, axis -y, ω = U / (wheel centre height), so the contact patch moves with the ground | The standard treatment for a car on a rolling road. The first 60-iteration trial had the axis reversed (wheel bottom moving at -47 m/s against the ground); the sign was fixed and is re-checked on every case's saved surface (`wheel_contact_ok` in gate H0.5) |
 | D-47 | 6 MPI processes | 8 cores, one already used by a system daemon (gate report) |
+
+## Known-answer case (K-): the diffuser-equipped bluff body (step 1, 2026-12-06)
+
+A published wind-tunnel body, scripted in [`cfd/known_answer.py`](cfd/known_answer.py) from
+the published dimensions only.
+- **Sources:**
+  - Senior, A.E. (2002), *The Aerodynamics of a Diffuser Equipped Bluff Body in Ground
+    Effect*, PhD thesis, University of Southampton (cited as "Senior");
+  - Ruhrmann, A. and Zhang, X. (2003), *J. Fluids Eng.* 125, 332–338;
+  - Zhang, Toet and Zerihan (2006), *Appl. Mech. Rev.* 59, 33–49.
+- **Cleanroom:** text, stated numbers and one published drawing (Senior Fig. 4) were used. No
+  CAD or mesh of anyone's.
+
+| ID | What | Source or reason |
+|---|---|---|
+| K-01 | Length 1.315 m, width 2d = 0.314 m (d = 0.157 m), height 0.326 m | Senior §2.2 (text) |
+| K-02 | Diffuser ramp 17° to the horizontal, 0.538 m long (horizontal, as dimensioned in Fig. 4b); inlet faired at radius 0.0785 m | Senior §2.2 (text). Senior also gives the base height as 0.159 m; 17° over 0.538 m gives 0.1615 m. We keep the angle and length, so the base is 2.5 mm taller (1.6 %) |
+| K-03 | Nose: a half-ellipse 0.250 m long in side view (semi-axis 0.163 m) and in plan view (semi-axis 0.157 m), tip at mid-height. The nose is the intersection of the two | **Our reading** of Senior Fig. 4(b); the scan's labels are not legible. Senior §7.5 describes "the rounded nose and the square mid-section" |
+| K-04 | Cross-section: flat underside and sides, top corners rounded at 0.050 m, bottom corners sharp | **Our reading** of Fig. 4(b), rear view |
+| K-05 | Side plates along the diffuser, 5 mm thick, inside the 0.314 m width, lower edge on the underside plane, from 0.05 m ahead of the diffuser inlet to the base | Plates are in Senior §2.2.3 and Ruhrmann and Zhang; position from Fig. 4. The thickness is not published: **our choice** |
+| K-06 | Half model, body cut 0.020 m past the symmetry plane; no mounting struts, pitch rod or transition wire | As D-17 for the car. Struts and wire are left out (simplification) |
+| K-07 | 20 m/s, so Re = 1.75e6 on the length (Senior: 1.8e6); inlet turbulence intensity 0.25 %, length scale 0.1 m (as D-42) | Senior §2.6 |
+| K-08 | Domain: the 2.1 m × 1.5 m test section (half: y 0 to 1.05 m), side and roof slip walls, x −4 to 8 m (3 lengths ahead, 5 behind); the ground moves at 20 m/s everywhere | Senior §2.3, §2.6: the forces were measured in that tunnel, blockage 2.86 %, not corrected |
+| K-09 | Published answer: at h_r/d = 0.764 (h_r = 0.120 m), moving ground, Re 1.8e6, CL = −0.983 (downforce) ± 0.028, CD = 0.314 ± 0.0038; centreline Cp at the diffuser inlet −1.529 | Senior §7.5 (measured values quoted alongside her CFD), App. A.1 (uncertainty) |
+| K-10 | Pass band: see the gate report, step 1, written before the run | |
+| K-11 | Reference area: the frontal area, 0.10129 m² (the K-04 section) | Senior's notation: CL = L / q∞A, A = model frontal area |
+| K-12 | Everything else is the car's: D-40, D-44 (levels, background cell size h0 = 0.32 m, surface levels 5–6, features 6, thin parts 7 within 4 mm, no layers), D-45, D-46 (moving ground), D-47; the same `write_case` | Step 1 tests the car's setup |

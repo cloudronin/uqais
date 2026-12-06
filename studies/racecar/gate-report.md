@@ -656,64 +656,55 @@ What it shows:
   not checked: a curved top surface in free air is expected to make suction. That would make
   the missing floor load the larger problem, not the top.
 
-### Step 1: the known-answer case. **Proposed, not run; waiting for Vishnu's confirmation and the paper.**
+### Step 1: the known-answer case. Band written before the run (2026-12-06)
 
-**Proposed case: the Southampton diffuser-equipped bluff body, 17° diffuser, over a moving
-ground.** Sources:
-- Senior, A.E. and Zhang, X. (2001), "The force and pressure of a diffuser-equipped bluff body
-  in ground effect", *J. Fluids Eng.* 123(1), 105–111, doi:10.1115/1.1340637.
-- Ruhrmann, A. and Zhang, X. (2003), "Influence of diffuser angle on a bluff body in ground
-  effect", *J. Fluids Eng.* 125(2), 332–338.
-- Senior, A.E. (2002), PhD thesis, University of Southampton.
+**Case: the Southampton diffuser-equipped bluff body.** Vishnu supplied three documents:
+- Senior's PhD thesis (2002);
+- Ruhrmann and Zhang (2003);
+- the Zhang, Toet and Zerihan review (2006).
 
-What their abstracts and repository pages say, read 2026-12-06 (**claimed**, not yet checked
-against the full text):
-- The model is a generic bluff body with a 17° rear diffuser and side plates.
-- It was tested in a low-speed tunnel with a moving ground, using a force balance, pressure
-  taps and surface flow visualisation.
-- Over h/d = 0.764 down to 0.064 the diffuser flow passes through four regimes, A to D. Below
-  the peak, downforce falls because of vortex breakdown and separation.
-- The 2003 paper tested diffuser angles of 5, 10, 15, 17 and 20°.
+The Senior and Zhang (2001) paper itself was not found; the thesis covers the same model and
+data. Why this case, and the candidates not chosen: the previous version of this section, kept
+in git (commit 47b1209).
 
-**Why this one.** It tests what our car fails, and little else:
-- Underbody flow and a diffuser in ground effect, over a moving ground, giving downforce
-  against ride height.
-- The shape is generic, so no real car is involved, and it is symmetric, so the half model and
-  the doubling are tested as they are used.
-- The body is built by our own script from the published dimensions.
+**The published answer** (sources.md K-09), quoted in Senior §7.5 next to her own CFD:
+- **Conditions:** h_r/d = 0.764 (h_r = 120 mm), moving ground, 20 m/s, Re = 1.8 × 10⁶.
+- **Measured:** CL = −0.983 (downforce) ± 0.028 and CD = 0.314 ± 0.0038 (Senior App. A.1).
+- **Senior's RANS:** FLUENT, Spalart-Allmaras, wall functions, a 650k-cell half model. It gave
+  CL −0.878 (11 % low) and CD 0.311.
+- **Flow type:** this height is in her "type A" flow, which is steady, symmetric and has no
+  large separation on the ramp. It is the only regime she judged a steady half model fit to
+  compute. Ruhrmann and Zhang report regions b to e as unsteady.
 
-**Candidates not chosen:**
-- **Inverted wing in ground effect (Zerihan and Zhang, 2000, *J. Aircraft* 37(6)):** the
-  section tested is the main element of the front wing of a real 1998 Formula 1 car (the
-  Tyrrell 026). Scripting that profile would copy another party's design and tie the result to
-  a real car, so it conflicts with the cleanroom rule. It also tests our wings, which already
-  give the same load in every run, not the floor.
-- **Ahmed body at 35°:** its geometry is fully published, and SST is known to handle the fully
-  separated 35° case better than 25° (**claimed**, general CFD literature). But the experiments
-  use a fixed ground and measure drag only. It would not test the moving ground, ground-effect
-  downforce or the underbody. Kept as the fallback if the diffuser paper cannot be had.
+**The body:** scripted from the published dimensions (sources.md K-01..K-06,
+[`cfd/known_answer.py`](cfd/known_answer.py)).
+- **Read from the drawing:** the nose shape and the top-corner radius come from Senior's
+  Fig. 4(b), whose labels are not legible in the scan.
+- **Not published:** the side-plate thickness.
 
-**Blocker.** The full texts (Southampton ePrints, Cranfield and CORE copies) sit behind bot
-checks that refuse this machine's fetches and the in-app browser. We do not get around them.
-The dimensions and the measured CL and CD need the full paper, so a run cannot be set up
-from the abstracts.
+![Known-answer body](figures/known_answer/body.png)
 
-**Pass band (form fixed now; numbers to be copied from the paper here before any run):**
-- **Two ride heights:**
-  - one high, in the regime where the diffuser flow is attached;
-  - the measured peak-downforce height.
-- **CL within ±15 % of the measured value at each height.** This is a pass/fail check, and the
-  tolerance is our stated choice. It is wide enough for a coarse steady RANS. It is tight
-  enough that a setup which underpredicts underbody suction by half, the size of our car's
-  floor deficit, cannot pass.
-- **The trend must be right:** CL at the peak height must exceed CL at the high height. This is
-  a pass/fail check; it shows that ground effect builds suction in our setup.
-- **CD within ±20 %.** This is a pass/fail check; RANS drag on a separated bluff body is less
-  reliable than lift.
-- **Everything as on the car:** solver, turbulence model, wall functions, moving ground, the
-  refinement levels near the floor, force integration and half-model doubling. The tunnel
-  speed and Reynolds number are the experiment's. The model's mounting strut is left out, and
-  that is stated as a simplification.
+**The setup:** the car's (K-12), through the same `write_case`. Only these change:
+- the speed and turbulence intensity, which are the experiment's;
+- the domain, which is the tunnel's test section;
+- the positions of the refinement boxes.
+
+The levels and the 10 mm cells under the body and in the diffuser are the car's.
+
+**Pass band (fixed now, before any run):**
+
+| Check | Pass if | Why this tolerance |
+|---|---|---|
+| CL at h_r/d = 0.764 | within ±15 % of −0.983, so between −0.836 and −1.130 | Our stated choice. A coarse, steady RANS with wall functions should land inside it; Senior's own, with another turbulence model, was 11 % low. A setup that misses underbody suction by a third or more cannot pass |
+| CD at h_r/d = 0.764 | within ±20 % of 0.314, so between 0.251 and 0.377 | Our stated choice; RANS drag on a bluff base is less reliable than lift |
+| Trend: CL at h_r/d = 0.382 (60 mm) | more downforce than at 0.764 | Senior §3.1: downforce increases "smoothly with decreasing height" from 0.764 to 0.382 (type A throughout). This checks that the setup gains suction as the gap closes, which is what the car's floor fails to do |
+| Reported, not graded | centreline Cp at the diffuser inlet (published −1.529); the convergence of both runs under D-45 | |
+
+The published curve between the two heights is only in a figure, so the 0.382 run is judged
+on the trend, not on a number.
+
+**If it fails, the setup is the problem:** the work stops and Vishnu is told. The car is not
+touched.
 
 ### Step 4: reviewer package (assembled; not sent)
 

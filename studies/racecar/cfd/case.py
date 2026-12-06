@@ -54,6 +54,7 @@ GROUND_FIRST_LAYER = 0.002
 GROUND_EXPANSION = 1.25
 SURF_LEVELS = {"body": (5, 6), "wheel_front": (4, 5), "wheel_rear": (4, 5)}
 FEATURE_LEVEL = 6
+LOCATION_IN_MESH = (-5.0123, 3.0123, 2.0123)   # a point in the fluid, for snappyHexMesh
 
 HEADER = """FoamFile
 {{
@@ -95,12 +96,13 @@ def write_geometry(case, params, parts=None):
     return out
 
 
-def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS):
+def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None):
+    """parts: solids to mesh instead of the car (cfd/known_answer.py); the settings are the same."""
     case = Path(case)
     if case.exists():
         shutil.rmtree(case)
     (case / "system").mkdir(parents=True)
-    stls = write_geometry(case, params)
+    stls = write_geometry(case, params, parts)
     has_fine = "fine" in stls
     k_in, om_in = turb_inlet()
     (x0, x1), (y0, y1), (z0, z1) = DOMAIN["x"], DOMAIN["y"], DOMAIN["z"]
@@ -166,7 +168,7 @@ castellatedMeshControls
     {{
 {regions}
     }}
-    locationInMesh (-5.0123 3.0123 2.0123);
+    locationInMesh ({LOCATION_IN_MESH[0]} {LOCATION_IN_MESH[1]} {LOCATION_IN_MESH[2]});
     allowFreeStandingZoneFaces true;
 }}
 snapControls
@@ -268,7 +270,8 @@ cache { grad(U); }
 """)
 
     wc = wheel_centres()
-    patches = "(body wheel_front wheel_rear)"
+    patches = "(" + " ".join(SURF_LEVELS) + ")"
+    wheel_patches = [n for n in SURF_LEVELS if n.startswith("wheel")]
     _w(case / "system/controlDict", "dictionary", "controlDict", f"""
 application     simpleFoam;
 startFrom       latestTime;
@@ -297,12 +300,12 @@ functions
         type forces; libs (forces); writeControl timeStep; writeInterval 1;
         patches (body); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
     }}
-    forcesWheels
+{"" if not wheel_patches else f"""    forcesWheels
     {{
         type forces; libs (forces); writeControl timeStep; writeInterval 1;
-        patches (wheel_front wheel_rear); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
+        patches ({" ".join(wheel_patches)}); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
     }}
-    residuals
+"""}    residuals
     {{
         type solverInfo; libs (utilityFunctionObjects); fields (U p k omega); writeResidualFields no;
     }}
