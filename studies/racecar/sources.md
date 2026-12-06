@@ -1,0 +1,110 @@
+# Source log for the scripted car (work package H)
+
+Every dimension in [`carscript/dims.py`](carscript/dims.py) and every CFD setting in
+[`cfd/case.py`](cfd/case.py) cites one ID below. A dimension with no source is a bug:
+`tests/test_racecar_script.py` fails if an ID used in the code is missing here.
+
+## The cleanroom rule, as applied
+
+- **Used:** the text of the regulation pinned below, including the coordinates printed in its
+  Appendix 1; textbook knowledge (NACA 4-digit aerofoils); and design choices stated here.
+- **Not used:** any other party's CAD, mesh, drawing or photograph. That includes the PERRINN
+  designs and any third-party "reference volume" files. We also did **not** download the FIA's
+  own CAD models of the reference volumes (Appendix 1 §1.6 says teams can download them); every
+  coordinate here was read from the regulation text.
+- **Not used:** `dharshanrajrd-cmyk/F1-CFD-OpenFOAM` (gate H0.2). We did not read its script,
+  so none of its dimensions can have leaked into ours.
+- **Not tuned toward any car.** No shape here was adjusted to resemble a named car.
+
+## The pinned regulation
+
+| | |
+|---|---|
+| Title | 2022 Formula 1 Technical Regulations |
+| Issue | **Issue 13**, published 16 August 2022 (the last issue of the 2022 technical regulations listed by the FIA) |
+| Publisher | Fédération Internationale de l'Automobile (FIA) |
+| URL | <https://www.fia.com/sites/default/files/fia_2022_formula_1_technical_regulations_-_issue_13_-_2022-08-16.pdf> |
+| File SHA-256 | `c75044b5134f79bdc5a0d15defb290d41dc44b6324b0c74b6d4b1a196ba7a596` (2,286,920 bytes, 177 pages, fetched 2026-12-06) |
+
+The PDF is not copied into this repository. Anyone can fetch it from the URL and check the hash.
+
+## Regulation sources (R- main text, A1- Appendix 1)
+
+Coordinates in Appendix 1 are written in the regulation's own frames: XF (from the front
+axle), XR (from the rear axle), XA/XB/XC (from planes A-A, B-B, C-C), Y, Z (Z=0 is the
+reference plane). How those frames line up in our car is fixed by R-3.4.2, R-12.1.4, D-01, D-02.
+
+| ID | Article | What it says (paraphrase) | Used for |
+|---|---|---|---|
+| R-2.11 | 2.11.1 | Car frame: X rearward, Y to the right, Z up, Z=0 on the reference plane; XF=0 / XR=0 through the front / rear wheel centres | The whole script's frame |
+| R-3.4.1 | 3.4.1 | Apart from tyres, rims and wheel covers, nothing lies outboard of Y=1000 | Body width limit; D-07 |
+| R-3.4.2 | 3.4.2 | XF=0 to XR=0 must not exceed 3600 mm | `wheelbase` = 3600 |
+| R-3.4.3 | 3.4.3 | XF=0 must not be behind XA=100 | D-01 satisfies it |
+| R-3.5.4 | 3.5.4 | A "bib" may fill the region under the front of the survival cell ahead of the floor | `bib`: a block from XF=430 to XF=1000, Z=0 to 200 |
+| R-3.5.9 | 3.5.9 | Plank: upper surface at Z=0, from XF=430 to XR=-600, 10 mm thick | Plank **omitted** (D-19); XF=430 used as the bib's front |
+| R-10.1.4 | 10.1.4 | At legality ride height the wheel centres are at Z=310..340 (front), 200..300 (rear) | Context for D-20, D-21 |
+| R-10.8.1 | 10.8.1 | Tyre width 345..375 front, 440..470 rear; dry tyre diameter at most 725 | D-03, D-04 |
+| R-12.1.4 | 12.1.4 | A-A is XA=0; C-C is at XA ≥ 1830; B-B is XC=-875 | `cc_from_aa` = 1830, `bb_from_cc` = -875 |
+| A1-2.1 | App. 1 §2.1 | RS-FLOOR-PLAN outline: lines and arcs through [XF=650, 0], [XF=960, 685], [XF=1290, 800], [XF=2000, 800], [XR=-350, 650], step to [XR=-350, 495], arc to [XR=450, 375] | `floor_planform`: polyline through those points, outer edge pulled in to Y≈790 (D-09) |
+| A1-3.1 | App. 1 §3.1 | RS-FLOOR-MID, the part of the floor that must lie on Z=0: Y=50 at XF=575, arc to Y=270 at XF=1800, Y=270 to XR=-1380, arc to Y=150 at XR=-550 | `floor_keel_halfwidth`: the central keel the tunnels sit beside |
+| A1-5.4 | App. 1 §5.4 | Centre section of RV-FLOOR-BODY: arc from [XF=550, Z=175] to [XF=2000, Z=50], flat Z=50 to XR=-450, line up to [XR=450, Z=200] | `tunnel_roof` (inlet 180 → throat 50) and `diffuser_exit_x` = XR=450; exit height is the parameter D-24 |
+| A1-21.1 | App. 1 §21.1 | RV-FW cross-section: profiles up to Z=315 for Y=250..650, falling to Z=200 at Y=900 | `fw_flap_span_y` = 650 (flap stops where the envelope drops) |
+| A1-21.10 | App. 1 §21.10 | RV-FW plan outline: leading line from [XF=-1350, 0] to [XF=-975, 975]; trailing line [XF=-800, 0] → [XF=-550, 350] → [XF=-475, 900] | `fw_le_x_at_y0` = -1340, `fw_sweep` = 375/975 |
+| A1-21.13 | App. 1 §21.13 | RV-FW-PROFILES is the part of RV-FW inboard of Y=900 | `fw_main_span_y` = 900 |
+| A1-23.1 | App. 1 §23.1 | RS-FWEP-BODY on Y=900: XF=-950..-525, Z=200..470 | `fw_endplate`: plate Y=900..912, XF=-1000..-520, Z=110..420 (covers it) |
+| A1-27.1 | App. 1 §27.1 | RV-RWEP-BODY: endplate region XR=140..680 | `rw_endplate`: plate Y=480..492, XR=130..600, Z=560..900 |
+| A1-28.1 | App. 1 §28.1 | RV-RW-PROFILES side outline: XR=140..555, Z=670 up to 825 (rising to 910 at XR=530) | `rw_main_le_xr` = 150, `rw_main_le_z` = 700 |
+| A1-28.2 | App. 1 §28.2 | RV-RW-PROFILES extends to Y=480 | `rw_span_y` = 480 |
+| A1-33.1 | App. 1 §33.1 | RV-RW-PYLON: Y ≤ 100, XR=-50..300, Z=250..860 | `rw_pylon`: Y=±15, XR=100..260, Z=300..730 |
+
+## Design choices (D-)
+
+| ID | Choice | Why |
+|---|---|---|
+| D-01 | Plane A-A (XA=0) placed on the front-axle plane XF=0 | Simplest datum that satisfies R-3.4.3 (XF=0 not behind XA=100) |
+| D-02 | Final-drive axis XDIF=0 placed on the rear-axle plane XR=0 | Art. 9.6.1 allows XR=-60..60; zero keeps one rear datum |
+| D-03 | Tyre diameter 720 mm | Just under the 725 mm dry limit (R-10.8.1) |
+| D-04 | Tyre width 360 mm front, 455 mm rear | Mid-points of the allowed ranges (R-10.8.1) |
+| D-05 | Tyre shoulder radius 70 mm; wheel faces closed and flat (no rim cavity, no brake ducts, no wheel covers) | A rounded sidewall without hub detail; keeps the wheel one closed solid |
+| D-06 | Wheels sunk 8 mm into the ground | Gives a finite contact patch (about 150 mm long) so the mesh has no zero-angle wedge at the contact line |
+| D-07 | Outer tyre face on Y=1000 (track set by the tyres) | Ties the track to the bodywork width limit R-3.4.1 |
+| D-08 | Floor thickness 15 mm | A plausible composite floor; thick enough to mesh |
+| D-09 | Tunnel outer wall (floor-edge skirt) 70 mm inboard of the floor edge; skirt reaches Z=0. Floor fences, floor-edge wing and the scroll details of Art. 3.5.2–3.5.3 omitted | Keeps one tunnel per side, the feature the spec cares about; fences are below this mesh's resolution |
+| D-10 | Bib half-width 120 mm | Fills the region under the nose ahead of the floor, inside the keel width |
+| D-11 | Survival cell, nose, engine cover and tail are one loft of superellipse sections (exponent 2.6) through 14 stations (`body_stations`). Station widths and heights are our choices, kept inside the relevant volumes: RV-BODY-FRONT (A1-9), RV-CH-FRONT-MIN minimums at XA=0 (width 300) and XB=0 (width 490, height 415) (A1-10), RV-RBW-EC top line to [XR=-50, Z=580] (A1-16), RV-TAIL (A1-18). No cockpit opening, no driver, no halo, no mirrors | A smooth closed body is enough for a method demonstration; cockpit detail would cost cells without changing the story |
+| D-12 | Sidepods are a pair of lofts (superellipse exponent 3.5) through 7 stations (`sidepod_stations`), inside RV-BODY-REAR (A1-12: Y ≤ 775 from XF=1300, top plane falling from Z=600 at C-C to Z=350 at XR=-50). Inlets faired closed; no internal (cooling) flow | Same reason; cooling flow is out of scope |
+| D-13 | Front wing: two elements. Main plane chord 330 mm, leading edge at Z=165, 4° incidence; flap chord 200 mm | Fits the RV-FW profile envelope (A1-21.1, A1-21.10) with room for the flap angle range |
+| D-14 | Wing sections are inverted NACA 4-digit aerofoils: front main 6410, front flap 6408, rear main 7412, rear flap 6409 (camber %, position, thickness) | Textbook family with a closed formula (Abbott and von Doenhoff, *Theory of Wing Sections*); inverted to make downforce |
+| D-15 | Slot between elements: flap leading edge 15 mm ahead of and 14 mm above the main element's trailing edge | A usual slot gap for a two-element wing; keeps the elements separate solids before the union |
+| D-16 | Rear wing: main plane chord 280 mm at 6°; flap chord 150 mm. No beam wing (Art. 3.10, RV-RW-BEAM, omitted) | Fits RV-RW-PROFILES for every flap angle in D-23; the beam wing is a later refinement |
+| D-17 | Half car: the body is cut at Y=-50 mm; the CFD domain starts at Y=0 with a symmetry plane | Halves the mesh. The 50 mm overhang lies outside the domain |
+| D-18 | Surface tessellation: 64 points around each loft section and each wheel | Smooth to well under the finest cell size used |
+| D-19 | Plank assembly (Art. 3.5.9) omitted | Its 10 mm step is below the coarse mesh's cell size; including it would put a sub-cell gap under the car at low ride height |
+
+### The varied parameters (spec H1)
+
+| ID | Parameter | Training range | Out-of-range band | Why |
+|---|---|---|---|---|
+| D-20 | `front_ride_height`: height of the reference plane above the ground at the front axle (mm) | 25 to 55 | **15 to 25** | Around the static range implied by R-10.1.4 (wheel centre Z=310..340 with a 352 mm loaded radius gives 12..42). The out-of-range test is "lower than anything trained on", as the spec asks |
+| D-21 | `rear_ride_height`: same, at the rear axle (mm) | 60 to 130 | none | R-10.1.4 rear band (200..300) gives 52..152; together with D-20 this sets rake 0.1° to 0.5° |
+| D-22 | `fw_flap_angle`: front flap angle to the ground plane, trailing edge up (deg) | 12 to 32 | none | Keeps the flap inside the RV-FW top line Z=315 (A1-21.1) |
+| D-23 | `rw_flap_angle`: rear flap angle, trailing edge up (deg) | 20 to 50 | none | 20° keeps the flap inside XR ≤ 555; 50° stays under the Z=910 roof (A1-28.1) |
+| D-24 | `diffuser_exit_height`: tunnel roof height at the diffuser exit XR=450 (mm, from the reference plane) | 150 to 280 | none | Below the 310 mm of A1-5.12; 150 keeps a real expansion from the 50 mm throat |
+
+The ride height moves the whole sprung body (floor, wings, body) as one rigid piece: a pitch
+about the front axle so the rear sits at the rear ride height, then a lift. The wheels stay
+on the ground.
+
+### CFD setup choices (H0.4)
+
+| ID | Choice | Why |
+|---|---|---|
+| D-30 | Plausibility band, written before any case had run to completion (only a 60-iteration debugging trial had been seen): full-car downforce coefficient × area CLA between 1.0 and 6.0 m², drag CDA between 0.5 and 2.0 m², CLA/CDA between 1 and 5; downforce must point down | Wide on purpose. Published open-wheel race-car figures are of order CDA ≈ 1–1.5 m² and CLA ≈ 3–5 m² (**claimed**; e.g. J. Katz, "Aerodynamics of race cars", *Annu. Rev. Fluid Mech.* 38 (2006) 27–63; not checked by us). Our car lacks most of a real car's detail, so the band allows a factor of about two either way. This is a sanity check, not a validation |
+| D-40 | Steady RANS, `simpleFoam`, k-omega SST, OpenFOAM v2606 | Spec H0.4 |
+| D-41 | Free stream 50 m/s; ν = 1.5e-5 m²/s; ρ = 1.2 kg/m³ (only to convert to newtons) | A mid-speed corner; Re on the wheelbase ≈ 1.2e7 |
+| D-42 | Inlet turbulence intensity 0.5 %, length scale 0.1 m | Low-turbulence free stream, as on track |
+| D-43 | Domain x from -8 to 20 m (front axle at 0), y 0 to 6 m, z 0 to 5 m | About 1.5 car lengths ahead, 4 behind; half-width 6 m and height 5 m keep blockage under 3 % |
+| D-44 | Mesh: snappyHexMesh, one background cell size h0 sets the level (coarse 0.32 m, medium 0.25 m, fine 0.20 m). Refinement boxes at levels 1–4 around the car, wake, floor and wings; body surface level 5–6, wheels 4–5, body feature edges 6. No prism layers | One knob for the H0.6 study: every level scales with h0. Layers are fragile in unattended runs; wall functions are used instead |
+| D-45 | Iterations fixed per case; forces are the mean of the last 500. Converged means: drag and downforce standard deviation over those 500 below 1 % of the mean, the two halves of that window within 1 % of each other, final p residual below 1e-2 | A fixed rule written before any result, applied to every case |
+| D-46 | Moving ground: the ground is a wall moving at the free-stream speed. Rotating wheels: `rotatingWallVelocity` on the tyres, axis -y, ω = U / (wheel centre height), so the contact patch moves with the ground | The standard treatment for a car on a rolling road. The first 60-iteration trial had the axis reversed (wheel bottom moving at -47 m/s against the ground); the sign was fixed and is re-checked on every case's saved surface (`wheel_contact_ok` in gate H0.5) |
+| D-47 | 6 MPI processes | 8 cores, one already used by a system daemon (gate report) |

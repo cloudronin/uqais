@@ -1,0 +1,396 @@
+"""Write one OpenFOAM (v2606, openfoam.com) case for the scripted car.
+
+Setup (decided in H0.4, recorded in ../sources.md as D-40..D-49):
+  steady RANS, simpleFoam, k-omega SST, wall functions (no prism layers), half car with a
+  symmetry plane at y=0, moving ground (wall moving at the free-stream speed), rotating wheels
+  (rotatingWallVelocity on the tyre surfaces, contact speed equal to the ground speed).
+
+The mesh level is set by one number, the background cell size h0. Every refinement level is
+relative to it, so changing h0 refines the whole mesh by the same ratio (the H0.6 study).
+"""
+
+import math
+import shutil
+from pathlib import Path
+
+from carscript.geometry import build_car, wheel_centres
+
+U_INF = 50.0          # m/s, D-41
+NU = 1.5e-5           # m^2/s, air at about 15 C, D-41
+RHO = 1.2             # kg/m^3, used only to turn kinematic pressure into newtons, D-41
+TURB_I = 0.005        # inlet turbulence intensity, D-42
+TURB_L = 0.1          # inlet turbulence length scale (m), D-42
+DOMAIN = {"x": (-8.0, 20.0), "y": (0.0, 6.0), "z": (0.0, 5.0)}   # D-43
+N_PROCS = 6           # D-47
+MESH_LEVELS = {"coarse": 0.32, "medium": 0.25, "fine": 0.20}       # h0 in metres, D-44
+END_ITER = 2500       # D-45
+AVG_ITERS = 500       # forces are averaged over the last AVG_ITERS iterations, D-45
+
+# refinement boxes: (name, level, (xmin, ymin, zmin), (xmax, ymax, zmax)), D-44
+BOXES = [
+    ("wake1", 1, (-3.0, 0.0, 0.0), (14.0, 2.5, 2.5)),
+    ("wake2", 2, (-2.0, 0.0, 0.0), (9.0, 1.7, 1.7)),
+    ("near3", 3, (-1.6, 0.0, 0.0), (6.0, 1.3, 1.3)),
+    ("floor4", 4, (0.3, 0.0, 0.0), (4.4, 0.85, 0.25)),
+    ("fwing4", 4, (-1.5, 0.0, 0.0), (-0.3, 1.0, 0.45)),
+    ("rwing4", 4, (3.6, 0.0, 0.55), (4.45, 0.55, 1.05)),
+]
+SURF_LEVELS = {"body": (5, 6), "wheel_front": (4, 5), "wheel_rear": (4, 5)}
+FEATURE_LEVEL = 6
+
+HEADER = """FoamFile
+{{
+    version     2.0;
+    format      ascii;
+    class       {cls};
+    object      {obj};
+}}
+"""
+
+
+def _w(path, cls, obj, body):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(HEADER.format(cls=cls, obj=obj) + body)
+
+
+def turb_inlet():
+    k = 1.5 * (U_INF * TURB_I) ** 2
+    omega = math.sqrt(k) / (0.09 ** 0.25 * TURB_L)
+    return k, omega
+
+
+def write_geometry(case, params):
+    tri = case / "constant" / "triSurface"
+    tri.mkdir(parents=True, exist_ok=True)
+    parts = build_car(params, half=True)
+    import numpy as np
+    import trimesh
+
+    out = {}
+    for name, solid in parts.items():
+        mesh = solid.to_mesh()
+        tm = trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts), process=False)
+        p = tri / f"{name}.stl"
+        tm.export(p, file_type="stl_ascii")
+        # trimesh writes "solid " with no name; snappy names the patch after the file region
+        out[name] = p
+    return out
+
+
+def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS):
+    case = Path(case)
+    if case.exists():
+        shutil.rmtree(case)
+    (case / "system").mkdir(parents=True)
+    write_geometry(case, params)
+    k_in, om_in = turb_inlet()
+    (x0, x1), (y0, y1), (z0, z1) = DOMAIN["x"], DOMAIN["y"], DOMAIN["z"]
+    nx, ny, nz = (max(1, round((b - a) / h0)) for a, b in (DOMAIN["x"], DOMAIN["y"], DOMAIN["z"]))
+
+    _w(case / "system/blockMeshDict", "dictionary", "blockMeshDict", f"""
+scale 1;
+vertices
+(
+    ({x0} {y0} {z0}) ({x1} {y0} {z0}) ({x1} {y1} {z0}) ({x0} {y1} {z0})
+    ({x0} {y0} {z1}) ({x1} {y0} {z1}) ({x1} {y1} {z1}) ({x0} {y1} {z1})
+);
+blocks ( hex (0 1 2 3 4 5 6 7) ({nx} {ny} {nz}) simpleGrading (1 1 1) );
+boundary
+(
+    inlet    {{ type patch;         faces ((0 4 7 3)); }}
+    outlet   {{ type patch;         faces ((1 2 6 5)); }}
+    ground   {{ type wall;          faces ((0 3 2 1)); }}
+    top      {{ type patch;         faces ((4 5 6 7)); }}
+    side     {{ type patch;         faces ((3 7 6 2)); }}
+    symmetryY {{ type symmetryPlane; faces ((0 1 5 4)); }}
+);
+""")
+
+    geom = "\n".join(f'    {n}.stl {{ type triSurfaceMesh; name {n}; }}' for n in SURF_LEVELS)
+    boxes = "\n".join(f"    {n} {{ type searchableBox; min ({a[0]} {a[1]} {a[2]}); max ({b[0]} {b[1]} {b[2]}); }}"
+                      for n, _, a, b in BOXES)
+    feats = "\n".join(f'        {{ file "{n}.eMesh"; level {FEATURE_LEVEL if n == "body" else SURF_LEVELS[n][1]}; }}'
+                      for n in SURF_LEVELS)
+    surfs = "\n".join(f"        {n} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for n, (a, b) in SURF_LEVELS.items())
+    regions = "\n".join(f"        {n} {{ mode inside; levels ((1e15 {lv})); }}" for n, lv, _, _ in BOXES)
+    _w(case / "system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
+castellatedMesh true;
+snap            true;
+addLayers       false;
+geometry
+{{
+{geom}
+{boxes}
+}}
+castellatedMeshControls
+{{
+    maxLocalCells 2000000;
+    maxGlobalCells 12000000;
+    minRefinementCells 10;
+    maxLoadUnbalance 0.10;
+    nCellsBetweenLevels 3;
+    features
+    (
+{feats}
+    );
+    refinementSurfaces
+    {{
+{surfs}
+    }}
+    resolveFeatureAngle 30;
+    refinementRegions
+    {{
+{regions}
+    }}
+    locationInMesh (-5.0123 3.0123 2.0123);
+    allowFreeStandingZoneFaces true;
+}}
+snapControls
+{{
+    nSmoothPatch 3;
+    tolerance 2.0;
+    nSolveIter 50;
+    nRelaxIter 5;
+    nFeatureSnapIter 10;
+    implicitFeatureSnap false;
+    explicitFeatureSnap true;
+    multiRegionFeatureSnap false;
+}}
+addLayersControls
+{{
+    relativeSizes true;
+    layers {{ }}
+    expansionRatio 1.2;
+    finalLayerThickness 0.5;
+    minThickness 0.1;
+    nGrow 0;
+    featureAngle 60;
+    nRelaxIter 3;
+    nSmoothSurfaceNormals 1;
+    nSmoothNormals 3;
+    nSmoothThickness 10;
+    maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.3;
+    minMedialAxisAngle 90;
+    nBufferCellsNoExtrude 0;
+    nLayerIter 50;
+}}
+meshQualityControls
+{{
+    #includeEtc "caseDicts/meshQualityDict"
+    nSmoothScale 4;
+    errorReduction 0.75;
+}}
+mergeTolerance 1e-6;
+""")
+
+    _w(case / "system/surfaceFeatureExtractDict", "dictionary", "surfaceFeatureExtractDict",
+       "\n".join(f"""
+{n}.stl
+{{
+    extractionMethod extractFromSurface;
+    includedAngle 150;
+    subsetFeatures {{ nonManifoldEdges no; openEdges yes; }}
+    writeObj no;
+}}""" for n in SURF_LEVELS))
+
+    _w(case / "system/decomposeParDict", "dictionary", "decomposeParDict", f"""
+numberOfSubdomains {n_procs};
+method scotch;
+""")
+
+    _w(case / "system/fvSchemes", "dictionary", "fvSchemes", """
+ddtSchemes { default steadyState; }
+gradSchemes
+{
+    default         Gauss linear;
+    grad(U)         cellLimited Gauss linear 1;
+    grad(k)         cellLimited Gauss linear 1;
+    grad(omega)     cellLimited Gauss linear 1;
+}
+divSchemes
+{
+    default         none;
+    div(phi,U)      bounded Gauss linearUpwindV grad(U);
+    div(phi,k)      bounded Gauss upwind;
+    div(phi,omega)  bounded Gauss upwind;
+    div((nuEff*dev2(T(grad(U))))) Gauss linear;
+}
+laplacianSchemes { default Gauss linear limited corrected 0.5; }
+interpolationSchemes { default linear; }
+snGradSchemes { default limited corrected 0.5; }
+wallDist { method meshWave; }
+""")
+
+    _w(case / "system/fvSolution", "dictionary", "fvSolution", """
+solvers
+{
+    p { solver GAMG; smoother GaussSeidel; tolerance 1e-7; relTol 0.05; }
+    Phi { $p; }
+    "(U|k|omega)" { solver smoothSolver; smoother GaussSeidel; tolerance 1e-8; relTol 0.1; nSweeps 1; }
+}
+SIMPLE
+{
+    nNonOrthogonalCorrectors 0;
+    consistent yes;
+}
+potentialFlow { nNonOrthogonalCorrectors 5; }
+relaxationFactors
+{
+    fields { p 0.9; }
+    equations { U 0.7; k 0.6; omega 0.6; }
+}
+cache { grad(U); }
+""")
+
+    wc = wheel_centres()
+    patches = "(body wheel_front wheel_rear)"
+    _w(case / "system/controlDict", "dictionary", "controlDict", f"""
+application     simpleFoam;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         {end_iter};
+deltaT          1;
+writeControl    timeStep;
+writeInterval   {end_iter};
+purgeWrite      1;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable false;
+functions
+{{
+    forcesAll
+    {{
+        type forces; libs (forces); writeControl timeStep; writeInterval 1;
+        patches {patches}; rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
+    }}
+    forcesBody
+    {{
+        type forces; libs (forces); writeControl timeStep; writeInterval 1;
+        patches (body); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
+    }}
+    forcesWheels
+    {{
+        type forces; libs (forces); writeControl timeStep; writeInterval 1;
+        patches (wheel_front wheel_rear); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
+    }}
+    residuals
+    {{
+        type solverInfo; libs (utilityFunctionObjects); fields (U p k omega); writeResidualFields no;
+    }}
+    wallShearStress1
+    {{
+        type wallShearStress; libs (fieldFunctionObjects); patches {patches};
+        writeControl writeTime;
+    }}
+    yPlus1
+    {{
+        type yPlus; libs (fieldFunctionObjects); writeControl writeTime;
+    }}
+    totalPressure1
+    {{
+        type pressure; libs (fieldFunctionObjects); mode total; pRef 0; rho rhoInf; rhoInf 1; result pTotal;
+        writeControl writeTime;
+    }}
+    surfacesOut
+    {{
+        type surfaces; libs (sampling); writeControl writeTime;
+        surfaceFormat vtk;
+        formatOptions {{ vtk {{ format binary; legacy true; }} }}
+        fields (p wallShearStress yPlus pTotal U);
+        interpolationScheme cellPoint;
+        surfaces
+        {{
+            car {{ type patch; patches {patches}; interpolate false; }}
+            wake_x45 {{ type cuttingPlane; point (4.5 0 0); normal (1 0 0); interpolate true;
+                       bounds (4.4 0 0) (4.6 1.6 1.6); }}
+            sym_y0 {{ type cuttingPlane; point (0 0.001 0); normal (0 1 0); interpolate true;
+                     bounds (-2 -0.1 0) (8 0.1 2); }}
+            floor_z {{ type cuttingPlane; point (0 0 0.02); normal (0 0 1); interpolate true;
+                      bounds (-1 0 0) (6 1.6 0.1); }}
+        }}
+    }}
+}}
+""")
+
+    _w(case / "constant/transportProperties", "dictionary", "transportProperties", f"""
+transportModel Newtonian;
+nu {NU};
+""")
+    _w(case / "constant/turbulenceProperties", "dictionary", "turbulenceProperties", """
+simulationType RAS;
+RAS { RASModel kOmegaSST; turbulence on; printCoeffs on; }
+""")
+
+    def field(name, cls, dims, internal, bc):
+        _w(case / "0.orig" / name, cls, name, f"""
+dimensions {dims};
+internalField uniform {internal};
+boundaryField
+{{
+    #includeEtc "caseDicts/setConstraintTypes"
+{bc}
+}}
+""")
+
+    wheel_bc = "\n".join(f"""    {n} {{ type rotatingWallVelocity; origin ({x} 0 {z}); axis (0 -1 0); omega {U_INF / z:.6f}; value uniform (0 0 0); }}"""
+                         for n, (x, z) in wc.items())
+    field("U", "volVectorField", "[0 1 -1 0 0 0 0]", f"({U_INF} 0 0)", f"""
+    inlet  {{ type fixedValue; value uniform ({U_INF} 0 0); }}
+    outlet {{ type inletOutlet; inletValue uniform (0 0 0); value uniform ({U_INF} 0 0); }}
+    "(top|side)" {{ type slip; }}
+    ground {{ type fixedValue; value uniform ({U_INF} 0 0); }}
+    body   {{ type noSlip; }}
+{wheel_bc}
+""")
+    field("p", "volScalarField", "[0 2 -2 0 0 0 0]", "0", """
+    inlet  { type zeroGradient; }
+    outlet { type fixedValue; value uniform 0; }
+    "(top|side)" { type slip; }
+    "(ground|body|wheel_front|wheel_rear)" { type zeroGradient; }
+""")
+    field("k", "volScalarField", "[0 2 -2 0 0 0 0]", f"{k_in:.6g}", f"""
+    inlet  {{ type fixedValue; value uniform {k_in:.6g}; }}
+    outlet {{ type inletOutlet; inletValue uniform {k_in:.6g}; value uniform {k_in:.6g}; }}
+    "(top|side)" {{ type slip; }}
+    "(ground|body|wheel_front|wheel_rear)" {{ type kqRWallFunction; value uniform {k_in:.6g}; }}
+""")
+    field("omega", "volScalarField", "[0 0 -1 0 0 0 0]", f"{om_in:.6g}", f"""
+    inlet  {{ type fixedValue; value uniform {om_in:.6g}; }}
+    outlet {{ type inletOutlet; inletValue uniform {om_in:.6g}; value uniform {om_in:.6g}; }}
+    "(top|side)" {{ type slip; }}
+    "(ground|body|wheel_front|wheel_rear)" {{ type omegaWallFunction; value uniform {om_in:.6g}; }}
+""")
+    field("nut", "volScalarField", "[0 2 -1 0 0 0 0]", "0", """
+    inlet  { type calculated; value uniform 0; }
+    outlet { type calculated; value uniform 0; }
+    "(top|side)" { type calculated; value uniform 0; }
+    "(ground|body|wheel_front|wheel_rear)" { type nutkWallFunction; value uniform 0; }
+""")
+
+    (case / "Allrun").write_text(f"""#!/bin/sh
+# Runs inside the OpenFOAM environment: openfoam -c ./Allrun
+# Each stage appends "<unix time> <stage>" to stages.txt so wall times are measured, not guessed.
+cd "${{0%/*}}" || exit 1
+set -e
+mark() {{ echo "$(date +%s) $1" >> stages.txt; }}
+mark start
+blockMesh > log.blockMesh 2>&1
+surfaceFeatureExtract > log.surfaceFeatureExtract 2>&1
+decomposePar -force > log.decomposePar 2>&1
+mark mesh_start
+mpirun -np {n_procs} snappyHexMesh -overwrite -parallel > log.snappyHexMesh 2>&1
+mark mesh_end
+mpirun -np {n_procs} checkMesh -parallel -constant > log.checkMesh 2>&1 || true
+for d in processor*; do rm -rf "$d/0"; cp -r 0.orig "$d/0"; done
+mpirun -np {n_procs} potentialFoam -parallel -writephi > log.potentialFoam 2>&1
+mark solve_start
+mpirun -np {n_procs} simpleFoam -parallel > log.simpleFoam 2>&1
+mark solve_end
+""")
+    (case / "Allrun").chmod(0o755)
+    return {"cells_background": nx * ny * nz, "h0": h0}
