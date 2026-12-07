@@ -1077,6 +1077,51 @@ change is kept only if F1–F5 still pass. Nothing has run yet.
 Each run takes about 1 h 50 min on the mini, about 3 runs per 6 hours. The cover drafts render
 first, then 2B, never at the same time.
 
+### Step 2A follow-up: a gentler keel tail (run fa_d01). Written before the run (2026-12-06)
+
+**The instruction (Vishnu, 2026-12-06):** one keel-tail run, the tail no steeper than the
+diffuser ramp, confirmed legal; expectations written first. If it helps, it becomes the new
+baseline; if not, revert. F4 is kept as written. The reversed-flow share across the full
+diffuser width is printed on every run, marked "not graded". Step 2B is on hold.
+
+**A geometry error found while designing this (measured).** fa_d00's keel did not have the tail
+of D-76. The script added the tail's outline to the cavity, which was already empty there, so
+the keel ended in a **square 53 mm step** at XF=3050. On the built solid, along y = 0, 100 and
+140 mm, the underside is at Z=0 up to XF=3049 and at 53 mm from XF=3051. So fa_d00's centre
+bubble sat behind a backward-facing step, not a 28° ramp. Our earlier inference ("about 28°")
+was about a shape that was never built. fa_d00's results stand for the floor as built.
+
+**The change (D-79):** behind XR=-550 the keel's underside leaves Z=0 on an arc of the
+diffuser's own inlet radius (R = 227.5 mm) and then rises at 17°. Nothing else changes.
+- It cannot leave Z=0 earlier: RS-FLOOR-MID must stay on Z=0 up to XF=3050 (Art. 3.5.1 d).
+- At 17° it cannot catch the main roof, which starts 53 mm higher. It runs 22–33 mm under the
+  roof as a centre ramp 300 mm wide and meets the roof within 4 mm at the exit.
+- **Legal (measured):** Art. 3.5.1 (a) 0 L outside RV-FLOOR-BODY; (b) 0 mm² uncovered; (c)
+  0 mm²; (d) 6 mm² of RS-FLOOR-MID off Z=0, the same as fa_d00. The rule trim removed the same
+  9.8 L as before, so none of the tail.
+
+**Not graded, new on every run:** the share of the diffuser roof with reversed near-wall flow,
+over the full width (the centreline to the diffuser's outer wall) and in the centre
+(y < 0.15 m). Regraded on the runs so far:
+
+| | fa00 (revision C floor) | fa_d00 (donor, square step) |
+|---|---|---|
+| Diffuser reversed, full width | 1.5 % | 30 % |
+| Diffuser reversed, centre y < 0.15 m | 0 % | 75 % |
+| F4 as written (y = 0.15–0.70 m) | 2.1 % | 1.3 % |
+
+**What we expect (written before the run):**
+- The centre bubble shrinks: the centre share falls from 75 % to under 25 %, and the
+  full-width share from 30 % to under 15 %.
+- F5 does not drop: underside downforce at least 1937 N (fa_d00's 1957 N less twice its
+  10 N scatter).
+- F1–F4 still pass.
+
+**Decision rule (written before the run):** the tail becomes the new baseline only if all
+three hold: F1–F5 pass, the centre share at least halves (to 37 % or less), and the
+underside is at least 1937 N. Otherwise fa_d00 stays the baseline and the tail is reverted
+(the script keeps both: `DONOR` and `DONOR_T17`).
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:

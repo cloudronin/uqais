@@ -66,13 +66,14 @@ def floor_parts(params=None):
     return out, p, alpha
 
 
-def donor_parts(params=None):
-    """Step 2A: the donor floor (carscript/donor_floor.py), placed as floor_parts places the floor."""
+def donor_parts(params=None, variant=None):
+    """Step 2A: the donor floor (carscript/donor_floor.py), placed as floor_parts places the floor.
+    variant: a carscript.donor_floor parameter dict (default DONOR, the fa_d00 floor)."""
     from carscript import donor_floor as D
     p = dict(NOMINAL)
     if params:
         p.update(params)
-    floor, info = D.donor_floor()
+    floor, info = D.donor_floor(variant or D.DONOR)
     hf, hr = p["front_ride_height"], p["rear_ride_height"]
     alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
     place = lambda m: m.rotate([0, -alpha, 0]).translate([0, 0, hf])  # noqa: E731
@@ -83,13 +84,18 @@ def donor_parts(params=None):
     return out, p, alpha, info
 
 
-FLOORS = {"revC": lambda params: floor_parts(params) + ({},), "donor": donor_parts}
+def _donor_t17(params=None):
+    from carscript import donor_floor as D
+    return donor_parts(params, D.DONOR_T17)
+
+
+FLOORS = {"revC": lambda params: floor_parts(params) + ({},), "donor": donor_parts, "donor_t17": _donor_t17}
 
 
 def roof_z(x, p, alpha, floor="revC"):
     """Height of the tunnel roof above the ground (m) at CFD x (m), from the script."""
     xf = x * 1000.0
-    if floor == "donor":
+    if floor.startswith("donor"):
         from carscript import donor_floor as D
         r = D.roof_mm(xf)
     else:
@@ -100,12 +106,22 @@ def roof_z(x, p, alpha, floor="revC"):
 def tunnel_band(x, floor):
     """Diagnostic only (not part of F1-F5): the y range (m) inside the donor's own tunnel walls,
     20 mm clear of the keel and the plate."""
-    if floor != "donor":
+    if not floor.startswith("donor"):
         return TUNNEL_Y
     from carscript import rv_floor as rv
     xf = x * 1000.0
     keel = rv.keel_halfwidth(xf)
     return ((keel + 20.0) / 1000.0, (rv.inner_boundary_5_2(max(xf, 960.0)) - 20.0) / 1000.0)
+
+
+def diffuser_outer_y(x, floor):
+    """The diffuser's outer wall (m) at CFD x (m): the donor's plate (D-75), or for revision C
+    the floor-edge skirt of D-09 (70 mm inboard of the 790 mm edge)."""
+    if floor.startswith("donor"):
+        from carscript import donor_floor as D
+        from carscript import rv_floor as rv
+        return (rv.inner_boundary_5_2(max(x * 1000.0, 960.0)) + D.DONOR["plate_gap"]) / 1000.0
+    return 0.72
 
 
 def settings():
@@ -230,6 +246,16 @@ def grade(case):
     ex = roof & (x > DIFF_OUT - 0.10)
     # reported as the mean near-wall flow direction: -tau_x, positive = downstream
     out["F4_exit_mean_minus_tau_x"] = float(np.average(-tau[ex, 0], weights=area[ex])) if ex.any() else None
+    # Not graded (Vishnu, 2026-12-06: "keep F4 as written; also print the reversed-flow share
+    # across the full diffuser width"): every down-facing roof face of the diffuser from the
+    # centreline to the diffuser's outer wall, the keel tail's underside included.
+    yo = np.array([diffuser_outer_y(xx, floor) for xx in x])
+    full = down & (x > DIFF_IN) & (x < DIFF_OUT) & (y >= 0.0) & (y < yo) & (nz < -0.5)
+    out["not_graded_diffuser_reversed_share_full_width"] = (
+        float(area[full & (tau[:, 0] > 0)].sum() / area[full].sum()) if full.any() else None)
+    cen_ = full & (y < 0.15)
+    out["not_graded_diffuser_reversed_share_centre_y_under_0.15"] = (
+        float(area[cen_ & (tau[:, 0] > 0)].sum() / area[cen_].sum()) if cen_.any() else None)
     # ---- planes: F1, F2
     planes = {}
     for n, xp in PLANES:

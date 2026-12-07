@@ -38,7 +38,26 @@ DONOR = {
     "keel_end_x": 3050.0,       # A1-3.1: RS-FLOOR-MID ends at XR=-550
     "plate_gap": 1.0,           # D-75: plate inner face 1 mm outboard of the §5.2 boundary
     "max_y": 790.0,             # D-09 (unchanged): the floor's outer edge
+    "tail_deg": None,           # D-76 as built in fa_d00: None = the keel ends in a square step
 }
+
+# D-79 (step 2A follow-up, 2026-12-06): the keel tail as a ramp no steeper than the diffuser
+DONOR_T17 = dict(DONOR, tail_deg=17.0)
+
+
+def tail_line(x, p=DONOR):
+    """D-79: underside of the keel tail (mm above the reference plane) behind XR=-550. It leaves
+    Z=0 at the end of RS-FLOOR-MID with the diffuser's own inlet radius (the arc starts there,
+    since the keel must stay on Z=0 up to that point), then rises at tail_deg."""
+    th = math.radians(p["tail_deg"])
+    R = p["fillet_over_d"] * rv.inner_boundary_5_2(p["diff_in_x"])
+    x0 = p["keel_end_x"]
+    xa = x0 + R * math.sin(th)                       # end of the arc
+    if x <= x0:
+        return 0.0
+    if x <= xa:
+        return R - math.sqrt(max(R * R - (x - x0) ** 2, 0.0))
+    return R * (1 - math.cos(th)) + (x - xa) * math.tan(th)
 
 
 def _roof_parts(p=DONOR):
@@ -127,6 +146,16 @@ def donor_floor(p=DONOR):
            [(x, roof(x)) for x in np.linspace(p["diff_in_x"], x_end + 100.0, 200)[1:]] + [(x_end + 100.0, -50.0)]
     cav = cav + (extrude_y(tail, -kw, kw) ^ box(k_end - 1.0, x_end + 100.0, -kw, kw, -60.0, 600.0))
     shape = slab - cav
+    if p.get("tail_deg"):
+        # D-79: solid between the tail's underside and the roof, as wide as the keel's end
+        kt = _keel(k_end)
+        xs_t = np.linspace(k_end, x_end, 400)
+        bottom = [(x, min(tail_line(x, p), roof(x))) for x in xs_t]
+        top = [(x, roof(x) + 2.0) for x in xs_t[::-1]]
+        tail_solid = extrude_y(bottom + top, -kt, kt)
+        info["tail_meets_roof_x"] = next((float(x) for x in xs_t if tail_line(x, p) >= roof(x)), None)
+        info["tail_gap_to_roof_at_exit_mm"] = float(roof(x_end) - tail_line(x_end, p))
+        shape = shape + tail_solid
     legal_box = rv.rv_floor_body()
     floor = shape ^ legal_box
     cut = shape - legal_box
