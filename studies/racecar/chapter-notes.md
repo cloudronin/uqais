@@ -58,4 +58,6 @@ CFD against reality: **not assessed**.
 | Floor alone, revision C floor (fa00) | underside 919 N, below the 1850 N mark; fails F1 and F5 | measured |
 | Floor alone, donor floor (fa_d00) | underside 1957 N; passes F1–F5; diffuser centre 75 % reversed (not graded) | measured |
 | Floor alone, donor floor with gentler keel tail (fa_d01, D-79) | underside 2187 N; passes F1–F5; diffuser reversed share 0 % (centre and full width); total 1976 N downforce, 355 N drag; new floor-alone baseline by the rule written before the run | measured |
+| Baseline floor with front wing and front tyre added (fa_d01_front) | floor underside 1324 N against 2187 N alone (−863 N, −39 %); the outboard half of each tunnel mouth takes in air at total pressure Cp0 ≈ 0 (1.0 alone); tunnel flow −36 % at the mouth; force scatter 91 N (0.01 N alone) | measured |
+| Cause of the loss: mostly the front tyre's wake | inferred from where the dead air sits; tyre-only and wing-only runs not made | not assessed |
 | Licence of the race-car material | free for research use, in the public uqais repository with its own terms (studies/racecar/LICENSE): software under PolyForm Noncommercial 1.0.0, data, documents and pictures under CC BY-NC 4.0; commercial licence on request; the rest of uqais stays MIT; not released or tagged | design (Vishnu, 2026-12-06) |

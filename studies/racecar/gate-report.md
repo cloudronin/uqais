@@ -1201,6 +1201,123 @@ loses against the floor alone, and where the tunnel inflow changes.
   pressure from the front tyre's wake.
 - The inboard part sees the front wing's downwash.
 
+### Step 2, item 3 result: run fa_d01_front. **The floor loses 863 N of underside downforce (39 %)** (measured, 2026-12-06)
+
+| Measure | fa_d01: floor alone (baseline) | fa_d01_front: + front wing + front tyre | Change |
+|---|---|---|---|
+| **Floor underside downforce** (floor faces only) | **2187 N** | **1324 N** | **−863 N (−39 %)** |
+| Floor top and sides | −211 N | −305 N | −94 N |
+| Floor total downforce / drag | 1976 N / 355 N | 1019 N / 247 N | −957 N / −108 N |
+| Front wing downforce / drag | | 1174 N / 130 N | |
+| Front tyre downforce / drag | | −330 N / 343 N | |
+| All surfaces, final snapshot | 1976 N / 355 N | 1863 N / 719 N | |
+| All surfaces, mean of last 500 (scatter) | 1976 N / 355 N (0.01 N) | 1880 N / 726 N (**91 N**) | |
+| Tunnel flow rate at x = 0.45 m / 1.5 m (full car) | 12.1 / 4.7 m³/s | 7.7 / 3.7 m³/s | −36 % / −21 % |
+| Throat at x = 2.5 m: Ux/U∞, Cp | 1.09, −0.40 | 0.85, −0.23 | slower, less suction |
+| Suction peak at the diffuser inlet | −1.55 at x = 3.17 m | −1.09 at x = 3.17 m | |
+| F1–F5, for information (no gate here) | all pass | F1 fails (30 % reversed at x = 0.8 m), F2 fails (0.85 U∞), F3 and F4 pass, F5 fails (1324 N) | |
+| Diffuser reversed, centre and full width (not graded) | 0 %, 0 % | 0 %, 0 % | |
+| Cells / mesh / solve | 1.69 M / 3.5 min / 92.0 min | 1.96 M / 4.4 min / 120.8 min | 2.42 s per iteration |
+
+Same setup as fa_d01 plus the front wing and the right front tyre (rotating wall), with the
+car's own refinement boxes for both. Max skewness 3.05. Pictures:
+[`fa_d01_front_inflow_Cp0.png`](figures/floor_alone/fa_d01_front_inflow_Cp0.png) (total pressure on the six
+inflow planes: floor alone, with the front end, and the difference),
+[`fa_d01_front_underside.png`](figures/floor_alone/fa_d01_front_underside.png),
+[`fa_d01_front_planes.png`](figures/floor_alone/fa_d01_front_planes.png).
+On the tyre, the "reversed" colour of the near-wall picture means nothing: the wall itself moves.
+
+**How sure the number is.** The face split comes from the final snapshot; the force history
+is not split by face. The floor and wing share one patch, and that patch's downforce swings with a
+standard deviation of 91 N over the last 500 iterations (range 2037–2387 N). The tyre's own
+patch is steady (8 N). The final snapshot sits 9 N from the patch's 500-iteration mean. If all of
+the swing were on the floor, the loss would lie within about 863 ± 180 N. It is real at any
+point of the swing, but its third figure is not.
+
+**A correction to the grader, made before this write-up.** The first split took every face
+ahead of x = −0.25 m as front wing. The tyre reaches forward to x = −0.36 m, so its front face
+was counted as wing: 1154 N and 245 N drag for the wing, −310 N and 227 N for the tyre. The
+wing's faces end at x = −0.52 m and no face lies between −0.52 and −0.36 m, so the split now cuts at x = −0.44 m.
+The tyre's corrected numbers match its own patch force (−330 N; 353 N mean drag). The floor's
+numbers did not change. The first grade is kept as `floor_alone_grade_AS_RUN_first_split.json`.
+
+**Where the tunnel inflow changes (measured, from the total-pressure maps):**
+- **The outboard half of each tunnel mouth takes in dead air.** At x = 0.45–0.8 m, from
+  about y = 0.40 m out to the plate and from the ground to the roof, total pressure falls from
+  Cp0 = 1.0 to about 0 (−0.07 to 0.09 averaged over the outboard half). 56–63 % of that half has reversed flow.
+- **The inboard half is untouched:** Cp0 0.98–1.01, no reversed flow, at every plane.
+- **Downstream, the dead air mixes in but does not recover:** outboard Cp0 0.38 at x = 1.0 m,
+  0.36 at 1.2 m and 0.54 at 1.5 m. Over the tunnel, mean Cp0 goes 0.48 → 0.77 from x = 0.45 to 1.5 m.
+- **The outboard tunnel inlet edge now stagnates:** on y = 0.45 m the underside reaches Cp +0.38
+  at x = 1.0 m.
+
+**Where the downforce is lost (measured, underside faces by x):**
+
+| x (m) | 0.37–1.0 | 1.0–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.15 | 3.15–4.05 (diffuser) | Sum |
+|---|---|---|---|---|---|---|---|
+| Change, N | +52 | −123 | −265 | −229 | −225 | −74 | −863 |
+| of which inboard of y = 0.45 m | +26 | −73 | −156 | −151 | −191 | −68 | −613 |
+
+The loss sits along the throat, and two thirds of it is inboard, where the air arriving at the
+mouth was untouched. Our **inference**: the dead air blocks the outboard half of the mouth, so
+less air enters, the whole tunnel runs slower, and the suction falls across the full width. The
+diffuser itself still works (0 % reversed).
+
+**Cause (inference, not measured):** mostly the front tyre's wake. The tyre ends at
+x = 0.36 m and the floor starts at x = 0.43 m. The dead air at the mouth sits at y = 0.40–0.85 m,
+low down, across from the tyre (y = 0.64–1.0 m) and spreading inboard of it along the ground. The
+front wing's wake would show at the wing's height across the whole span, and it does not
+show inboard. The wing's end plate (y ≈ 0.9 m) may add to it. Separating the two would take a run
+with the tyre alone or the wing alone (about 2 h each). That is not run.
+
+**Against our expectation (written before the run):**
+- The floor loses downforce: yes, 39 %, more than we would have guessed.
+- The outboard part of the mouths sees lower total pressure: yes, far lower (Cp0 ≈ 0, not just lower).
+- The inboard part sees the front wing's downwash: **no.** Uz/U∞ in the tunnel at
+  x = 0.45–0.8 m rises by 0.03–0.07 (upward, not down), and inboard total pressure is unchanged.
+
+### Step 2, item 4: where to test the floor edge and fences. A proposal, not run (2026-12-06)
+
+**Proposal: test them with the front end present, not on the floor alone.**
+
+Reasons (each from a measurement above unless labelled):
+1. **The front end is the largest effect on the floor that we know of:** −863 N underside,
+   close to everything step 2A gained over revision C's floor (+1038 N) and almost four times
+   what the keel tail gained (+230 N). Any edge or fence result
+   measured without it is measured on a flow the car does not have.
+2. **Both parts work in the region the front end changes.**
+   - The fences (D-63) sit in the tunnel mouths. Alone, the mouths take in clean air
+     (Cp0 = 1.0 over their whole width). With the front end, the outboard half is dead air.
+     A fence's job on a floor is to steer that kind of air; alone, there is nothing for it to steer.
+   - The floor edge (D-61 cut, D-62 edge wing) runs outboard of the plates. With the front
+     end, the air there has Cp0 near 0 at x = 0.45–1.2 m. Alone, it has 1.0.
+   - Our **inference**: a part could look harmful alone and helpful with the wake, or the
+     other way round. The floor-alone answer would not carry over.
+3. **The extra cost is moderate:** 1.96 M cells against 1.69 M, 2.4 s per iteration against
+   1.8, about 2 h 5 min per run against 1 h 35 min. Memory: 56 % free while it ran.
+4. **The catch: the front end makes the flow unsteady.** The patch's downforce swings by 91 N
+   (sd) against 0.01 N alone. A change worth less than about 100–200 N cannot be told from a
+   snapshot. Before any edge or fence run, three changes to the instrument, none to the car:
+   - Put the front wing on its own patch, so the floor's force history is the floor's alone
+     and its mean and scatter come from 500 iterations, not one snapshot.
+   - Average the surface fields over the last 1000 iterations (OpenFOAM `fieldAverage`), so the
+     face split and the planes are means too.
+   - Write the keep rule before each run in units of that scatter: keep a change only if the
+     floor's mean underside downforce rises by more than twice its standard deviation.
+   This needs one rerun of fa_d01_front with the averaging, to give the new baseline and its
+   scatter (about 2 h). It also shows how much the snapshot above differs from the mean.
+5. **What the floor-alone case is still good for:** a quick check that a change builds,
+   meshes and stays legal, and that it does not break the floor in clean air. It is not where a
+   keep decision is made.
+
+**Order, if approved:** the averaged rerun of the front-end baseline, then fences (they sit where
+the dead air enters), then the floor edge. One change per run, each kept only by its pre-written
+rule. Tunnel shaping stays last, as before. All of this is still on hold (step 2B) until Vishnu decides.
+
+**What the front-end case still leaves out (design):** no nose, survival cell, suspension,
+sidepods, rear wheels or rear wing. The full car's floor will see more than this. The front-end
+case is a closer step, not the car.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:

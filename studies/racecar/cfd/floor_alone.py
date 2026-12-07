@@ -322,11 +322,13 @@ def grade(case):
     x, y, z = cen.T
     on_floor = np.ones(len(x), bool)
     if info.get("front"):
-        # the floor starts at XF=430 mm (x = 0.43 m); the front wing ends ahead of x = -0.25 m and
-        # the front tyre behind x = 0.37 m, so x > 0.40 m is the floor alone
-        on_floor = x > 0.40
-        wing = x < -0.25
-        tyre = (~wing) & (~on_floor)
+        # Measured on the fa_d01_front surface (2026-12-06): the front wing's faces end at
+        # x = -0.52 m; the tyre's faces lie in x = -0.36..0.37 m, y >= 0.64 m; no face lies in
+        # x = -0.52..-0.36 m. The floor's nose reaches forward to x = 0.37 m at y ~ 0.
+        # (The first split used wing = x < -0.25 m, which put the tyre's front face in the wing.)
+        wing = x < -0.44
+        tyre = (~wing) & (x < 0.40) & (y > 0.60)
+        on_floor = (~wing) & (~tyre)
         out["front_end_forces_N"] = {
             "front_wing_downforce": float(-f[wing, 2].sum()), "front_wing_drag": float(f[wing, 0].sum()),
             "front_tyre_downforce": float(-f[tyre, 2].sum()), "front_tyre_drag": float(f[tyre, 0].sum()),
