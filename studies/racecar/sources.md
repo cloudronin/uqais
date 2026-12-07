@@ -16,7 +16,8 @@ Every dimension in [`carscript/dims.py`](carscript/dims.py) and every CFD settin
   document only to read its LICENSE tab. No geometry was measured, exported or passed to the
   build session. Licence found: "Open access licence for non-commercial purposes", Copyright
   2011-Present PERRINN, notice to be kept on all copies. **Decision:** PERRINN geometry is not
-  used, because the dataset is released under an open licence and the book is sold. PERRINN's
+  used, because the dataset is released free for research use (CC BY-NC 4.0, decided the same
+  day; commercial licence on request) and the book is sold. PERRINN's
   published force numbers stay in use as a plausibility reference only. (This session never
   opened the document.)
 - **Not used:** `dharshanrajrd-cmyk/F1-CFD-OpenFOAM` (gate H0.2). We did not read its script,

@@ -73,6 +73,8 @@ def read_polydata(path):
                 raise ValueError(f"unsupported {s}")
             if key == "POLYGONS":
                 out["faces"] = faces
+            elif key == "LINES":
+                out["lines"] = faces
         elif key == "OFFSETS":   # newer legacy form: OFFSETS / CONNECTIVITY
             offs = r.array(int(tok[1]) if len(tok) > 1 else 0, tok[-1])
             s2 = r.nonempty().split()
@@ -108,3 +110,16 @@ def triangulate(faces):
             tris.append((f[0], f[k], f[k + 1]))
             owner.append(fi)
     return np.array(tris, np.int64), np.array(owner, np.int64)
+
+
+def read_polydata_lines(path):
+    """Polylines (e.g. OpenFOAM streamLine output): points (N,3), offsets (L+1,) into a
+    concatenated point list, and every POINT_DATA field reordered to match."""
+    d = read_polydata(path)
+    lines = d.get("lines") or []
+    idx = np.concatenate(lines) if lines else np.zeros(0, int)
+    offsets = np.concatenate([[0], np.cumsum([len(l) for l in lines])]).astype(np.int64)
+    out = {"points": d["points"][idx], "offsets": offsets}
+    for k, v in d["point_data"].items():
+        out[k] = v[idx]
+    return out

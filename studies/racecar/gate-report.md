@@ -17,6 +17,10 @@ reproduces the published downforce of a diffuser bluff body over a moving ground
 and its drag within 5 %. Step 2 is next. H0.6, H0.7 and the batch have not run, and no
 variant runs before the nominal car passes H0.5.
 
+**Licence (Vishnu, 2026-12-06):** the race-car dataset, CFD cases and car script are to be
+released free for research use under CC BY-NC 4.0, with a commercial licence on request.
+Nothing is released or tagged yet. See [LICENSING-PROPOSAL.md](LICENSING-PROPOSAL.md).
+
 **First: nothing here is a claim about any real car.** The car is a scripted shape built to
 the public 2022 rulebook. "CFD against reality" is **not assessed**.
 
