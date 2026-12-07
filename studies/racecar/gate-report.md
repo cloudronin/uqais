@@ -1667,6 +1667,71 @@ reference for the first fence.
     small or negative.
 - **Keep rule:** as written above, against fa_e00.
 
+### Step 2C literature review: how others deal with the front wheel's wake at the tunnel inlets (2026-12-07, before fence 1 runs)
+
+**The instruction (Vishnu, 2026-12-07):** "also review literature on this problem and see how the
+industry has solved this first to identify candidate solutions". Sources are in sources.md,
+L-04 to L-10. Everything they say is **claimed**. They were read as text for principles; no car's
+pictures, drawings or dimensions were used. Fence 1 was taken out of the queue until this review
+was written; the averaged baseline (fa_e00) kept running.
+
+**What we can and could not read:**
+- **Read:** three technical articles on the 2022 floors (L-04 to L-06), one open-access DES
+  study of the front wing and wheel (L-07, read in full), and one abstract (L-08).
+- **Not read:** the academic studies on wheels and diffusers, and on vortex generators in ground
+  effect (L-09, L-10); their full texts returned HTTP 403. Only titles and search-engine summaries
+  were seen; they are leads, not findings.
+- No source we read quantifies how much floor downforce a fence or an edge recovers behind a front
+  wheel.
+
+**How the sources say the problem is handled (claimed):**
+1. **Fences at the inlets do two jobs** (L-04, L-06):
+   - they keep the wheel's low-energy air away from the inlet by turning it outboard (the
+     outwash role, which the 2022 rules limit to 50°, and 40° for the side fence);
+   - they make streamwise vortices that run into the tunnel, speed up the inlet air and lower the
+     pressure there.
+   The outermost fence's vortex is the main one, and the inner fences are placed to feed it
+   (L-06).
+2. **The floor's front outer corner is shaped to protect the inlet** (L-05, L-06):
+   - a ramp or a lowered outer leading edge ahead of the tunnel raises the pressure outside, so
+     more air is drawn into the inlet;
+   - the outer fence is extended forward and made taller.
+3. **The floor's side edge is sealed by vortices, not by skirts** (L-04, L-05): curls, ripples
+   and edge wings make vortices along the side that keep outside air out of the low pressure
+   underneath.
+4. **The front wing sets where the wheel's wake goes** (L-07, L-08):
+   - whether the wing's vortices pass inboard or outboard of the wheel changes the interaction;
+   - more flap incidence pushed the wheel's lower wake inboard and lowered its energy at the
+     underbody intake (L-07, DES, no underbody modelled);
+   - a coherent vortex from the wing's lower edge is what keeps the wheel's wake out to the side.
+5. **Leads not read (L-10):** wheels hurt a diffuser by blocking its inflow, by feeding their wake
+   into it, and by weakening its vortices.
+
+**How this maps onto what we measured (inference):**
+- **The tyre's route** is dead air entering the outboard half of the mouth, fed at the ground by
+  sideways flow toward the centreline (Uy/U∞ −0.16, check T3). That is the outwash fence's job
+  (point 1) and the lowered outer leading edge's job (point 2).
+- **The wing's route** is higher static pressure under the front of the floor, with clean total
+  pressure. A fence's vortex that lowers the pressure at the inlet (point 1) and an outer ramp
+  that draws more air in (point 2) both act on that.
+- **What the floor alone cannot fix:** where the wing sends the wheel's wake (point 4). In our
+  model that is a change to the wing, outside the floor. It is listed below, but not run without
+  Vishnu's go-ahead, since it changes the car's front wing and so the whole car.
+
+**Candidates, in the order they will be run, one change per run:**
+
+| # | Candidate | Source (claimed) | Which route it targets | Our design (written before each run) |
+|---|---|---|---|---|
+| 1 | Outwash fence: leading edge at the wake's inner boundary, turning outboard to the plate | L-04, L-06 | tyre | D-80, run fa_e01 (already written) |
+| 2 | Vortex fence: a fence at a small angle to the flow, whose lower edge sheds a streamwise vortex into the tunnel | L-04, L-06 (L-09 not read) | wing and tyre | inboard of the dead air, angled to put its vortex into the tunnel |
+| 3 | Outer fence extended forward and taller, into the forward lobe of RV-FLOOR-FENCE (App. 1 §7.1 e–i) | L-06 | tyre | combined with whichever of 1–2 is kept |
+| 4 | Two or three fences feeding one vortex | L-06 | both | after 2, if a vortex fence helps |
+| 5 | Lowered outer leading edge or outer ramp ahead of the plate (floor edge, step 2 of the instruction) | L-05, L-06 | both | only if fences help, as instructed |
+| 6 | Edge vortices along the plate (curl or edge wing, Art. 3.5.3) | L-04, L-05 | sealing | after 5 |
+| 7 | Front wing: outboard flap incidence and the lower-edge vortex | L-07, L-08 | where the tyre's wake goes | **not run without Vishnu's go-ahead** (it changes the wing) |
+
+The keep rule, the target (1900 N) and the setup are as written above, unchanged by this review.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
