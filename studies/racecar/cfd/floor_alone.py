@@ -124,13 +124,37 @@ def diffuser_outer_y(x, floor):
     return 0.72
 
 
-def settings():
-    keep = {"wake1", "wake2", "near3", "floor4", "gap5"}
-    return {
+def settings(front=False):
+    """The car's settings for the parts present. front=True (Vishnu, 2026-12-06, step 2 item 3):
+    the front wing and the front wheels are added, with the car's own boxes for them."""
+    keep = {"wake1", "wake2", "near3", "floor4", "gap5"} | ({"fwing4", "contactF5"} if front else set())
+    out = {
         "BOXES": [b for b in C.BOXES if b[0] in keep],
         "SURF_LEVELS": {"body": (5, 6)},
         "wheel_centres": lambda: {},
     }
+    if front:
+        out["SURF_LEVELS"] = {"body": (5, 6), "wheel_front": C.SURF_LEVELS["wheel_front"]}
+        out["wheel_centres"] = lambda: {"wheel_front": g.wheel_centres()["wheel_front"]}
+    return out
+
+
+def add_front(parts, p, alpha):
+    """Add the car's front wing (to the 'body' surface, as in the car) and the front tyre (its
+    own rotating patch), each placed exactly as build_car places it. No nose, no suspension, no
+    brake drum: nothing else. The car's front-wing nudge (susp_nudge, at most 1.4 mm) exists to
+    keep the wing clear of suspension members, which are absent here, so it is 0."""
+    hf = p["front_ride_height"]
+    fw = g.front_wing(p["fw_flap_angle"]).rotate([0, -alpha, 0]).translate([0, 0, hf])
+    fw = fw.trim_by_plane([0, 1, 0], dim("half_car_trim_y")).scale([1e-3] * 3)
+    r = dim("tyre_diameter") / 2
+    zc = r - dim("tyre_squash")
+    yo = dim("tyre_outer_y")
+    wf = g.wheel(dim("tyre_width_front"), 0.0, yo - dim("tyre_width_front")).translate([0, 0, zc])
+    out = dict(parts)
+    out["body"] = parts["body"] + fw
+    out["wheel_front"] = wf.scale([1e-3] * 3)
+    return out
 
 
 @contextlib.contextmanager
@@ -169,22 +193,90 @@ surfaces
 """)
 
 
-def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC"):
+INFLOW_X = (0.45, 0.6, 0.8, 1.0, 1.2, 1.5)   # step 2 item 3: where the tunnel inflow changes
+
+
+def write_inflow_planes(case):
+    surf = "\n".join(f"    in{int(round(x * 100)):03d} {{ type cuttingPlane; point ({x} 0 0); normal (1 0 0); "
+                      f"interpolate false; bounds ({x - 0.1} 0 0) ({x + 0.1} 1.2 0.8); }}" for x in INFLOW_X)
+    (Path(case) / "system/inflowPlanes").write_text(f"""FoamFile {{ version 2.0; format ascii; class dictionary; object inflowPlanes; }}
+functions {{ inflowPlanes {{
+type surfaces; libs (sampling);
+surfaceFormat vtk;
+formatOptions {{ vtk {{ format binary; legacy true; }} }}
+fields (p pTotal U);
+surfaces
+{{
+{surf}
+}}
+}}}}
+""")
+
+
+def sample_inflow(case, n_procs=C.N_PROCS):
+    """Sample the inflow planes on a finished case (also usable on runs made before they existed)."""
+    case = Path(case)
+    if not (case / "system/inflowPlanes").exists():
+        write_inflow_planes(case)
+    subprocess.run(["openfoam", "-c", f"mpirun -np {n_procs} postProcess -parallel -latestTime "
+                    "-fields '(p pTotal U)' -dict system/inflowPlanes > log.inflowPlanes 2>&1"], cwd=case)
+
+
+def inflow_table(case):
+    """Per inflow plane, inside the tunnel's own band (keel to plate) and under the roof:
+    area-weighted Ux/U, Uy/U, Uz/U, Cp, total-pressure Cp0, reversed share and the flow rate
+    (full car, both tunnels, m^3/s). Same measure for every run, so runs compare like for like."""
+    case = Path(case)
+    info = json.loads((case / "floor_alone.json").read_text())
+    p, alpha, floor = info["params"], info["alpha_deg"], info.get("floor", "revC")
+    q = 0.5 * C.U_INF ** 2
+    out = {}
+    for xp in INFLOW_X:
+        n = f"in{int(round(xp * 100)):03d}"
+        fs = sorted(glob.glob(str(case / f"postProcessing/inflowPlanes/*/{n}.vtk")))
+        if not fs:
+            continue
+        m = read_polydata(fs[-1])
+        sizes = np.array([len(c) for c in m["faces"]])
+        av, cen = face_geometry(m["points"].astype(float), sizes, np.concatenate(m["faces"]))
+        A = np.abs(av[:, 0])
+        d = m["cell_data"] if "U" in m.get("cell_data", {}) else None
+        if d is None:
+            continue
+        y0, y1 = tunnel_band(xp, floor) if floor.startswith("donor") else TUNNEL_Y
+        s = (cen[:, 1] > y0) & (cen[:, 1] < y1) & (cen[:, 2] < roof_z(xp, p, alpha, floor) - 0.005)
+        if not s.any():
+            continue
+        U, w = d["U"][s], A[s]
+        avg = lambda v: float(np.average(v, weights=w))  # noqa: E731
+        out[n] = {"x": xp, "y_band": [round(y0, 3), round(y1, 3)], "area_m2_full_car": float(2 * w.sum()),
+                  "Ux_over_U": avg(U[:, 0]) / C.U_INF, "Uy_over_U": avg(U[:, 1]) / C.U_INF,
+                  "Uz_over_U": avg(U[:, 2]) / C.U_INF, "Cp": avg(d["p"][s]) / q,
+                  "Cp0": avg(d["pTotal"][s]) / q, "reversed_share": float(w[U[:, 0] < 0].sum() / w.sum()),
+                  "flow_m3s_full_car": float(2 * (U[:, 0] * w).sum())}
+    (case / "inflow_table.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
+def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False):
     """Write the case (geometry, dictionaries, planes) without running it."""
     case = Path(case)
     parts, p, alpha, finfo = FLOORS[floor](params)
-    with _patched(settings()):
+    if front:
+        parts = add_front(parts, p, alpha)
+    with _patched(settings(front)):
         meta = C.write_case(case, None, C.MESH_LEVELS["coarse"], end_iter=iters, n_procs=n_procs, parts=parts)
     write_planes(case)
-    info = {"floor": floor, "floor_info": finfo, "params": p, "alpha_deg": alpha, "iters": iters,
+    write_inflow_planes(case)
+    info = {"floor": floor, "front": front, "floor_info": finfo, "params": p, "alpha_deg": alpha, "iters": iters,
             "shape_revision": _dims.SHAPE_REVISION, **meta}
     (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
     return info
 
 
-def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC"):
+def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False):
     case = Path(case)
-    info = prepare(case, iters, params, n_procs, floor)
+    info = prepare(case, iters, params, n_procs, floor, front)
     t0 = time.time()
     for phase in ("mesh", "solve"):
         r = subprocess.run(["openfoam", "-c", f"./Allrun {phase}"], cwd=case)
@@ -192,6 +284,7 @@ def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC"):
             raise SystemExit(f"{phase} failed ({r.returncode})")
     subprocess.run(["openfoam", "-c", f"mpirun -np {n_procs} postProcess -parallel -latestTime "
                     "-fields '(p pTotal U)' -dict system/diagPlanes > log.diagPlanes 2>&1"], cwd=case)
+    sample_inflow(case, n_procs)
     info["wall_s"] = time.time() - t0
     (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
     return grade(case)
@@ -226,12 +319,23 @@ def grade(case):
     # near-wall flow), so the viscous force on the body is -tau dA. Checked against forcesAll, 2026-12-06.
     f = (pk[:, None] * av - tau * area[:, None]) * C.RHO * 2.0
     nz = -av[:, 2] / area                     # outward normal of the solid, z component
-    down = nz < -0.05
+    x, y, z = cen.T
+    on_floor = np.ones(len(x), bool)
+    if info.get("front"):
+        # the floor starts at XF=430 mm (x = 0.43 m); the front wing ends ahead of x = -0.25 m and
+        # the front tyre behind x = 0.37 m, so x > 0.40 m is the floor alone
+        on_floor = x > 0.40
+        wing = x < -0.25
+        tyre = (~wing) & (~on_floor)
+        out["front_end_forces_N"] = {
+            "front_wing_downforce": float(-f[wing, 2].sum()), "front_wing_drag": float(f[wing, 0].sum()),
+            "front_tyre_downforce": float(-f[tyre, 2].sum()), "front_tyre_drag": float(f[tyre, 0].sum()),
+            "floor_total_downforce": float(-f[on_floor, 2].sum()), "floor_drag": float(f[on_floor, 0].sum())}
+    down = (nz < -0.05) & on_floor
     out["underside_downforce_N"] = float(-f[down, 2].sum())
-    out["top_and_sides_downforce_N"] = float(-f[~down, 2].sum())
+    out["top_and_sides_downforce_N"] = float(-f[on_floor & ~down, 2].sum())
     out["total_downforce_N"] = float(-f[:, 2].sum())
     out["drag_N"] = float(f[:, 0].sum())
-    x, y, z = cen.T
     cp = pk / q
     thr = down & (x > THROAT[0]) & (x < THROAT[1]) & (y > TUNNEL_Y[0]) & (y < TUNNEL_Y[1])
     out["F2_underside_Cp_throat_mean"] = float(np.average(cp[thr], weights=area[thr])) if thr.any() else None
@@ -331,15 +435,20 @@ def grade(case):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "grade", "write"])
+    ap.add_argument("cmd", choices=["run", "grade", "write", "inflow"])
     ap.add_argument("case")
     ap.add_argument("--iters", type=int, default=3000)
     ap.add_argument("--floor", choices=sorted(FLOORS), default="revC")
+    ap.add_argument("--front", action="store_true", help="add the front wing and the front wheels")
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        run(a.case, iters=a.iters, floor=a.floor)
+        run(a.case, iters=a.iters, floor=a.floor, front=a.front)
     elif a.cmd == "write":
-        prepare(a.case, iters=a.iters, floor=a.floor)
+        prepare(a.case, iters=a.iters, floor=a.floor, front=a.front)
+    elif a.cmd == "inflow":
+        if not glob.glob(str(Path(a.case) / "postProcessing/inflowPlanes/*")):
+            sample_inflow(a.case)
+        print(json.dumps(inflow_table(a.case), indent=1))
     else:
         grade(a.case)
 

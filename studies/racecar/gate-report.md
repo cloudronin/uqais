@@ -1122,6 +1122,38 @@ three hold: F1–F5 pass, the centre share at least halves (to 37 % or less), an
 underside is at least 1937 N. Otherwise fa_d00 stays the baseline and the tail is reverted
 (the script keeps both: `DONOR` and `DONOR_T17`).
 
+### Step 2, item 3: the baseline floor with the front wing and front wheels. Written before the run (2026-12-06)
+
+**The instruction (Vishnu, 2026-12-06):** hold step 2B. Run the baseline floor with the front
+wing and the front wheels added, nothing else. Report how much underside downforce the floor
+loses against the floor alone, and where the tunnel inflow changes.
+
+**The test piece.**
+- The baseline floor: fa_d01's if its keep rule holds, otherwise fa_d00's.
+- The car's front wing, placed exactly as in the car. It is part of the same surface as the
+  floor, as in the car, but it is not joined to anything: there is no nose.
+- The right front tyre, as its own patch with the car's rotating-wall condition.
+- Nothing else: no nose, survival cell, suspension, brake drum, sidepods or rear wheels.
+- The setup is the floor-alone setup plus the car's own refinement boxes for the front wing
+  (level 4) and the front contact patch (level 5).
+- The car's front-wing nudge (at most 1.4 mm, to clear suspension members) is 0 here, because
+  no members are present.
+
+**What is measured (no pass mark; this is a measurement, not a gate):**
+- Floor underside downforce, on floor faces only (x > 0.40 m, so the wing and the tyre are
+  excluded), against the floor-alone run. The same F1–F5 numbers are printed, for information.
+- Front-wing and front-tyre forces, separately.
+- Tunnel inflow on six planes at x = 0.45, 0.6, 0.8, 1.0, 1.2 and 1.5 m, inside the tunnel's
+  own band and under the roof: Ux, Uy, Uz, Cp, total pressure Cp0, reversed share and flow
+  rate. The floor-alone run is sampled on the same planes from its kept final fields, so the two
+  compare like for like.
+
+**Our expectation (an inference, written down so it can be checked; not a gate):**
+- The floor loses some underside downforce.
+- The outboard part of the tunnel mouths (y above about 0.4 m, x = 0.6–1.2 m) sees lower total
+  pressure from the front tyre's wake.
+- The inboard part sees the front wing's downwash.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
