@@ -27,6 +27,8 @@ N_PROCS = 6           # D-47
 MESH_LEVELS = {"coarse": 0.32, "medium": 0.25, "fine": 0.20}       # h0 in metres, D-44
 END_ITER = 2500       # D-45
 AVG_ITERS = 500       # forces are averaged over the last AVG_ITERS iterations, D-45
+FIELD_AVG_START = None  # if set, fieldAverage of p, U, pTotal and wallShearStress from this iteration on
+                        # (floor-alone front-end runs, 2026-12-07); None writes the case as before
 
 # refinement boxes: (name, level, (xmin, ymin, zmin), (xmax, ymax, zmax)), D-44
 BOXES = [
@@ -330,12 +332,24 @@ functions
         type pressure; libs (fieldFunctionObjects); mode total; pRef 0; rho rhoInf; rhoInf 1; result pTotal;
         writeControl writeTime;
     }}
-    surfacesOut
+{"" if FIELD_AVG_START is None else f'''    fieldAverage1
+    {{
+        type fieldAverage; libs (fieldFunctionObjects); timeStart {FIELD_AVG_START}; writeControl writeTime;
+        restartOnRestart true;
+        fields
+        (
+            p {{ mean on; prime2Mean off; base iteration; }}
+            U {{ mean on; prime2Mean off; base iteration; }}
+            pTotal {{ mean on; prime2Mean off; base iteration; }}
+            wallShearStress {{ mean on; prime2Mean off; base iteration; }}
+        );
+    }}
+'''}    surfacesOut
     {{
         type surfaces; libs (sampling); writeControl writeTime;
         surfaceFormat vtk;
         formatOptions {{ vtk {{ format binary; legacy true; }} }}
-        fields (p wallShearStress yPlus pTotal U);
+        fields (p wallShearStress yPlus pTotal U{'' if FIELD_AVG_START is None else ' pMean wallShearStressMean pTotalMean UMean'});
         interpolationScheme cellPoint;
         surfaces
         {{

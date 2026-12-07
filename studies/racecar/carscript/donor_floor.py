@@ -44,6 +44,65 @@ DONOR = {
 # D-79 (step 2A follow-up, 2026-12-06): the keel tail as a ramp no steeper than the diffuser
 DONOR_T17 = dict(DONOR, tail_deg=17.0)
 
+# Step 2C (2026-12-07): floor fences (Art. 3.5.2, RV-FLOOR-FENCE) on the baseline floor, one
+# change per run. Each fence: plan curve from (x0, y0) to (x1, y1), its angle to X rising
+# linearly to a1 at x1 (a0 solved so the curve ends at y1); 8 mm plate (D-63), from 1 mm above
+# the §5.8 plane up to 10 mm inside the tunnel roof's line (D-63). D-80 onward in sources.md.
+FENCE_T = 8.0
+VARIANTS = {
+    # D-80: one fence per side, leading edge at Y=450 on RV-FLOOR-FENCE's front arc (§7.1f), curving
+    # outboard to the plate's front end (XF=960, the §5.2 boundary + 1 mm), so air outboard of
+    # Y=450 at the mouth is turned outboard of the plate
+    "t17_e01": dict(DONOR_T17, fences=[{"x0": 700.0, "y0": 450.0, "x1": 975.0, "y1": 690.0, "a1": 48.0}]),
+}
+
+
+def fence_curve(fs, n=80):
+    """Plan curve of one fence: xs, ys, angles (deg). a0 is found so that y(x1) = y1."""
+    x0, y0, x1, y1, a1 = fs["x0"], fs["y0"], fs["x1"], fs["y1"], fs["a1"]
+    xs = np.linspace(x0, x1, n)
+
+    def ys_for(a0):
+        ang = np.radians(np.interp(xs, [x0, x1], [a0, a1]))
+        return y0 + np.concatenate([[0.0], np.cumsum(np.tan(0.5 * (ang[1:] + ang[:-1])) * np.diff(xs))]), ang
+
+    lo, hi = -10.0, 60.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if ys_for(mid)[0][-1] < y1:
+            lo = mid
+        else:
+            hi = mid
+    ys, ang = ys_for(0.5 * (lo + hi))
+    return xs, ys, np.degrees(ang)
+
+
+def donor_fences(p):
+    """The fences of variant p (both sides), trimmed to RV-FLOOR-FENCE, and their numbers."""
+    roof, _ = _roof_parts(p)
+    n58, d58 = rv.plane_5_8()
+    right, info = None, []
+    for fs in p.get("fences", []):
+        xs, ys, ang = fence_curve(fs)
+        t = FENCE_T
+        nx, ny = -np.sin(np.radians(ang)), np.cos(np.radians(ang))
+        outline = ([(x + 0.5 * t * a, y + 0.5 * t * b) for x, y, a, b in zip(xs, ys, nx, ny)]
+                   + [(x - 0.5 * t * a, y - 0.5 * t * b) for x, y, a, b in zip(xs[::-1], ys[::-1], nx[::-1], ny[::-1])])
+        plate = extrude_z(outline, -50.0, 500.0)
+        xr = np.linspace(xs[0] - 50, xs[-1] + 50, 80)
+        under = extrude_y([(xr[0], -60.0)] + [(x, roof(x) + 10.0) for x in xr] + [(xr[-1], -60.0)], -1100, 1100)
+        f = (plate ^ under).trim_by_plane(list(n58), d58 + 1.0)
+        right = f if right is None else right + f
+        info.append({**fs, "a0_deg": float(ang[0]), "max_angle_to_X_deg": float(ang.max()),
+                     "y_end": float(ys[-1])})
+    if right is None:
+        return None, {}
+    both = right + right.mirror([0, 1, 0])
+    legal = rv.rv_floor_fence()
+    kept = both ^ legal
+    return kept, {"fences": info, "fence_volume_litres": kept.volume() / 1e6,
+                  "fence_removed_by_RV_FLOOR_FENCE_litres": (both - legal).volume() / 1e6}
+
 
 def tail_line(x, p=DONOR):
     """D-79: underside of the keel tail (mm above the reference plane) behind XR=-550. It leaves
@@ -172,6 +231,10 @@ def donor_floor(p=DONOR):
     info.update({"shape_volume_m3": shape.volume() / 1e9, "removed_by_rules_m3": removed,
                  "removed_by_rules_litres_by_region": by_region,
                  "floor_volume_m3": floor.volume() / 1e9})
+    fences, finfo = donor_fences(p)
+    if fences is not None:
+        info.update(finfo)
+        return floor + bib + fences, info
     return floor + bib, info
 
 

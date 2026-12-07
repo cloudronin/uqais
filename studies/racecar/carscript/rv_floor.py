@@ -191,3 +191,37 @@ def rv_floor_body():
     v = v - v517                                                               # §5.18
     v = _keep_above_plane(v, (425, 0, 50), (325, 0, 450), (325, 25, 450), (2000, 0, 0))     # §5.19-5.20
     return v
+
+
+def plane_5_8():
+    """§5.8: the plane through [XF=635, 630, 42], [XF=550, 0, 25], [XF=2200, 800, 0], as
+    (unit normal pointing up, offset): points above it have n @ p > offset."""
+    p1, p2, p3 = (np.array(p, float) for p in ((635.0, 630, 42), (550.0, 0, 25), (2200.0, 800, 0)))
+    n = np.cross(p2 - p1, p3 - p1)
+    n = n if n[2] > 0 else -n
+    n = n / np.linalg.norm(n)
+    return n, float(n @ p1)
+
+
+def rv_floor_fence_half():
+    """App. 1 §7.1: the outline of RV-FLOOR-FENCE on Z=0, right half (Y >= 0)."""
+    f = arc_radius((550.0, 50.0), (730.0, 520.0), 2000.0, lambda c: c[0] > 730)       # §7.1f
+    i = arc_radius((475.0, 505.0), (730.0, 520.0), 2120.0, lambda c: c[0] < 600)      # §7.1i
+    h = arc_radius((960.0, 685.0), (475.0, 625.0), 2000.0, lambda c: c[0] < 700)      # §7.1h
+    g = arc_radius((1290.0, 800.0), (960.0, 685.0), 2000.0, lambda c: c[0] < 960)     # §7.1g
+    pts = ([(1290.0, 800.0), (1700.0, 800.0), (1700.0, 0.0), (550.0, 0.0)] + f + i[::-1][1:]
+           + [(475.0, 625.0)] + h[::-1][1:] + g[::-1][1:-1])
+    return _half(pts)
+
+
+def rv_floor_fence():
+    """App. 1 §7.1-7.6: RV-FLOOR-FENCE (mm, car frame), both sides."""
+    v = sym_extrude_z(rv_floor_fence_half(), 0.0, 450.0)                       # §7.1-7.2
+    v = v ^ _below(line_5_12(), 300.0, 1800.0)                                 # §7.3
+    # §7.4-7.5: on Y=800 the line [XF=475, Z=385]-[XF=650, Z=0], extruded along Y to Y=400;
+    # material forward of it is discarded (so only between Y=400 and Y=800, each side)
+    fwd = [(300.0, -10.0), (650.0 + 175.0 / 385.0 * 10.0, -10.0), (475.0 - 175.0 / 385.0 * 100.0, 485.0), (300.0, 485.0)]
+    cut = extrude_y(fwd, 400.0, 800.0)
+    v = v - cut - cut.mirror([0, 1, 0])
+    n, d = plane_5_8()                                                          # §7.6
+    return v.trim_by_plane(list(n), d)

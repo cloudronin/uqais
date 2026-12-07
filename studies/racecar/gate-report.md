@@ -1010,7 +1010,9 @@ not part of the pass or fail.
 **Order for 2B (only if 2A passes):** decided after the 2A result, one change per run.
 
 **Candidates for revision D (not fixed now):**
-- the suspension-arm lift and the sidepod-top lift (step 3);
+- the suspension-arm lift (step 3): **logged as revision D item D-81 on 2026-12-07**, neutral
+  suspension fairings (sources.md); no run until revision D;
+- the sidepod-top lift (step 3);
 - the planform outline (D-77);
 - the keel arcs (D-78).
 
@@ -1559,6 +1561,111 @@ steady from iteration 500 on. Pictures:
   above the snapshot.
 
 Nothing further has been run. Step 2B, the item 4 proposal and any change to the car wait for Vishnu.
+
+### Tyre model against the papers: what would close the gap, and its cost on the mini. Not done (2026-12-07)
+
+**The instruction (Vishnu, 2026-12-07):** "the contact-patch peak and the drag do not match the
+papers. Say in the gate report what would have to change to close that gap, and what it would cost
+on the mini. Do not do it yet."
+
+**The gap (measured against claimed):**
+- **Pressure peak ahead of the contact line:** Cp 1.02 (fa_d01_tyre). The papers give 1.62–1.74
+  on Fackrell and Harvey's wheel (L-02, claimed).
+- **Drag:** CD ≈ 0.47 on frontal area (whole car, the first run at H0.5). L-01 quotes 0.602 for that wheel
+  (claimed, second-hand). Lift CL 0.46 against 0.476 is close.
+- **Our tyre's mesh now (measured):**
+  - surface cells about 12 mm (levels 4–5);
+  - a level-5 box (10 mm) at the contact patch;
+  - no prism layers;
+  - wall y+ median 259, 5–95 % range 62–906, with standard wall functions;
+  - steady RANS (k-omega SST), 8 mm squash, closed flat side faces with no hub cavities (D-05).
+
+**First, what the papers' numbers can and cannot say:** they are for a different wheel. Its shape,
+hub, Reynolds number (0.5 million against our 2.4 million) and setting (isolated, not on a car)
+all differ. Matching them on our own tyre would prove nothing by itself. A fair test needs the
+same wheel in both: a known-answer wheel case, like step 1 was for the diffuser.
+
+| What would have to change | Why (inference unless labelled) | Cost on the mini (estimate) |
+|---|---|---|
+| **1. A known-answer wheel case first:** an isolated wheel built from published dimensions (Fackrell and Harvey's, from the paper's text, not from anyone's CAD), on a moving ground, at the experiment's Reynolds number. Grade our setup against the experiment's own pressure peak, lift and drag. | Shows whether our setup, not our wheel, is what misses the peak and the drag. We would need the 1975 source itself; L-01 and L-02 quote it second-hand. | 1.5–2.5 M cells (half wheel, symmetric about its mid-plane), 2–3 h per steady run; 3–4 runs with a mesh check: **about 10–12 h, $0.** |
+| **2. Finer cells at the contact line:** a thin box ahead of and behind the contact line, 2.5 mm (level 7) or 1.25 mm (level 8), and the tyre surface at level 6. | The peak sits in the wedge of air a few millimetres high where the tyre meets the ground. Our 10 mm cells cannot hold it. L-02 shows it in resolved unsteady runs (claimed). | +0.2 M cells (level 7) to +0.8 M (level 8); +0.3–1 GB; each front-end run 2.5–3 h instead of 2 h. **Fits.** |
+| **3. Prism layers on the tyre and the ground,** to y+ 30–100 for the wall functions. | 95 % of our tyre faces sit above y+ 62 and many above 300, beyond where wall functions are meant to work. The drag depends on where the flow leaves the tyre's shoulders. | +0.3–0.6 M cells. snappy's layer step often fails in the thin wedge at the contact patch: allow 1–2 h of trial. **Fits.** |
+| **4. Resolving the wall instead** (y+ about 1, low-Re SST, as the resolved papers do). | Wall functions assume an attached boundary layer; the shoulders and the contact wedge are not that. | First cell about 10 µm, about 20 layers: 3–6 M cells around the tyre and the ground, 5–9 GB. **Does not fit the front-end case on 8 GB.** Possibly the isolated half-wheel alone. |
+| **5. Unsteady flow** (URANS with pimpleFoam; DES would need a far finer mesh). | L-02 says steady RANS does poorly in the wheel's near wake (claimed). Our tyre run's floor force swings with a 110-iteration period, a sign of an unsteady wake that steady RANS cannot settle. | Time step about 2.5e-5 s (Courant 0.5 on 2.5 mm cells at 50 m/s); 0.3–0.5 s to settle plus 0.3 s to average, so 25,000–30,000 steps at 3–4 s each: **1–1.5 days per run.** DES: does not fit. |
+| **6. The tyre's own shape:** hub cavities and the rim, the shoulder radius, and the contact patch (squash against a plinth). | L-03: hub and duct flow moves the wake inboard (claimed). Our closed faces (D-05) have none, and the shoulder and contact shape set where the flow separates. | A design change (D-05, D-03), small in cells. Each change needs a run with the wing and floor present: about 2 h each. |
+
+**Order, if approved:** 1, then 2 and 3 on the wheel case, then 2 and 3 on the front end. Item 6
+only after the wheel case shows the setup can match a known answer. Items 4 and 5 are beyond what
+the mini does in a working day. Wall time for 1–3: about 1.5–2 days of runs, $0.
+
+**What the gap could mean for the floor (inference, not assessed):** a weaker contact-line jet and
+20 % less drag than the papers suggest our tyre's wake could be smaller than a real one's. If
+so, the floor's loss behind it would be larger, not smaller. Nothing has been run for this.
+
+## Step 2C: the floor behind the front wing and tyre. Written before the runs (2026-12-07)
+
+**The instruction (Vishnu, 2026-12-07):** "Fences at the tunnel mouths, tested with the front wing
+and front tyre in place. One change per run. Before each run, write what you expect and the keep
+rule. Target: move the tyre wake outboard of the tunnel mouth. If the fences help, try the floor
+edge next, same setup, same rules." Revision D waits until "the floor keeps at least 1900 N of
+underside downforce behind the wing and tyre", or until Vishnu says otherwise. There is no limit on
+the number of runs. The band, the stop rule and the $0 spend are unchanged.
+
+**Setup for every run in this step** (the item 4 instrument, now built):
+- The baseline floor (`DONOR_T17`, D-79) with the front wing and the right front tyre, as in
+  fa_d01_front: 3000 iterations, h0 0.32, 50 m/s.
+- The wing is on its own surface (`front_wing`, the level it had inside `body`), so the floor's
+  force record (`forcesBody`) is the floor's alone. The case writer's `--front-sep` mode; the
+  snappy dictionary is the same as fa_d01_front's apart from the surface's name.
+- The fields p, U, total pressure and wall shear are averaged over the last 1000 iterations
+  (OpenFOAM `fieldAverage`, `--avg 1000`). The surface split, the inflow planes and the force by x
+  are taken from the averaged fields. Checked on a 4-iteration test before use: the mean fields are
+  written and sampled.
+- The floor's force record gives its 1000-iteration mean, its standard deviation, and the
+  standard error of that mean from four batch means of 250 iterations. The swing seen so far has a
+  period of about 110 iterations, so the batch means are close to independent.
+
+**The keep rule, for every change (written before any change is run):**
+- The measure is the floor's underside downforce, from the averaged fields.
+- The gain is that measure minus the same measure on the current baseline.
+- **Keep the change only if all three hold:**
+  1. The gain is more than 100 N, and more than twice the combined standard error, √(se_baseline² + se_run²).
+  2. The floor's total downforce (its force record's 1000-iteration mean) does not fall.
+  3. The part stays inside its regulation volume and limits, checked numerically.
+- **Why 100 N:** a new part changes the mesh around it, so smaller differences can come from the
+  mesh alone; 100 N is also about a fifth of what is missing to the 1900 N target.
+- A kept change becomes the new baseline for the next run. A change that fails the rule is
+  dropped, and the next run starts from the same baseline.
+- **Target:** 1900 N or more of underside downforce on the averaged fields, with the wing and the tyre present.
+- F1–F5 and the not-graded diffuser shares are reported for information only.
+
+**Run fa_e00: the averaged baseline (no change to the floor).** It reruns fa_d01_front with the
+instrument above. **What we expect:** the averaged underside downforce is within 100 N of
+fa_d01_front's snapshot (1324 N). The floor's own force swings with a standard deviation of
+50–150 N, and the standard error of its mean is below 30 N. Not a keep decision: it is the
+reference for the first fence.
+
+**Run fa_e01: fence 1 (D-80). Written before the run.**
+- **The change:** one fence per side. Its leading edge is at Y = 450 mm, at the front of
+  RV-FLOOR-FENCE (XF = 700). It curves outboard, from 34° to 48° to X, and joins the plate's front
+  end at XF = 960–975. It runs from 1 mm above the §5.8 plane (about 34 mm above the reference
+  plane) up into the floor. Air arriving outboard of Y = 450 mm is turned outboard of the plate
+  instead of entering the tunnel. Fence volume 0.63 L for both sides; the mesh settings are
+  unchanged (the fence is meshed at the thin-part level, as the diffuser sheet is).
+- **Legality, checked numerically before the run:** inside RV-FLOOR-FENCE (0.004 L trimmed),
+  angle to X at most 48° (limit 50°), vertical (limit 25° to Z). The floor still has no side fence
+  (Art. 3.5.2 c requires one fence that obscures RS-FLOOR-FENCE from the side). That gap is the
+  floor's, from before this step; it is recorded here, not fixed.
+- **What we expect (inference):**
+  - Total pressure in the tunnel at x = 0.8–1.0 m rises: outboard-half Cp0 from about 0.1 to more
+    than 0.5.
+  - The mouth is narrower, so the flow through the tunnel at x = 1.5 m changes little, by less
+    than 10 %.
+  - The underside downforce rises by 150–400 N.
+  - The risk is that the fence, at up to 48° to the flow, separates on its inboard face and the
+    tunnel inlet behind it acts as a diffuser that loses total pressure. Then the gain could be
+    small or negative.
+- **Keep rule:** as written above, against fa_e00.
 
 ### Step 4: reviewer package (assembled; not sent)
 

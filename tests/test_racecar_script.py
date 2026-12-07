@@ -439,3 +439,31 @@ class TestWallShearSign(unittest.TestCase):
                      wallShearStress=np.array([[-2.0, 0.0, 0.0]]))
             out = breakdown(td)
         self.assertAlmostEqual(out["total"]["drag_N"], 2.0 * RHO * 2.0, places=6)
+
+
+@unittest.skipUnless(HAVE_GEOM, "needs numpy")
+class TestFloorFences(unittest.TestCase):
+    """Step 2C: RV-FLOOR-FENCE built from App. 1 §7, and the fence variants kept inside it."""
+
+    def test_rv_floor_fence_matches_the_text_at_sample_points(self):
+        from carscript import rv_floor as rv
+        from carscript.geometry import box
+        v = rv.rv_floor_fence()
+
+        def inside(x, y, z):
+            return (v ^ box(x - 1, x + 1, y - 1, y + 1, z - 1, z + 1)).volume() > 7.9
+        self.assertTrue(inside(1000, 400, 100))       # behind the front arc §7.1f
+        self.assertFalse(inside(600, 400, 100))       # ahead of §7.1f
+        self.assertFalse(inside(500, 560, 50))        # in the lobe, but ahead of the §7.4 line
+        self.assertFalse(inside(700, 450, 20))        # below the §5.8 plane (§7.6)
+        self.assertFalse(inside(1750, 400, 100))      # behind XF=1700 (§7.1b)
+
+    def test_fence_variants_stay_legal(self):
+        from carscript import donor_floor as D
+        for key, p in D.VARIANTS.items():
+            fences, info = D.donor_fences(p)
+            if fences is None:
+                continue
+            for f in info["fences"]:
+                self.assertLessEqual(f["max_angle_to_X_deg"], 50.0, key)        # Art. 3.5.2 a ii
+            self.assertLess(info["fence_removed_by_RV_FLOOR_FENCE_litres"], 0.05, key)

@@ -80,6 +80,9 @@ def donor_parts(params=None, variant=None):
     out = {"body": place(floor).trim_by_plane([0, 1, 0], dim("half_car_trim_y")).scale([1e-3] * 3)}
     # D-73: the diffuser's last part is an 8 mm sheet; refine it as the car's thin parts (level 7)
     rear = floor ^ g.box(3650.0, 4100.0, -1000.0, 1000.0, -10.0, 400.0)
+    fences, _ = D.donor_fences(variant or D.DONOR)
+    if fences is not None:
+        rear = rear + fences          # step 2C: the 8 mm fences, refined as the thin parts
     out["_fine"] = place(rear).trim_by_plane([0, 1, 0], 0.0).scale([1e-3] * 3)
     return out, p, alpha, info
 
@@ -90,6 +93,22 @@ def _donor_t17(params=None):
 
 
 FLOORS = {"revC": lambda params: floor_parts(params) + ({},), "donor": donor_parts, "donor_t17": _donor_t17}
+
+
+def _variant(key):
+    def build(params=None):
+        from carscript import donor_floor as D
+        return donor_parts(params, D.VARIANTS[key])
+    return build
+
+
+def _register_variants():
+    from carscript import donor_floor as D
+    for k in D.VARIANTS:
+        FLOORS[f"donor_{k}"] = _variant(k)
+
+
+_register_variants()
 
 
 def roof_z(x, p, alpha, floor="revC"):
@@ -131,15 +150,16 @@ def _front_parts(front):
     diagnostic runs next (tyre only followed by wing only)")."""
     if not front:
         return set()
-    if front is True or front == "both":
+    if front is True or front in ("both", "both_sep"):
         return {"wing", "tyre"}
     if front in ("tyre", "wing"):
         return {front}
     raise ValueError(front)
 
 
-def settings(front=False):
-    """The car's settings for the parts present, with the car's own boxes for them."""
+def settings(front=False, avg_start=None):
+    """The car's settings for the parts present, with the car's own boxes for them.
+    avg_start: first iteration of the field averaging (None: no averaging, as before)."""
     fp = _front_parts(front)
     keep = {"wake1", "wake2", "near3", "floor4", "gap5"}
     keep |= ({"fwing4"} if "wing" in fp else set()) | ({"contactF5"} if "tyre" in fp else set())
@@ -147,8 +167,9 @@ def settings(front=False):
         "BOXES": [b for b in C.BOXES if b[0] in keep],
         "SURF_LEVELS": {"body": (5, 6)},
         "wheel_centres": lambda: {},
+        "FIELD_AVG_START": avg_start,
     }
-    if fp == {"wing"}:
+    if fp == {"wing"} or front == "both_sep":
         out["SURF_LEVELS"]["front_wing"] = (5, 6)   # the level the wing has inside 'body' in the car
     if "tyre" in fp:
         out["SURF_LEVELS"]["wheel_front"] = C.SURF_LEVELS["wheel_front"]
@@ -170,7 +191,7 @@ def add_front(parts, p, alpha, front=True):
     wf = g.wheel(dim("tyre_width_front"), 0.0, yo - dim("tyre_width_front")).translate([0, 0, zc])
     fp = _front_parts(front)
     out = dict(parts)
-    if fp == {"wing"}:
+    if fp == {"wing"} or front == "both_sep":
         out["front_wing"] = fw
     elif "wing" in fp:
         out["body"] = parts["body"] + fw
@@ -195,7 +216,7 @@ PLANES = [("x080", 0.8), ("x100", 1.0), ("x120", 1.2), ("x150", 1.5), ("x250", 2
           ("x360", 3.6), ("x390", 3.9)]
 
 
-def write_planes(case):
+def write_planes(case, avg=0):
     surf = "\n".join(f"    {n} {{ type cuttingPlane; point ({x} 0 0); normal (1 0 0); interpolate true; "
                      f"bounds ({x - 0.1} 0 0) ({x + 0.1} 1.2 0.8); }}" for n, x in PLANES)
     surf += ("\n    y045 { type cuttingPlane; point (0 0.45 0); normal (0 1 0); interpolate true; "
@@ -205,7 +226,7 @@ functions {{ diagPlanes {{
 type surfaces; libs (sampling);
 surfaceFormat vtk;
 formatOptions {{ vtk {{ format binary; legacy true; }} }}
-fields (p pTotal U);
+fields (p pTotal U{' pMean pTotalMean UMean' if avg else ''});
 interpolationScheme cellPoint;
 surfaces
 {{
@@ -218,7 +239,7 @@ surfaces
 INFLOW_X = (0.45, 0.6, 0.8, 1.0, 1.2, 1.5)   # step 2 item 3: where the tunnel inflow changes
 
 
-def write_inflow_planes(case):
+def write_inflow_planes(case, avg=0):
     surf = "\n".join(f"    in{int(round(x * 100)):03d} {{ type cuttingPlane; point ({x} 0 0); normal (1 0 0); "
                       f"interpolate false; bounds ({x - 0.1} 0 0) ({x + 0.1} 1.2 0.8); }}" for x in INFLOW_X)
     (Path(case) / "system/inflowPlanes").write_text(f"""FoamFile {{ version 2.0; format ascii; class dictionary; object inflowPlanes; }}
@@ -226,7 +247,7 @@ functions {{ inflowPlanes {{
 type surfaces; libs (sampling);
 surfaceFormat vtk;
 formatOptions {{ vtk {{ format binary; legacy true; }} }}
-fields (p pTotal U);
+fields (p pTotal U{' pMean pTotalMean UMean' if avg else ''});
 surfaces
 {{
 {surf}
@@ -235,13 +256,13 @@ surfaces
 """)
 
 
-def sample_inflow(case, n_procs=C.N_PROCS):
+def sample_inflow(case, n_procs=C.N_PROCS, flds="(p pTotal U)"):
     """Sample the inflow planes on a finished case (also usable on runs made before they existed)."""
     case = Path(case)
     if not (case / "system/inflowPlanes").exists():
         write_inflow_planes(case)
     subprocess.run(["openfoam", "-c", f"mpirun -np {n_procs} postProcess -parallel -latestTime "
-                    "-fields '(p pTotal U)' -dict system/inflowPlanes > log.inflowPlanes 2>&1"], cwd=case)
+                    f"-fields '{flds}' -dict system/inflowPlanes > log.inflowPlanes 2>&1"], cwd=case)
 
 
 def inflow_table(case):
@@ -269,44 +290,48 @@ def inflow_table(case):
         s = (cen[:, 1] > y0) & (cen[:, 1] < y1) & (cen[:, 2] < roof_z(xp, p, alpha, floor) - 0.005)
         if not s.any():
             continue
-        U, w = d["U"][s], A[s]
+        mean = "UMean" in d
+        U, w = (d["UMean"] if mean else d["U"])[s], A[s]
+        pp, p0 = (d["pMean"], d["pTotalMean"]) if mean else (d["p"], d["pTotal"])
         avg = lambda v: float(np.average(v, weights=w))  # noqa: E731
-        out[n] = {"x": xp, "y_band": [round(y0, 3), round(y1, 3)], "area_m2_full_car": float(2 * w.sum()),
+        out[n] = {"fields": "mean" if mean else "snapshot", "x": xp, "y_band": [round(y0, 3), round(y1, 3)], "area_m2_full_car": float(2 * w.sum()),
                   "Ux_over_U": avg(U[:, 0]) / C.U_INF, "Uy_over_U": avg(U[:, 1]) / C.U_INF,
-                  "Uz_over_U": avg(U[:, 2]) / C.U_INF, "Cp": avg(d["p"][s]) / q,
-                  "Cp0": avg(d["pTotal"][s]) / q, "reversed_share": float(w[U[:, 0] < 0].sum() / w.sum()),
+                  "Uz_over_U": avg(U[:, 2]) / C.U_INF, "Cp": avg(pp[s]) / q,
+                  "Cp0": avg(p0[s]) / q, "reversed_share": float(w[U[:, 0] < 0].sum() / w.sum()),
                   "flow_m3s_full_car": float(2 * (U[:, 0] * w).sum())}
     (case / "inflow_table.json").write_text(json.dumps(out, indent=1))
     return out
 
 
-def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False):
-    """Write the case (geometry, dictionaries, planes) without running it."""
+def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False, avg=0):
+    """Write the case (geometry, dictionaries, planes) without running it.
+    avg: average the fields over the last `avg` iterations (0: no averaging, as before)."""
     case = Path(case)
     parts, p, alpha, finfo = FLOORS[floor](params)
     if front:
         parts = add_front(parts, p, alpha, front)
-    with _patched(settings(front)):
+    with _patched(settings(front, iters - avg + 1 if avg else None)):
         meta = C.write_case(case, None, C.MESH_LEVELS["coarse"], end_iter=iters, n_procs=n_procs, parts=parts)
-    write_planes(case)
-    write_inflow_planes(case)
-    info = {"floor": floor, "front": front, "floor_info": finfo, "params": p, "alpha_deg": alpha, "iters": iters,
+    write_planes(case, avg)
+    write_inflow_planes(case, avg)
+    info = {"floor": floor, "front": front, "avg_iters": avg, "floor_info": finfo, "params": p, "alpha_deg": alpha, "iters": iters,
             "shape_revision": _dims.SHAPE_REVISION, **meta}
     (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
     return info
 
 
-def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False):
+def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False, avg=0):
     case = Path(case)
-    info = prepare(case, iters, params, n_procs, floor, front)
+    info = prepare(case, iters, params, n_procs, floor, front, avg)
+    flds = "(p pTotal U pMean pTotalMean UMean)" if avg else "(p pTotal U)"
     t0 = time.time()
     for phase in ("mesh", "solve"):
         r = subprocess.run(["openfoam", "-c", f"./Allrun {phase}"], cwd=case)
         if r.returncode:
             raise SystemExit(f"{phase} failed ({r.returncode})")
     subprocess.run(["openfoam", "-c", f"mpirun -np {n_procs} postProcess -parallel -latestTime "
-                    "-fields '(p pTotal U)' -dict system/diagPlanes > log.diagPlanes 2>&1"], cwd=case)
-    sample_inflow(case, n_procs)
+                    f"-fields '{flds}' -dict system/diagPlanes > log.diagPlanes 2>&1"], cwd=case)
+    sample_inflow(case, n_procs, flds)
     info["wall_s"] = time.time() - t0
     (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
     return grade(case)
@@ -322,6 +347,24 @@ def _forces(case, avg=C.AVG_ITERS, name="forcesAll"):
             "downforce_std_N": float(dn.std())}
 
 
+XBINS = (0.37, 1.0, 1.5, 2.0, 2.5, 3.15, 4.05)   # underside force by x (gate report tables)
+
+
+def _forces_stats(case, name="forcesBody", n=1000, batches=4):
+    """Downforce over the last n iterations of one force record: mean, standard deviation, and the
+    standard error of the mean from `batches` equal batch means (the swing has a period of about
+    110 iterations, so batches of 250 are close to independent)."""
+    f = case / f"postProcessing/{name}/0/force.dat"
+    if not f.exists():
+        return None
+    rows = np.array([[float(v) for v in ln.split()[:4]] for ln in f.read_text().splitlines() if ln and not ln.startswith("#")])
+    dn = -2 * rows[-n:, 3]
+    bm = dn[: len(dn) // batches * batches].reshape(batches, -1).mean(axis=1)
+    return {"iterations": n, "downforce_mean_N": float(dn.mean()), "downforce_sd_N": float(dn.std()),
+            "downforce_se_of_mean_N": float(bm.std(ddof=1) / math.sqrt(batches)),
+            "batch_means_N": [round(float(b), 1) for b in bm], "drag_mean_N": float(2 * rows[-n:, 1].mean())}
+
+
 def grade(case):
     case = Path(case)
     info = json.loads((case / "floor_alone.json").read_text())
@@ -332,6 +375,9 @@ def grade(case):
     # every patch group's own history (floor alone in 'body' unless the wing is merged into it)
     out["forces_by_patch_mean_last500"] = {
         d.name: _forces(case, name=d.name) for d in sorted((case / "postProcessing").glob("forces*"))}
+    if info.get("avg_iters"):
+        out[f"forces_by_patch_last{info['avg_iters']}"] = {
+            d.name: _forces_stats(case, d.name, info["avg_iters"]) for d in sorted((case / "postProcessing").glob("forces*"))}
     # ---- surface: underside force, F2 underside Cp, F3, F4
     vt = sorted(glob.glob(str(case / "postProcessing/surfacesOut/*/car.vtk")))[-1]
     m = read_polydata(vt)
@@ -359,6 +405,21 @@ def grade(case):
             "front_tyre_downforce": float(-f[tyre, 2].sum()), "front_tyre_drag": float(f[tyre, 0].sum()),
             "floor_total_downforce": float(-f[on_floor, 2].sum()), "floor_drag": float(f[on_floor, 0].sum())}
     down = (nz < -0.05) & on_floor
+    if "pMean" in m["cell_data"]:
+        # the same split on the fields averaged over the last avg_iters iterations
+        fm = (m["cell_data"]["pMean"][:, None] * av - m["cell_data"]["wallShearStressMean"] * area[:, None]) * C.RHO * 2.0
+        mo = {"iterations": info.get("avg_iters"), "underside_downforce_N": float(-fm[down, 2].sum()),
+              "top_and_sides_downforce_N": float(-fm[on_floor & ~down, 2].sum()),
+              "floor_total_downforce_N": float(-fm[on_floor, 2].sum()), "floor_drag_N": float(fm[on_floor, 0].sum()),
+              "total_downforce_N": float(-fm[:, 2].sum()), "drag_N": float(fm[:, 0].sum())}
+        if info.get("front"):
+            mo.update({"front_wing_downforce_N": float(-fm[wing, 2].sum()), "front_wing_drag_N": float(fm[wing, 0].sum()),
+                       "front_tyre_downforce_N": float(-fm[tyre, 2].sum()), "front_tyre_drag_N": float(fm[tyre, 0].sum())})
+        mo["underside_by_x_N"] = {f"{a}-{b}": float(-fm[down & (x >= a) & (x < b), 2].sum()) for a, b in zip(XBINS, XBINS[1:])}
+        mo["underside_by_x_inboard_y045_N"] = {
+            f"{a}-{b}": float(-fm[down & (x >= a) & (x < b) & (y < 0.45), 2].sum()) for a, b in zip(XBINS, XBINS[1:])}
+        out["mean_fields"] = mo
+    out["underside_by_x_N_snapshot"] = {f"{a}-{b}": float(-f[down & (x >= a) & (x < b), 2].sum()) for a, b in zip(XBINS, XBINS[1:])}
     out["underside_downforce_N"] = float(-f[down, 2].sum())
     out["top_and_sides_downforce_N"] = float(-f[on_floor & ~down, 2].sum())
     out["total_downforce_N"] = float(-f[:, 2].sum())
@@ -468,13 +529,17 @@ def main(argv=None):
     ap.add_argument("--floor", choices=sorted(FLOORS), default="revC")
     ap.add_argument("--front", action="store_true", help="add the front wing and the front wheels")
     ap.add_argument("--front-only", choices=["tyre", "wing"], help="add only the front tyre, or only the front wing")
+    ap.add_argument("--front-sep", action="store_true", help="with --front: the wing on its own surface 'front_wing'")
+    ap.add_argument("--avg", type=int, default=0, help="average the fields over the last AVG iterations")
     a = ap.parse_args(argv)
     if a.front_only:
         a.front = a.front_only
+    elif a.front and a.front_sep:
+        a.front = "both_sep"
     if a.cmd == "run":
-        run(a.case, iters=a.iters, floor=a.floor, front=a.front)
+        run(a.case, iters=a.iters, floor=a.floor, front=a.front, avg=a.avg)
     elif a.cmd == "write":
-        prepare(a.case, iters=a.iters, floor=a.floor, front=a.front)
+        prepare(a.case, iters=a.iters, floor=a.floor, front=a.front, avg=a.avg)
     elif a.cmd == "inflow":
         if not glob.glob(str(Path(a.case) / "postProcessing/inflowPlanes/*")):
             sample_inflow(a.case)
