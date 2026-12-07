@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """The batch runner for work package H.
 
     python batch.py [--h0 0.32] [--iters 2500] [--root /Users/vishnu/racecar]

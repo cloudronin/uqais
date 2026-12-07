@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Step 2 of the 2026-12-06 plan: the floor alone, through the car's CFD setup.
 
 The test piece is the car's floor as the script builds it (floor solid with bib, edge cut,

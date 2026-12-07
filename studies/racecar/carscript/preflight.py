@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Preflight: the checks every variant must pass before its CFD runs (Vishnu, 2026-12-06).
 
 A variant that fails a **reject** check is not run. The batch replaces it with the next case of

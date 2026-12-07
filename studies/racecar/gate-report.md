@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Vishnu Vettrivel -->
 # Work package H: gate report
 
 Answers to gates H0.1 to H0.7 of [the work package H spec](../../docs/work-package-h-race-car.md).
@@ -17,9 +19,10 @@ reproduces the published downforce of a diffuser bluff body over a moving ground
 and its drag within 5 %. Step 2 is next. H0.6, H0.7 and the batch have not run, and no
 variant runs before the nominal car passes H0.5.
 
-**Licence (Vishnu, 2026-12-06):** the race-car dataset, CFD cases and car script are to be
-released free for research use under CC BY-NC 4.0, with a commercial licence on request.
-Nothing is released or tagged yet. See [LICENSING-PROPOSAL.md](LICENSING-PROPOSAL.md).
+**Licence (Vishnu, 2026-12-06):** free for research use, in this public repository with its
+own terms. The software is under PolyForm Noncommercial 1.0.0; the data, documents and
+pictures are under CC BY-NC 4.0 ([LICENSE](LICENSE)). For commercial use, contact
+vishnu@uofa.net. The rest of uqais stays MIT. Nothing is released or tagged.
 
 **First: nothing here is a claim about any real car.** The car is a scripted shape built to
 the public 2022 rulebook. "CFD against reality" is **not assessed**.
@@ -858,8 +861,11 @@ read.** The text of F2 names "the planes at x = 2.5 m"; F1 names x = 0.8, 1.0, 1
 the throat, and graded F1 and F2 on it. The written text decides. The grader now grades F1 and
 F2 on the planes the text names, and prints the stricter reading with the x = 3.0 m plane
 alongside, marked "not graded". For fa00 the stricter reading fails F2 (x = 3.0 m: Ux/U∞ 0.86,
-5 % reversed). Either way fa00 fails, on F1 and F5. Vishnu may prefer the stricter reading; it
-is reported for every run.
+5 % reversed). Either way fa00 fails, on F1 and F5.
+
+**Decision (Vishnu, 2026-12-06):** the written text governs: F2 is graded on the x = 2.5 m
+plane only. The x = 3.0 m plane is printed on every run, marked "not graded". F1–F5 and the
+1850 N mark are unchanged.
 
 Pictures: [`figures/floor_alone/fa00_revC_underside.png`](figures/floor_alone/fa00_revC_underside.png),
 [`figures/floor_alone/fa00_revC_planes.png`](figures/floor_alone/fa00_revC_planes.png). The

@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Vishnu Vettrivel -->
 # Source log for the scripted car (work package H)
 
 Every dimension in [`carscript/dims.py`](carscript/dims.py) and every CFD setting in
@@ -20,6 +22,11 @@ Every dimension in [`carscript/dims.py`](carscript/dims.py) and every CFD settin
   day; commercial licence on request) and the book is sold. PERRINN's
   published force numbers stay in use as a plausibility reference only. (This session never
   opened the document.)
+- **Licence of this folder, recorded 2026-12-06:** [LICENSE](LICENSE) was added on
+  2026-12-06. The commits up to and including `0878d09` on the branch `study/racecar-h0`
+  were published (pushed to the public repository, shown on its pull request) before this
+  file existed. They carried no licence of their own; the repository root said MIT. Whether
+  that affects copies taken from those commits: **not assessed**.
 - **Not used:** `dharshanrajrd-cmyk/F1-CFD-OpenFOAM` (gate H0.2). We did not read its script,
   so none of its dimensions can have leaked into ours.
 - **Not tuned toward any car.** No shape here was adjusted to resemble a named car.

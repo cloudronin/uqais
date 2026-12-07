@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Vishnu Vettrivel -->
 # Chapter notes: work package H, the scripted race car
 
 Facts only, no chapter prose. Each result carries one label: **measured**, **claimed** or
@@ -53,4 +55,4 @@ CFD against reality: **not assessed**.
 | Whole-car revisions stopped | after four runs that each got worse; a known-answer case and a floor-alone loop come first; one more whole-car revision (D) allowed after both pass | design (Vishnu, 2026-12-06) |
 | Planned CFD cases | 280 (192 train, 48 in-range test, 40 out-of-range test); 345 = these + nominal + 32 corners + 32 reserve, checked by the preflight only | design |
 | PERRINN licence | Vishnu read only the LICENSE tab of the PERRINN F1 Onshape document ("Open access licence for non-commercial purposes", © 2011-Present PERRINN); no geometry measured, exported or passed on. PERRINN geometry not used (dataset free for research use under CC BY-NC 4.0, sold book); its published force numbers kept as a plausibility reference only | design (Vishnu, 2026-12-06) |
-| Licence of the race-car material | dataset, CFD cases and car script to be released free for research use under CC BY-NC 4.0, commercial licence on request; the uqais tool keeps MIT; not yet released or tagged. Separation and a software licence for the script proposed in LICENSING-PROPOSAL.md | design (Vishnu, 2026-12-06) |
+| Licence of the race-car material | free for research use, in the public uqais repository with its own terms (studies/racecar/LICENSE): software under PolyForm Noncommercial 1.0.0, data, documents and pictures under CC BY-NC 4.0; commercial licence on request; the rest of uqais stays MIT; not released or tagged | design (Vishnu, 2026-12-06) |

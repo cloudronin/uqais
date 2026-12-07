@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Attribute each car surface face of a solved case to the scripted part it lies on, and sum
 full-car downforce and drag per part (gate report, step 3). Usage (from studies/racecar):
     python -m cfd.parts_breakdown <dataset_dir> [<dataset_dir> ...]

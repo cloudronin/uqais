@@ -1,13 +1,20 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Vishnu Vettrivel -->
 # Work package H: the scripted race car
 
 A dataset we build ourselves, so the CFD's own numerical error can be measured. Spec:
 [docs/work-package-h-race-car.md](../../docs/work-package-h-race-car.md).
 
-**Licence: free for research use, not yet released.** The dataset, CFD cases and car script
-are to be released free for research use under CC BY-NC 4.0 (noncommercial use only;
-commercial licence on request from vishnu@uofa.net). Until then this folder carries no
-licence of its own, and the repository's MIT licence is **not** meant to cover it. Proposal:
-[LICENSING-PROPOSAL.md](LICENSING-PROPOSAL.md).
+**Licence: free for research use.** Everything in this folder is free for research and
+personal use, noncommercial only. For commercial use, contact vishnu@uofa.net.
+- The software (Python scripts, the LaunchAgent, and the OpenFOAM case files they write) is
+  under PolyForm Noncommercial 1.0.0.
+- The data, documents and pictures are under CC BY-NC 4.0.
+
+Full terms: [LICENSE](LICENSE). The repository's MIT licence does **not** cover this folder
+([../../LICENSE-SCOPE.md](../../LICENSE-SCOPE.md)). Research inside a company for its
+products is likely commercial use under both licences; ask first. Nothing here is released
+or tagged yet. Background: [LICENSING-PROPOSAL.md](LICENSING-PROPOSAL.md).
 
 **Not a result about any real car.** The car is a script built to the public 2022 F1
 Technical Regulations (Issue 13). CFD against reality: **not assessed**.

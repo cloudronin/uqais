@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Blender side of render_cover.py (run by it: blender -b --factory-startup -P cover_blender.py -- ...).
 
 figure: Workbench, the car coloured by the mapped Cp (exact colour-map colours, Standard view

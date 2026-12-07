@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Gate H0.3: automated watertight check, no hand repair.
 
 For every parameter set it builds the car, writes the three STL files exactly as the CFD

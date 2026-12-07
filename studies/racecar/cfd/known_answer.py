@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Step 1 of the 2026-12-06 plan: a case with a published answer, run through the car's CFD setup.
 
 The body is the generic diffuser-equipped bluff body of Senior (2002, PhD thesis, University of

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Write one OpenFOAM (v2606, openfoam.com) case for the scripted car.
 
 Setup (decided in H0.4, recorded in ../sources.md as D-40..D-49):

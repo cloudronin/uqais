@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """RV-FLOOR-BODY (2022 Technical Regulations, Appendix 1 §5) built from the text, step by step.
 
 Car frame, millimetres: X rearward from the front axle (XF), XR = XF - wheelbase, Y to the

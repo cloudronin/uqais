@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Run one case end to end, check it, keep only what the dataset needs, delete the scratch.
 
 Kept per case (the dataset): summary.json, forces.csv.gz, surface.npz (car surface mesh with

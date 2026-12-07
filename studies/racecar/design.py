@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """The sampling plan and the split for work package H (spec H2). Writes design.csv.
 
 Committed before any case runs and before any held-out case is scored.

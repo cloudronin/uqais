@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Three pictures of a finished case, drawn from its kept dataset files only.
 
 1. surface.png    pressure coefficient Cp on the car surface (3/4 view from above, and side)

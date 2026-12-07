@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Build the scripted 2022-rules car as closed (watertight) solids.
 
 All shape numbers come from dims.py, where each one cites a regulation article or a design

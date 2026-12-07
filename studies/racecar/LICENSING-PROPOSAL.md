@@ -1,8 +1,14 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Vishnu Vettrivel -->
 # Licensing proposal for the race-car material (work package H)
 
-**Status: proposal only, 2026-12-06. Nothing here is applied.** No LICENSE file has been
-added, and nothing has been published or tagged. This document is not legal advice: whether
-it would satisfy a lawyer is **not assessed**.
+**Status: decided and applied, 2026-12-06.** Vishnu chose option B below (stay in the
+public uqais repository with a licence boundary), with PolyForm Noncommercial 1.0.0 for the
+software and CC BY-NC 4.0 for data, documents and pictures. Applied in
+[LICENSE](LICENSE), [../../LICENSE-SCOPE.md](../../LICENSE-SCOPE.md), the root README and an
+SPDX tag on every file here. Nothing is released or tagged. The rest of this document is the
+proposal as written. It is not legal advice: whether it would satisfy a lawyer is **not
+assessed**.
 
 **The decision this serves (Vishnu, 2026-12-06):**
 - The race-car dataset, CFD cases and car script are released free for research use under
@@ -137,3 +143,14 @@ Checked:
 **One wording fix made:** `sources.md` and `chapter-notes.md` described the PERRINN decision
 with "open licence" and "open dataset". Both now say "free for research use (CC BY-NC 4.0)".
 The decision itself is unchanged.
+
+**Re-run before the push (measured, 2026-12-06, after the licence files were added):**
+- No PDF, STEP, IGES, Parasolid, SolidWorks, Fusion, Rhino, STL, OBJ or VTK file is tracked in
+  the repository.
+- No such file was ever committed on `study/racecar-h0`; the whole branch history was
+  searched.
+- The largest files the branch adds are our own figures (under 0.7 MB each).
+- No "all rights reserved" or permission notice from a third party appears in the race-car
+  files or the work-package spec.
+- `tests/test_racecar_script.py` and `docs/work-package-h-race-car.md` sit outside
+  `studies/racecar/`, so the MIT scope line covers them. They were not moved.

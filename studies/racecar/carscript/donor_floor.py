@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Step 2A: the donor floor. The Southampton diffuser body's underside, at the car's size and
 inside the 2022 floor volume.
 

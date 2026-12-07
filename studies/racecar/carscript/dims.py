@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Every dimension the car script uses, each tied to a source ID in ../sources.md.
 
 Cleanroom rule (spec, "The cleanroom rule"): the only inputs are the text of the FIA 2022

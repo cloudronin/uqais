@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Where the forces come from: integrate surface pressure and shear over regions of the car.
 
 Reads a case's kept surface.npz (kinematic p and wall shear stress per face, half car) and

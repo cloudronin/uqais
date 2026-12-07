@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Gate H0.6: the nominal car at several mesh levels; how far drag and downforce move.
 
     python -m cfd.mesh_study --iters N [--levels L0,L1,L2,L3] [--mem-limit-mb 6000]

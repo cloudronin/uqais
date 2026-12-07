@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-4.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Vishnu Vettrivel -->
 # Lessons from the literature for the base car (checklist)
 
 Source review: Bhalsakle and Deshmukh, "Aerodynamics in Formula 1: A Literature Review on

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Cover pictures of a finished car case: the book figure (real data) and the cover art layers.
 
 Two products, from one prepared data set:

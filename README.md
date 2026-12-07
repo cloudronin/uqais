@@ -148,4 +148,4 @@ Cite the software by its DOI, [10.5281/zenodo.24884822](https://doi.org/10.5281/
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The MIT licence covers this repository except [`studies/racecar/`](studies/racecar/), which has its own terms: free for research use, noncommercial only. See [studies/racecar/LICENSE](studies/racecar/LICENSE) and [LICENSE-SCOPE.md](LICENSE-SCOPE.md).

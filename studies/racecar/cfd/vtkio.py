@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Reader for the legacy VTK POLYDATA files OpenFOAM's `surfaces` function object writes.
 
 Handles ASCII and binary (big-endian) files with POINTS, POLYGONS, and CELL_DATA / POINT_DATA

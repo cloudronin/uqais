@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
 """Quick orthographic views of the scripted car (for the gate report, not for the CFD)."""
 
 import sys
