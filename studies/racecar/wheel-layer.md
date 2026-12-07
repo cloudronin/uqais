@@ -48,8 +48,11 @@ assessed**. No paper PDFs are kept in the repository.
 | L-W2: "The effects of simplifications on isolated wheel aerodynamics" (2015), *J. Wind Eng. Ind. Aerodyn.* (ScienceDirect S0167610515001968; authors and volume not confirmed) | measured and computed Cp peaks, the effect of the contact treatment | paywalled |
 | Mears, A.P. (2004), PhD thesis, Durham University (etheses.durham.ac.uk/3124) | measured centreline pressures on a rotating wheel, including behind the contact | over 10 MB |
 
-The pass band is not written yet. It needs the measured values above. Part 2 of W0 (the pass
-band and the wheel script) follows once the primary values are read.
+Update the same day: Vishnu supplied L-W2 (Diasinos et al. 2015), Mears (2004) and three other
+papers, and approved downloading Alsudani's thesis. They are kept outside the repository, in
+`/Users/vishnu/racecar/refs/`. Fackrell's own papers and McManus and Zhang remain unread; what
+they contain is taken from L-W2, L-W3 and L-W4 (sources.md), each labelled **second-hand**. W0
+part 2 below supersedes the table above wherever they differ.
 
 ### The car's current tyre treatment (what W1 must copy)
 
@@ -64,3 +67,101 @@ Read from `cfd/case.py` and `cfd/floor_alone.py` (measured, from the code):
 | Surface cells on the tyre | snappyHexMesh level (4, 5): 20 mm and 10 mm at h0 = 0.32 m |
 | Cells around the contact patch | box `contactF5` at level 5 (10 mm), up to z = 0.08 m |
 | Solver | simpleFoam, k-ω SST, steady, 3000 iterations, fields averaged over the last 1000 |
+
+## W0, part 2: measured values, pass band and the wheel (2026-12-07, before any wheel run)
+
+### Second correction to the record
+
+- Alsudani (L-W3, Table 6.15) lists "Fackrell CD 0.51, CL 0.28" for the A2 wheel. Those are the
+  **computed** values of Diasinos et al. (L-W2, Fig. 4 at 8 M cells and Table 1, "Rotating A2"),
+  not Fackrell's. L-W2 §2.1.1 says Fackrell's forces came from integrating 25 pressure tappings,
+  with an estimated ±10 % accuracy, and are "not treated as being accurate enough" for comparison.
+- The only measured force pair found is for Fackrell's **B2** wheel (a different width): CL 0.44,
+  CD 0.58 (L-W4, Table 2.2, after Fackrell's thesis). This matches the 0.44 / 0.58 inferred from
+  L-01. It is not the A2.
+- So **no reliable measured lift or drag exists for the A2 wheel** in the sources read. The force
+  rows of the band below are graded against published RANS on the same wheel, and say so.
+
+### What was measured on the A2 wheel (Fackrell and Harvey, read second-hand)
+
+| Item | Value | Where read | Label |
+|---|---|---|---|
+| Wheel diameter | 16.375 in = 415.9 mm | L-W4 §2 (after Fackrell) | claimed |
+| Test speed; Reynolds number | 61 ft/s = 18.6 m/s; 5.3 × 10⁵ on the diameter | L-W4 §2; L-W2 §2.1.1 (18.6 m/s, ω 89.43 rad/s) | claimed |
+| Tunnel; blockage | Imperial College tunnel with a moving ground; 4.1 % on projected frontal area | L-W4; L-W2 §2.1.1 | claimed |
+| Domain used by others to reproduce it | inlet 5 D ahead of the axle, outlet 15 D behind, height 2.93 D, width 3.66 D | L-W3 Table 6.5 ("original") | claimed |
+| Centreline Cp, peak ahead of the contact line | **2.15–2.2**, at θ ≈ 83–95° (θ = 0 at the front, 90° at the contact) | L-W2 Fig. 5 (grey band read by us); L-W3 §6.6 "Cp ≈ 2.15" | claimed; figure reading ours (±0.05) |
+| Centreline Cp at θ = 0, 45, 120, 150, 180, 210, 240, 270, 330° | 0.97, 0.58, −0.40, −0.40, −0.37, −0.37, −0.49, −0.44, 0.38 (band half-width about ±0.1 to ±0.13) | L-W2 Fig. 5, read by us at 6× zoom | claimed; reading ours |
+| Base pressure | Cp ≈ −0.39 | L-W3 §3.1.2 | claimed |
+| Separation on top | θ ≈ 280° (L-W2, L-W3); about 290° (L-W4 reading Fackrell's figure) | | claimed |
+| Negative peak behind the contact line | not observed by Fackrell (he predicted it); seen by Mears on another wheel | L-W3 §3.1.1, L-W4 | claimed |
+| Wake edge (total-pressure coefficient 0.9 contour, half wake), plane x = 0.52 d behind the axle | top at z/d ≈ 1.10; half-width y/d ≈ 0.33 at z/d 0.6–0.8, 0.41 at 0.4, **0.59 at 0.2, 0.71 at 0.1** | L-W2 Fig. 6 (dashed line), read by us (±0.03) | claimed; reading ours |
+| Same contour, x = 0.35 d | top ≈ 1.10; half-width ≈ 0.61 at z/d 0.2, ≈ 0.70 at 0.1 | L-W2 Fig. 6 | claimed; reading ours |
+
+Unresolved: L-W4 Table 2.1 gives Fackrell's "A" width as 4.25 in (108 mm), while the A2 drawing
+used by McManus and Zhang, L-W2 and L-W3 is 191 mm wide. Every CFD comparison in the sources uses
+the 191 mm drawing with Fackrell's centreline data, which L-W4 says barely changes between his
+edge profiles. We follow the 191 mm drawing and note the conflict.
+
+### What the published RANS on this wheel says about the method (claimed)
+
+- **Contact patch:** a step (plinth). Sink the wheel by h, raise it by h, and extrude the cut
+  footprint down to the ground (L-W2 §2, Fig. 3d). h = 0.0028 d with 70 nodes up the step
+  (L-W2). The peak "was exceptionally sensitive to this region, and coarser meshes were unable to
+  approach the experimental values" (L-W2 §2).
+- **Step height:** from 0.0085 d to 0.005 d, lift changed 91 % and drag 9 %; at 0.005 d and below
+  the forces barely change (L-W3 §6.1.2). At 0.0085 d drag fell about 20 % and lift about 50 %
+  against 0.0028 d (L-W2 §4).
+- **Near wall:** y+ < 1 with prism layers (L-W2: Fluent enhanced wall treatment; L-W3: 10–12
+  layers, ratio 1.25, first cell 0.018 mm, y+ ≈ 1). Refining to y+ ≈ 0.25 raised the k-ω SST peak
+  from 2.80 to 3.93 (L-W3 Table 6.19): the peak is not mesh-converged even in resolved RANS.
+- **Cells:** 8 M full wheel (L-W2), 6.8–9.9 M full wheel in OpenFOAM with cfMesh (L-W3). Both
+  steady RANS; L-W2 found steady and averaged unsteady RANS "near-identical" in the mean.
+- **Results, steady RANS with the step:** peak Cp 2.7–2.8 (L-W2 Fig. 5; L-W3 Table 6.18); CD 0.51
+  and CL 0.28 (L-W2); CD 0.63 and CL 0.26 with k-ω SST (L-W3).
+
+### The pass band (written and committed before any wheel run)
+
+Graded on the **averaged** fields and forces (last 1000 of 3000 iterations), as the car is.
+
+| Check | Measure | Pass if | Basis |
+|---|---|---|---|
+| **P1 peak** | highest Cp on the wheel's centreline within 30° ahead of the contact line | **1.8 ≤ Cp ≤ 3.0** | measured 2.15–2.2. The lower limit allows −15 % for the reading and the tapping spacing. The upper limit admits resolved steady RANS with the step (2.7–2.8), because the measured spike is narrower than the tapping spacing and resolved RANS over-reads it |
+| **P2 centreline** | Cp at θ = 0, 45, 120, 150, 180, 210, 240, 270, 330° against the measured values above | mean absolute difference ≤ 0.15, and the mean over θ 120–270° between −0.55 and −0.30 | measured band, half-width ±0.1 to ±0.13 |
+| **P3 forces** (code-to-code, not experiment) | CD and CL on the projected frontal area, full wheel | CD 0.45–0.70, CL 0.15–0.45 | published steady RANS on the A2 with the step: CD 0.51–0.64, CL 0.18–0.28 (L-W2, L-W3), widened by ±10 %. No reliable A2 measurement exists (above). Reported, but a pass on P3 alone proves nothing |
+| **P4 = T2, wake height** | top of the Cp0 = 0.9 contour at x = 0.52 d | z/d = 1.04–1.16 | measured 1.10 |
+| **P5 = T3, sideways spread at the ground** | half-width of the Cp0 = 0.9 contour at x = 0.52 d | y/d 0.53–0.65 at z/d = 0.2, and 0.64–0.78 at z/d = 0.1 | measured 0.59 and 0.71. This is the jetting's footprint in the wake, the measured counterpart of the car's T3 |
+
+- **The wheel passes when P1, P2, P4 and P5 all pass.** P3 is reported against published CFD.
+- **T2 as defined for the car (reversed-flow length) has no measurement on this wheel.** Fackrell
+  used a Kiel tube, which cannot see reversed flow (L-03). It is reported, not graded. P4 replaces
+  it as the graded wake check.
+- **Stop rule (W2):** stop when the band passes, or when a run will not fit in the mini's 8 GB.
+
+### The benchmark wheel as scripted (`cfd/wheel_benchmark.py`, D-88)
+
+| Dimension | Value | Source |
+|---|---|---|
+| Diameter | 416 mm (R 208) | L-W3 Fig. 6.1a and 6.3a (after McManus and Zhang); L-W4: 415.9 mm |
+| Width | 191 mm | L-W3 Fig. 6.1a, 6.3a |
+| Hub recess: opening radius | 158 mm | L-W3 Fig. 6.3a (Fig. 6.1a: diameter 315) |
+| Flat face between the recess lip and the shoulder | 10 mm, so the shoulder starts at r = 168 mm | L-W3 Fig. 6.3a |
+| Shoulder | quarter circle of radius 40 mm (208 − 158 − 10), tangent to the tread and the face | derived from L-W3 Fig. 6.3a's labelled dimensions; checked against L-W3 Table 6.1 (footprint width 129 mm at a 1.16 mm step; a 40 mm shoulder gives 130 mm) |
+| Hub recess: straight part, cone, disc | cone at 55° to the disc plane (L-W3 Fig. 6.3a); disc faces 80 mm and 93 mm in from the two outer faces (L-W3 Fig. 6.1a, 6.3a), so the disc is 18 mm thick | L-W3 |
+| **Our choice:** a symmetric hub | both disc faces 86.5 mm in from the outer faces; straight part 27.5 mm, then the 55° cone from r 158 to r 116.5 mm | **ours**, so the wheel can be a half model about its mid-plane. The 13 mm asymmetry comes from the experiment's support (L-W2 §2.1.1) |
+| **Our choice:** no 5 mm corner fillets | — | **ours**. They were L-W3's mesh fix for cfMesh, not part of the A2 |
+
+### W1: the case, with the car's tyre treatment (D-89)
+
+Everything that the car's tyre sees is copied in proportion to the wheel's size, so that the gap
+found here is the gap the car's tyre has. The scale factor is k = 416 / 720 = 0.578.
+
+| Item | W1 | Why |
+|---|---|---|
+| Contact patch | the wheel sunk 4.6 mm into the ground (8 mm × k = 1.11 % of D, as the car), no step | car: D-06 |
+| Cell sizes | background h0 = 0.32 m × k = 0.185 m; the same refinement levels as the car's tyre: surface (4, 5) = 11.6 and 5.8 mm; contact box at level 5 (5.8 mm), its extent scaled by k from `contactF5`; level 3 round the wheel and its near wake | same cells per diameter as the car's tyre (D-44) |
+| Faceting | 64 segments round the wheel | car: D-18 |
+| Wall treatment, solver, rotation, ground | wall functions, no prism layers; simpleFoam, k-ω SST, 3000 iterations, averaged over the last 1000; `rotatingWallVelocity` with ω = U / (R − sink); ground moving at U | car (case.py) |
+| Flow | U = 18.6 m/s, turbulence 0.2 % | the experiment (L-W2 §2.1.1) |
+| Domain | the tunnel: −5 D to +15 D, height 2.93 D, half-width 1.83 D, roof and side as slip walls; half model with a symmetry plane at the wheel's mid-plane | L-W3 Table 6.5 "original"; half model as the car |
+| Reference area | the wheel's projected frontal area, full wheel: 0.0781 m² (D × width minus the four shoulder corners) | L-W2, L-W4 ("projected frontal area") |
