@@ -1464,7 +1464,101 @@ fields; the comparison with the papers is qualitative):**
 - **T2:** our reversed region is low and long, not the tall region the papers describe.
   L-02 says steady RANS does poorly in this region (**claimed**).
 
-The finding, applying the rule written before the runs, waits for fa_d01_wing.
+The finding, applying the rule written before the runs, is in part 2.
+
+### Step 2, item 3 follow-up result, part 2: run fa_d01_wing, and the finding by the rule written before the runs (measured, 2026-12-07)
+
+**Finding, by the rule:** tyre-only share 83 %, wing-only share 101 %. Both are at least a third,
+so the row that applies is **"both contribute"**. It is **labelled uncertain**, because the floor's
+force scatter in fa_d01_tyre (165 N) is larger than the 86 N set before the runs. **Interaction:**
+863 − (715 + 876) = **−728 N**. The two single losses add up to 1591 N, nearly twice the loss with
+both parts present. Either part alone costs the floor about as much as both together.
+
+| Measure | fa_d01: floor alone | fa_d01_tyre: + tyre only | fa_d01_wing: + wing only | fa_d01_front: + wing + tyre |
+|---|---|---|---|---|
+| **Floor underside downforce** (final snapshot) | **2187 N** | **1472 N (−715 N)** | **1311 N (−876 N)** | **1324 N (−863 N)** |
+| **Share of the 863 N** | | **83 %** | **101 %** | 100 % |
+| Floor force scatter, last 500 iterations | 0.01 N | **165 N** | 21 N (final snapshot 7 N from the mean) | 91 N (floor and wing on one patch) |
+| Floor top and sides (snapshot) | −211 N | −119 N | **−617 N** | −305 N |
+| Floor total downforce / drag (snapshot) | 1976 N / 355 N | 1352 N / 269 N | 695 N / 327 N | 1019 N / 247 N |
+| Front wing downforce / drag | | | 1543 N / 149 N | 1174 N / 130 N |
+| Front tyre downforce / drag | | −300 N / 405 N | | −330 N / 353 N |
+| All surfaces, mean of last 500 | 1976 N / 355 N | 1003 N / 680 N | 2244 N / 477 N | 1880 N / 726 N |
+| Tunnel flow at x = 0.45 / 1.5 m (full car) | 12.1 / 4.7 m³/s | 9.4 / 3.6 m³/s | 11.3 / 4.5 m³/s | 7.7 / 3.7 m³/s |
+| Tunnel total pressure Cp0, x = 0.45 m, inboard / outboard half | 1.00 / 1.00 | 1.03 / 0.25 | 1.00 / 0.98 | 0.98 / −0.07 |
+| Tunnel static Cp at x = 0.45 / 0.8 m | 0.12 / 0.28 | −0.18 / 0.05 | **0.19 / 0.46** | −0.15 / 0.05 |
+| Throat at x = 2.5 m: Ux/U∞, Cp | 1.09, −0.40 | 0.91, −0.23 | 1.05, −0.29 | 0.85, −0.23 |
+| Suction peak at the diffuser inlet (x = 3.17 m) | −1.55 | −1.10 | −1.28 | −1.09 |
+| F1–F5, for information (no gate here) | all pass | F2, F5 fail | F5 fails | F1, F2, F5 fail |
+| Diffuser reversed, centre and full width (not graded) | 0 %, 0 % | 0 %, 0 % | 0 %, 0 % | 0 %, 0 % |
+| Cells / mesh / solve | 1.69 M / 3.5 / 92.0 min | 1.73 M / 3.5 / 104.2 min | 1.93 M / 4.2 / 119.5 min (2.39 s per iteration) | 1.96 M / 4.4 / 120.8 min |
+
+fa_d01_wing is the baseline floor with the front wing on its own surface, in the same place and at
+the same refinement as in fa_d01_front. Checked on the output surfaces: the wing's wetted area
+(1.1917 m², half model) and the floor's (5.3976 m²) are the same in both runs. The floor's force is
+steady from iteration 500 on. Pictures:
+[`fa_d01_wing_inflow_Cp0.png`](figures/floor_alone/fa_d01_wing_inflow_Cp0.png),
+[`fa_d01_wing_underside.png`](figures/floor_alone/fa_d01_wing_underside.png),
+[`fa_d01_wing_planes.png`](figures/floor_alone/fa_d01_wing_planes.png).
+
+**Where the wing-only loss is (measured, underside faces by x, change from fa_d01):**
+
+| x (m) | 0.37–1.0 | 1.0–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.15 | 3.15–4.05 (diffuser) | Sum |
+|---|---|---|---|---|---|---|---|
+| fa_d01_wing, N | −114 | −179 | −116 | −112 | −195 | −160 | −876 |
+| of which inboard of y = 0.45 m | −96 | −115 | −79 | −71 | −132 | −144 | −635 |
+| fa_d01_tyre, N | +79 | −77 | −170 | −186 | −266 | −97 | −715 |
+
+**Mean underside Cp by x (measured, area-weighted, floor faces only):**
+
+| x (m) | 0.4–0.8 | 0.8–1.0 | 1.0–1.2 | 1.2–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.15 | 3.15–4.05 |
+|---|---|---|---|---|---|---|---|---|
+| Floor alone | +0.17 | +0.25 | +0.03 | −0.19 | −0.35 | −0.37 | −0.60 | −0.40 |
+| Tyre only | −0.02 | +0.13 | +0.06 | −0.10 | −0.21 | −0.21 | −0.41 | −0.32 |
+| Wing only | **+0.39** | **+0.46** | **+0.21** | −0.05 | −0.25 | −0.27 | −0.46 | −0.27 |
+| Wing + tyre | +0.05 | +0.17 | +0.03 | −0.02 | −0.13 | −0.18 | −0.44 | −0.34 |
+
+**What the runs show (measured):**
+- **The tyre and the wing take downforce from the floor by different routes.**
+  - The tyre puts air with lost total pressure into the outboard half of the mouth (Cp0 0.25,
+    50 % reversed at x = 0.45 m), which spreads inboard by x = 1.0 m.
+  - The wing leaves the total pressure in the tunnels intact (Cp0 0.98–1.00 in both halves at every
+    plane, no reversed flow). Instead the static pressure under the front of the floor and in the
+    mouths is higher (underside Cp +0.39 against +0.17 at x = 0.4–0.8 m), so the tunnels carry less
+    air and run slower. The loss is spread along the whole length, diffuser included.
+  - The wing also lifts the floor's top: −617 N on the top and sides against −211 N alone. Most of
+    that change (−261 N) is at x = 1.0–1.5 m, where the wing's wake (Cp0 ≈ 0) passes over the floor's
+    top at z ≈ 0.2–0.35 m.
+- **With both parts, the effects do not add.** The combined run looks like neither single run:
+  - the static pressure at the mouth is low, as with the tyre;
+  - the inboard half keeps Cp0 ≈ 1 to x = 1.5 m, as with the wing alone, while the outboard half
+    carries more dead air than with the tyre alone (Cp0 −0.07 against 0.25 at x = 0.45 m);
+  - the floor's top loses less than with the wing alone (−305 N against −617 N);
+  - the tyre cuts the wing's own downforce from 1543 N to 1174 N.
+
+**Against our expectation (written before the runs):**
+- Tyre only, loss at least two thirds of 863 N: **met** (83 %). Outboard mouth Cp0 near 0:
+  **partly** (0.25; it was −0.07 with the wing ahead).
+- Wing only, loss under one third: **wrong.** The loss is 101 %. Mouth Cp0 above 0.8 across its
+  width: **met** (0.98–1.00). The loss does not come through the wing's wake entering the tunnels,
+  which is what we were looking for.
+- "The two losses need not add up to 863 N": true, and by far more than we allowed for.
+
+**What this means (inference, not measured):**
+- In this model the floor's loss has no single root cause that a subtraction can find. Removing
+  either part alone leaves the floor 715–876 N down. Whichever part is present, the floor loses
+  about the same, by a different route each time.
+- How the wing raises the pressure at the front of the floor is not measured. One reading is that
+  the air leaving the wing's underside, near the ground, slows down as it recovers pressure, and
+  reaches the floor's mouth slower than the free stream. Testing it would need the static
+  pressure along the ground between the wing and the floor in fa_d01 and fa_d01_wing. That
+  pressure is in the saved fields, but we have not sampled it.
+- Every number here is a single steady RANS solution at one mesh. The tyre run's floor swings by
+  165 N, so its share has an error of about ±20 % of 863 N. The rule's row would not change unless
+  the tyre's share fell below a third, which needs an underside 427 N (2.6 standard deviations)
+  above the snapshot.
+
+Nothing further has been run. Step 2B, the item 4 proposal and any change to the car wait for Vishnu.
 
 ### Step 4: reviewer package (assembled; not sent)
 
