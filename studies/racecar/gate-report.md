@@ -2018,6 +2018,28 @@ front wing (7).
 - **Keep rule:** the step 2C rule, against fa_e00f. If kept, the gap is next run with the wing and
   tyre, against fa_e00, under the same rule.
 
+### Step 2C, fa_g01f result: the side-plate gap is dropped (measured, 2026-12-07)
+
+| Quantity (floor alone, mean of the last 1000 iterations) | fa_e00f (reference) | fa_g01f (gap) | Change |
+|---|---|---|---|
+| Floor underside downforce | 2187.2 N | 2028.3 N | **−158.8 N** |
+| Floor total downforce | 1975.8 N | 1813.4 N | **−162.4 N** |
+| Drag | 355.1 N | 334.0 N | −21.1 N |
+| SE of the mean (4 batches of 250) | 0.008 N | 0.006 N | – |
+| Lowest Cp on the underside (F3), and where | −1.55 at x 3.17 m | −1.25 at x 3.14 m | weaker |
+| Diffuser reversed area (F4) | 0.0 % | 3.9 % | – |
+| F1 to F5 | all pass | all pass | – |
+| Cells / mesh / solve | 1,689,095 / 3.4 / 93.7 min | 1,681,411 / 3.6 / 90.7 min | – |
+
+- **Keep rule:** gain must exceed max(100 N, 2√(0.008² + 0.006²)) = 100 N, and the floor total must
+  not fall. The underside fell by 159 N and the floor total by 162 N. **Not kept.** The expectation
+  (−150 to +150 N in the diffuser bins) held at its lower end.
+- **Reading (inference):** the gap lets air in under the plate where the diffuser is lowest in
+  pressure, so the suction peak at the diffuser inlet weakens (−1.55 → −1.25) and a little
+  reversed flow appears. The floor's sides do matter, but as a seal: opening them costs force.
+- **What follows:** fa_g01 (the gap with the wing and tyre) is not run. Candidate 6 was to be
+  written up only if the gap was kept; it is not. The plate stays closed to the ground.
+
 ### Step 2C finding: the wing's inwash carries the tyre's wake inboard (measured, 2026-12-07)
 
 - **Wing only (fa_d01_wing, snapshot):** at x = 0.45 m, just behind where the tyre would be, the
@@ -2221,6 +2243,21 @@ Incidence is the angle between the chord and the car's Z=0 plane, positive nose 
   forces come from the averaged surface fields (`cfd/parts_breakdown.py`, the revision D parts).
 - **Band:** unchanged (D-30). This is a measurement, not a gate, and there is no keep rule. The
   wing and floor work continue after it, whatever the result.
+
+### The wheel layer (Vishnu, 2026-12-07): queue order
+
+Vishnu's new task: a known-answer isolated wheel (Fackrell and Harvey's A2), steps W0 to W3,
+written up in `wheel-layer.md`. It goes after revision D; no running solve is interrupted.
+
+**Order chosen:** h05d (running) → fa_w01 (wing, already written and built) → the wheel runs as
+soon as W0's pass band is committed → fa_w02 and later wing runs.
+- **Why fa_w01 first:** W0 cannot be finished yet. The measured values the pass band needs are
+  in sources that refuse automated readers or are over the reader's size limit (wheel-layer.md).
+  A wheel run before the band is committed is not allowed, so without fa_w01 the machine would
+  sit idle after h05d.
+- **Why the wheel before fa_w02:** if W3 changes the tyre's wake, wing results graded against
+  today's tyre may not carry over. Every wing run after fa_w01 waits for the wheel's verdict,
+  unless the wheel is still waiting on sources when fa_w01 finishes.
 
 ### Step 4: reviewer package (assembled; not sent)
 
