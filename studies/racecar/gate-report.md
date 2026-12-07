@@ -1732,6 +1732,61 @@ was written; the averaged baseline (fa_e00) kept running.
 
 The keep rule, the target (1900 N) and the setup are as written above, unchanged by this review.
 
+#### Addendum: three papers Vishnu supplied (L-11 to L-13), read before fence 1's result (2026-12-07)
+
+Vishnu found two of the studies that had returned HTTP 403 and sent a related third one. All
+findings are **claimed** by their authors. The papers use a simple bluff body, plain cylinder wheels
+and a stationary ground, so they are used for mechanisms, not numbers.
+
+**What they add:**
+1. **The mechanism we measured is the one they describe** (L-11, L-12):
+   - a wheel beside the body weakens the diffuser's side vortices and the pressure drop along it;
+   - its wake runs along the body and blocks the diffuser exit;
+   - in the wind tunnel, wheels near the body pushed more air to the sides and less into the
+     underbody.
+   This matches our tyre route: sideways flow at the ground feeds dead air into the outboard mouth.
+2. **Their main remedy is vortices** (L-11, L-12): "Vortex development is critical". Strong
+   underbody vortices "wall off" the wheel's wake. They name strakes or vortex triggers. Under
+   our rules, the only place for these at the inlet is the fence volume (Art. 3.5.2,
+   RV-FLOOR-FENCE). So their remedy is our candidate 2, the vortex fence, which moves ahead of
+   the floor-edge items.
+3. **Plates that force freestream air in** (L-11) is the same idea as the outer ramp or lowered
+   outer leading edge (candidate 5).
+4. **Distance matters** (L-11): the loss fell from −24 % CL at 3 wheel thicknesses to almost
+   none at 5. The analogue for us is moving the outer edge of the tunnel mouth inboard, away from
+   the tyre, at the cost of inlet width. Added as candidate 8, a floor-edge item.
+5. **Fully sealed sides may not be best at our diffuser angle** (L-11, citing George): for
+   diffusers of 10° and more, the best skirt gap was above zero, because a gap lets the leeward
+   edge vortices form. Our donor floor seals the tunnels along their full length (D-75, Vishnu's
+   step 2A instruction) at a 17° diffuser. Added as candidate 9. It is **not run without Vishnu's
+   go-ahead**, because it reverses his "sealed sides" instruction.
+6. **How tall a vortex device should be** (L-13, airfoil, not ground effect):
+   - the vortex forms on the device's leeward side and is strongest at its trailing edge;
+   - its strength grows only as the logarithm of height, while drag keeps growing.
+   For the vortex fence this means two things. Its trailing edge should end where we want the
+   vortex, at the mouth. A fence much taller than the local boundary layer buys little extra
+   vortex.
+7. **A warning on our tool** (L-12): at a 13.5° diffuser, the same kind of steady RANS with wall
+   functions missed a partial separation the experiment showed, and so over-predicted downforce.
+   Our diffuser is at 17°. Any gain we measure is therefore **measured in our model**. Whether it
+   would hold in a test is **not assessed**. Drag from this kind of model was 50–100 % off in
+   L-11 and L-12, which agrees with our tyre drag gap.
+
+**Revised candidate order** (fence 1 stays first because it is built and queued; one change per
+run; keep rule unchanged):
+
+| # | Candidate | Source (claimed) | Route | Note |
+|---|---|---|---|---|
+| 1 | Outwash fence | L-04, L-06 | tyre | D-80, run fa_e01 |
+| 2 | Vortex fence, trailing edge at the mouth, low angle to the flow | L-04, L-06, L-11, L-12, L-13 | both | raised in priority by L-11/L-12 |
+| 3 | Outer fence forward and taller (§7.1 lobe) | L-06 | tyre | with whichever of 1–2 is kept |
+| 4 | Two or three fences feeding one vortex | L-06, L-11 | both | after 2, if a vortex fence helps |
+| 5 | Lowered outer leading edge or outer ramp | L-05, L-06, L-11 | both | floor edge, only if fences help |
+| 6 | Edge vortices along the plate (curl or edge wing, Art. 3.5.3) | L-04, L-05, L-11 | sealing | floor edge |
+| 8 | Outer edge of the mouth moved inboard, away from the tyre | L-11 (distance) | tyre | floor edge; trades inlet width |
+| 9 | Gap under the side plate so the edge vortex can form | L-11 (George) | sealing | **needs Vishnu's go-ahead** (reverses D-75) |
+| 7 | Front wing flap incidence and lower-edge vortex | L-07, L-08 | where the wake goes | **needs Vishnu's go-ahead** (changes the wing) |
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
