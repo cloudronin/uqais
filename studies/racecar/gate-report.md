@@ -2077,9 +2077,8 @@ front wing (7).
    sideways flow behind the tyre is reported for every wing run (defined below).
 
 **Run order:** fa_e00f → fa_g01f → **h05d (revision D)** → fa_g01 (the gap with the wing and tyre,
-only if fa_g01f keeps) → fa_w01 (wing) → further wing changes, one at a time → candidate 8. The
-wing goes before candidate 8: it was written and queued first, and Vishnu's point 4 makes it the
-main line of work.
+only if fa_g01f keeps) → fa_w01 (wing) → further wing changes, one at a time. Candidate 8 turned out
+not to be buildable (next section).
 
 #### Sideways flow behind the tyre: the measure for every wing run (defined before any wing run)
 
@@ -2111,6 +2110,39 @@ Values already measured (fa_d01_* are end-of-run snapshots; fa_e* are mean field
   This is the gap the wing work tries to close.
 - The tyre alone also turns air inboard behind itself, and more strongly (−0.40). The wing does
   not cause all of the inwash. What the wing does is move where the wake's edge ends up.
+
+### Candidate 8 and the other floor-edge ideas: the rules leave no room (checked, 2026-12-07)
+
+Candidate 8 was to move the mouth's outer edge inboard, away from the tyre. Before writing its
+run, I checked where floor material may go. Everything below is measured on the scripted rule
+volumes (`rv_floor.py`).
+
+- **The floor's leading edge is the §5.2f boundary.** RS-FLOOR-PLAN's leading edge (§2.1g) and
+  the §5.2 region's front boundary (§5.2f) are the same arc, R 2000 mm from (XF 650, Y 0) to
+  (XF 960, Y 685). Ahead of and outboard of it there is no floor planform: the space where the
+  wake enters (Y 0.40–0.69 m, x 0.8–0.96 m) lies ahead of the floor's leading edge. Inboard of
+  it, inside the §5.2 region, the floor must stay above the §5.4 line, which is the donor roof's
+  line less 3 mm.
+- **The trial build confirms it.** I filled the floor outboard of Y 400 ahead of XF 960, down to
+  the ground, and trimmed it to RV-FLOOR-BODY. Only 0.15 L survived, as slivers within 25 mm of
+  the roof. The variant was removed and not run.
+- **Behind XF 960 the plate is already on the line.** The side plate stands 1 mm outboard of the
+  §5.2 boundary (D-75). Inboard of that boundary nothing may go below the §5.4 line, so the
+  tunnel's outer wall cannot move inboard there either.
+- **So the mouth's outer edge already sits on the most inboard line the rules allow.**
+  Candidate 8 cannot be built as floor. The only floor parts allowed in that space are fences
+  (RV-FLOOR-FENCE), which were candidates 1 and 2 and did not help.
+- **Candidate 5 (lowered outer leading edge) is also at its limit.** Outboard of the plate, from
+  XF 1050 to 1250, the donor floor's underside already sits on the §5.8 plane (Z 25–31 mm,
+  measured on the built floor), the lowest the volume allows. It cannot go lower.
+- **Candidate 6 (edge vortices along the plate, by a curl or an edge wing under Art. 3.5.3)** is
+  a sealing device, like the side-plate gap. The measurements so far point to the mouth, not
+  the sides. It is written up only if fa_g01f shows that the sides matter, which means the gap
+  is kept.
+
+**What this leaves:** the wake has to be kept out before it reaches the mouth. That means the
+front wing (Vishnu's point 4), or parts outside the floor's rules, which are not in scope. The
+wing runs are now the main line of work.
 
 ### Whole-car revision D: what it is, and the check before it runs (2026-12-07). Written before the run
 
@@ -2178,7 +2210,7 @@ Incidence is the angle between the chord and the car's Z=0 plane, positive nose 
 | Rear suspension (6 members) | −94 N | −40 to +20 N | three members stop at the limit; the floor also moves the rear flow |
 | Front wing / rear wing | +960 / +709 N | within ±150 N of these | unchanged parts |
 | Total downforce | −21 to −60 N | **+600 to +1500 N** | the sum of the above, with the top of the body still at about −1100 N |
-| CLA (band 1.0–6.0 m²) | −0.04 m² | **0.4–1.0 m²: most likely a fail** | q = 1531 Pa |
+| CLA (band 1.0–6.0 m²) | −0.04 m² | **0.4–1.0 m²: most likely a fail** | q = 1500 Pa (as the run scripts use it) |
 | CDA (band 0.5–2.0 m²) | 1.19 m² | 1.1–1.3 m²: pass | |
 | CLA/CDA (band 1–5) | −0.03 | 0.3–0.9: **most likely a fail** | |
 
