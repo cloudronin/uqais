@@ -221,6 +221,15 @@ def front_wing(flap_angle, profiles_only=False):
     x_le = dim("fw_le_x_at_y0")
     c_m, z_m, a_m = dim("fw_main_chord"), dim("fw_main_le_z"), dim("fw_main_angle_deg")
     main = extrude_y(inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, a_m), -dim("fw_main_span_y"), dim("fw_main_span_y"))
+    if dim("fw_main_outer"):
+        # D-87 (step 2C wing work): the main plane outboard of Y split at its own angle, about the
+        # same leading edge; the flap (inboard of the split) still hangs off the inboard section
+        y_split, d_ang = dim("fw_main_outer")
+        span = dim("fw_main_span_y")
+        sec_o = inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, a_m + d_ang)
+        sec_i = inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, a_m)
+        main = (extrude_y(sec_i, -y_split - 5.0, y_split + 5.0) + extrude_y(sec_o, y_split - 5.0, span)
+                + extrude_y(sec_o, -span, -y_split + 5.0))
     te_x, te_z = te_of(c_m, x_le, z_m, a_m)
     flap_le = (te_x - dim("slot_overlap_x"), te_z + dim("slot_gap_z"))
     flap = extrude_y(inverted_element(dim("fw_flap_naca"), dim("fw_flap_chord"), *flap_le, flap_angle),

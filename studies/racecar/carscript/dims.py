@@ -131,6 +131,7 @@ DIMS = {
                             (3500, 120, 250, 30, 340), (3560, 150, 220, 60, 300)], "D-64"),
     # front-wing flap split: outboard of this half-span the flap runs this many degrees flatter
     "fw_flap_outer": ((400.0, -8.0), "D-65"),
+    "fw_main_outer": (None, "D-87"),     # step 2C wing work: (Y split, angle change) of the main plane; None = one section
     # how far each member runs on inside the body past its inboard point (mm)
     "susp_burial": (40.0, "D-60"),
     # sub-millimetre shifts (x, mm) of every inboard point, tried in turn only if the welded

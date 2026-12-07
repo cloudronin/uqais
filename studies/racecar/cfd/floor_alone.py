@@ -182,6 +182,9 @@ def settings(front=False, avg_start=None):
 WING_VARIANTS = {
     # D-84: the outboard flap (|Y| > 400) 16 deg flatter than fw_flap_angle instead of 8 (D-65)
     "w01": {"fw_flap_outer": ((400.0, -16.0), "D-84")},
+    # D-87: the main plane outboard of the flap's end (|Y| > 650, ahead of the tyre) 4 deg flatter
+    # (4 -> 0 deg), so the wing's tip carries less and its tip vortex is weaker
+    "w02": {"fw_main_outer": ((650.0, -4.0), "D-87")},
 }
 
 
