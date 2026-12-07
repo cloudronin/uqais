@@ -34,6 +34,9 @@ FRAMES = {
     "side_landscape": dict(res=(6000, 3375), loc=(2.6, -12.5, 0.50), look=(2.6, 0.0, 0.45), lens=40, shift=(0.0, 0.0)),
 }
 BG = (0.012, 0.013, 0.015)          # linear; very dark grey, close to the far ground
+# Workbench shades the ground plane down to about sRGB (5, 6, 8); the figure's world uses that
+# value so the horizon does not show as a grey band (measured on the first draft, 2026-12-06).
+FIG_BG = (0.0015, 0.0018, 0.0024)
 TUBE_R = {"figure": 0.006, "art": 0.007}
 X_CLIP = (-2.6, 10.5)
 
@@ -169,7 +172,7 @@ def figure():
     sc.display.render_aa = "16"
     if sc.world is None:
         sc.world = bpy.data.worlds.new("w")
-    sc.world.color = BG
+    sc.world.color = FIG_BG
     view_transform("Standard")
     objs, lines = load()
     ground()
@@ -286,9 +289,11 @@ def art():
         o.location = loc
         look_at(o, (1.5, 0, 0.3))
         return o
-    area("key", (1.5, -2.0, 7.0), 6.0, 9000)
-    area("rim", (8.0, 4.0, 3.0), 3.0, 5000, (0.8, 0.9, 1.0))
-    area("fill", (-6.0, -5.0, 1.2), 4.0, 1500, (1.0, 0.95, 0.9))
+    # first draft used 9000/5000/1500 W: the clearcoat mirrored the key and AgX washed the dark
+    # paint and the tyres out to pale grey, so the energies are cut about 5x
+    area("key", (1.5, -2.0, 7.0), 6.0, 1800)
+    area("rim", (8.0, 4.0, 3.0), 3.0, 1200, (0.8, 0.9, 1.0))
+    area("fill", (-6.0, -5.0, 1.2), 4.0, 300, (1.0, 0.95, 0.9))
     pressure_mat = emission_from_attribute("pressure_emission")
     flow_mat = emission_from_attribute("flow_emission", strength=2.0)
     if lines is not None:

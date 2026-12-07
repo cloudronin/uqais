@@ -34,6 +34,8 @@ from pathlib import Path
 
 import numpy as np
 
+from cfd.case import RHO  # D-41: the case turns kinematic pressure into newtons with this
+
 HERE = Path(__file__).resolve().parent
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 U_INF = 50.0
@@ -112,7 +114,7 @@ def _forces(case):
     w = f[f[:, 0] > f[-1, 0] - 500]
     return {"iterations": int(f[-1, 0]), "downforce_N_full_car": float(-2 * w[:, 3].mean()),
             "drag_N_full_car": float(2 * w[:, 1].mean()), "averaged_over": "last 500 iterations, half model x 2",
-            "rho_kg_m3": 1.225}
+            "rho_kg_m3": RHO}
 
 
 def _map_pressure(verts, vnorm, cen, fnorm, cp_face):
