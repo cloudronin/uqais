@@ -1122,6 +1122,53 @@ three hold: F1–F5 pass, the centre share at least halves (to 37 % or less), an
 underside is at least 1937 N. Otherwise fa_d00 stays the baseline and the tail is reverted
 (the script keeps both: `DONOR` and `DONOR_T17`).
 
+### Step 2A follow-up result: run fa_d01. **Keep rule met; the tail is the new baseline** (measured, 2026-12-06)
+
+| Criterion (as committed) | fa_d00: donor, square step | fa_d01: donor, keel tail D-79 | Result for fa_d01 |
+|---|---|---|---|
+| F1: forward on every named plane, under 10 % reversed | worst 5.7 % at x = 3.9 m | worst 5.7 % at x = 3.9 m; mean Ux > 0 on all | **pass** |
+| F2: x = 2.5 m plane Ux/U∞ > 1 and Cp < 0; underside throat Cp < 0 | 1.07, −0.32; −0.39 | **1.09, −0.40; −0.48** | **pass** |
+| F3: lowest Cp within ±0.3 m of x = 3.15 m | −1.34 at x = 3.17 | −1.55 at x = 3.17 | **pass** |
+| F4: under 25 % of the diffuser roof reversed; downstream at the exit | 1.3 %; downstream | 0.0 %; downstream | **pass** |
+| F5: underside downforce ≥ 1850 N | 1957 N | **2187 N** | **pass** (+230 N on fa_d00, +12 %) |
+| Keep rule: centre share (y < 0.15 m) ≤ 37 % | 75 % | **0 %** | **met** |
+| Keep rule: underside ≥ 1937 N | | 2187 N | **met** |
+| Not graded: diffuser reversed, full width | 30 % | 0 % | |
+| Not graded: F1 and F2 with the x = 3.0 m plane | would pass | 1.08 U∞, Cp −0.64, 3.6 % reversed; would pass | |
+| Solver total downforce / drag (mean of last 500) | 1760 N / 374 N | **1976 N / 355 N** | +216 N, −19 N |
+| Downforce scatter (last 500) | 10.0 N | 0.01 N | |
+| Cells / mesh / solve | 1.70 M / 3.6 min / 102.5 min | 1.69 M / 3.5 min / 92.0 min | |
+
+Same setup as fa_d00 (full floor, half model doubled, 50 m/s, nominal ride height). Final
+residuals: p 2.9e-7, U under 2e-8. Max skewness 3.0. Solve rate 1.84 s per iteration, nothing
+else running. The run's own end-of-run grade used the current grader; the regrade agrees.
+Pictures:
+[`fa_d01_t17_underside.png`](figures/floor_alone/fa_d01_t17_underside.png),
+[`fa_d01_t17_planes.png`](figures/floor_alone/fa_d01_t17_planes.png).
+
+Against what we wrote before the run:
+- **The centre bubble is gone, not just smaller.** We expected the centre share to fall to
+  under 25 % and the full width to under 15 %. Both are 0 %. The check covers a real face set
+  (0.142 m² of centre roof, about 11,000 faces). On every centre face the near-wall flow points
+  downstream: the smallest −τx is +1.9 Pa, against −3.0 Pa in fa_d00.
+- **F5 did not drop; it rose 230 N (12 %).** We had only predicted "no drop".
+- **F1–F4 still pass.** F2 and F3 are both stronger.
+
+What it shows (measured unless labelled):
+- **The inflow is unchanged.** On the six inflow planes (x = 0.45–1.5 m), Ux, Cp and Cp0
+  differ from fa_d00 by under 0.01, and the flow rate by under 0.8 %. The gain is made in the
+  diffuser, not at the tunnel mouths.
+- **The diffuser now recovers pressure in the centre.** The suction peak at the inlet deepens
+  (Cp −1.34 to −1.55), and the throat runs faster (x = 2.5 m: 1.07 to 1.09 U∞).
+- **The scatter fell from 10 N to 0.01 N.** Our inference: the square step shed an unsteady
+  wake that kept the solution moving, and the ramp removed it.
+- The inflow planes were sampled after the run, from its kept final fields. The run had loaded
+  the runner before the sampling step was added.
+
+**Decision (by the rule written before the run):** fa_d01 is the new floor-alone baseline,
+`DONOR_T17` (D-79). fa_d00 is kept as the earlier result. Item 3 (front wing and front wheels)
+runs on this floor.
+
 ### Step 2, item 3: the baseline floor with the front wing and front wheels. Written before the run (2026-12-06)
 
 **The instruction (Vishnu, 2026-12-06):** hold step 2B. Run the baseline floor with the front
