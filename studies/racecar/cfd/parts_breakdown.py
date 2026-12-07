@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 
+from carscript import dims as _dims
 from carscript import geometry as g
 from carscript.dims import dim, NOMINAL
 from cfd.breakdown import face_geometry
@@ -39,10 +40,14 @@ def parts():
     hf, hr = p["front_ride_height"], p["rear_ride_height"]
     alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
     place = lambda m: m.rotate([0, -alpha, 0]).translate([0, 0, hf]).scale([1e-3] * 3)  # noqa: E731
+    rev_d = _dims.at_least("D")
+    if rev_d:
+        from carscript import donor_floor as D
+        donor = dict(D.DONOR_T17, tail_cut=False)
     out = {
         "nose+chassis (body loft)": g.body_loft(),
         "sidepods": g.sidepods(),
-        "floor": g.floor_edge_cut(g.floor_solid(p["diffuser_exit_height"])),
+        "floor": D.donor_floor(donor)[0] if rev_d else g.floor_edge_cut(g.floor_solid(p["diffuser_exit_height"])),
         "front wing": g.front_wing(p["fw_flap_angle"]),
         "rear wing + endplates + pylon": g.rear_wing(p["rw_flap_angle"]),
         "airbox / engine cover": g.airbox(),
@@ -50,13 +55,14 @@ def parts():
         "mirrors": g.mirrors(),
         "helmet": g.helmet(),
         "halo": g.halo(),
-        "floor edge wing": g.floor_edge_wing(),
-        "floor fences": g.floor_fences(p["diffuser_exit_height"]),
         # surfaces made by cuts belong to no added part: label them by the cutting tool
-        "tunnel walls and roof (cut)": g.tunnel_cavity(p["diffuser_exit_height"]),
+        "tunnel walls and roof (cut)": D.donor_cavity(donor) if rev_d else g.tunnel_cavity(p["diffuser_exit_height"]),
         "cockpit opening (cut)": g.cockpit_cut(),
         "airbox inlet (cut)": g.airbox_inlet(),
     }
+    if not rev_d:
+        out["floor edge wing"] = g.floor_edge_wing()
+        out["floor fences"] = g.floor_fences(p["diffuser_exit_height"])
     out = {k: place(v) for k, v in out.items()}
     drums, members = g.corner_parts(p, alpha, 0.0)
     out["brake drums"] = drums[0].scale([1e-3] * 3) + drums[1].scale([1e-3] * 3)
@@ -68,18 +74,28 @@ def parts():
 
 
 def main(cases):
-    P = parts()
-    names = list(P)
-    pts, lab = [], []
-    for i, k in enumerate(names):
-        s = sample(P[k])
-        pts.append(s)
-        lab.append(np.full(len(s), i))
-    tree = cKDTree(np.vstack(pts))
-    lab = np.concatenate(lab)
+    import json
     q = 0.5 * RHO * U_INF**2
+    built = {}
     for case in cases:
-        d = np.load(Path(case) / "surface.npz")
+        # the case's own shape revision (summary.json), else the current one
+        sj = Path(case) / "summary.json"
+        rev = json.loads(sj.read_text()).get("shape_revision") if sj.exists() else None
+        _dims.SHAPE_REVISION = rev or _dims.SHAPE_REVISION
+        if _dims.SHAPE_REVISION not in built:
+            P = parts()
+            names = list(P)
+            pts, lab = [], []
+            for i, k in enumerate(names):
+                s = sample(P[k])
+                pts.append(s)
+                lab.append(np.full(len(s), i))
+            built[_dims.SHAPE_REVISION] = (names, cKDTree(np.vstack(pts)), np.concatenate(lab))
+        names, tree, lab = built[_dims.SHAPE_REVISION]
+        d = dict(np.load(Path(case) / "surface.npz"))
+        mean = "pMean" in d and "wallShearStressMean" in d
+        if mean:   # averaged fields (--avg): use them
+            d["p"], d["wallShearStress"] = d["pMean"], d["wallShearStressMean"]
         av, c = face_geometry(d["points"].astype(float), d["face_sizes"], d["face_conn"])
         # OpenFOAM's wallShearStress is the stress the wall exerts on the fluid (it points against the
         # near-wall flow), so the viscous force on the body is -tau dA. Checked against forcesAll, 2026-12-06.
@@ -92,7 +108,8 @@ def main(cases):
         tyre = ((np.abs(x) < 0.37) | (np.abs(x - 3.6) < 0.37)) & (y > 0.53) & (z < 0.73) & (dist > 0.004)
         L[tyre] = "tyres"
         nz = -av[:, 2] / np.linalg.norm(av, axis=1)
-        print(f"== {case}  (full car, N; downforce positive; CLA = N / {q:.0f} Pa)")
+        print(f"== {case}  revision {_dims.SHAPE_REVISION}, {'mean fields' if mean else 'last iteration'} "
+              f"(full car, N; downforce positive; CLA = N / {q:.0f} Pa)")
         print(f"{'part':32s} {'downforce':>9s} {'up-facing':>9s} {'down-facing':>11s} {'side':>7s} {'drag':>7s} {'faces':>7s} {'far>3cm':>7s}")
         rows = []
         for k in names + ["tyres"]:

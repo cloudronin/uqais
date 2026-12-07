@@ -231,10 +231,11 @@ def _surface_npz(vtk_path, fields):
 def save_dataset(case, out, summary, histories):
     out.mkdir(parents=True, exist_ok=True)
     tdir = sorted((case / "postProcessing" / "surfacesOut").iterdir(), key=lambda p: float(p.name))[-1]
-    np.savez_compressed(out / "surface.npz", **_surface_npz(tdir / "car.vtk", ["p", "wallShearStress", "yPlus"]))
+    np.savez_compressed(out / "surface.npz", **_surface_npz(tdir / "car.vtk", ["p", "wallShearStress", "yPlus",
+                                                                              "pMean", "wallShearStressMean"]))
     planes = {}
     for nm in ("wake_x45", "sym_y0", "floor_z"):
-        d = _surface_npz(tdir / f"{nm}.vtk", ["U", "p", "pTotal"])
+        d = _surface_npz(tdir / f"{nm}.vtk", ["U", "p", "pTotal", "UMean", "pMean", "pTotalMean"])
         planes.update({f"{nm}/{k}": v for k, v in d.items()})
     np.savez_compressed(out / "planes.npz", **planes)
     with gzip.open(out / "forces.csv.gz", "wt") as g:
@@ -336,6 +337,8 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "boot_time_unix": boot_time(),
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
+        "shape_revision": __import__("carscript.dims", fromlist=["x"]).SHAPE_REVISION,
+        "field_avg_start": __import__("cfd.case", fromlist=["x"]).FIELD_AVG_START,
         **meta,
     }
     if gate is not None:
@@ -409,8 +412,17 @@ if __name__ == "__main__":
     ap.add_argument("--params", default=None, help="JSON object; default is the nominal car")
     ap.add_argument("--keep-scratch", action="store_true")
     ap.add_argument("--mem-limit-mb", type=float, default=None)
+    ap.add_argument("--revision", default=None, help="shape revision to build (default: dims.SHAPE_REVISION)")
+    ap.add_argument("--avg", type=int, default=0, help="average fields over the last N iterations (fieldAverage)")
     a = ap.parse_args()
+    from carscript import dims as _dims
     from carscript.dims import NOMINAL
+    from cfd import case as _case
+
+    if a.revision:
+        _dims.SHAPE_REVISION = a.revision
+    if a.avg:
+        _case.FIELD_AVG_START = a.iters - a.avg
 
     prm = dict(NOMINAL)
     if a.params:

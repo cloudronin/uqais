@@ -98,6 +98,18 @@ DIMS = {
                    ("toe_link", (3760, 70, 330), (110, 20, 90), 80, 22),
                    ("pull_rod", (3450, 100, 200), (0, 20, 150), 80, 26)], "D-60"),
     "susp_section_centroid": (0.42, "D-60"),
+    # D-81 (revision D): each fairing's incidence, degrees, positive nose down, against the car's
+    # Z=0 plane (Art. 3.14.1 h). Set to the flow angle measured at the member in revision C's
+    # solution (h05c, mean of lines 30 mm ahead of the leading edge and behind the trailing edge),
+    # then held inside Art. 3.14.1 h with 0.1 deg margin: front 0..9.9, rear -9.9..9.9.
+    # Measured flow angles before the limit: front 13.8, 11.7, 10.5, 9.3, 9.0, 7.7;
+    # rear 3.6, -3.2, 13.2, 14.2, -2.0, 18.5.
+    "susp_incidence_d": ({"susp_front.upper_front": 9.9, "susp_front.upper_rear": 9.9,
+                          "susp_front.lower_front": 9.9, "susp_front.lower_rear": 9.3,
+                          "susp_front.track_rod": 9.0, "susp_front.push_rod": 7.7,
+                          "susp_rear.upper_front": 3.6, "susp_rear.upper_rear": -3.2,
+                          "susp_rear.lower_front": 9.9, "susp_rear.lower_rear_driveshaft": 9.9,
+                          "susp_rear.toe_link": -2.0, "susp_rear.pull_rod": 9.9}, "D-81"),
     # floor edge (A1-5.14..5.17): plan of the region where the floor body must stay low, as
     # (x, inner y) with the outer side at Y=800; the tunnels' outer wall stays 30 mm inboard
     "floor_edge_region": ([(1000, 700), (2000, 700), (2300, 688), (2600, 652), (2900, 591), (3250, 495)], "D-61"),
@@ -179,7 +191,7 @@ PARAMS = {
 
 # Which body shape the script builds: "original" (D-10, D-11), "B" (D-50..D-65) or "C" (B plus
 # D-66; in use from 2026-12-06). Each revision keeps every change of the ones before it.
-REVISIONS = ("original", "B", "C")
+REVISIONS = ("original", "B", "C", "D")
 SHAPE_REVISION = "C"
 
 

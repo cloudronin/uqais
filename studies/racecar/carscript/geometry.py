@@ -419,15 +419,50 @@ def _body_to_ground(p, alpha_deg, hf):
     return np.array([x * math.cos(a) - z * math.sin(a), y, x * math.sin(a) + z * math.cos(a) + hf])
 
 
-def _faired_member(p_in, p_out, chord, thick, y_cut, burial=40.0):
-    """D-60: a suspension member in its fairing, a symmetric NACA section normal to the load line
-    (Art. 3.14.1, 10.3.6), chord flow-aligned, centroid on the load line; trimmed inside the drum."""
+def _member_frame(p_in, p_out, phi_deg=0.0):
+    """Unit vectors of a member: t along the load line, u along the chord (leading to trailing
+    edge), v = t x u. With phi_deg = 0 the chord is X projected normal to the load line (D-60);
+    phi_deg turns the section about the load line (D-81)."""
     t = p_out - p_in
-    length = float(np.linalg.norm(t))
-    t = t / length
+    t = t / np.linalg.norm(t)
     u = np.array([1.0, 0.0, 0.0]) - t[0] * t
     u /= np.linalg.norm(u)
     v = np.cross(t, u)
+    if phi_deg:
+        c, s = math.cos(math.radians(phi_deg)), math.sin(math.radians(phi_deg))
+        u, v = c * u + s * v, c * v - s * u
+    return t, u, v
+
+
+def member_incidence(u, alpha_deg):
+    """Art. 3.14.1 h: angle (deg) between the chord and the car's Z=0 plane, positive nose down
+    (trailing edge above the leading edge). The body is pitched rear-up by alpha_deg."""
+    a = math.radians(alpha_deg)
+    return math.degrees(math.asin(float(np.dot(u, [-math.sin(a), 0.0, math.cos(a)]))))
+
+
+def _phi_for_incidence(p_in, p_out, target_deg, alpha_deg):
+    """D-81: the turn about the load line that gives the chord the target incidence (the smaller
+    of the two solutions)."""
+    t, u, v = _member_frame(p_in, p_out)
+    a = math.radians(alpha_deg)
+    zc = np.array([-math.sin(a), 0.0, math.cos(a)])
+    A, B = float(np.dot(u, zc)), float(np.dot(v, zc))
+    R, d = math.hypot(A, B), math.atan2(B, A)
+    s = math.sin(math.radians(target_deg)) / R
+    if abs(s) > 1:
+        raise ValueError("incidence not reachable by turning about the load line")
+    sols = [d + math.acos(s), d - math.acos(s)]
+    sols = [math.degrees(math.atan2(math.sin(x), math.cos(x))) for x in sols]
+    return min(sols, key=abs)
+
+
+def _faired_member(p_in, p_out, chord, thick, y_cut, burial=40.0, phi_deg=0.0):
+    """D-60: a suspension member in its fairing, a symmetric NACA section normal to the load line
+    (Art. 3.14.1, 10.3.6), chord flow-aligned, centroid on the load line; trimmed inside the drum.
+    phi_deg: the section turned about the load line (D-81, revision D)."""
+    length = float(np.linalg.norm(p_out - p_in))
+    t, u, v = _member_frame(p_in, p_out, phi_deg)
     sec = naca4(0.0, 0.5, thick / chord, chord, 40)[:, :2]
     sec[:, 0] -= dim("susp_section_centroid") * chord
     m = Manifold.extrude(_cs(sec), length + burial).translate([0, 0, -burial])
@@ -455,15 +490,15 @@ def corner_parts(p, alpha_deg, nudge=0.0):
             y_cut = y_in - 15.0
             s = (y_cut - a[1]) / (b[1] - a[1])
             c = a + s * (b - a)
-            t = (b - a) / np.linalg.norm(b - a)
-            u = np.array([1.0, 0.0, 0.0]) - t[0] * t
-            u /= np.linalg.norm(u)
-            v = np.cross(t, u)
+            phi = 0.0
+            if _dims.at_least("D"):
+                phi = _phi_for_incidence(a, b, dim("susp_incidence_d")[f"{key}.{name}"], alpha_deg)
+            t, u, v = _member_frame(a, b, phi)
             k = dim("susp_section_centroid")
             for e in (c - k * chord * u, c + (1 - k) * chord * u, c + 0.5 * thick * v, c - 0.5 * thick * v):
                 if math.hypot(e[0] - xc, e[2] - zc) > rd - 5.0:
                     raise ValueError(f"{key}.{name} leaves the drum at the cut plane")
-            members.append((f"{key}.{name}", _faired_member(a, b, chord, thick, y_cut, dim("susp_burial"))))
+            members.append((f"{key}.{name}", _faired_member(a, b, chord, thick, y_cut, dim("susp_burial"), phi)))
     return drums, members
 
 
@@ -496,10 +531,20 @@ def build_car(params=None, half=True, detail=False, fine=False):
     if params:
         p.update(params)
     check_params(p)
-    floor = floor_solid(p["diffuser_exit_height"])
-    if _dims.at_least("B"):
-        floor = floor_edge_cut(floor)
-    body = body_loft() + sidepods() + floor
+    rev_d = _dims.at_least("D")
+    if rev_d:
+        # Revision D (Vishnu, 2026-12-07): the donor floor with its keel tail (DONOR_T17, D-70..D-79),
+        # which carries both floor compliance fixes (planform D-77, keel D-78). No floor-edge
+        # wing and no fences (Step 2A's floor had none). diffuser_exit_height has no effect.
+        from . import donor_floor as _donor
+        donor = dict(_donor.DONOR_T17, tail_cut=False)   # same solid, no pinched vertices
+        floor = _donor.donor_floor(donor)[0]
+        body = body_loft() + sidepods()
+    else:
+        floor = floor_solid(p["diffuser_exit_height"])
+        if _dims.at_least("B"):
+            floor = floor_edge_cut(floor)
+        body = body_loft() + sidepods() + floor
     rev_b = _dims.at_least("B")
     fw = front_wing(p["fw_flap_angle"])
     # revision B adds the front wing inside the nudge loop below (D-60): it is far from every
@@ -507,17 +552,21 @@ def build_car(params=None, half=True, detail=False, fine=False):
     body = (body if rev_b else body + fw) + rear_wing(p["rw_flap_angle"])
     if rev_b:
         body = body + airbox() + rw_beam() + mirrors()
-    body = body - tunnel_cavity(p["diffuser_exit_height"])
+    body = body - (_donor.donor_cavity(donor) if rev_d else tunnel_cavity(p["diffuser_exit_height"]))
     if rev_b:
         body = body - cockpit_cut() - airbox_inlet()
-        body = body + helmet() + halo() + floor_edge_wing() + floor_fences(p["diffuser_exit_height"])
+        body = body + helmet() + halo()
+        if not rev_d:
+            body = body + floor_edge_wing() + floor_fences(p["diffuser_exit_height"])
+    if rev_d:
+        body = body + floor
 
     # Ride height: rigid pitch of the sprung body about the front axle, then lift (D-20, D-21).
     hf, hr = p["front_ride_height"], p["rear_ride_height"]
     alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
     body = body.rotate([0, -alpha, 0]).translate([0, 0, hf])   # rotate about y: rear goes up
     thin = None
-    if rev_b and fine:
+    if rev_b and fine and not rev_d:
         thin = (floor_edge_wing() + floor_fences(p["diffuser_exit_height"])).rotate([0, -alpha, 0]).translate([0, 0, hf])
     extra = {}
     if rev_b:

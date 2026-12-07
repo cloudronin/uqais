@@ -178,20 +178,10 @@ def _keel(x):
     return rv.keel_halfwidth(min(x, 3049.0))
 
 
-def donor_floor(p=DONOR):
-    """The donor floor, legal by construction: (shape ∩ RV-FLOOR-BODY) + the bib.
-
-    Returns (floor, pieces) where pieces maps a name to the volume (m³) the rulebook trim
-    removed from the shape before the intersection."""
-    roof, info = _roof_parts(p)
+def _cavity(p, roof):
+    """The air under the donor floor's roof: the two tunnels (keel to plate), the centre behind the
+    keel and the keel tail's ramp. Returns (cavity, yout) with yout(x) the plate's inner face."""
     x_end = rv.XR(450.0)
-    # slab: planform, from Z=0 up to the top line
-    # D-77: the planform is RS-FLOOR-PLAN's §2.1 outline itself, held to |Y| <= 790 (D-09)
-    plan = rv.sym_extrude_z(rv.rs_floor_plan_half(), 0.0, 450.0) ^ box(0, 5000, -p["max_y"], p["max_y"], -1, 451)
-    xs = np.linspace(540.0, x_end, 500)
-    top_f = _top(roof, p)
-    top = [(x, top_f(x)) for x in xs]
-    slab = plan ^ extrude_y([(540.0, 0.0)] + top + [(x_end, 0.0)], -900, 900)
     # tunnels: between the keel and the plate, under the roof
     xc = np.linspace(540.0, x_end + 100.0, 700)
     under_roof = extrude_y([(540.0, -50.0)] + [(x, roof(x)) for x in xc] + [(xc[-1], -50.0)], -1100, 1100)
@@ -213,14 +203,45 @@ def donor_floor(p=DONOR):
     zin = roof(p["diff_in_x"])
     tail = [(k_end, -50.0), (k_end, 0.0), (p["diff_in_x"], zin)] + \
            [(x, roof(x)) for x in np.linspace(p["diff_in_x"], x_end + 100.0, 200)[1:]] + [(x_end + 100.0, -50.0)]
-    cav = cav + (extrude_y(tail, -kw, kw) ^ box(k_end - 1.0, x_end + 100.0, -kw, kw, -60.0, 600.0))
+    if p.get("tail_cut", True):
+        # redundant: the centre cavity already holds this air (D-76's history). Its roof faces
+        # coincide with the main roof's and leave pinched vertices at the roof's corners, which
+        # snappy meshes but the whole car's STL check rejects; revision D builds without it
+        cav = cav + (extrude_y(tail, -kw, kw) ^ box(k_end - 1.0, x_end + 100.0, -kw, kw, -60.0, 600.0))
+    return cav, yout
+
+
+def donor_cavity(p=DONOR):
+    """Revision D (whole car): the donor floor's tunnel air, cut from the rest of the car's body as
+    tunnel_cavity is in revision C (the keel tail's solid is part of the floor)."""
+    roof, _ = _roof_parts(p)
+    return _cavity(p, roof)[0]
+
+
+def donor_floor(p=DONOR):
+    """The donor floor, legal by construction: (shape ∩ RV-FLOOR-BODY) + the bib.
+
+    Returns (floor, pieces) where pieces maps a name to the volume (m³) the rulebook trim
+    removed from the shape before the intersection."""
+    roof, info = _roof_parts(p)
+    x_end = rv.XR(450.0)
+    # slab: planform, from Z=0 up to the top line
+    # D-77: the planform is RS-FLOOR-PLAN's §2.1 outline itself, held to |Y| <= 790 (D-09)
+    plan = rv.sym_extrude_z(rv.rs_floor_plan_half(), 0.0, 450.0) ^ box(0, 5000, -p["max_y"], p["max_y"], -1, 451)
+    xs = np.linspace(540.0, x_end, 500)
+    top_f = _top(roof, p)
+    top = [(x, top_f(x)) for x in xs]
+    slab = plan ^ extrude_y([(540.0, 0.0)] + top + [(x_end, 0.0)], -900, 900)
+    cav, yout = _cavity(p, roof)
+    k_end = p["keel_end_x"]
     shape = slab - cav
     if p.get("side_gap"):
         # D-82: a gap under the side plate: the plate's lower edge is raised to Z=z from XF x0 to
         # x1, outboard of the tunnel's outer wall (yout), so the leeward edge vortex can form
         sg = p["side_gap"]
         xg = np.linspace(sg["x0"], sg["x1"], 200)
-        gap = [(x, yout(x) - 5.0) for x in xg]   # 5 mm into the tunnel (air there), no coincident faces + [(sg["x1"], 1100.0), (sg["x0"], 1100.0)]
+        # inner edge 5 mm into the tunnel (air there), so no coincident faces
+        gap = [(x, yout(x) - 5.0) for x in xg] + [(sg["x1"], 1100.0), (sg["x0"], 1100.0)]
         gap = extrude_z(gap, -60.0, sg["z"])
         gap = gap + gap.mirror([0, 1, 0])
         before = shape.volume()

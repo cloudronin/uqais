@@ -1994,6 +1994,21 @@ front wing (7).
     SE under 2 N.
 - Not a keep decision; it is the reference for fa_g01f.
 
+### Step 2C result: run fa_e00f, the floor alone, averaged. **As expected** (measured, 2026-12-07)
+
+| Quantity | fa_d01 (snapshot instrument) | fa_e00f (averaged) | Expected |
+|---|---|---|---|
+| Floor underside downforce | 2187 N | **2187.2 N** | within 30 N of 2187 N |
+| Floor total downforce | 1976 N | 1975.8 N | – |
+| Floor drag | 355 N | 355.1 N | – |
+| SD over the last 1000 iterations / SE of the mean | 0.01 N / – | 0.016 N / 0.008 N | SD < 5 N, SE < 2 N |
+| Underside by x: 0.37–1.0 / 1.0–1.5 / 1.5–2.0 / 2.0–2.5 / 2.5–3.15 / 3.15–4.05 m | – | −117 / 123 / 414 / 436 / 853 / 477 N | – |
+
+- Mesh 1,689,095 cells. Meshing took 3.4 min and the solve 93.7 min. The solve was slowed for a
+  few minutes near its end while I sampled revision C's arms (revision D, below).
+- The floor alone is steady, so for fa_g01f the noise threshold is the 100 N floor of the keep
+  rule.
+
 ### Step 2C, run fa_g01f: the side-plate gap, floor alone (D-82). Written before the run (2026-12-07)
 
 - **The change from fa_e00f:** the side plate's lower edge raised from Z=0 to Z=20 mm from XF
@@ -2045,6 +2060,135 @@ front wing (7).
   than max(100 N, 2√(se_b² + se_r²)); the floor total does not fall; the wing stays legal.
   Reported: floor underside, floor total, wing, sum, and front share = wing ÷ (wing + floor
   total), which is 53 % on fa_e00.
+
+### Vishnu's decisions after fa_e02 (2026-12-07), and the run order they give
+
+1. **Candidate 8 runs** (the mouth's outer edge moved inboard, away from the tyre). The "only if
+   the fences help" line no longer applies, so the other floor-edge ideas (5, 6) may run too if
+   the measurements point to them.
+2. **The wing keep rule is confirmed as written:** the sum of floor underside and wing must rise
+   by more than the noise threshold, and the floor total must not fall.
+3. **The hold on the whole car is lifted.** After the two runs already queued (fa_e00f, fa_g01f),
+   whole-car revision D runs as a measurement. It contains the donor floor with the keel tail,
+   neutral suspension arms and both floor legality fixes, and nothing else. It is averaged the
+   same way and reported against the band with the force breakdown. It is not the final car.
+   Wing and floor work continue after it.
+4. **The goal of the wing work** is to stop the wing pulling the tyre's wake inboard. The
+   sideways flow behind the tyre is reported for every wing run (defined below).
+
+**Run order:** fa_e00f → fa_g01f → **h05d (revision D)** → fa_g01 (the gap with the wing and tyre,
+only if fa_g01f keeps) → fa_w01 (wing) → further wing changes, one at a time → candidate 8. The
+wing goes before candidate 8: it was written and queued first, and Vishnu's point 4 makes it the
+main line of work.
+
+#### Sideways flow behind the tyre: the measure for every wing run (defined before any wing run)
+
+The measure is taken on the planes at x = 0.45 m and 0.60 m (the front axle is at x = 0; the
+tyre's rear face is at x ≈ 0.37 m). It uses mean fields, and the script is `sideways.py` in the
+reviewer package.
+
+- **Wake edge (the primary measure):** the smallest Y at which Cp0 falls below 0.5, in 1 cm
+  bins, for three height bands: z 0–4, 4–8 and 8–12 cm. "Stop the wing pulling the wake inboard"
+  means this edge moves **outboard**, toward where the tyre alone puts it.
+- **Inwash (secondary):** the area-mean Uy/U∞ over Y 0.60–0.80 m and over Y 0.40–0.60 m, both
+  at z < 0.12 m. Negative means toward the centreline.
+  - With the tyre present, the Y 0.60–0.80 band lies mostly inside the wake, where the
+    velocity is low. A smaller number there can therefore mean a slower wake, not less
+    turning, so it is read only together with the edge.
+
+Values already measured (fa_d01_* are end-of-run snapshots; fa_e* are mean fields):
+
+| Run | Plane | Edge, z 0–4 / 4–8 / 8–12 cm (m) | Inwash Y 0.60–0.80 | Inwash Y 0.40–0.60 |
+|---|---|---|---|---|
+| fa_d01_tyre (tyre only, snapshot) | 0.45 | 0.455 / 0.465 / 0.485 | −0.40 | −0.18 |
+| fa_d01_tyre | 0.60 | 0.455 / 0.455 / 0.475 | −0.45 | −0.32 |
+| fa_d01_wing (wing only, snapshot) | 0.45 | no wake | −0.27 | −0.11 |
+| fa_d01_front (both, snapshot) | 0.45 | 0.405 / 0.405 / 0.415 | −0.08 | −0.01 |
+| **fa_e00 (both, mean; the reference)** | **0.45** | **0.395 / 0.395 / 0.405** | **−0.11** | **−0.08** |
+| fa_e00 | 0.60 | 0.385 / 0.385 / 0.385 | −0.14 | −0.06 |
+
+- With the wing in place, the wake's edge sits 6–8 cm further inboard than with the tyre alone.
+  This is the gap the wing work tries to close.
+- The tyre alone also turns air inboard behind itself, and more strongly (−0.40). The wing does
+  not cause all of the inwash. What the wing does is move where the wake's edge ends up.
+
+### Whole-car revision D: what it is, and the check before it runs (2026-12-07). Written before the run
+
+**What changes from revision C (three items, nothing else):**
+
+| Item | Revision C | Revision D | Source |
+|---|---|---|---|
+| Floor | revision C floor with skirt, floor-edge wing and fences (D-08..D-66) | the donor floor with its keel tail (`DONOR_T17`, D-70..D-79), exactly as in the floor-alone runs; no floor-edge wing, no fences (the donor floor has none) | Vishnu, 2026-12-07 |
+| Floor legality | planform up to 31 mm outside §2.1e, keel 0.044 m² per side off Z=0 | the donor floor uses RS-FLOOR-PLAN and RS-FLOOR-MID themselves (D-77, D-78); Art. 3.5.1 (a)–(d) checked (a 0, b 0, c 0, d 6 mm², as in every donor run) | D-77, D-78 |
+| Suspension fairings | chord along X, projected normal to the load line (D-60) | each fairing turned about its load line to the measured flow angle, held inside Art. 3.14.1 h | D-81 |
+
+- **The rest of the body is cut by the donor floor's own tunnel air**, as revision C's body was cut
+  by its tunnels. This affects the chassis and sidepod bottoms, which reach below the donor roof.
+  `diffuser_exit_height` has no effect in revision D, because the donor floor's exit is fixed by
+  §5.12.
+- **One script change with no change to the solid:** the donor floor's old keel-tail cavity piece
+  (D-76's history) is left out for the whole car. The centre cavity already holds that air (the
+  volume differs by 0.9 mm³). Its roof faces coincided with the main roof's and left pinched
+  vertices, which the whole car's STL check rejects (`tail_cut=False`). The floor-alone runs keep
+  it, so their geometry is unchanged.
+- **Revision C is unchanged by the script edits:** with the revision set to C, the car rebuilds to
+  the same volume and area (1.065103551 m³, 18.1988753 m²).
+
+**The arms (D-81), measured in revision C's solution (h05c):** the flow angle is the mean of two
+lines parallel to each load line, 30 mm ahead of the leading edge and 30 mm behind the trailing
+edge, over the exposed span. Taking the mean cancels most of the member's own up- and downwash.
+Incidence is the angle between the chord and the car's Z=0 plane, positive nose down.
+
+| Member | Flow angle → needed incidence | Revision C incidence | Revision D incidence | Limit hit? |
+|---|---|---|---|---|
+| Front upper, front leg | 13.8° | −1.8° | 9.9° | yes (0 to 10° nose down) |
+| Front upper, rear leg | 11.7° | −0.8° | 9.9° | yes |
+| Front lower, front leg | 10.5° | −0.6° | 9.9° | yes |
+| Front lower, rear leg | 9.3° | −1.1° | 9.3° | no |
+| Front track rod | 9.0° | −0.9° | 9.0° | no |
+| Front push rod | 7.7° | −3.1° | 7.7° | no |
+| Rear upper, front leg | 3.6° | −0.9° | 3.6° | no |
+| Rear upper, rear leg | −3.2° | −0.6° | −3.2° | no |
+| Rear lower, front leg | 13.2° | −3.7° | 9.9° | yes (±10°) |
+| Rear lower rear leg + driveshaft | 14.2° | −0.9° | 9.9° | yes |
+| Rear toe link | −2.0° | −0.8° | −2.0° | no |
+| Rear pull rod | 18.5° | −4.3° | 9.9° | yes |
+
+- **Finding (measured): revision C's front fairings broke Art. 3.14.1 h.** All six sat 0.6–3.1°
+  nose up, against a front range of 0–10° nose down. The cause: the chord was set along X in the
+  ground frame, so the car's rake (0.87°) and each member's slope tipped the nose up. This is a
+  third compliance error in revision C, after the planform (D-77) and the keel (D-78).
+  Measured at the nominal ride heights (40 mm front, 95 mm rear). The legality ride height of
+  Art. 10.1.4 is not modelled.
+- **The air at the front arms rises at 8–14°.** It is climbing over the front tyre. Three
+  front members need more nose-down than the rule allows and stop at 9.9°, so some of their lift
+  remains. Three rear members also stop at 9.9°.
+- Every member keeps its section, chord, thickness and the centroid on its load line (Art.
+  3.14.1 c, e, g). The turn is about the load line, so the surface's normals stay normal to the
+  load line (Art. 3.14.3). Checked in tests at nine ride-height corners. All twelve stay inside
+  their drum at the cut.
+- 0.1° of margin is kept inside each limit.
+
+**What we expect (inference):**
+
+| Quantity | Revision C (measured, h05c) | Revision D expectation | Why |
+|---|---|---|---|
+| Underfloor downforce (floor part, net) | +344 N | +700 to +1500 N | the donor floor gave 1335 N underside behind the wing and tyre alone (fa_e00), 1020 N net; in the car the sidepods, the rear tyre and the rear wing's upwash all act on it, in both directions |
+| Front suspension (6 members) | −191 N | −60 to +10 N | three members stop at the limit |
+| Rear suspension (6 members) | −94 N | −40 to +20 N | three members stop at the limit; the floor also moves the rear flow |
+| Front wing / rear wing | +960 / +709 N | within ±150 N of these | unchanged parts |
+| Total downforce | −21 to −60 N | **+600 to +1500 N** | the sum of the above, with the top of the body still at about −1100 N |
+| CLA (band 1.0–6.0 m²) | −0.04 m² | **0.4–1.0 m²: most likely a fail** | q = 1531 Pa |
+| CDA (band 0.5–2.0 m²) | 1.19 m² | 1.1–1.3 m²: pass | |
+| CLA/CDA (band 1–5) | −0.03 | 0.3–0.9: **most likely a fail** | |
+
+- **Neutral arms** (D-81) means each axle's six members are within ±25 N of zero. I expect the
+  front axle to miss that, because three of its members are held at the limit.
+- **Averaging:** fields averaged over the last 1000 of 3000 iterations (`--avg 1000`). Forces are
+  the mean over the same 1000 iterations, and the SE comes from 4 batch means of 250. Part
+  forces come from the averaged surface fields (`cfd/parts_breakdown.py`, the revision D parts).
+- **Band:** unchanged (D-30). This is a measurement, not a gate, and there is no keep rule. The
+  wing and floor work continue after it, whatever the result.
 
 ### Step 4: reviewer package (assembled; not sent)
 

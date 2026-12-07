@@ -489,3 +489,39 @@ class TestFloorFences(unittest.TestCase):
             self.assertEqual(out["b_uncovered_from_below_mm2"], 0.0, key)
             self.assertEqual(out["c_RS_FLOOR_REAR_uncovered_from_side_mm2"], 0.0, key)
             self.assertLessEqual(out["d_RS_FLOOR_MID_not_on_Z0_mm2"], base["d_RS_FLOOR_MID_not_on_Z0_mm2"] + 0.5, key)
+
+    def test_revision_d_arm_incidence_inside_art_3_14_1_h(self):
+        """D-81: each fairing is turned about its load line to its listed incidence, which lies inside
+        Art. 3.14.1 h (front 0..10 nose down, rear -10..10), at every corner of the ride heights."""
+        import math
+        import numpy as np
+        from carscript import geometry as g
+        from carscript.dims import dim, NOMINAL, PARAMS
+        inc = dim("susp_incidence_d")
+        lo_hi = {"susp_front": (0.0, 10.0), "susp_rear": (-10.0, 10.0)}
+        for hf in (PARAMS["front_ride_height"]["train"][0], NOMINAL["front_ride_height"], PARAMS["front_ride_height"]["train"][1]):
+            for hr in (PARAMS["rear_ride_height"]["train"][0], NOMINAL["rear_ride_height"], PARAMS["rear_ride_height"]["train"][1]):
+                alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
+                for key, xc, width in (("susp_front", 0.0, dim("tyre_width_front")),
+                                       ("susp_rear", dim("wheelbase"), dim("tyre_width_rear"))):
+                    zc = dim("tyre_diameter") / 2 - dim("tyre_squash")
+                    yc = dim("tyre_outer_y") - width / 2
+                    for name, pin, pout, chord, thick in dim(key):
+                        a = g._body_to_ground(pin, alpha, hf)
+                        b = np.array([xc + pout[0], yc + pout[1], zc + pout[2]], float)
+                        target = inc[f"{key}.{name}"]
+                        lo, hi = lo_hi[key]
+                        self.assertTrue(lo <= target <= hi, name)
+                        t, u, v = g._member_frame(a, b, g._phi_for_incidence(a, b, target, alpha))
+                        self.assertAlmostEqual(g.member_incidence(u, alpha), target, places=6)
+                        self.assertAlmostEqual(float(np.dot(u, t)), 0.0, places=9)   # still normal to the load line
+
+    def test_revision_d_floor_is_the_donor_floor_and_legal(self):
+        from carscript import donor_floor as D, rv_floor as rv
+        f = D.donor_floor(dict(D.DONOR_T17, tail_cut=False))[0]
+        base = D.donor_floor(D.DONOR_T17)[0]
+        self.assertLess(abs(f.volume() - base.volume()), 10.0)        # mm³: the same solid
+        out = D.legality(f ^ rv.rv_floor_body())
+        self.assertLess(out["a_volume_outside_RV_litres"], 1e-6)
+        self.assertEqual(out["b_uncovered_from_below_mm2"], 0.0)
+        self.assertEqual(out["c_RS_FLOOR_REAR_uncovered_from_side_mm2"], 0.0)
