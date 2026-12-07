@@ -1897,6 +1897,57 @@ At the tunnel mouth (mean fields, area-weighted inside the tunnel and below the 
   run's SE exceeds 50 N.
 - F1, F2 and F5 fail and F3 and F4 pass, as in fa_d01_front (for information only).
 
+### Step 2C result: run fa_e01, fence 1 (D-80). **Not kept: +22 N, under the 100 N threshold** (measured, 2026-12-07)
+
+| Quantity (mean fields) | fa_e00 baseline | fa_e01 fence 1 | Change | Expected |
+|---|---|---|---|---|
+| Floor underside downforce | 1335 N | 1357 N | **+22 N** | +150 to +400 N |
+| Floor total (force record, mean) | 1020 N | 1049 N | +28 N | – |
+| Floor force SD / SE of mean | 89 / 6.7 N | 103 / 13.8 N | – | – |
+| Keep threshold, max(100, 2√(6.7² + 13.8²)) | – | 100 N | – | – |
+| Front wing / front tyre | 1170 / −322 N | 1170 / −323 N | 0 / −1 N | – |
+| Floor drag | 244 N | 242 N | −2 N | – |
+| Outboard-half Cp0 at the mouth, x 0.8 / 1.0 m | −0.04 / 0.27 | −0.02 / 0.29 | +0.02 / +0.02 | above 0.5 |
+| Underside snapshot at iteration 3000 (not used) | 1311 N | 1480 N | +169 N | – |
+
+- **Keep rule:** (1) fails, since +22 N is under 100 N; (2) holds, the floor total rose 28 N;
+  (3) holds. **Fence 1 is dropped. fa_e00 stays the baseline.**
+- **Every x bin moved by 1–6 N.** The fence changed nothing measurable along the floor.
+- **The expectation was wrong, and the reason is measured.** A Cp0 map of the mouth at x = 0.8 m
+  (mean fields, 2 cm × 5 cm bins) shows the dead air fills the whole height from the ground to
+  the roof between Y 0.45 and 0.70 m. Its inner edge (Cp0 0.3–0.8) is already at Y 0.35–0.45 m.
+  The same dead air is present at x = 0.45 m, ahead of the floor and ahead of RV-FLOOR-FENCE's
+  front (XF ≈ 694 at Y 450). So the tyre's wake has spread about 0.2 m inboard of the tyre's inner
+  face **before** it reaches the fence volume. Fence 1, at Y 0.45–0.69, stands inside the wake
+  and turns air that is already dead. With fence 1 the map is the same to within ±0.1.
+- **The snapshot would have misled.** At iteration 3000 the snapshot shows +169 N; the mean shows
+  +22 N. Without the averaged fields this fence would have been kept.
+- **What this means for the next candidates (inference):**
+  - a fence inside RV-FLOOR-FENCE cannot reach where the wake forms. It can only act on the
+    wake's inner edge (Y ≈ 0.35–0.45 m) or seal the mouth from it;
+  - candidate 3 (fence forward and taller) is still behind the point where the wake has formed
+    (the §7.4/7.5 cut keeps material near the ground behind XF 650);
+  - the remedies that act on the wake's source are the front wing (candidate 7) and moving the
+    mouth's outer edge inboard (candidate 8).
+
+### Step 2C, run fa_e02: the vortex fence alone (D-83). Written before the run (2026-12-07)
+
+- **The change from the baseline (fa_e00):** one fence per side from XF 700, Y 400 to XF 1000,
+  Y 485, at 12° to 20° to X. Same plate, height and trim as fence 1. Fence 1 is not present
+  (it was dropped). Inside RV-FLOOR-FENCE with nothing trimmed; angle ≤ 20° (limit 50°).
+- **Why:** it sits on the inner edge of the wake measured in fa_e00 and fa_e01. It is at a low
+  angle so its outboard face stays attached and its lower edge sheds a coherent vortex. Its
+  trailing edge ends at the mouth.
+- **What we expect (inference, low confidence):**
+  - the vortex from its lower edge turns air under the edge outboard near the ground, but above
+    its core it turns air inboard. It may therefore pull wake air inboard at the upper levels as
+    much as it pushes it out below;
+  - the underside changes by −100 to +150 N. A gain above 100 N is possible but less likely than
+    not;
+  - if it helps, the 0.37–1.5 m bins and the inboard-of-Y-0.45 share rise first;
+  - outboard-half Cp0 at the mouth (x 0.8 m) moves by less than 0.2.
+- **Keep rule:** as written for step 2C, against fa_e00 (1335 N, SE 6.7 N).
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
