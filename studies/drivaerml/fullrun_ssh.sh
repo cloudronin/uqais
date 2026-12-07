@@ -24,8 +24,10 @@ d = json.load(sys.stdin); d = d[0] if isinstance(d, list) else d
 p = (d.get("ports") or {}).get("2222/tcp") or [{}]
 print(d.get("public_ipaddr") or "-", p[0].get("HostPort") or "-")' 2>/dev/null || echo "- -")"
 [ "$IP" != "-" ] && [ "$PORT" != "-" ] || { echo "no address for instance $I (not running, or port 2222 not mapped)" >&2; exit 2; }
+# ServerAlive: a bump can cut the host off mid-copy without closing the connection; without these,
+# ssh (and the rsync over it) waits forever (seen 2026-12-07: a pull hung 1.5 h after bump 27).
 SSH=(ssh -i "$KEY" -p "$PORT" -o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new
-     -o UserKnownHostsFile="$KNOWN" -o LogLevel=ERROR)
+     -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o UserKnownHostsFile="$KNOWN" -o LogLevel=ERROR)
 
 case "$CMD" in
   addr) echo "$IP $PORT" ;;
