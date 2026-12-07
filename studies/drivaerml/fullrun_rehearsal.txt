@@ -102,3 +102,83 @@ label	complete
 Device cpu, Epoch 0 took;Device cpu, Epoch 1 took;Device cpu, Epoch 2 took;Device cpu, Epoch 3 took;Device cpu, Epoch 4 took;Device cpu, Epoch 5 took;Device cpu, Epoch 6 took;Device cpu, Epoch 7 took;Device cpu, Epoch 8 took;Device cpu, Epoch 9 took;
 
 (Test 3 re-used test 1's folder, so its log begins with test 1's lines; 'start 3' is the new start.)
+
+=== Money stop (added 2026-12-07, approved by Vishnu: stop line $120 with a money stop). $0 rehearsal,
+same laptop setup. The real 'fullrun_ssh.sh moneystop' subcommand was run through a fake ssh that runs the
+remote command against the local state folder. Test A: written mid-training. Test B: written while
+down after a bump, then restarted. Test C: running-time stop still works. Test D: no stop, complete.
+(The ending 'rehearsal exit 1' is grep -c finding no loss line, as required.)
+=== TEST A: money stop written mid-training, after the save at epoch index 1
+host has state/money_stop: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+host has state/money_stop: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+exit 0
+FULLRUN [2026-12-07T12:23:39Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:23:39Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:23:39Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:23:57Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:24:27Z] epoch 0 of 6 (0-based) took 17.768 s; last save: 
+FULLRUN [2026-12-07T12:24:57Z] epoch 1 of 6 (0-based) took 19.613 s; last save: 
+OPERATOR [2026-12-07T12:25:06Z] money stop written: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+FULLRUN [2026-12-07T12:25:12Z] budget: money stop from the operator (spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped); stopping training
+FULLRUN [2026-12-07T12:25:42Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 ee741120a470ebf1d217a9a365a2cacd171869f947207adb80e8b35d47a52725
+FULLRUN [2026-12-07T12:25:54Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 epochs_planned	6 label	stopped by budget sha256	ee741120a470ebf1d217a9a365a2cacd171869f947207adb80e8b35d47a52725 fixed_at	2026-12-07T12:25:42Z seed	42 
+saves: DoMINO.0.1.mdlus 
+money_stop file: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+after training: training already done; nothing to stop
+=== TEST B: a bump after the save at epoch index 1, money stop written while down, then restart
+/private/tmp/claude-501/s/002333811900/scratchpad/money_rehearsal.sh: line 28: 64085 Killed: 9               WORK=$W bash $R/studies/drivaerml/fullrun.sh > $W/run1.out 2>&1
+bumped: nothing left running
+host has state/money_stop: spend trigger reached while paused (test B)
+exit 0
+FULLRUN [2026-12-07T12:25:54Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:25:54Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:25:54Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:26:11Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:26:41Z] epoch 0 of 6 (0-based) took 18.326 s; last save: 
+FULLRUN [2026-12-07T12:27:11Z] epoch 1 of 6 (0-based) took 17.711 s; last save: 
+OPERATOR [2026-12-07T12:27:21Z] money stop written: spend trigger reached while paused (test B)
+FULLRUN [2026-12-07T12:27:21Z] start 2; commit 60ad690; running so far 60 s
+FULLRUN [2026-12-07T12:27:21Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:27:21Z] money stop: training also stops if state/money_stop appears (it is there now)
+FULLRUN [2026-12-07T12:27:23Z] training: resuming after DoMINO.0.1.mdlus
+FULLRUN [2026-12-07T12:27:23Z] budget: money stop from the operator (spend trigger reached while paused (test B)); training not started again
+FULLRUN [2026-12-07T12:27:23Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 554aeb692822200bf6982a30c3562471252d80b43e282014620d970fd40a4c13
+FULLRUN [2026-12-07T12:27:33Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 epochs_planned	6 label	stopped by budget sha256	554aeb692822200bf6982a30c3562471252d80b43e282014620d970fd40a4c13 fixed_at	2026-12-07T12:27:23Z seed	42 
+saves: DoMINO.0.1.mdlus 
+=== TEST C: no money stop, running-time stop still works (120 s)
+exit 0
+FULLRUN [2026-12-07T12:27:33Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:27:34Z] plan: 6 epochs, a save every 2, seed 42; training stops at 119 s of running time
+FULLRUN [2026-12-07T12:27:34Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:27:49Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:28:19Z] epoch 0 of 6 (0-based) took 18.148 s; last save: 
+FULLRUN [2026-12-07T12:28:50Z] epoch 1 of 6 (0-based) took 17.753 s; last save: 
+FULLRUN [2026-12-07T12:29:20Z] epoch 2 of 6 (0-based) took 17.935 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-07T12:29:35Z] budget: running time 120 s reached 119 s; stopping training
+FULLRUN [2026-12-07T12:30:05Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 e14405fc88971ffcffa326c009ac98c93efba1d55a5ac182d2426851cdac2ad5
+FULLRUN [2026-12-07T12:30:16Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 epochs_planned	6 label	stopped by budget sha256	e14405fc88971ffcffa326c009ac98c93efba1d55a5ac182d2426851cdac2ad5 fixed_at	2026-12-07T12:30:05Z seed	42 
+saves: DoMINO.0.1.mdlus 
+=== TEST D: no stop at all, all 6 epochs, labeled complete
+exit 0
+FULLRUN [2026-12-07T12:30:16Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:30:16Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:30:16Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:30:33Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:31:03Z] epoch 0 of 6 (0-based) took 18.773 s; last save: 
+FULLRUN [2026-12-07T12:31:33Z] epoch 1 of 6 (0-based) took 18.372 s; last save: 
+FULLRUN [2026-12-07T12:32:03Z] epoch 2 of 6 (0-based) took 18.033 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-07T12:32:33Z] epoch 3 of 6 (0-based) took 18.176 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-07T12:32:48Z] epoch 4 of 6 (0-based) took 18.009 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-07T12:33:18Z] epoch 5 of 6 (0-based) took 17.780 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-07T12:33:49Z] checkpoint fixed: DoMINO.0.5.mdlus, 6 of 6 epochs, complete, SHA-256 2ff5d468e3b367a6c9a261cff168807a453e2ca94f61e9f699572eb76afc725e
+FULLRUN [2026-12-07T12:34:00Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.5.mdlus epoch_index	5 epochs_completed	6 epochs_planned	6 label	complete sha256	2ff5d468e3b367a6c9a261cff168807a453e2ca94f61e9f699572eb76afc725e fixed_at	2026-12-07T12:33:49Z seed	42 
+saves: DoMINO.0.1.mdlus DoMINO.0.3.mdlus DoMINO.0.5.mdlus 
+=== loss lines in the progress logs (must be 0):
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyA/state/events.log:0
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyB/state/events.log:0
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyC/state/events.log:0
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyD/state/events.log:0

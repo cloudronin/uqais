@@ -11,12 +11,18 @@
 #   FULLRUN_LOCAL=1 WORK=<dir> PYTHON=<py> DOMINO_SRC=<src> RAW=<fetch-dir> \
 #     [FULLRUN_EPOCHS=6] [TRAIN_STOP_RUNNING_H=<h>] bash studies/drivaerml/fullrun.sh   # $0 rehearsal
 #
-# The rules come from split.json: 500 epochs, a save every 10, seed 42, the last save is scored.
-# Budget stop: the host counts its own running time (state/running_seconds, kept across restarts).
-# When it reaches TRAIN_STOP_RUNNING_H (set at launch from the money left, after reserving the cost
-# of inference and the controls), training stops, the last saved checkpoint is scored, and the
-# result is labeled "stopped by budget". The checkpoint is fixed (name and SHA-256 in
-# state/checkpoint_fixed.txt) before any inference runs, and is never picked again after that.
+# The rules come from split.json: 500 epochs, a save every 5, seed 42, the last save is scored.
+# Budget stop, two triggers, whichever comes first:
+# - running time: the host counts its own running time (state/running_seconds, kept across
+#   restarts) and stops training at TRAIN_STOP_RUNNING_H (set at launch from the money left, after
+#   reserving the cost of inference and the controls);
+# - money: the operator writes state/money_stop (one line: why) when the guard's spend reaches the
+#   trigger that still leaves enough for inference and the controls. Pauses bill disk and bumps
+#   waste running time, so money can run out before the running-time limit does (added 2026-12-07,
+#   approved by Vishnu).
+# Either way training stops, the last saved checkpoint is scored, and the result is labeled
+# "stopped by budget". The checkpoint is fixed (name and SHA-256 in state/checkpoint_fixed.txt)
+# before any inference runs, and is never picked again after that.
 #
 # stdout and state/events.log get progress lines only. Training and inference logs stay in files on
 # the host, so no loss and no drag value is shown while the run is going.
@@ -73,6 +79,12 @@ EPOCHS=$(jget epochs value); INTERVAL=$(jget training checkpoint_interval_epochs
 if [ "$LOCAL" = "1" ]; then EPOCHS="${FULLRUN_EPOCHS:-6}"; INTERVAL="${FULLRUN_INTERVAL:-2}"; fi
 STOP_S=$(python3 -c "print(int(float('${TRAIN_STOP_RUNNING_H:-1e9}') * 3600))")
 log "plan: $EPOCHS epochs, a save every $INTERVAL, seed $SEED; training stops at $STOP_S s of running time"
+log "money stop: training also stops if state/money_stop appears$([ -f "$STATE/money_stop" ] && echo " (it is there now)")"
+budget_reached() {  # prints why training must stop now, if it must
+  if [ -f "$STATE/money_stop" ]; then echo "money stop from the operator ($(head -1 "$STATE/money_stop"))"; return 0; fi
+  if [ "$(running_s)" -ge "$STOP_S" ]; then echo "running time $(running_s) s reached $STOP_S s"; return 0; fi
+  return 1
+}
 
 # 1. Environment
 if [ "$LOCAL" = "1" ]; then
@@ -153,7 +165,8 @@ train_once() {  # returns 0 when training ended (finished or budget-stopped), 1 
   set_aside_broken
   local c; c=$(last_ckpt)
   log "training: resuming after ${c:-no save yet}"
-  if [ "$(running_s)" -ge "$STOP_S" ]; then echo budget > "$STATE/train_end"; return 0; fi
+  local why
+  if why=$(budget_reached); then log "budget: $why; training not started again"; echo budget > "$STATE/train_end"; return 0; fi
   local envs=(SEED="$SEED" EPOCHS="$EPOCHS" CHECKPOINT_INTERVAL="$INTERVAL" COPY_TO="$COPY/train")
   [ "$LOCAL" = "1" ] && envs+=(DRY_RUN=1)
   set -m   # job control: training gets its own process group, so a budget stop can end all of it
@@ -170,8 +183,8 @@ train_once() {  # returns 0 when training ended (finished or budget-stopped), 1 
       seen="$line"
       log "$(echo "$line" | sed -E 's/.*Epoch ([0-9]+) took ([0-9.]+) seconds.*/epoch \1 of '"$EPOCHS"' (0-based) took \2 s/'); last save: $(last_ckpt)"
     fi
-    if [ "$(running_s)" -ge "$STOP_S" ]; then
-      log "budget: running time $(running_s) s reached $STOP_S s; stopping training"
+    if why=$(budget_reached); then
+      log "budget: $why; stopping training"
       kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
       sleep 30; kill -KILL -- "-$pid" 2>/dev/null
       echo budget > "$STATE/train_end"; wait "$pid" 2>/dev/null; return 0

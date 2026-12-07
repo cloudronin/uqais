@@ -6,11 +6,15 @@
 #   studies/drivaerml/fullrun_ssh.sh events    <instance> <key> [lines]    # the host's progress log
 #   studies/drivaerml/fullrun_ssh.sh pull      <instance> <key> <local-dir> # copies, results, progress log
 #   studies/drivaerml/fullrun_ssh.sh collected <instance> <key>            # tell the host the copy is done
+#   studies/drivaerml/fullrun_ssh.sh moneystop <instance> <key> <why>      # stop training: money trigger hit
+#
+# moneystop writes state/money_stop; fullrun.sh checks for it every 15 s, ends training, and scores
+# the last save as "stopped by budget" (the frozen rule in split.json). Writing it twice is harmless.
 #
 # The progress log and the copies never hold a loss value. Results (with drag) exist only after the
 # checkpoint is fixed.
 set -uo pipefail
-CMD="${1:?usage: fullrun_ssh.sh addr|events|pull|collected <instance> <key> [...]}"
+CMD="${1:?usage: fullrun_ssh.sh addr|events|pull|collected|moneystop <instance> <key> [...]}"
 I="${2:?instance id}"; KEY="${3:?private key file}"
 KNOWN="$(dirname "$KEY")/uqais_vast_e_known_hosts"
 
@@ -32,5 +36,14 @@ case "$CMD" in
       && rsync -a -e "${SSH[*]}" "root@$IP:/root/e/state/events.log" "$L/events.log" \
       && echo "pulled at $(date -u +%H:%M:%SZ): $(du -sh "$L/copied" | cut -f1)" ;;
   collected) "${SSH[@]}" "root@$IP" "date -u > /root/e/state/collected" && echo "host told: collected" ;;
+  moneystop)
+    WHY="${4:?why}"; WHY="${WHY//[^A-Za-z0-9 .,:;\$()=+_-]/}"   # one line, no quotes; it sits in '...' below
+    "${SSH[@]}" "root@$IP" "cd /root/e/state || exit 1
+      if [ -f train.done ]; then echo 'training already done; nothing to stop'; exit 0; fi
+      if [ ! -f money_stop ]; then
+        echo '$WHY' > money_stop.tmp && mv money_stop.tmp money_stop || exit 1
+        echo \"OPERATOR [\$(date -u +%Y-%m-%dT%H:%M:%SZ)] money stop written: \$(head -1 money_stop)\" >> events.log
+      fi
+      echo \"host has state/money_stop: \$(head -1 money_stop)\"" ;;
   *) echo "unknown command $CMD" >&2; exit 1 ;;
 esac
