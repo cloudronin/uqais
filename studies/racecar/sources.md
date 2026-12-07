@@ -177,3 +177,15 @@ the published dimensions only.
 | K-10 | Pass band: see the gate report, step 1, written before the run | |
 | K-11 | Reference area: the frontal area, 0.10129 m² (the K-04 section) | Senior's notation: CL = L / q∞A, A = model frontal area |
 | K-12 | Everything else is the car's: D-40, D-44 (levels, background cell size h0 = 0.32 m, surface levels 5–6, features 6, thin parts 7 within 4 mm, no layers), D-45, D-46 (moving ground), D-47; the same `write_case` | Step 1 tests the car's setup |
+
+## Literature on the tyre wake (L-): read for the tyre-only diagnostic (2026-12-07)
+
+Papers Vishnu supplied while the front-end cause was being traced. Used for qualitative
+checks only. No geometry was taken from them. The copies are third-party copyright and are not
+kept in this repository or the reviewer package.
+
+| ID | Source | What we use it for |
+|---|---|---|
+| L-01 | Heo, H., Ju, J., Kim, D. and Kim, H. (2014), "A Computational Study of the Flow Around an Isolated Non-Pneumatic Tire", *SAE Int. J. Passeng. Cars – Mech. Syst.* 7(1), doi:10.4271/2014-01-9123 | Contact patch modelled over about 80°–100° of the wheel (citing Axon et al., 1998); ours, from D-03 and the 8 mm squash, spans 78°–102° (151 mm). Quotes Axon's computed rotating-wheel CL 0.476 and CD 0.602, within 8.2 % and 3.8 % of Fackrell and Harvey's experiment (**claimed**, second-hand) |
+| L-02 | Dassanayake, P.R.K., Ramachandran, D., Salati, L., Barber, T.J. and Doig, G.C., "Unsteady computational simulation of the flow structure of an isolated wheel in contact with the ground", University of New South Wales, conference paper 294 (venue and year not printed on the copy) | On the Fackrell and Harvey wheel: a pressure peak just ahead of the contact line, Cp 1.62 (unsteady RANS), 1.73 (DES) and 1.74 (LES), and flow leaving sideways from under the front of the wheel (the "jetting"). Steady RANS is said to do poorly in the wheel's immediate wake (**claimed**) |
+| L-03 | Issakhanian, E., Elkins, C.J., Lo, K.P. and Eaton, J.K. (2010), "An Experimental Study of the Flow Around a Formula One Racing Car Tire", *J. Fluids Eng.* 132, 071103, doi:10.1115/1.4001880 | PIV on a 60 % scale deformable tyre on a spoked wheel with brake ducts and a moving floor (Re 5×10⁵ on the diameter, 13 % blockage, 2.5° camber). On the tyre's centre plane the reversed flow reaches about 0.75 D behind the axle, and the wake is about 1 D high by 1.25 D. Flow through the hub and brake ducts shifts the wake inboard, toward the car (**claimed**). Our tyre has closed flat faces and no ducts (D-05), so it has no such through-flow |

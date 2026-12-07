@@ -1362,6 +1362,23 @@ Interaction = fa_d01_front's loss minus the sum of the two single losses, report
 If the floor's own force scatter in either run is larger than a tenth of 863 N (86 N), the
 finding is labelled uncertain.
 
+**Added on 2026-12-07, while fa_d01_tyre was solving (iteration 297) and before any of its results
+were read: three checks on the tyre's own flow, from the papers in sources.md L-01 to L-03.** They
+describe how our tyre behaves, so they are not part of the attribution rule above. They are
+measured on fa_d01_tyre's final fields. The comparison with the papers is qualitative: their
+wheels differ from ours in shape, scale, Reynolds number (0.5 million against our 2.4 million),
+hub flow and blockage.
+- **T1, jetting:** the highest Cp on the tyre's mid-plane (y = 0.82 m) within 30° ahead of the
+  contact line. We expect above 1.0, which would show the squeeze at the contact line is
+  resolved. The papers give 1.62–1.74 (L-02, Fackrell and Harvey's wheel).
+- **T2, length of the reversed flow behind the tyre:** the furthest x on the tyre's mid-plane,
+  below the axle height, where Ux < 0. L-03 reports about 0.75 D behind the axle, which would be
+  0.54 m for our 720 mm tyre. The floor starts at 0.43 m.
+- **T3, sideways flow at the ground toward the tunnel:** the mean Uy/U∞ at z < 0.05 m between the
+  tyre's inner face (y = 0.64 m) and y = 0.40 m, at x = 0 to 0.43 m. Negative means toward the
+  centreline, i.e. into the tunnel mouth's outboard half. L-02 describes flow leaving sideways
+  from under the front of the wheel. We expect negative.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
