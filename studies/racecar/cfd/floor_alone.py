@@ -177,6 +177,26 @@ def settings(front=False, avg_start=None):
     return out
 
 
+# Step 2C candidate 7: front-wing variants, one change each, as overrides of registered dimensions
+# (sources.md D-84 onward). Applied only while the wing is built.
+WING_VARIANTS = {
+    # D-84: the outboard flap (|Y| > 400) 16 deg flatter than fw_flap_angle instead of 8 (D-65)
+    "w01": {"fw_flap_outer": ((400.0, -16.0), "D-84")},
+}
+
+
+@contextlib.contextmanager
+def wing_dims(wing):
+    old = {}
+    try:
+        for k, v in (WING_VARIANTS[wing] if wing else {}).items():
+            old[k] = _dims.DIMS[k]
+            _dims.DIMS[k] = v
+        yield
+    finally:
+        _dims.DIMS.update(old)
+
+
 def add_front(parts, p, alpha, front=True):
     """Add the car's front wing (to the 'body' surface, as in the car) and the front tyre (its
     own rotating patch), each placed exactly as build_car places it. No nose, no suspension, no
@@ -303,26 +323,27 @@ def inflow_table(case):
     return out
 
 
-def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False, avg=0):
+def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False, avg=0, wing=None):
     """Write the case (geometry, dictionaries, planes) without running it.
     avg: average the fields over the last `avg` iterations (0: no averaging, as before)."""
     case = Path(case)
     parts, p, alpha, finfo = FLOORS[floor](params)
     if front:
-        parts = add_front(parts, p, alpha, front)
+        with wing_dims(wing):
+            parts = add_front(parts, p, alpha, front)
     with _patched(settings(front, iters - avg + 1 if avg else None)):
         meta = C.write_case(case, None, C.MESH_LEVELS["coarse"], end_iter=iters, n_procs=n_procs, parts=parts)
     write_planes(case, avg)
     write_inflow_planes(case, avg)
-    info = {"floor": floor, "front": front, "avg_iters": avg, "floor_info": finfo, "params": p, "alpha_deg": alpha, "iters": iters,
+    info = {"floor": floor, "front": front, "wing": wing, "avg_iters": avg, "floor_info": finfo, "params": p, "alpha_deg": alpha, "iters": iters,
             "shape_revision": _dims.SHAPE_REVISION, **meta}
     (case / "floor_alone.json").write_text(json.dumps(info, indent=1))
     return info
 
 
-def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False, avg=0):
+def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=False, avg=0, wing=None):
     case = Path(case)
-    info = prepare(case, iters, params, n_procs, floor, front, avg)
+    info = prepare(case, iters, params, n_procs, floor, front, avg, wing)
     flds = "(p pTotal U pMean pTotalMean UMean)" if avg else "(p pTotal U)"
     t0 = time.time()
     for phase in ("mesh", "solve"):
@@ -531,15 +552,16 @@ def main(argv=None):
     ap.add_argument("--front-only", choices=["tyre", "wing"], help="add only the front tyre, or only the front wing")
     ap.add_argument("--front-sep", action="store_true", help="with --front: the wing on its own surface 'front_wing'")
     ap.add_argument("--avg", type=int, default=0, help="average the fields over the last AVG iterations")
+    ap.add_argument("--wing", choices=sorted(WING_VARIANTS), help="a front-wing variant (WING_VARIANTS)")
     a = ap.parse_args(argv)
     if a.front_only:
         a.front = a.front_only
     elif a.front and a.front_sep:
         a.front = "both_sep"
     if a.cmd == "run":
-        run(a.case, iters=a.iters, floor=a.floor, front=a.front, avg=a.avg)
+        run(a.case, iters=a.iters, floor=a.floor, front=a.front, avg=a.avg, wing=a.wing)
     elif a.cmd == "write":
-        prepare(a.case, iters=a.iters, floor=a.floor, front=a.front, avg=a.avg)
+        prepare(a.case, iters=a.iters, floor=a.floor, front=a.front, avg=a.avg, wing=a.wing)
     elif a.cmd == "inflow":
         if not glob.glob(str(Path(a.case) / "postProcessing/inflowPlanes/*")):
             sample_inflow(a.case)

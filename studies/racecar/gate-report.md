@@ -2003,6 +2003,49 @@ front wing (7).
 - **Keep rule:** the step 2C rule, against fa_e00f. If kept, the gap is next run with the wing and
   tyre, against fa_e00, under the same rule.
 
+### Step 2C finding: the wing's inwash carries the tyre's wake inboard (measured, 2026-12-07)
+
+- **Wing only (fa_d01_wing, snapshot):** at x = 0.45 m, just behind where the tyre would be, the
+  air near the ground flows inboard. Uy/U∞ is −0.20 to −0.31 at Y 0.60–0.80 m, z 0–0.12 m, and
+  weaker further up and further in. This is the flow under the wing's tip vortex (endplate at
+  Y 0.90 m).
+- **Tyre only (fa_d01_tyre, snapshot):** at x = 0.45 m the wake's inner edge (Cp0 falling through
+  0.5) is at Y 0.45–0.50 m, and its core is deep (Cp0 down to −0.68).
+- **Wing and tyre (fa_e00, mean):** the inner edge is at Y 0.38–0.40 m at every height. The core
+  is shallower (Cp0 ≈ −0.3) but wider.
+- **Reading (inference):** the wing's inwash spreads the tyre's wake 5–10 cm further inboard,
+  across the outboard half of the tunnel mouth. This links the two routes found in step 2 item 3:
+  part of the "wing route" is the wing moving the tyre's wake. The interaction (−728 N) is
+  consistent with this. Any wing change that cuts the inwash at the ground ahead of the tyre is
+  the direct remedy. A floor change can only seal against it.
+
+### Step 2C, run fa_w01: front wing, outboard flap flatter (D-84). Written before the run (2026-12-07)
+
+- **Runs after** the side-plate gap pair (fa_e00f, fa_g01f, and fa_g01 with the front end if
+  fa_g01f keeps).
+- **The change from fa_e00:** the flap outboard of Y = ±400 mm runs 16° flatter than
+  `fw_flap_angle` instead of 8° (D-65). That is 6° to the ground instead of 14°. Nothing else
+  changes: the main plane, the endplate and the floor are the same.
+- **Legality (checked):** the main plane and flap stay inside RV-FW-PROFILES as far as the text
+  defines it (preflight R2: 0 vertices outside). `fw_flap_angle` is unchanged at 22°.
+- **Why (claimed by L-07):** more flap incidence moved the wheel's wake inboard and lowered its
+  energy at the underbody intake, so less incidence near the wheel should do the opposite. Our
+  flap ends at Y 650. Ahead of the tyre (Y 640–1000) there is only the main plane, so this change
+  reaches the tyre only through the wing's spanwise loading.
+- **What we expect (inference, low confidence):**
+  - the wing loses 40–120 N, because the outboard flap carries less;
+  - the inwash at x = 0.45 m, Y 0.65–0.75 m near the ground falls by 0.02–0.08 U∞, since less
+    loading near the tip means a weaker tip vortex;
+  - there is a risk in the opposite direction: the loading step at the flap split (Y 400) grows.
+    The vortex shed there turns ground air inboard below it, at Y ≈ 0.3–0.4 m, which could pull
+    the wake's inner edge further in;
+  - the floor underside changes by 0 to +200 N, and the sum by −120 to +150 N. A pass is
+    possible but less likely than not.
+- **Keep rule (the wing rule):** the sum, floor underside plus front-wing downforce, rises by more
+  than max(100 N, 2√(se_b² + se_r²)); the floor total does not fall; the wing stays legal.
+  Reported: floor underside, floor total, wing, sum, and front share = wing ÷ (wing + floor
+  total), which is 53 % on fa_e00.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:

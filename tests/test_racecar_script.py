@@ -468,6 +468,16 @@ class TestFloorFences(unittest.TestCase):
                 self.assertLessEqual(f["max_angle_to_X_deg"], 50.0, key)        # Art. 3.5.2 a ii
             self.assertLess(info["fence_removed_by_RV_FLOOR_FENCE_litres"], 0.05, key)
 
+    def test_wing_variants_stay_in_rv_fw_profiles(self):
+        from cfd import floor_alone as F
+        from carscript import geometry as g, preflight as P, dims as D
+        before = dict(D.DIMS)
+        for w in F.WING_VARIANTS:
+            with F.wing_dims(w):
+                ok, n = P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))
+            self.assertTrue(ok, f"{w}: {n} vertices outside RV-FW-PROFILES")
+        self.assertEqual(D.DIMS, before)
+
     def test_side_gap_variants_keep_art_3_5_1(self):
         from carscript import donor_floor as D, rv_floor as rv
         base = D.legality(D.donor_floor(D.DONOR_T17)[0] ^ rv.rv_floor_body())
