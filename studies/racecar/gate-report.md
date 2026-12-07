@@ -1010,6 +1010,73 @@ not part of the pass or fail.
 - the planform outline (D-77);
 - the keel arcs (D-78).
 
+### Step 2A result: the donor floor, run fa_d00. **Passes F1–F5** (measured, 2026-12-06)
+
+| Criterion (as committed) | fa00: revision C floor (baseline) | fa_d00: donor floor | Result for fa_d00 |
+|---|---|---|---|
+| F1: forward on every named plane, under 10 % reversed | 10.1 % reversed at x = 0.8 m | worst: 5.7 % at x = 3.9 m; mean Ux > 0 on all | **pass** |
+| F2: x = 2.5 m plane Ux/U∞ > 1 and Cp < 0; underside throat Cp < 0 | 1.02, −0.19; −0.18 | **1.07, −0.32; −0.39** | **pass** |
+| F3: lowest Cp within ±0.3 m of x = 3.15 m | −1.52 at x = 3.26 | −1.34 at x = 3.17 | **pass** |
+| F4: under 25 % of the diffuser roof reversed; downstream at the exit | 2.1 %; downstream | 1.3 %; downstream | **pass** |
+| F5: underside downforce ≥ 1850 N | 919 N | **1957 N** | **pass** (+107 N, 6 %) |
+| Not graded: F1 and F2 with the x = 3.0 m plane | fail (0.86 U∞) | 1.05 U∞, Cp −0.51, 3 % reversed | would pass |
+| Solver total downforce / drag (mean of last 500) | 651 N / 287 N | 1760 N / 374 N | |
+| Downforce scatter (last 500) | 3.9 N | 10.0 N (0.6 %) | |
+| Cells / mesh / solve | 1.89 M / 3.0 min / 124.4 min | 1.70 M / 3.6 min / 102.5 min | |
+
+Full floor (half model doubled), 50 m/s, nominal ride height, the same setup as fa00 and step 1.
+Final residuals: p 6.5e-5, U under 5e-5. Solve rate 2.05 s per iteration with nothing else
+running. Max skewness 3.0. Pictures:
+[`fa_d00_donor_underside.png`](figures/floor_alone/fa_d00_donor_underside.png),
+[`fa_d00_donor_planes.png`](figures/floor_alone/fa_d00_donor_planes.png).
+
+**The grading instrument.** The wall-shear sign fix (above) was made while this run was at
+iteration 31, before any of its results were read. The run's own end-of-run grade still used
+the old code, because the process had loaded it at the start. That grade failed F4 (98.7 %
+"reversed", which was the sign error). It is kept in the reviewer package. The table above is
+the regrade with the corrected grader.
+
+What it shows (measured unless labelled):
+- **The underside now runs faster than the free stream from x = 1.5 m to the diffuser inlet.**
+  Ux/U∞ is 1.10 at x = 1.5 m, 1.07 at 2.5 m and 1.05 at 3.0 m. Cp runs −0.23 to −0.51. The
+  revision C floor ran at 1.02 and −0.19 at best.
+- **The suction peak sits at the diffuser inlet:** Cp −1.34 at x = 3.17 m on y = 0.45 m. That
+  is the shape of step 1's known-answer body, scaled.
+- **The inlet still stagnates a little:** Cp +0.30 at x = 0.8 m, Ux 0.83 U∞, with no reversed
+  flow. It is the bluff front of the tunnels under the bib, as in revision C, but weaker.
+- **Finding, not graded: the centre of the diffuser is separated.** Behind the end of the
+  keel, the near-wall flow on the diffuser roof is reversed over y < 0.15–0.2 m, from
+  x = 3.05 m to about 4.0 m (red in the underside picture; blue at y < 0.2 m on the
+  x = 3.6 and 3.9 m planes). Measured inside the donor's own walls, 28 % of the diffuser roof
+  is reversed; on the committed band (y = 0.30–0.60 m), 1.3 %. The committed band does not
+  reach the centre, so F4 passes as written.
+  - Our **inference** on the cause: the keel tail (D-76, our own choice). It climbs from
+    Z = 0 at XR = −550 to the 53 mm roof at XR = −450, about 28°, far steeper than the 17°
+    ramp beside it.
+  - The test body has no keel, so the thesis gives no guide here.
+  - It is not fixed. A change to the keel tail is not on 2B's list, so it needs Vishnu's
+    decision.
+- **The air over the floor's top separates at the leading edge** (blue above the floor at
+  x = 0.8 and 1.2 m). In the car the body covers this surface. It is why the top and sides
+  carry −199 N here.
+- **Scaling check (2A item 1, written before the run):** the nominal ride height sits in the
+  test body's plateau (h/d 0.31; the drop-off was put at 96 mm). The result agrees: no sign of
+  a stall on the committed band.
+
+**Next, as instructed: step 2B,** one change per run: tunnel shaping, fences, floor edge. Each
+change is kept only if F1–F5 still pass. Nothing has run yet.
+
+**Step 2B, proposed order (not run):**
+1. **Floor edge** (the edge cut of D-61 and the edge wing of D-62). It is outboard of the plates, so it
+   is the change least likely to disturb the tunnel. It answers whether the car's edge
+   features hurt a floor that works.
+2. **Fences** (two per side, D-63). They sit in the tunnel mouths, where revision C stagnated.
+3. **Tunnel shaping** (revision C's tunnel roof and inlet line). This is the largest change,
+   so it goes last, when the others are known.
+
+Each run takes about 1 h 50 min on the mini, about 3 runs per 6 hours. The cover drafts render
+first, then 2B, never at the same time.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
