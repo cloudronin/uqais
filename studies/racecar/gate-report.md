@@ -1948,6 +1948,61 @@ At the tunnel mouth (mean fields, area-weighted inside the tunnel and below the 
   - outboard-half Cp0 at the mouth (x 0.8 m) moves by less than 0.2.
 - **Keep rule:** as written for step 2C, against fa_e00 (1335 N, SE 6.7 N).
 
+### Step 2C result: run fa_e02, the vortex fence (D-83). **Not kept: +5 N** (measured, 2026-12-07)
+
+| Quantity (mean fields) | fa_e00 baseline | fa_e02 vortex fence | Change | Expected |
+|---|---|---|---|---|
+| Floor underside downforce | 1335 N | 1339 N | **+5 N** | −100 to +150 N |
+| Floor total (force record, mean) | 1020 N | 1013 N | −7 N | – |
+| Floor force SD / SE of mean | 89 / 6.7 N | 123 / 10.5 N | – | – |
+| Front wing / front tyre | 1170 / −322 N | 1168 / −319 N | −1 / +2 N | – |
+| Outboard-half Cp0 at the mouth, x 0.8 / 1.0 m | −0.04 / 0.27 | −0.01 / 0.23 | +0.03 / −0.04 | change under 0.2 |
+| Underside snapshot at iteration 3000 (not used) | 1311 N | 1650 N | +339 N | – |
+
+- **Keep rule:** (1) fails, since +5 N is under 100 N; (2) fails, the floor total fell 7 N;
+  (3) holds. **Not kept. fa_e00 stays the baseline.**
+- **Every x bin moved by under 8 N.** The expectation held: no measurable gain.
+- **What the fence did at the mouth:** at x = 0.8 m it moved the wake's inner edge inboard above
+  the fence's lower edge. At Y 0.40 m, Cp0 fell from 0.33–0.58 to 0.16–0.25 at z 0.08–0.18 m. It
+  moved it outboard below, where Cp0 rose from 0.28–0.31 to 0.34–0.39 at z 0–0.06 m. This is the
+  two-way turning written in the expectation. The two cancel.
+- **The snapshot misled again:** +339 N at iteration 3000 against +5 N on the mean.
+
+### Step 2C: the fences are done. What was run and what was not (2026-12-07)
+
+| # | Candidate | Run | Result |
+|---|---|---|---|
+| 1 | Outwash fence, 34–48° (D-80) | fa_e01 | +22 N, not kept |
+| 2 | Vortex fence, 12–20° (D-83) | fa_e02 | +5 N, not kept |
+| 3 | Outer fence forward and taller | not run | It was to be combined with a kept fence 1 or 2; neither was kept. On its own it cannot reach the wake either: near the ground the §7.4/7.5 cut keeps it behind XF 650, and the wake is already full height across Y 0.40–0.75 m at x 0.45 m |
+| 4 | Two or three fences feeding one vortex | not run | Conditional on 2 helping; it did not |
+
+**The fences did not help**, so by the instruction ("If the fences help, try the floor edge
+next") the floor-edge candidates 5, 6 and 8 are not run. Candidate 8, moving the mouth's outer
+edge inboard and away from the tyre, is the one the measurements point to, because the dead air
+enters through the outboard half of the mouth. It is listed for Vishnu's decision, not run. The
+two items with Vishnu's go-ahead follow in the order written: the side-plate gap (9), then the
+front wing (7).
+
+### Step 2C, run fa_e00f: the floor alone, averaged (the baseline for the side-plate gap). Written before the run (2026-12-07)
+
+- **What:** fa_d01's floor (`DONOR_T17`) alone, no wing and no tyre, with the averaged
+  instrument (`--avg 1000`). No change to the floor.
+- **What we expect:**
+  - the averaged underside is within 30 N of fa_d01's 2187 N;
+  - the floor's force is steady, as in fa_d01 (scatter 0.01 N), so its SD is under 5 N and the
+    SE under 2 N.
+- Not a keep decision; it is the reference for fa_g01f.
+
+### Step 2C, run fa_g01f: the side-plate gap, floor alone (D-82). Written before the run (2026-12-07)
+
+- **The change from fa_e00f:** the side plate's lower edge raised from Z=0 to Z=20 mm from XF
+  3150 to the exit, outboard of the tunnel wall. Design, legality and expectation as written in
+  "Go-ahead on the two held items" above. In short: diffuser bins (x 3.15–4.05 m) between −150 and
+  +150 N, low confidence; the bins ahead of x 3.15 m change by under 50 N.
+- **Keep rule:** the step 2C rule, against fa_e00f. If kept, the gap is next run with the wing and
+  tyre, against fa_e00, under the same rule.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
