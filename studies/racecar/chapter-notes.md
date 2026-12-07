@@ -33,7 +33,7 @@ CFD against reality: **not assessed**.
 | H0.5 forces, full car, 50 m/s | downforce 871 N (CLA 0.58 m²), drag 1481 N (CDA 0.99 m²) | measured (this CFD) |
 | H0.5 plausibility band | **failed**: CLA below 1.0 m², CLA/CDA below 1 | measured against a band set in advance |
 | Force breakdown | front wing +1282 N, rear wing +992 N, underfloor +918 N, upper body −1459 N, wheels −794 N (downforce positive; corrected 2026-12-06 for the wall-shear sign) | measured |
-| Wheel lift and drag coefficients on frontal area | 0.46 and 0.47; similar in size to Fackrell and Harvey (1975) | measured; comparison claimed |
+| Wheel lift and drag coefficients on frontal area | 0.46 and 0.47 (measured). Against Fackrell and Harvey's wheel (CL 0.476, CD 0.602, quoted second-hand in L-01): different wheel, hub and Reynolds number | measured; comparison not assessed |
 | Memory per million cells, simpleFoam | 1.9 GB | measured |
 | H0.5 rerun, revision A (finer gap mesh only) | 1,785,058 cells; CLA 0.47 m², CDA 1.01 m²; downforce scatter 24 %; **fails the band** | measured |
 | Revision A force breakdown | front wing +1272 N, rear wing +978 N, underfloor +541 N, upper body −1419 N, wheels −825 N (corrected) | measured |
@@ -59,5 +59,6 @@ CFD against reality: **not assessed**.
 | Floor alone, donor floor (fa_d00) | underside 1957 N; passes F1–F5; diffuser centre 75 % reversed (not graded) | measured |
 | Floor alone, donor floor with gentler keel tail (fa_d01, D-79) | underside 2187 N; passes F1–F5; diffuser reversed share 0 % (centre and full width); total 1976 N downforce, 355 N drag; new floor-alone baseline by the rule written before the run | measured |
 | Baseline floor with front wing and front tyre added (fa_d01_front) | floor underside 1324 N against 2187 N alone (−863 N, −39 %); the outboard half of each tunnel mouth takes in air at total pressure Cp0 ≈ 0 (1.0 alone); tunnel flow −36 % at the mouth; force scatter 91 N (0.01 N alone) | measured |
-| Cause of the loss: mostly the front tyre's wake | inferred from where the dead air sits; tyre-only and wing-only runs not made | not assessed |
+| Cause of the loss: mostly the front tyre's wake | inferred from where the dead air sits; tyre-only and wing-only runs made since (rows below) | not assessed |
+| Baseline floor with the front tyre only (fa_d01_tyre) | floor underside 1472 N (−715 N, 83 % of the 863 N); floor force swings with 165 N scatter (0.01 N alone); outboard half of the mouth at Cp0 0.25; flow toward the tunnel at the ground beside the tyre, Uy/U∞ −0.16; pressure peak ahead of the contact line Cp 1.02 | measured |
 | Licence of the race-car material | free for research use, in the public uqais repository with its own terms (studies/racecar/LICENSE): software under PolyForm Noncommercial 1.0.0, data, documents and pictures under CC BY-NC 4.0; commercial licence on request; the rest of uqais stays MIT; not released or tagged | design (Vishnu, 2026-12-06) |

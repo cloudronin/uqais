@@ -319,9 +319,13 @@ the last iteration, agree with the solver's own force output within the swing). 
 By eye (pictures below):
 
 - **Working as expected:** downforce points down; the front wing's underside is in strong
-  suction; there is a wake behind each wheel; the wheels' lift and drag (CL ≈ 0.46,
-  CD ≈ 0.47 on their frontal area) are of the size published for rotating wheels on the
-  ground (**claimed**: Fackrell and Harvey, 1975; not checked by us).
+  suction; there is a wake behind each wheel. The wheels' lift and drag (CL ≈ 0.46,
+  CD ≈ 0.47 on their frontal area, measured) against published rotating wheels: **not
+  assessed** (relabelled 2026-12-07). This line first said they were "of the size published"
+  for Fackrell and Harvey (1975). The figures for that wheel that we have since read,
+  second-hand in L-01, are CL 0.476 and CD 0.602 (**claimed**). Our drag is about 20 % lower, and
+  our wheel differs in shape, hub and Reynolds number and sits on a car, so the comparison does
+  not hold either way.
 - **Visibly wrong 1: the closed airbox is a bluff hump.** On the symmetry plane a large region
   of lost total pressure starts at the airbox (x ≈ 2 m, the top of the body) and covers the
   engine cover and the rear wing. In the script the airbox is a closed bump (D-11: no inlet,
@@ -1378,6 +1382,89 @@ hub flow and blockage.
   tyre's inner face (y = 0.64 m) and y = 0.40 m, at x = 0 to 0.43 m. Negative means toward the
   centreline, i.e. into the tunnel mouth's outboard half. L-02 describes flow leaving sideways
   from under the front of the wheel. We expect negative.
+
+### Step 2, item 3 follow-up result, part 1: run fa_d01_tyre, floor + front tyre only (measured, 2026-12-07)
+
+| Measure | fa_d01: floor alone | fa_d01_tyre: + front tyre only | fa_d01_front: + wing + tyre |
+|---|---|---|---|
+| **Floor underside downforce** (final snapshot) | **2187 N** | **1472 N (−715 N)** | 1324 N (−863 N) |
+| Share of fa_d01_front's 863 N loss | | **83 %** | 100 % |
+| Floor patch, mean of last 500 (scatter) | 1976 N (0.01 N) | 1303 N (**165 N**; range 963–1605 N) | (floor and wing shared one patch) |
+| Floor top and sides (snapshot) | −211 N | −119 N | −305 N |
+| Front tyre downforce / drag, mean of last 500 (scatter) | | −300 N / 405 N (17 N) | −330 N / 353 N (8 N) |
+| All surfaces, mean of last 500 (scatter) | 1976 N / 355 N (0.01 N) | 1003 N / 680 N (164 N) | 1880 N / 726 N (91 N) |
+| Tunnel flow rate at x = 0.45 m / 1.5 m (full car) | 12.1 / 4.7 m³/s | 9.4 / 3.6 m³/s | 7.7 / 3.7 m³/s |
+| Throat at x = 2.5 m: Ux/U∞, Cp | 1.09, −0.40 | 0.91, −0.23 | 0.85, −0.23 |
+| Suction peak at the diffuser inlet | −1.55 at x = 3.17 m | −1.10 at x = 3.17 m | −1.09 at x = 3.17 m |
+| F1–F5, for information (no gate here) | all pass | F1, F3, F4 pass; F2 and F5 fail | F1, F2, F5 fail |
+| Diffuser reversed, centre and full width (not graded) | 0 %, 0 % | 0 %, 0 % | 0 %, 0 % |
+| Cells / mesh / solve | 1.69 M / 3.5 / 92.0 min | 1.73 M / 3.5 / 104.2 min (2.08 s per iteration) | 1.96 M / 4.4 / 120.8 min |
+
+Same as fa_d01_front without the front wing: the same tyre solid, rotating wall and contact box.
+Pictures: [`fa_d01_tyre_inflow_Cp0.png`](figures/floor_alone/fa_d01_tyre_inflow_Cp0.png),
+[`fa_d01_tyre_underside.png`](figures/floor_alone/fa_d01_tyre_underside.png),
+[`fa_d01_tyre_planes.png`](figures/floor_alone/fa_d01_tyre_planes.png). On the tyre, the
+"reversed" colour means nothing: the wall itself moves.
+
+**How sure the number is.** The floor has its own patch in this run. Its downforce swings
+with a steady period of about 110 iterations and a standard deviation of 165 N, from the first
+500 iterations to the last (means over 250-iteration windows: 1261–1440 N). Floor alone, it was
+steady (0.01 N), so the tyre's wake makes the floor's flow swing. The final snapshot sits 49 N
+above the patch's 500-iteration mean. If the whole offset were on the underside, the underside's
+mean would be about 1423 N, a loss of about 764 N (89 %) (**inference**). The scatter is larger
+than the 86 N written before the run, so **by that rule any finding that uses this run is
+labelled uncertain**. For the tyre's share to fall below two thirds, the underside's mean would
+have to be 1612 N or more: 140 N above the snapshot, within one standard deviation of the swing.
+
+**Where the downforce is lost (measured, underside faces by x, change from fa_d01):**
+
+| x (m) | 0.37–1.0 | 1.0–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.15 | 3.15–4.05 (diffuser) | Sum |
+|---|---|---|---|---|---|---|---|
+| fa_d01_tyre, N | +79 | −77 | −170 | −186 | −266 | −97 | −715 |
+| of which inboard of y = 0.45 m | +69 | −37 | −104 | −114 | −201 | −86 | −473 |
+| fa_d01_front (for comparison), N | +52 | −123 | −265 | −229 | −225 | −74 | −863 |
+
+As with the wing present, the loss sits along the throat and the diffuser inlet, and two thirds
+of it is inboard.
+
+**Tunnel inflow (measured, total pressure Cp0 averaged over each half of the tunnel band;
+reversed share in brackets):**
+
+| x (m) | 0.45 | 0.6 | 0.8 | 1.0 | 1.2 | 1.5 |
+|---|---|---|---|---|---|---|
+| Tyre only: inboard half | 1.03 | 1.01 | 0.93 | 0.84 | 0.70 | 0.70 |
+| Tyre only: outboard half | 0.25 (50 %) | 0.23 (35 %) | 0.67 | 0.78 | 0.62 | 0.58 |
+| Wing + tyre: inboard half | 0.98 | 0.98 | 0.99 | 1.01 | 1.01 | 0.99 |
+| Wing + tyre: outboard half | −0.07 (57 %) | −0.06 (63 %) | 0.09 (56 %) | 0.38 | 0.36 | 0.54 |
+
+- The tyre alone puts dead air in the outboard half of the mouth, at the same place
+  (y ≈ 0.45–0.85 m, ground to roof), but less dead than with the wing ahead of it (Cp0 0.25
+  against −0.07).
+- Downstream it differs: with the tyre alone, the low total pressure reaches the inboard half
+  by x = 1.0 m (Cp0 0.84, then 0.70). With the wing ahead, the inboard half stayed at 0.98–1.01.
+  Over the whole band, Cp0 at x = 1.5 m is 0.66 with the tyre alone and 0.77 with both.
+- These are single snapshots of a flow that swings (above), so their second figure is not firm.
+
+**The three tyre checks (written before the run's results were read; measured on the final
+fields; the comparison with the papers is qualitative):**
+
+| Check | Expected | Measured | Against expectation |
+|---|---|---|---|
+| T1: highest Cp on the tyre's mid-plane within 30° ahead of the contact line | above 1.0 (papers: 1.62–1.74) | **1.02**, at 16° from the bottom, 4° ahead of the contact line (60 faces) | met, barely; far below the papers |
+| T2: furthest reversed flow behind the tyre on its mid-plane, below axle height | about 0.54 m (0.75 D, L-03) | **0.62 m** at the ground (z ≈ 0.02 m); 0.44 m at z ≈ 0.1 m; none at z ≈ 0.2 or 0.3 m | length of the size reported; the region is far flatter (only the lowest 0.1 m of the 0.35 m) |
+| T3: mean Uy/U∞ at z < 0.05 m, y = 0.40–0.64 m, x = 0–0.43 m | negative (toward the tunnel) | **−0.16** (−0.17 to −0.15 over z = 0.01–0.04 m), with Ux/U∞ 0.39–0.44 | met |
+
+- **T1, inference:** our model barely makes the pressure rise above 1 that marks the
+  squeeze at the contact line, where the papers show 1.6–1.7. The contact patch's cells are
+  level 5 (10 mm) and the model is steady. The jet that comes out of that squeeze is probably
+  weaker in our model than in theirs.
+- **T3, measured:** even so, the air near the ground between the tyre and the tunnel moves
+  toward the centreline at a sixth of the free-stream speed, at about 40 % of the free-stream
+  speed along x. That air feeds the outboard half of the mouth.
+- **T2:** our reversed region is low and long, not the tall region the papers describe.
+  L-02 says steady RANS does poorly in this region (**claimed**).
+
+The finding, applying the rule written before the runs, waits for fa_d01_wing.
 
 ### Step 4: reviewer package (assembled; not sent)
 
