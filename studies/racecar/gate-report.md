@@ -1849,6 +1849,54 @@ Report both, and the front share."
 - **Order:** last, after the floor-edge items, as written above. The design of each wing change
   will be written before its run.
 
+### Step 2C result: run fa_e00, the averaged baseline. **As expected; the reference for every step 2C change** (measured, 2026-12-07)
+
+| Quantity | Expected | fa_e00 (mean of iterations 2001–3000) | fa_e00 snapshot (iteration 3000) | fa_d01_front snapshot |
+|---|---|---|---|---|
+| Floor underside downforce | within 100 N of 1324 N | **1335 N** | 1311 N | 1324 N |
+| Floor top and sides | – | −314 N | −323 N | – |
+| Floor total (force record) | – | 1020 N | – | – |
+| Floor total: SD over the 1000 iterations | 50–150 N | 89 N | – | – |
+| Floor total: SE of the mean (4 batch means) | under 30 N | 6.7 N | – | – |
+| Floor total: the 4 batch means | – | 1005, 1018, 1021, 1037 N | – | – |
+| Front wing downforce | – | 1170 N (SD 5 N) | – | – |
+| Front tyre downforce | – | −322 N (SD 8 N) | – | – |
+| Front share, wing ÷ (wing + floor total) | – | 53 % | – | – |
+| Shortfall to the 1900 N target | – | **565 N** | – | – |
+
+Underside by x (N), mean fields against the snapshot:
+
+| x (m) | 0.37–1.0 | 1.0–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.15 | 3.15–4.05 |
+|---|---|---|---|---|---|---|
+| Mean | −28 | −16 | 136 | 228 | 618 | 396 |
+| Snapshot | −11 | −111 | 169 | 246 | 608 | 409 |
+
+At the tunnel mouth (mean fields, area-weighted inside the tunnel and below the roof):
+
+| x (m) | Cp0 inboard of Y 0.45 m | Cp0 outboard | Ux/U inboard | Ux/U outboard |
+|---|---|---|---|---|
+| 0.80 | 0.86 | −0.04 | 0.82 | −0.04 |
+| 1.00 | 0.90 | 0.27 | 0.84 | 0.27 |
+| 1.20 | 0.88 | 0.43 | 0.88 | 0.50 |
+| 1.50 | 0.83 | 0.54 | 0.93 | 0.71 |
+
+- **All three expectations hold** (measured). The averaged underside is 11 N above fa_d01_front's
+  snapshot, the swing's SD is 89 N, and the SE of the mean is 6.7 N.
+- **The batch means drift upward by 32 N** across the window (1005 to 1037 N). The floor's force
+  is close to settled, but not fully, at 3000 iterations. The SE from four batch means includes
+  part of that drift. It is small against the 100 N floor of the keep rule. Every change run uses
+  the same window, so the comparison is like for like.
+- **The one bin the snapshot misreads is 1.0–1.5 m:** −111 N in the snapshot against −16 N in the
+  mean. That is where the unsteady dead air at the mouth sits. This is why the keep rule uses
+  averaged fields.
+- **The outboard half of the mouth is dead** at x = 0.8 m: Cp0 −0.04, no net forward flow. It
+  recovers only to 0.27 by x = 1.0 m. Inboard of Y = 0.45 m the air is nearly undisturbed
+  (Cp0 0.86–0.90). This is the baseline against which fence 1's expectation (outboard Cp0 at
+  x 0.8–1.0 to above 0.5) will be read.
+- **Keep threshold for fa_e01:** max(100 N, 2√(6.7² + se_run²)), which will be 100 N unless the
+  run's SE exceeds 50 N.
+- F1, F2 and F5 fail and F3 and F4 pass, as in fa_d01_front (for information only).
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:
