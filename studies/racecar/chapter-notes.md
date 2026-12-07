@@ -30,25 +30,25 @@ CFD against reality: **not assessed**.
 | H0.4 convergence | downforce scatter 20 % over the last 500 iterations (rule: under 1 %); drag 3.1 % | measured |
 | H0.5 forces, full car, 50 m/s | downforce 871 N (CLA 0.58 m²), drag 1481 N (CDA 0.99 m²) | measured (this CFD) |
 | H0.5 plausibility band | **failed**: CLA below 1.0 m², CLA/CDA below 1 | measured against a band set in advance |
-| Force breakdown | front wing +1283 N, rear wing +993 N, underfloor +919 N, upper body −1450 N, wheels −797 N (downforce positive) | measured |
+| Force breakdown | front wing +1282 N, rear wing +992 N, underfloor +918 N, upper body −1459 N, wheels −794 N (downforce positive; corrected 2026-12-06 for the wall-shear sign) | measured |
 | Wheel lift and drag coefficients on frontal area | 0.46 and 0.47; similar in size to Fackrell and Harvey (1975) | measured; comparison claimed |
 | Memory per million cells, simpleFoam | 1.9 GB | measured |
 | H0.5 rerun, revision A (finer gap mesh only) | 1,785,058 cells; CLA 0.47 m², CDA 1.01 m²; downforce scatter 24 %; **fails the band** | measured |
-| Revision A force breakdown | front wing +1273 N, rear wing +979 N, underfloor +542 N, upper body −1410 N, wheels −830 N | measured |
+| Revision A force breakdown | front wing +1272 N, rear wing +978 N, underfloor +541 N, upper body −1419 N, wheels −825 N (corrected) | measured |
 | Revision A aero balance | 97 % front (front 685 N, rear 20 N) | measured |
 | Revision A y+ | body mean 219; ground mean 842 (no ground layers) | measured |
 | Preflight stage 1, revision B | 345 of 345 cars pass; 25 warnings (floor gap 2.2–3.0 cells, all at the lowest front ride heights) | measured |
 | Revision B mesh, ground layers | relative sizes: 868 negative cells; 2 mm absolute: 1 inverted face, 100 illegal faces; both rejected by the mesh gate; layers dropped | measured |
 | H0.5 rerun, revision B (new shape) | 2,667,420 cells; CLA 0.21 m², CDA 1.20 m²; downforce scatter 34 %; **fails the band** | measured |
-| Revision B force breakdown | front wing +953 N, rear wing +611 N, underfloor +1297 N, upper body −1897 N, wheels −658 N | measured |
+| Revision B force breakdown | front wing +952 N, rear wing +610 N, underfloor +1295 N, upper body −1908 N, wheels −658 N (corrected) | measured |
 | Revision B aero balance, y+ | 58 % front (186 N, 135 N); body y+ mean 188, ground 904 | measured |
 | Revision B solver rate | 3.63 s/iteration, 1.36 s per iteration per million cells, CPU not shared | measured |
 | Tunnels stalled in revisions A and B | inside the tunnel Ux ≈ 0 from X = 1.0 to 2.5 m; cause: the D-09 skirt also ran along the swept leading edge and closed every tunnel mouth (a script error); fixed in revision C (D-66) | measured (flow), our finding (cause) |
 | H0.5 rerun, revision C (tunnel mouths open) | 2,676,446 cells; CLA −0.04 m², CDA 1.19 m²; downforce −60 N (lift), standard deviation 154 N; **fails the band** | measured |
-| Revision C force breakdown | front wing +961 N, rear wing +710 N, underfloor +346 N, upper body −1336 N, wheels −685 N | measured |
+| Revision C force breakdown | front wing +960 N, rear wing +709 N, underfloor +344 N, upper body −1347 N, wheels −686 N (corrected) | measured |
 | Revision C tunnels | air flows through (Ux 0.60–0.83 U∞) but slower than the free stream, at Cp +0.06 to +0.19: the floor pushes up; tunnel walls and roof −98 N (revision B's closed pocket: +408 N from recirculating suction) | measured |
 | Revision C outboard diffuser | 54 % of sampled points reversed at Y = 0.45 m, X = 3.7–4.05 m (24 % in revision B) | measured |
-| Revision C top-of-body lift by part | sidepods −607 N, survival cell −386 N (−209 N on its underside), front suspension −191 N, airbox −113 N, rear suspension −93 N; sum −1371 N | measured |
+| Revision C top-of-body lift by part | sidepods −611 N, survival cell −391 N (−209 N on its underside), front suspension −191 N, airbox −114 N, rear suspension −94 N; sum −1383 N (corrected 2026-12-06 for the wall-shear sign) | measured |
 | Revision C solver rate | 3.73 s/iteration, 1.39 s per iteration per million cells (CPU partly shared) | measured |
 | Whole-car revisions stopped | after four runs that each got worse; a known-answer case and a floor-alone loop come first; one more whole-car revision (D) allowed after both pass | design (Vishnu, 2026-12-06) |
 | Planned CFD cases | 280 (192 train, 48 in-range test, 40 out-of-range test); 345 = these + nominal + 32 corners + 32 reserve, checked by the preflight only | design |

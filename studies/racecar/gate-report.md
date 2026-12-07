@@ -300,17 +300,18 @@ downforce pointing down. Measured, full car, mean of the last 500 iterations:
 | p residual under 1e-2 | 1.2e-2 | fail (marginal) |
 
 Where the forces come from (pressure and shear integrated over regions of the final
-surface, [`cfd/breakdown.py`](cfd/breakdown.py); its totals, 949 N downforce and 1393 N drag at
-the last iteration, agree with the solver's own force output within the swing):
+surface, [`cfd/breakdown.py`](cfd/breakdown.py); its totals, 940 N downforce and 1508 N drag at
+the last iteration, agree with the solver's own force output within the swing). *Corrected
+2026-12-06: the wall-shear sign; see "Correction: the wall-shear sign" below.*
 
 | Region | Downforce (N) | Drag (N) |
 |---|---|---|
-| Front wing | +1283 | 145 |
-| Rear wing | +993 | 200 |
-| Underfloor (faces seen from below) | +919 | 151 |
-| Upper body (faces seen from above or the side) | **−1450** | 84 |
-| Four wheels | −797 | 813 |
-| Total | +949 | 1393 |
+| Front wing | +1282 | 153 |
+| Rear wing | +992 | 211 |
+| Underfloor (faces seen from below) | +918 | 171 |
+| Upper body (faces seen from above or the side) | **−1459** | 121 |
+| Four wheels | −794 | 851 |
+| Total | +940 | 1508 |
 
 By eye (pictures below):
 
@@ -375,16 +376,17 @@ same shape, 3000 iterations, full-car values over the last 500 iterations:
 | p residual under 1e-2 | 1.2e-2 | 1.2e-2 | fail (marginal) |
 | Aero balance, front share (lessons A10; design target about 40 %, claimed) | not reported | **97 %** (front 685 N, rear 20 N) | reported only, not a gate |
 
-Where the forces come from (`cfd/breakdown.py`, last iteration, full car, downforce positive):
+Where the forces come from (`cfd/breakdown.py`, last iteration, full car, downforce positive;
+corrected 2026-12-06 for the wall-shear sign):
 
 | Region | H0.4 downforce (N) | Revision A downforce (N) | Revision A drag (N) |
 |---|---|---|---|
-| Front wing | +1283 | +1273 | 144 |
-| Rear wing | +993 | +979 | 201 |
-| Underfloor | +919 | **+542** | 201 |
-| Upper body | −1450 | −1410 | 31 |
-| Four wheels | −797 | −830 | 820 |
-| Total | +949 | +556 | 1397 |
+| Front wing | +1282 | +1272 | 153 |
+| Rear wing | +992 | +978 | 211 |
+| Underfloor | +918 | **+541** | 225 |
+| Upper body | −1459 | −1419 | 70 |
+| Four wheels | −794 | −825 | 855 |
+| Total | +940 | +548 | 1515 |
 
 What it shows (pictures below):
 
@@ -447,16 +449,17 @@ ride height, so rejections would fall unevenly across the dataset.
 | p residual under 1e-2 | 1.2e-2 | 1.3e-2 | fail (marginal) |
 | Aero balance, front share | 97 % | 58 % (front 186 N, rear 135 N) | reported only, not a gate |
 
-Where the forces come from (`cfd/breakdown.py`, last iteration, full car):
+Where the forces come from (`cfd/breakdown.py`, last iteration, full car; corrected
+2026-12-06 for the wall-shear sign):
 
 | Region | Revision A downforce (N) | Revision B downforce (N) | Revision B drag (N) |
 |---|---|---|---|
-| Front wing | +1273 | +953 | 103 |
-| Rear wing | +979 | +611 | 141 |
-| Underfloor | +542 | **+1297** | 366 |
-| Upper body | −1410 | **−1897** | 88 |
-| Four wheels | −830 | −658 | 933 |
-| Total | +556 | +305 | 1631 |
+| Front wing | +1272 | +952 | 111 |
+| Rear wing | +978 | +610 | 152 |
+| Underfloor | +541 | **+1295** | 403 |
+| Upper body | −1419 | **−1908** | 144 |
+| Four wheels | −825 | −658 | 967 |
+| Total | +548 | +291 | 1777 |
 
 What it shows:
 
@@ -527,16 +530,17 @@ parameters, coarse mesh (h0 = 0.32 m), 3000 iterations, full-car values over the
 | Aero balance | front 186 N, rear 135 N | front +32 N, rear −92 N | reported only |
 | y+ (mean) | body 188, ground 904 | body 195, ground 779 | reported only |
 
-Where the forces come from (`cfd/breakdown.py`, last iteration, full car, downforce positive):
+Where the forces come from (`cfd/breakdown.py`, last iteration, full car, downforce positive;
+corrected 2026-12-06 for the wall-shear sign):
 
 | Region | Revision B downforce (N) | Revision C downforce (N) | Revision C drag (N) |
 |---|---|---|---|
-| Front wing | +953 | +961 | 104 |
-| Rear wing | +611 | +710 | 155 |
-| Underfloor | +1297 | **+346** | 449 |
-| Upper body | −1897 | −1336 | −70 |
-| Four wheels | −658 | −685 | 963 |
-| Total | +305 | −4 | 1602 |
+| Front wing | +952 | +960 | 112 |
+| Rear wing | +610 | +709 | 166 |
+| Underfloor | +1295 | **+344** | 507 |
+| Upper body | −1908 | −1347 | −9 |
+| Four wheels | −658 | −686 | 999 |
+| Total | +291 | −21 | 1774 |
 
 What it shows (measured unless labelled):
 
@@ -551,7 +555,7 @@ What it shows (measured unless labelled):
   | X = 1.5 m | −0.01, −0.14, −0.17 | 0.83, 0.85, +0.07 | 0.92, +0.06 |
   | X = 2.5 m | −0.07, −0.06, −0.07 | 0.65, 0.63, +0.06 | 0.93, +0.06 |
 
-- **But the floor lost three quarters of its load: +1297 N to +346 N.** The air under the floor
+- **But the floor lost three quarters of its load: +1295 N to +344 N.** The air under the floor
   moves *slower* than the free stream (Ux 0.6–0.9 U∞), so its static pressure is *above*
   ambient (Cp +0.06 to +0.21) along the whole tunnel. A floor that works runs its air faster
   than the free stream, at Cp below zero. By part (below), the tunnel walls and roof went from
@@ -579,13 +583,13 @@ What it shows (measured unless labelled):
 
 | Run | What changed | Cells | CLA (m²) | CDA (m²) | Front wing (N) | Rear wing (N) | Underfloor (N) | Upper body (N) | Wheels (N) |
 |---|---|---|---|---|---|---|---|---|---|
-| H0.4 original | | 1.49 M | 0.58 | 0.99 | +1283 | +993 | +919 | −1450 | −797 |
-| Revision A | mesh only: 10 mm cells in the floor-to-ground gap | 1.79 M | 0.47 | 1.01 | +1273 | +979 | +542 | −1410 | −830 |
-| Revision B | 16 shape changes (D-50..D-65): bib, airbox, cockpit, helmet, halo, mirrors, beam wing, drums, suspension, floor edge, edge wing, fences, sidepods, front flap | 2.67 M | 0.21 | 1.20 | +953 | +611 | +1297 | −1897 | −658 |
-| Revision C | one change: tunnel mouths opened (D-66) | 2.68 M | −0.04 | 1.19 | +961 | +710 | +346 | −1336 | −685 |
+| H0.4 original | | 1.49 M | 0.58 | 0.99 | +1282 | +992 | +918 | −1459 | −794 |
+| Revision A | mesh only: 10 mm cells in the floor-to-ground gap | 1.79 M | 0.47 | 1.01 | +1272 | +978 | +541 | −1419 | −825 |
+| Revision B | 16 shape changes (D-50..D-65): bib, airbox, cockpit, helmet, halo, mirrors, beam wing, drums, suspension, floor edge, edge wing, fences, sidepods, front flap | 2.67 M | 0.21 | 1.20 | +952 | +610 | +1295 | −1908 | −658 |
+| Revision C | one change: tunnel mouths opened (D-66) | 2.68 M | −0.04 | 1.19 | +960 | +709 | +344 | −1347 | −686 |
 
 CLA and CDA: solver forces, mean of the last 500 iterations. Region forces: `cfd/breakdown.py`,
-last iteration. The skirt error of D-66 was present in H0.4, A and B, so their tunnels were
+last iteration, corrected 2026-12-06 for the wall-shear sign (changes of 0–11 N per region). The skirt error of D-66 was present in H0.4, A and B, so their tunnels were
 closed pockets.
 
 ## Change of plan (Vishnu, 2026-12-06, after revision C)
@@ -612,35 +616,39 @@ Each surface face of the solved car is assigned to the scripted part whose own s
 on: the parts are rebuilt from the script at the nominal parameters, placed as the car is, and
 sampled every 6 mm. Surfaces made by a cut (the tunnels, the cockpit opening, the airbox inlet)
 are labelled by the cut. Every car face found a part within 3 cm, except the tyres, which are
-not scripted parts here. Totals agree with `cfd/breakdown.py` to the newton (−4 N, 1602 N).
+not scripted parts here. Totals agree with `cfd/breakdown.py` to the newton (−21 N, 1774 N;
+corrected 2026-12-06 for the wall-shear sign, which moved each part's net by 0 to 5 N).
 Code: [`cfd/parts_breakdown.py`](cfd/parts_breakdown.py). Full car, newtons, downforce positive
 (so a negative number is lift); "up-facing" means faces whose outward normal points more than
 17° above horizontal.
 
 | Part | Net | Up-facing | Down-facing | Side | Revision B net |
 |---|---|---|---|---|---|
-| Sidepods | **−607** | −434 | −102 | −71 | −553 |
-| Nose and survival cell | **−386** | −114 | −209 | −63 | −271 |
-| Front suspension (6 members) | −191 | −410 | +220 | −1 | −171 |
-| Airbox and engine cover | −113 | −104 | 0 | −9 | −131 |
-| Rear suspension (6 members) | −93 | −393 | +300 | 0 | −54 |
+| Sidepods | **−611** | −435 | −102 | −74 | −556 |
+| Nose and survival cell | **−391** | −116 | −209 | −66 | −276 |
+| Front suspension (6 members) | −191 | −411 | +220 | −1 | −172 |
+| Airbox and engine cover | −114 | −104 | 0 | −9 | −132 |
+| Rear suspension (6 members) | −94 | −394 | +300 | −1 | −54 |
 | Helmet | −27 | −11 | −14 | −1 | −21 |
 | Mirrors | −18 | −67 | +49 | −1 | −13 |
-| Brake drums | −15 | −70 | +54 | +1 | +14 |
-| Halo | +24 | −34 | +59 | 0 | +23 |
+| Brake drums | −16 | −70 | +53 | +1 | +14 |
+| Halo | +24 | −35 | +59 | 0 | +23 |
 | Cockpit opening (cut) | +55 | +55 | 0 | −1 | +18 |
 | Airbox inlet (cut) | 0 | +18 | −18 | 0 | +2 |
-| **Top of body, sum** | **−1371** | | | | **−1157** |
-| Tyres (for comparison) | −685 | −866 | +189 | −8 | −666 |
+| **Top of body, sum** | **−1383** | | | | **−1166** |
+| Tyres (for comparison) | −685 | −866 | +190 | −9 | −664 |
 
-Along the car (net, newtons, per 0.5 m of X):
+Along the car (net, newtons, per 0.5 m of X; recomputed 2026-12-06 by face centre, with the
+corrected sign. The first version of this table came from a quick script that was not kept; with
+the old sign, the kept script reproduces it only to within 16 N per bin, so the table is
+replaced, not patched. Script: `scripts/parts_compare.py` in the reviewer package):
 
 | Part | X −1.5–0 | 0–0.5 | 0.5–1.0 | 1.0–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.0 | 3.0–3.5 | 3.5–4.0 |
 |---|---|---|---|---|---|---|---|---|---|
-| Sidepods | | | | **−247** | −187 | −112 | −37 | −22 | −4 |
-| Nose and survival cell | +64 | −67 | −15 | −64 | **−109** | −85 | −51 | −28 | −26 |
-| Airbox and engine cover | | | | | −53 | −51 | −7 | −1 | −1 |
-| Front suspension | −111 | −76 | | | | | | | |
+| Sidepods | | | | **−233** | −201 | −122 | −21 | −29 | −6 |
+| Nose and survival cell | +64 | −68 | −14 | −61 | **−124** | −85 | −51 | −28 | −26 |
+| Airbox and engine cover | | | | | −53 | −52 | −8 | −1 | −1 |
+| Front suspension | −114 | −77 | | | | | | | |
 | Rear suspension | | | | | | | | −49 | −45 |
 
 What it shows:
@@ -651,7 +659,7 @@ What it shows:
 - **The survival cell's lift is mostly on its underside (−209 N),** between X = 1.0 and 2.5 m:
   the keel strip between the two tunnels, which sees the same above-ambient pressure as the
   tunnels.
-- **The airbox is no longer a large term (−113 N).** The blend of revision B removed the bluff
+- **The airbox is no longer a large term (−114 N).** The blend of revision B removed the bluff
   hump's wake; the lift that remains on top of the car sits on the sidepods and the cell.
 - **Each suspension member works like a small wing at an angle:** strong suction on its upper
   face (−400 N per axle) and pressure under it (+220 to +300 N). The net is −191 N at the front
@@ -791,6 +799,74 @@ The diffuser ramp is about 11° to the ground.
 **The loop:** one change per run. Each run is logged with its reason, cells, minutes and
 pictures. The loop ends when F1–F5 all pass. Only then may whole-car revision D be built,
 once, with the floor as it ends here.
+
+### Correction: the wall-shear sign (found 2026-12-06, before any donor result was read)
+
+**What was wrong.** OpenFOAM's `wallShearStress` field is the stress the wall puts on the
+fluid. It points *against* the flow next to the wall. Our scripts took it as the stress on the
+body, pointing *with* the flow. So:
+- the viscous part of every force we integrated from the surface had the wrong sign
+  ([`cfd/breakdown.py`](cfd/breakdown.py), [`cfd/parts_breakdown.py`](cfd/parts_breakdown.py),
+  [`cfd/floor_alone.py`](cfd/floor_alone.py));
+- the floor grader's F4 counted forward-flowing faces as reversed, and the reverse.
+
+**How it was found and checked (measured).** The surface integration was compared with the
+solver's own force output (`forcesAll`, which does not use our sign) on three cases. With the
+shear subtracted, the integration matches the solver; with it added, it does not:
+
+| Case | Solver drag (N) | Surface, shear subtracted | Surface, shear added (old) |
+|---|---|---|---|
+| Revision C, whole car (last iteration) | 1811 | 1774 | 1602 |
+| fa00, revision C floor alone | 287 | 293 (mean of last 500: 287) | about 115 lower |
+
+**What changes (measured).**
+- Downforce by region moves by 0 to 11 N; whole-car totals by 8 to 17 N. No conclusion drawn
+  from downforce changes. Revision C's total by region is now −21 N (was −4 N).
+- Drag by region rises by 8 to 61 N; whole-car totals by 115 to 172 N. The corrected totals sit
+  closer to the solver's.
+- CLA and CDA in every table come from the solver, so they do not change.
+- The region tables above and in `chapter-notes.md`, and the step 3 part table, now show the
+  corrected numbers. Where the text quotes a downforce by slice or by part, the change is under
+  15 N and the text is unchanged except where noted.
+- **F5's arithmetic:** with the corrected numbers, everything in revision C except the floor sums
+  to −364 N (was −350 N), so the floor would need 1864 N inside the car. **The 1850 N mark is not
+  changed** (Vishnu's instruction). The 14 N difference is reported here only.
+- **F4's wording** ("wall shear pointing upstream") was written assuming the shear points with
+  the flow. Its intent is unchanged: the flow next to the diffuser roof runs downstream, with
+  reversed flow on under 25 % of the roof, and downstream at the exit. The grader now measures
+  that intent with the corrected sign: reversed means wall shear τx > 0 in OpenFOAM's
+  convention. This is a fix to the instrument, not to the criterion.
+
+### Step 2, run fa00: the revision C floor alone, the baseline (measured, 2026-12-06)
+
+Graded on F1–F5 as committed, with the corrected sign. 1,892,575 cells; mesh 3.0 min; solve
+124.4 min for 3000 iterations (about 2.4 s per iteration with a Cycles render running beside it
+for part of the solve, which slowed it; measured from the log). Downforce scatter over the last
+500 iterations: 3.9 N.
+
+| Criterion | Measured | Result |
+|---|---|---|
+| F1: forward the whole way, under 10 % reversed on every plane | x = 0.8 m: 10.1 % reversed (mean Ux/U∞ 0.64) | **fail** |
+| F2: throat faster than U∞ and Cp < 0 | x = 2.5 m plane: Ux/U∞ 1.02, Cp −0.19. Underside throat mean Cp −0.18 | pass, narrowly (see the note below) |
+| F3: lowest Cp within ±0.3 m of x = 3.15 | minimum Cp −1.52 at x = 3.26 m | pass |
+| F4: diffuser attached | 2.1 % of the roof reversed; mean near-wall flow at the exit downstream | pass |
+| F5: underside downforce ≥ 1850 N | **919 N** (solver total 651 N, drag 287 N) | **fail** |
+
+**A mismatch between the written F1/F2 and the grader, settled before the donor result was
+read.** The text of F2 names "the planes at x = 2.5 m"; F1 names x = 0.8, 1.0, 1.2, 1.5 and
+2.5 m and the diffuser. The grader as first committed also sampled a plane at x = 3.0 m, inside
+the throat, and graded F1 and F2 on it. The written text decides. The grader now grades F1 and
+F2 on the planes the text names, and prints the stricter reading with the x = 3.0 m plane
+alongside, marked "not graded". For fa00 the stricter reading fails F2 (x = 3.0 m: Ux/U∞ 0.86,
+5 % reversed). Either way fa00 fails, on F1 and F5. Vishnu may prefer the stricter reading; it
+is reported for every run.
+
+Pictures: [`figures/floor_alone/fa00_revC_underside.png`](figures/floor_alone/fa00_revC_underside.png),
+[`figures/floor_alone/fa00_revC_planes.png`](figures/floor_alone/fa00_revC_planes.png). The
+inlet stagnates (Cp +0.18 at x = 0.8–1.0 m); the suction peak at the diffuser inlet is real but
+narrow, and the throat runs barely faster than the free stream. Our **inference**: this floor
+loads half of what F5 asks for even with no car around it, so its shape, not the car's other
+parts, is the first problem. As instructed, it is kept as the baseline and not repaired.
 
 ### Step 2A: the donor floor. Written before its run (2026-12-06)
 

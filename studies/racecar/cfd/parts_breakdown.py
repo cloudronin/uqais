@@ -79,7 +79,9 @@ def main(cases):
     for case in cases:
         d = np.load(Path(case) / "surface.npz")
         av, c = face_geometry(d["points"].astype(float), d["face_sizes"], d["face_conn"])
-        f = (d["p"][:, None] * av + d["wallShearStress"] * np.linalg.norm(av, axis=1)[:, None]) * RHO * 2
+        # OpenFOAM's wallShearStress is the stress the wall exerts on the fluid (it points against the
+        # near-wall flow), so the viscous force on the body is -tau dA. Checked against forcesAll, 2026-12-06.
+        f = (d["p"][:, None] * av - d["wallShearStress"] * np.linalg.norm(av, axis=1)[:, None]) * RHO * 2
         # wheels (tyres) are separate patches in the CFD; anything inside the tyre envelope that is
         # not a drum or member counts as tyre
         dist, j = tree.query(c)

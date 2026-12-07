@@ -34,6 +34,8 @@ from cfd.vtkio import read_polydata
 
 DIFF_IN, DIFF_OUT = 3.15, 4.05          # diffuser inlet and exit, CFD frame x (m)
 THROAT = (2.0, 3.15)
+F1_X = (0.8, 1.0, 1.2, 1.5, 2.5)   # gate report, F1 (plus every plane in the diffuser)
+F2_X = (2.5,)                      # gate report, F2: "the planes at x = 2.5 m"
 TUNNEL_Y = (0.30, 0.60)                 # the band of the earlier tunnel tables
 NEED_N = 1850.0                         # F5
 
@@ -202,7 +204,9 @@ def grade(case):
     av, cen = face_geometry(m["points"].astype(float), sizes, conn)
     pk, tau = m["cell_data"]["p"], m["cell_data"]["wallShearStress"]
     area = np.linalg.norm(av, axis=1)
-    f = (pk[:, None] * av + tau * area[:, None]) * C.RHO * 2.0
+    # OpenFOAM's wallShearStress is the stress the wall exerts on the fluid (it points against the
+    # near-wall flow), so the viscous force on the body is -tau dA. Checked against forcesAll, 2026-12-06.
+    f = (pk[:, None] * av - tau * area[:, None]) * C.RHO * 2.0
     nz = -av[:, 2] / area                     # outward normal of the solid, z component
     down = nz < -0.05
     out["underside_downforce_N"] = float(-f[down, 2].sum())
@@ -218,10 +222,12 @@ def grade(case):
     out["F3_min_Cp_x"] = float(xs[np.argmin(cp[line])]) if line.any() else None
     out["F3_min_Cp"] = float(cp[line].min()) if line.any() else None
     roof = down & (x > DIFF_IN) & (x < DIFF_OUT) & (y > 0.15) & (y < 0.70) & (nz < -0.5)
-    rev = roof & (tau[:, 0] < 0)
+    # near-wall flow points along -tau (see above): reversed (upstream) flow is tau_x > 0
+    rev = roof & (tau[:, 0] > 0)
     out["F4_reversed_area_fraction"] = float(area[rev].sum() / area[roof].sum()) if roof.any() else None
     ex = roof & (x > DIFF_OUT - 0.10)
-    out["F4_exit_mean_tau_x"] = float(np.average(tau[ex, 0], weights=area[ex])) if ex.any() else None
+    # reported as the mean near-wall flow direction: -tau_x, positive = downstream
+    out["F4_exit_mean_minus_tau_x"] = float(np.average(-tau[ex, 0], weights=area[ex])) if ex.any() else None
     # ---- planes: F1, F2
     planes = {}
     for n, xp in PLANES:
@@ -258,16 +264,26 @@ def grade(case):
     thr2 = inb & (x > THROAT[0]) & (x < THROAT[1])
     roof2 = inb & (x > DIFF_IN) & (x < DIFF_OUT) & (nz < -0.5)
     diag["underside_Cp_throat_mean"] = float(np.average(cp[thr2], weights=area[thr2])) if thr2.any() else None
-    diag["diffuser_roof_reversed_area_fraction"] = float(area[roof2 & (tau[:, 0] < 0)].sum() / area[roof2].sum()) if roof2.any() else None
+    diag["diffuser_roof_reversed_area_fraction"] = float(area[roof2 & (tau[:, 0] > 0)].sum() / area[roof2].sum()) if roof2.any() else None
     out["diagnostics_inside_own_tunnel"] = diag
+    # The gate report's text decides (settled 2026-12-06, before the donor result was read):
+    # F1 names the planes x = 0.8, 1.0, 1.2, 1.5, 2.5 m "and in the diffuser" (x > 3.15 m);
+    # F2 names "the planes at x = 2.5 m". The x = 3.0 m plane was added in the code but not in
+    # the text, so it is reported as a stricter extra, not graded.
+    f1_planes = [v for v in planes.values() if v["x"] in F1_X or v["x"] > DIFF_IN]
+    f2_planes = [v for v in planes.values() if v["x"] in F2_X]
     thr_planes = [v for v in planes.values() if THROAT[0] <= v["x"] <= THROAT[1]]
+    ok1 = lambda vs: bool(vs) and all(v["Ux_over_U"] > 0 and v["reversed_fraction"] < 0.10 for v in vs)  # noqa: E731
+    ok2 = lambda vs: (bool(vs) and all(v["Ux_over_U"] > 1.0 and v["Cp"] < 0 for v in vs)  # noqa: E731
+                      and (out["F2_underside_Cp_throat_mean"] or 1) < 0)
+    out["stricter_extras_not_graded"] = {"F1_with_all_planes_incl_x300": ok1(list(planes.values())),
+                                         "F2_with_all_throat_planes_incl_x300": ok2(thr_planes)}
     out["checks"] = {
-        "F1_forward_everywhere": bool(planes) and all(v["Ux_over_U"] > 0 and v["reversed_fraction"] < 0.10 for v in planes.values()),
-        "F2_throat_fast_and_low": bool(thr_planes) and all(v["Ux_over_U"] > 1.0 and v["Cp"] < 0 for v in thr_planes)
-        and (out["F2_underside_Cp_throat_mean"] or 1) < 0,
+        "F1_forward_everywhere": ok1(f1_planes),
+        "F2_throat_fast_and_low": ok2(f2_planes),
         "F3_min_at_diffuser_inlet": out["F3_min_Cp_x"] is not None and abs(out["F3_min_Cp_x"] - DIFF_IN) <= 0.3,
         "F4_diffuser_attached": out["F4_reversed_area_fraction"] is not None and out["F4_reversed_area_fraction"] < 0.25
-        and (out["F4_exit_mean_tau_x"] or -1) > 0,
+        and (out["F4_exit_mean_minus_tau_x"] or -1) > 0,
         "F5_underside_downforce": out["underside_downforce_N"] >= NEED_N,
     }
     out["all_pass"] = all(out["checks"].values())

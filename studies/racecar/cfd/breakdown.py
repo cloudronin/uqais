@@ -49,9 +49,11 @@ def regions(cent, area_vec):
 def breakdown(data_dir):
     d = np.load(Path(data_dir) / "surface.npz")
     av, cent = face_geometry(d["points"].astype(float), d["face_sizes"], d["face_conn"])
-    # force on the body from the fluid: -p n dA + tau dA (kinematic), times rho; x2 for the full car.
+    # force on the body from the fluid: -p n dA - tau dA (kinematic), times rho; x2 for the full car.
     # OpenFOAM's surface normals point out of the fluid domain, i.e. into the solid.
-    f = (d["p"][:, None] * av + d["wallShearStress"] * np.linalg.norm(av, axis=1)[:, None]) * RHO * 2.0
+    # OpenFOAM's wallShearStress is the stress the wall exerts on the fluid (it points against the
+    # near-wall flow), so the viscous force on the body is -tau dA. Checked against forcesAll, 2026-12-06.
+    f = (d["p"][:, None] * av - d["wallShearStress"] * np.linalg.norm(av, axis=1)[:, None]) * RHO * 2.0
     reg = regions(cent, -av)  # outward normal of the solid = -(OpenFOAM patch normal)
     out = {}
     for name in ("front_wing", "rear_wing", "floor_under", "body_upper", "wheels"):

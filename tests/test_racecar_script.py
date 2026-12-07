@@ -420,3 +420,22 @@ class MeshStudyMaths(unittest.TestCase):
         from cfd.mesh_study import richardson
 
         self.assertIsNone(richardson([100.0, 102.0, 101.0], [1.0, 2.0, 4.0]))
+
+
+@unittest.skipUnless(HAVE_GEOM, "needs numpy")
+class TestWallShearSign(unittest.TestCase):
+    """OpenFOAM's wallShearStress is the stress on the fluid: for air flowing in +x over a
+    wall, it points in -x. Skin friction must then add drag (+x force on the body)."""
+
+    def test_friction_adds_drag(self):
+        import numpy as np
+        from cfd.breakdown import breakdown
+        from cfd.case import RHO
+        # one 1 m x 1 m face on the top of a body (z = 1), OpenFOAM normal into the solid (-z)
+        pts = np.array([[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 0, 1]], float)
+        with tempfile.TemporaryDirectory() as td:
+            np.savez(Path(td) / "surface.npz", points=pts, face_sizes=np.array([4]),
+                     face_conn=np.array([0, 1, 2, 3]), p=np.array([0.0]),
+                     wallShearStress=np.array([[-2.0, 0.0, 0.0]]))
+            out = breakdown(td)
+        self.assertAlmostEqual(out["total"]["drag_N"], 2.0 * RHO * 2.0, places=6)
