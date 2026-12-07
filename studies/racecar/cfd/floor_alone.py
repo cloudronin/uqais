@@ -124,22 +124,39 @@ def diffuser_outer_y(x, floor):
     return 0.72
 
 
+def _front_parts(front):
+    """Which front parts are present. True or "both": the front wing (in the 'body' surface, as in
+    the car) and the front tyre (step 2 item 3). "tyre" or "wing": one of them alone, the wing on
+    its own surface 'front_wing' so its force history is separate (Vishnu, 2026-12-06: "do both
+    diagnostic runs next (tyre only followed by wing only)")."""
+    if not front:
+        return set()
+    if front is True or front == "both":
+        return {"wing", "tyre"}
+    if front in ("tyre", "wing"):
+        return {front}
+    raise ValueError(front)
+
+
 def settings(front=False):
-    """The car's settings for the parts present. front=True (Vishnu, 2026-12-06, step 2 item 3):
-    the front wing and the front wheels are added, with the car's own boxes for them."""
-    keep = {"wake1", "wake2", "near3", "floor4", "gap5"} | ({"fwing4", "contactF5"} if front else set())
+    """The car's settings for the parts present, with the car's own boxes for them."""
+    fp = _front_parts(front)
+    keep = {"wake1", "wake2", "near3", "floor4", "gap5"}
+    keep |= ({"fwing4"} if "wing" in fp else set()) | ({"contactF5"} if "tyre" in fp else set())
     out = {
         "BOXES": [b for b in C.BOXES if b[0] in keep],
         "SURF_LEVELS": {"body": (5, 6)},
         "wheel_centres": lambda: {},
     }
-    if front:
-        out["SURF_LEVELS"] = {"body": (5, 6), "wheel_front": C.SURF_LEVELS["wheel_front"]}
+    if fp == {"wing"}:
+        out["SURF_LEVELS"]["front_wing"] = (5, 6)   # the level the wing has inside 'body' in the car
+    if "tyre" in fp:
+        out["SURF_LEVELS"]["wheel_front"] = C.SURF_LEVELS["wheel_front"]
         out["wheel_centres"] = lambda: {"wheel_front": g.wheel_centres()["wheel_front"]}
     return out
 
 
-def add_front(parts, p, alpha):
+def add_front(parts, p, alpha, front=True):
     """Add the car's front wing (to the 'body' surface, as in the car) and the front tyre (its
     own rotating patch), each placed exactly as build_car places it. No nose, no suspension, no
     brake drum: nothing else. The car's front-wing nudge (susp_nudge, at most 1.4 mm) exists to
@@ -151,9 +168,14 @@ def add_front(parts, p, alpha):
     zc = r - dim("tyre_squash")
     yo = dim("tyre_outer_y")
     wf = g.wheel(dim("tyre_width_front"), 0.0, yo - dim("tyre_width_front")).translate([0, 0, zc])
+    fp = _front_parts(front)
     out = dict(parts)
-    out["body"] = parts["body"] + fw
-    out["wheel_front"] = wf.scale([1e-3] * 3)
+    if fp == {"wing"}:
+        out["front_wing"] = fw
+    elif "wing" in fp:
+        out["body"] = parts["body"] + fw
+    if "tyre" in fp:
+        out["wheel_front"] = wf.scale([1e-3] * 3)
     return out
 
 
@@ -263,7 +285,7 @@ def prepare(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", fron
     case = Path(case)
     parts, p, alpha, finfo = FLOORS[floor](params)
     if front:
-        parts = add_front(parts, p, alpha)
+        parts = add_front(parts, p, alpha, front)
     with _patched(settings(front)):
         meta = C.write_case(case, None, C.MESH_LEVELS["coarse"], end_iter=iters, n_procs=n_procs, parts=parts)
     write_planes(case)
@@ -290,8 +312,8 @@ def run(case, iters=3000, params=None, n_procs=C.N_PROCS, floor="revC", front=Fa
     return grade(case)
 
 
-def _forces(case, avg=C.AVG_ITERS):
-    rows = [[float(v) for v in ln.split()[:4]] for ln in (case / "postProcessing/forcesAll/0/force.dat").read_text().splitlines()
+def _forces(case, avg=C.AVG_ITERS, name="forcesAll"):
+    rows = [[float(v) for v in ln.split()[:4]] for ln in (case / f"postProcessing/{name}/0/force.dat").read_text().splitlines()
             if ln and not ln.startswith("#")]
     f = np.array(rows)
     w = f[f[:, 0] > f[-1, 0] - avg]
@@ -307,6 +329,9 @@ def grade(case):
     floor = info.get("floor", "revC")
     q = 0.5 * C.U_INF ** 2
     out = {"forces_solver_mean_last500": _forces(case)}
+    # every patch group's own history (floor alone in 'body' unless the wing is merged into it)
+    out["forces_by_patch_mean_last500"] = {
+        d.name: _forces(case, name=d.name) for d in sorted((case / "postProcessing").glob("forces*"))}
     # ---- surface: underside force, F2 underside Cp, F3, F4
     vt = sorted(glob.glob(str(case / "postProcessing/surfacesOut/*/car.vtk")))[-1]
     m = read_polydata(vt)
@@ -442,7 +467,10 @@ def main(argv=None):
     ap.add_argument("--iters", type=int, default=3000)
     ap.add_argument("--floor", choices=sorted(FLOORS), default="revC")
     ap.add_argument("--front", action="store_true", help="add the front wing and the front wheels")
+    ap.add_argument("--front-only", choices=["tyre", "wing"], help="add only the front tyre, or only the front wing")
     a = ap.parse_args(argv)
+    if a.front_only:
+        a.front = a.front_only
     if a.cmd == "run":
         run(a.case, iters=a.iters, floor=a.floor, front=a.front)
     elif a.cmd == "write":

@@ -1318,6 +1318,50 @@ rule. Tunnel shaping stays last, as before. All of this is still on hold (step 2
 sidepods, rear wheels or rear wing. The full car's floor will see more than this. The front-end
 case is a closer step, not the car.
 
+### Step 2, item 3 follow-up: tyre only, then wing only. Written before the runs (2026-12-06)
+
+**The instruction (Vishnu, 2026-12-06):** "do both diagnostic runs next (tyre only followed by
+wing only) lets get to the root cause before we try anything else". The item 4 proposal and
+step 2B stay on hold.
+
+**The runs.** The baseline floor (`DONOR_T17`, D-79), as in fa_d01_front, with one front part each:
+- **fa_d01_tyre:** the right front tyre only, the same solid, patch, rotating-wall condition and
+  contact-patch box (level 5) as in fa_d01_front. The floor's surface file is byte-identical
+  to fa_d01's.
+- **fa_d01_wing:** the front wing only, the same solid and box (level 4) as in fa_d01_front.
+  It is on its own surface `front_wing`, at the level it had inside `body` (5–6, feature edges
+  6), so the floor's force history is the floor's alone.
+- Everything else as fa_d01_front: 3000 iterations, h0 0.32, 50 m/s, the same planes.
+- The case writer gained an optional `front_wing` surface (boundary conditions and a
+  `forcesWing` record). Whole-car cases have no such surface and write as before. The
+  `--front` case writes the same dictionaries as fa_d01_front.
+- New in the grade, both runs: each patch's force history (mean and scatter of the last 500
+  iterations). In both runs `body` is the floor alone, so the floor's underside snapshot can be
+  checked against the floor's own mean.
+
+**What we expect (inference, written before the runs):**
+- **Tyre only:** most of the loss. The floor's underside downforce falls by at least two thirds
+  of fa_d01_front's 863 N (to 1612 N or less). Total pressure in the outboard half of the
+  mouth at x = 0.45–0.8 m is near 0, as in fa_d01_front.
+- **Wing only:** a small loss, under one third of 863 N (underside 1899 N or more). Total pressure
+  at the mouth stays above 0.8 across its width.
+- The two losses need not add up to 863 N: the wing changes the air that reaches the tyre.
+
+**Attribution rule (written before the runs).** Loss = fa_d01's 2187 N minus the run's floor
+underside downforce. The share is that loss over fa_d01_front's 863 N.
+
+| Tyre-only share | Wing-only share | Finding |
+|---|---|---|
+| ≥ 2/3 | ≤ 1/3 | the tyre is the main cause |
+| ≤ 1/3 | ≥ 2/3 | the wing is the main cause |
+| ≥ 1/3 | ≥ 1/3 | both contribute |
+| < 1/3 | < 1/3 | neither alone: the loss comes from the two together |
+| any other | | reported as measured, no finding |
+
+Interaction = fa_d01_front's loss minus the sum of the two single losses, reported as measured.
+If the floor's own force scatter in either run is larger than a tenth of 863 N (86 N), the
+finding is labelled uncertain.
+
 ### Step 4: reviewer package (assembled; not sent)
 
 `/Users/vishnu/racecar/runs/reviewer-package/` (85 MB, outside the repository). It holds:

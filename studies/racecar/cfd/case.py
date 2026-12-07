@@ -134,7 +134,7 @@ boundary
         geom += "\n    fine.stl { type triSurfaceMesh; name fine; }"
     boxes = "\n".join(f"    {n} {{ type searchableBox; min ({a[0]} {a[1]} {a[2]}); max ({b[0]} {b[1]} {b[2]}); }}"
                       for n, _, a, b in BOXES)
-    feats = "\n".join(f'        {{ file "{n}.eMesh"; level {FEATURE_LEVEL if n == "body" else SURF_LEVELS[n][1]}; }}'
+    feats = "\n".join(f'        {{ file "{n}.eMesh"; level {FEATURE_LEVEL if n in ("body", "front_wing") else SURF_LEVELS[n][1]}; }}'
                       for n in SURF_LEVELS)
     surfs = "\n".join(f"        {n} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for n, (a, b) in SURF_LEVELS.items())
     regions = "\n".join(f"        {n} {{ mode inside; levels ((1e15 {lv})); }}" for n, lv, _, _ in BOXES)
@@ -302,7 +302,12 @@ functions
         type forces; libs (forces); writeControl timeStep; writeInterval 1;
         patches (body); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
     }}
-{"" if not wheel_patches else f"""    forcesWheels
+{"" if "front_wing" not in SURF_LEVELS else f"""    forcesWing
+    {{
+        type forces; libs (forces); writeControl timeStep; writeInterval 1;
+        patches (front_wing); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
+    }}
+"""}{"" if not wheel_patches else f"""    forcesWheels
     {{
         type forces; libs (forces); writeControl timeStep; writeInterval 1;
         patches ({" ".join(wheel_patches)}); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
@@ -373,32 +378,32 @@ boundaryField
     outlet {{ type inletOutlet; inletValue uniform (0 0 0); value uniform ({U_INF} 0 0); }}
     "(top|side)" {{ type slip; }}
     ground {{ type fixedValue; value uniform ({U_INF} 0 0); }}
-    body   {{ type noSlip; }}
+    "(body|front_wing)" {{ type noSlip; }}
 {wheel_bc}
 """)
     field("p", "volScalarField", "[0 2 -2 0 0 0 0]", "0", """
     inlet  { type zeroGradient; }
     outlet { type fixedValue; value uniform 0; }
     "(top|side)" { type slip; }
-    "(ground|body|wheel_front|wheel_rear)" { type zeroGradient; }
+    "(ground|body|front_wing|wheel_front|wheel_rear)" { type zeroGradient; }
 """)
     field("k", "volScalarField", "[0 2 -2 0 0 0 0]", f"{k_in:.6g}", f"""
     inlet  {{ type fixedValue; value uniform {k_in:.6g}; }}
     outlet {{ type inletOutlet; inletValue uniform {k_in:.6g}; value uniform {k_in:.6g}; }}
     "(top|side)" {{ type slip; }}
-    "(ground|body|wheel_front|wheel_rear)" {{ type kqRWallFunction; value uniform {k_in:.6g}; }}
+    "(ground|body|front_wing|wheel_front|wheel_rear)" {{ type kqRWallFunction; value uniform {k_in:.6g}; }}
 """)
     field("omega", "volScalarField", "[0 0 -1 0 0 0 0]", f"{om_in:.6g}", f"""
     inlet  {{ type fixedValue; value uniform {om_in:.6g}; }}
     outlet {{ type inletOutlet; inletValue uniform {om_in:.6g}; value uniform {om_in:.6g}; }}
     "(top|side)" {{ type slip; }}
-    "(ground|body|wheel_front|wheel_rear)" {{ type omegaWallFunction; value uniform {om_in:.6g}; }}
+    "(ground|body|front_wing|wheel_front|wheel_rear)" {{ type omegaWallFunction; value uniform {om_in:.6g}; }}
 """)
     field("nut", "volScalarField", "[0 2 -1 0 0 0 0]", "0", """
     inlet  { type calculated; value uniform 0; }
     outlet { type calculated; value uniform 0; }
     "(top|side)" { type calculated; value uniform 0; }
-    "(ground|body|wheel_front|wheel_rear)" { type nutkWallFunction; value uniform 0; }
+    "(ground|body|front_wing|wheel_front|wheel_rear)" { type nutkWallFunction; value uniform 0; }
 """)
 
     (case / "Allrun").write_text(f"""#!/bin/sh
