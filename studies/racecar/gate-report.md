@@ -1784,8 +1784,70 @@ run; keep rule unchanged):
 | 5 | Lowered outer leading edge or outer ramp | L-05, L-06, L-11 | both | floor edge, only if fences help |
 | 6 | Edge vortices along the plate (curl or edge wing, Art. 3.5.3) | L-04, L-05, L-11 | sealing | floor edge |
 | 8 | Outer edge of the mouth moved inboard, away from the tyre | L-11 (distance) | tyre | floor edge; trades inlet width |
-| 9 | Gap under the side plate so the edge vortex can form | L-11 (George) | sealing | **needs Vishnu's go-ahead** (reverses D-75) |
-| 7 | Front wing flap incidence and lower-edge vortex | L-07, L-08 | where the wake goes | **needs Vishnu's go-ahead** (changes the wing) |
+| 9 | Gap under the side plate so the edge vortex can form | L-11 (George) | sealing | go-ahead given 2026-12-07; D-82; floor alone first |
+| 7 | Front wing flap incidence and lower-edge vortex | L-07, L-08 | where the wake goes | go-ahead given 2026-12-07; own keep rule below |
+
+#### Go-ahead on the two held items (Vishnu, 2026-12-07), written before either runs
+
+**The instruction:** "Go-ahead on both held items." The run order above stands.
+
+**1. Gap under the side plate (candidate 9, D-82).** In Vishnu's words: "Check it stays legal.
+Test it floor-alone first, since the edge vortex should form without the front end, then with the
+wing and tyre in place."
+
+- **What "sealed" means in our model (measured on the geometry, 2026-12-07):**
+  - the side plates already stop at the reference plane (Z=0), not at the ground. That leaves
+    40 mm of clearance at the front axle and about 95 mm at the exit (D-20, D-21, nominal rake);
+  - from XF 2000 back to the exit the plate's lower edge is on Z=0;
+  - along the diffuser, the rules' floor-edge trim (§5.14–5.17) leaves only a thin strip on Z=0:
+    45 mm wide at XF 3400, 20 mm at XF 3700 and 9 mm at XF 4000.
+  So a "gap" here means raising the plate's lower edge above Z=0. It cannot be lowered: Z=0 is
+  the bottom of RV-FLOOR-BODY.
+- **Design g01 (our choice):**
+  - the lower edge is raised to Z=20 mm from XF 3150 (diffuser inlet) to the exit, outboard of the
+    tunnel's outer wall; 1.7 L of material is removed;
+  - ahead of the diffuser the plate stays on Z=0, because L-11 advises skirts where the wheels'
+    blockage is large and vortices along the diffuser;
+  - 20 mm is our choice: none of the papers gives a size. If it helps, the next step is 40 mm.
+- **Legality (measured):** the Art. 3.5.1 checks give the same answers as the baseline floor:
+  - (a) no volume outside RV-FLOOR-BODY;
+  - (b) RS-FLOOR-PLAN fully covered from below;
+  - (c) RS-FLOOR-REAR fully covered from the side;
+  - (d) RS-FLOOR-MID uncovered on Z=0: the same 6 mm² as the baseline. The gap is far outboard of
+    the keel.
+  A test (`test_side_gap_variants_keep_art_3_5_1`) now holds every gap variant to these checks.
+- **Runs:**
+  - floor alone first: the baseline is the donor floor alone, run averaged (fa_e00f, the same
+    floor as fa_d01, `--avg 1000`, no front end), then fa_g01f;
+  - then with the wing and tyre, on whichever floor is the step 2C baseline at that time.
+  The keep rule is the step 2C rule, applied to each pair. The with-front run follows only if the
+  floor-alone run keeps.
+- **What I expect (written before the run):**
+  - floor alone: the plate's lower edge sheds a vortex into the diffuser's outer side, and the
+    underside downforce in the diffuser bins (x 3.15–4.05 m) rises by 0–150 N;
+  - it may well fall instead, because the strip on Z=0 is already narrow there and 20 mm extra
+    clearance may only let outside air leak in. Low confidence;
+  - the bins ahead of x 3.15 m should change by under 50 N.
+
+**2. Front-wing changes (candidate 7).** "Allowed, one at a time. Keep rule for any wing change:
+floor underside downforce plus front-wing downforce must go up together, not the floor alone.
+Report both, and the front share."
+
+- **Keep rule for a wing change** (replaces the floor-only rule for these runs):
+  1. the sum, floor underside downforce (mean fields) plus front-wing downforce (1000-iteration
+     mean), rises by more than max(100 N, 2√(se_b² + se_r²)), with each se the batch-means
+     standard error of that sum;
+  2. the floor patch's total downforce does not fall;
+  3. the wing stays inside its regulation volumes and limits (Art. 3.9, Front Wing), checked as for the
+     car.
+  This reads "go up together" as the sum rising, so a change that buys floor downforce by losing
+  more wing downforce is not kept. If Vishnu meant that each must rise on its own, item 1 becomes
+  two conditions; this will be flagged in the first wing run's report.
+- **Reported for every wing run:** floor underside, floor total, wing downforce, their sum, and
+  the front share = wing / (wing + floor total). The front share is of this part-car only (no rear
+  wing, no body). It is not the car's balance.
+- **Order:** last, after the floor-edge items, as written above. The design of each wing change
+  will be written before its run.
 
 ### Step 4: reviewer package (assembled; not sent)
 

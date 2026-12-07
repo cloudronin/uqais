@@ -54,6 +54,9 @@ VARIANTS = {
     # outboard to the plate's front end (XF=960, the §5.2 boundary + 1 mm), so air outboard of
     # Y=450 at the mouth is turned outboard of the plate
     "t17_e01": dict(DONOR_T17, fences=[{"x0": 700.0, "y0": 450.0, "x1": 975.0, "y1": 690.0, "a1": 48.0}]),
+    # D-82: gap under the side plate along the diffuser (XF 3150 to the exit), lower edge at Z=20;
+    # floor-alone test first (Vishnu, 2026-12-07)
+    "t17_g01": dict(DONOR_T17, side_gap={"x0": 3150.0, "x1": 4100.0, "z": 20.0}),
 }
 
 
@@ -205,6 +208,17 @@ def donor_floor(p=DONOR):
            [(x, roof(x)) for x in np.linspace(p["diff_in_x"], x_end + 100.0, 200)[1:]] + [(x_end + 100.0, -50.0)]
     cav = cav + (extrude_y(tail, -kw, kw) ^ box(k_end - 1.0, x_end + 100.0, -kw, kw, -60.0, 600.0))
     shape = slab - cav
+    if p.get("side_gap"):
+        # D-82: a gap under the side plate: the plate's lower edge is raised to Z=z from XF x0 to
+        # x1, outboard of the tunnel's outer wall (yout), so the leeward edge vortex can form
+        sg = p["side_gap"]
+        xg = np.linspace(sg["x0"], sg["x1"], 200)
+        gap = [(x, yout(x) - 5.0) for x in xg]   # 5 mm into the tunnel (air there), no coincident faces + [(sg["x1"], 1100.0), (sg["x0"], 1100.0)]
+        gap = extrude_z(gap, -60.0, sg["z"])
+        gap = gap + gap.mirror([0, 1, 0])
+        before = shape.volume()
+        shape = shape - gap
+        info["side_gap_removed_litres"] = (before - shape.volume()) / 1e6
     if p.get("tail_deg"):
         # D-79: solid between the tail's underside and the roof, as wide as the keel's end
         kt = _keel(k_end)

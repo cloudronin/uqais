@@ -467,3 +467,15 @@ class TestFloorFences(unittest.TestCase):
             for f in info["fences"]:
                 self.assertLessEqual(f["max_angle_to_X_deg"], 50.0, key)        # Art. 3.5.2 a ii
             self.assertLess(info["fence_removed_by_RV_FLOOR_FENCE_litres"], 0.05, key)
+
+    def test_side_gap_variants_keep_art_3_5_1(self):
+        from carscript import donor_floor as D, rv_floor as rv
+        base = D.legality(D.donor_floor(D.DONOR_T17)[0] ^ rv.rv_floor_body())
+        for key, p in D.VARIANTS.items():
+            if not p.get("side_gap"):
+                continue
+            out = D.legality(D.donor_floor(p)[0] ^ rv.rv_floor_body())
+            self.assertLess(out["a_volume_outside_RV_litres"], 1e-6, key)
+            self.assertEqual(out["b_uncovered_from_below_mm2"], 0.0, key)
+            self.assertEqual(out["c_RS_FLOOR_REAR_uncovered_from_side_mm2"], 0.0, key)
+            self.assertLessEqual(out["d_RS_FLOOR_MID_not_on_Z0_mm2"], base["d_RS_FLOOR_MID_not_on_Z0_mm2"] + 0.5, key)
