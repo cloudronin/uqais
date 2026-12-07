@@ -54,6 +54,13 @@ VARIANTS = {
     # outboard to the plate's front end (XF=960, the §5.2 boundary + 1 mm), so air outboard of
     # Y=450 at the mouth is turned outboard of the plate
     "t17_e01": dict(DONOR_T17, fences=[{"x0": 700.0, "y0": 450.0, "x1": 975.0, "y1": 690.0, "a1": 48.0}]),
+    # D-83: vortex fence (candidate 2): low angle to the flow (10 -> 20 deg), inboard of the dead
+    # air (Y=400 at XF=700), trailing edge at the mouth (XF=1000, Y=485), so its lower edge sheds
+    # a streamwise vortex that runs into the tunnel. e02: alone (if fence 1 is dropped);
+    # e02k: added to fence 1 (if fence 1 is kept). Only one of the two will run.
+    "t17_e02": dict(DONOR_T17, fences=[{"x0": 700.0, "y0": 400.0, "x1": 1000.0, "y1": 485.0, "a1": 20.0}]),
+    "t17_e02k": dict(DONOR_T17, fences=[{"x0": 700.0, "y0": 450.0, "x1": 975.0, "y1": 690.0, "a1": 48.0},
+                                        {"x0": 700.0, "y0": 400.0, "x1": 1000.0, "y1": 485.0, "a1": 20.0}]),
     # D-82: gap under the side plate along the diffuser (XF 3150 to the exit), lower edge at Z=20;
     # floor-alone test first (Vishnu, 2026-12-07)
     "t17_g01": dict(DONOR_T17, side_gap={"x0": 3150.0, "x1": 4100.0, "z": 20.0}),
