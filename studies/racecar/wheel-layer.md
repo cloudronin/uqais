@@ -165,3 +165,22 @@ found here is the gap the car's tyre has. The scale factor is k = 416 / 720 = 0.
 | Flow | U = 18.6 m/s, turbulence 0.2 % | the experiment (L-W2 §2.1.1) |
 | Domain | the tunnel: −5 D to +15 D, height 2.93 D, half-width 1.83 D, roof and side as slip walls; half model with a symmetry plane at the wheel's mid-plane | L-W3 Table 6.5 "original"; half model as the car |
 | Reference area | the wheel's projected frontal area, full wheel: 0.0781 m² (D × width minus the four shoulder corners) | L-W2, L-W4 ("projected frontal area") |
+
+### W1 run wh_w1: written before the run (2026-12-07)
+
+- **What it is:** the A2 wheel with the car's tyre treatment (D-89), `cfd/wheel_benchmark.py
+  --variant w1`. The baseline; nothing is kept or dropped on it.
+- **Queue:** after revision D (h05d, running), before the wing run fa_w01. The order changed
+  from the one written in the gate report this afternoon: the band is now committed, and a wheel
+  run is short, so it goes first. If the wheel changes the tyre's wake, every wing run is judged
+  against a different baseline, so the wheel's verdict should come before more wing runs.
+- **Expectation:**
+
+| Check | Expect | Confidence |
+|---|---|---|
+| P1 peak | 1.0–1.3: **fail**. The car's tyre gives 1.02 at the same cells per diameter | high |
+| P2 centreline | mean difference 0.10–0.25; base mean −0.3 to −0.5 | low |
+| P3 (code-to-code) | CD 0.5–0.7, CL 0.2–0.5 | low |
+| P4 wake top | z/d 1.0–1.15 | low |
+| P5 sideways spread | narrower than measured at z/d 0.1 (below 0.64): **fail**, if the weak peak means a weak jet | medium |
+| Cells / mesh / solve / memory | 0.15–0.4 M; 2–5 min; 15–40 min; under 1.5 GB | medium |

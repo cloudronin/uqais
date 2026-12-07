@@ -525,3 +525,18 @@ class TestFloorFences(unittest.TestCase):
         self.assertLess(out["a_volume_outside_RV_litres"], 1e-6)
         self.assertEqual(out["b_uncovered_from_below_mm2"], 0.0)
         self.assertEqual(out["c_RS_FLOOR_REAR_uncovered_from_side_mm2"], 0.0)
+
+    def test_wheel_benchmark_is_the_published_a2(self):
+        """Wheel layer (D-88): the A2 from its published dimensions; the step footprint matches
+        L-W3 Table 6.1 (44 x 129 mm at 0.0028 D), which checks the derived 40 mm shoulder."""
+        from cfd import wheel_benchmark as wb
+        s, zc = wb.wheel_solid(wb.VARIANTS["w1"]["sink"])
+        x0, y0, z0, x1, y1, z1 = s.bounding_box()
+        self.assertAlmostEqual(x1 - x0, 0.416, places=4)
+        self.assertAlmostEqual(y1 - y0, 0.191, places=4)
+        self.assertAlmostEqual(-z0, 0.008 * 416 / 720, places=4)          # the car's sink, scaled
+        s2, _ = wb.wheel_solid(0.0, 0.0028 * wb.D)
+        fx0, fy0, fx1, fy1 = s2.trim_by_plane([0, 0, -1], -0.0005).project().bounds()
+        self.assertAlmostEqual(fx1 - fx0, 0.0439, delta=0.002)
+        self.assertAlmostEqual(fy1 - fy0, 0.1293, delta=0.002)
+        self.assertEqual(len(wb.THETA_CHECK), len(wb.CP_MEASURED))

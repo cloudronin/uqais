@@ -2251,6 +2251,10 @@ written up in `wheel-layer.md`. It goes after revision D; no running solve is in
 
 **Order chosen:** h05d (running) → fa_w01 (wing, already written and built) → the wheel runs as
 soon as W0's pass band is committed → fa_w02 and later wing runs.
+
+**Changed the same afternoon:** the band was committed (92e207e) while h05d was still solving,
+so the order is now h05d → wh_w1 (wheel W1) → fa_w01 → further wheel and wing runs. The reason
+for running the wheel before more wing runs (below) now applies to fa_w01 too.
 - **Why fa_w01 first:** W0 cannot be finished yet. The measured values the pass band needs are
   in sources that refuse automated readers or are over the reader's size limit (wheel-layer.md).
   A wheel run before the band is committed is not allowed, so without fa_w01 the machine would
