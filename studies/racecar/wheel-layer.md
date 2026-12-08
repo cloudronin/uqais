@@ -626,3 +626,88 @@ one trial at a time, mesh only. Harness: `cfd/wheel_cfmesh_trials.py` (keys `gro
 2. **One last mesh-only trial with a different cfMesh mesher** (`pMesh`, polyhedral cells, same
    surface, layers and boxes as c13). It is untried here, and the wedge geometry stays the same,
    so I expect the same failure. Minutes, $0.
+
+#### Last trials: pMesh on the sink, and c13's layers on W2b's step (measured, 2026-12-08)
+
+On Vishnu's instruction (2026-12-08): "Do option 2 (pMesh, mesh-only). Also: have the cfMesh layer
+settings from c13 been tried on the 2.08 mm step geometry from wh_w2b ... If not tried, run it as a
+mesh-only trial, same gate." They had not been tried: every cfMesh trial and every snappyHexMesh
+layer trial used W2a's 4.6 mm sink. Same gate and 60 % cover; one trial at a time; mesh only.
+Harness keys `mesher` and `geom`.
+
+| Trial | Change from c13 | Cells | Gate | Wheel faces resolved | Peak memory | Minutes |
+|---|---|---|---|---|---|---|
+| p1 | pMesh (polyhedral) in place of cartesianMesh | — | **rejected**: checkMesh refused the mesh, symmetry plane not planar (pMesh skipped its own symmetry-plane step, "large deviation") | — | 1.26 GB | 4.7 |
+| **s1** | **W2b's step (2.08 mm, D-93) in place of the sink; W2b's boxes** | **0.299 M** | **passes**: Mesh OK; non-orthogonality **77.0** (limit 80), 29 faces above 70°; **no** highly skewed faces (largest 3.84, limit 4) | **100 %** (tread, shoulders, contact, outer face) | 0.52 GB | 0.2 |
+| s2 | s1 with 16 layers | — | **rejected**: a symmetry-plane face turned over at x −49 mm, z 5.8 mm | — | 0.89 GB | 1.5 |
+| s3 | s1 with 12 layers | 0.375 M | **rejected**: 50 negative cells, 670 inverted faces, non-orthogonality 146.5 | 99.8 % | 0.69 GB | 0.5 |
+
+- **The step removes the failure at the contact.** s1's 29 faces above 70° sit just above the
+  plinth (z 1.5–3.3 mm, |x| < 36 mm), and none reaches 80°. The 12° wedge of the sink is gone:
+  the tread meets the plinth's vertical side at about 98°, and the plinth meets the ground at 90°.
+- **Thicker stacks still fail.** s2 fails like the 16-layer sink meshes (c2, c6, c12), so the
+  layer count, not the wedge, breaks it there; s3 fails on negative cells.
+- **s1's layer stack is thin (measured on cell centres along the tread normal at θ 0, 45, 180,
+  270°).** Eight layers grow from about 0.03 to 0.16 mm, a 0.6 mm stack, as asked (0.025 mm ×
+  (1.3⁸ − 1) / 0.3 = 0.60 mm). The next cell out is about 3.7 mm, some 20 times the last layer.
+  At W2a's wall shear (y+ about 27 per mm), that one cell spans y+ 16 to 115, the buffer layer and
+  the start of the log layer. The wall is resolved to y+ 16, not beyond.
+- **s1 does not hold the ground flat around the plinth.** 1,589 ground faces, 10.6 cm² around the
+  plinth's foot (|x| < 44 mm), are lifted: median face centre 1.0 mm, highest point 1.5 mm,
+  slopes up to 57°. cfMesh has in effect put a fillet about 1 mm high where the plinth meets the
+  ground. c13 had less of this (2.1 cm², median under 0.1 mm). The gate does not test it; I report
+  it as a deviation from the geometry as designed (D-93).
+- **pMesh fails the same way the smoother did** (g2): points off the symmetry plane.
+
+### W2 run wh_w2d: the resolved wall on W2b's step, meshed by cfMesh. Written before the run (2026-12-08)
+
+- **The change, against W2b (one): the wall treatment on the wheel.** W2b had wall functions on a
+  snappyHexMesh mesh. W2d has 8 layers on the wheel and low-Re wall conditions (as W2c, D-95),
+  meshed by cfMesh because snappyHexMesh could not layer this wheel (W2c trials). The mesher
+  comes with the change; it is not separable from it here. Everything else is W2b: the step, the
+  boxes (as cfMesh cell sizes), the solver, 3,000 iterations with the last 1,000 averaged, the
+  ground's wall functions. `--variant w2d` (D-97).
+- **The mesh:** trial s1's settings, meshed again inside the run and gated again before the
+  solve. The solve does not start unless the gate passes and at least 60 % of the wheel's faces
+  are resolved (`mesh_case`).
+- **Comparisons:** against **W2b** (step held) to attribute the change, and the keep rule against
+  **W2a**, the kept base, which W2d would replace.
+- **Known limits, decided before the run:**
+  - The resolved wall reaches y+ about 16, then one 3.7 mm cell. A low-Re model on that cell is
+    a weaker test than L-W3's smooth growth from 0.018 mm, so a null result does not show that
+    wall resolution cannot move P1.
+  - The ground has a fillet about 1 mm high around the plinth's foot that W2b did not have (s1,
+    above).
+  - The wheel is faceted (cell centres sit up to 0.1 mm inside the nominal radius), as in every
+    run.
+- **Cells, memory, and whether it fits on the mini:**
+
+| Item | Value | How |
+|---|---|---|
+| Cells | **0.299 M** | measured (s1) |
+| Mesh | 0.2 min, 0.52 GB | measured (s1), serial |
+| **Solve peak memory** | **1.4–1.8 GB** | W2b 1,093 MB at 101 k cells, W2a 959 MB at 85 k: about 0.9 GB fixed for six processes, plus 1.6–3 kB per cell |
+| **Fits on the mini (8 GB)?** | **Yes, with at least 6 GB to spare** | memory guard before the run |
+| Solve time | 15–40 min | W2b 5.3 min at 101 k; three times the cells, and the thin cells slow convergence |
+
+- **Expectation (low confidence):**
+
+| Check | wh_w2a (base) | wh_w2b | Expect W2d | Why |
+|---|---|---|---|---|
+| P1 peak | 1.14 at 77° | 1.10 at 82° | **1.1–1.8, at 80–90°**; a pass (≥ 1.8) unlikely | the resolved wall is the lever the papers point to (L-W3: 2.80 to 3.93 with wall resolution alone), but ours stops at y+ 16 |
+| P2 mean abs. diff / base | 0.122 / −0.44 | 0.119 / −0.43 | 0.10–0.18 / −0.55 to −0.35 | a resolved wall can move separation on top either way |
+| P3 CD / CL | 0.702 / 0.403 | 0.682 / 0.358 | 0.55–0.72 / 0.20–0.40 | L-W3's resolved SST: 0.63 / 0.26 |
+| P4 wake top | 1.12 | 1.13 | 1.08–1.16 | |
+| P5 half-width z/d 0.2 / 0.1 | 0.510 / 0.532 | 0.478 / 0.516 | +0.00 to +0.05 on W2b each; likely still a fail | the jets depend on the contact more than on the wall |
+| y+ on the wheel, mean | 77 | — | 0.2–0.6 | first cell centre 0.0125 mm |
+| Layer cover | — | — | 100 % (measured on s1) | |
+
+- **Keep rule (as W2a, W2b, W2c), against W2a:** keep if P1 rises by at least 0.10 (to 1.24 or
+  more), **or** either P5 half-width rises by at least 0.03 d (to 0.540 at z/d 0.2 or 0.562 at
+  0.1), **and** P2 and P4 still pass. Otherwise drop it; W2a stays the base.
+- **Validity (as W2c):** if fewer than 60 % of the wheel's faces are resolved, or the mean y+ on
+  the wheel is above 5, the run did not test a resolved wall: "not tested", not graded.
+- **After the run:** if W2d is not kept, or is kept and still fails P1 or P5, the steady wheel
+  work closes and W3, the unsteady-cost note, is written, with c13 and s1 recorded as the resolved
+  walls tried. **No unsteady run starts without Vishnu's OK.**
+- **Queue:** next; nothing else is running on the mini.

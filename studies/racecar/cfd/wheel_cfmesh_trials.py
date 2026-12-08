@@ -23,7 +23,9 @@ the wedge box's y span: |x| <= xhalf, 0 <= z <= zmax, cells h0 / 2^level; the we
 post=improve (after cartesianMesh: cfMesh's improveMeshQuality, then improveSymmetryPlanes; as that
 can leave points off the plane (g2: checkMesh refused the patch as not planar), every point of the
 symmetryY patch is then set to the plane's own y by snap_symmetry, and the largest move is recorded
-as symmetry_snap_m (g3: 1.0 mm); nLoops, qualityThreshold pass through to improveMeshQuality).
+as symmetry_snap_m (g3: 1.0 mm); nLoops, qualityThreshold pass through to improveMeshQuality),
+mesher=cartesianMesh|pMesh (cfMesh's hexahedral or polyhedral mesher, same meshDict),
+geom=w2a|w2b (the wheel: W2a's 4.6 mm sink, or W2b's 2.08 mm step, D-93; each with its own boxes).
 """
 import json
 import re
@@ -205,15 +207,47 @@ def snap_symmetry(case, y0):
     return move
 
 
+def mesh_case(case, v, featureAngle=60, disc=1):
+    """The mesh of a solve with a cfMesh wheel variant (wheel_benchmark, "mesher": "cfmesh"):
+    exactly a trial's commands and meshDict (layers, first, ratio from v["wall"]), then the same
+    gate, then decomposePar. Returns (passes, record); the solve must not start unless it passes."""
+    import time as _t
+    layers, first, ratio = v["wall"]
+    counts, st, h0, zc = domain_surface(case, v)
+    (case / "system/meshDict").write_text(mesh_dict(st, h0, layers, first, ratio, disc=disc))
+    cd = case / "system/controlDict"
+    cd.write_text(cd.read_text().replace("writeFormat     binary;", "writeFormat     ascii;"))
+    with (case / "stages.txt").open("a") as f:
+        f.write(f"{int(_t.time())} start\n{int(_t.time())} mesh_start\n")
+    subprocess.run(["openfoam", "-c",
+                    f"surfaceFeatureEdges -angle {featureAngle} constant/triSurface/domain.stl constant/triSurface/domain.fms > log.surfaceFeatureEdges 2>&1\n"
+                    "cartesianMesh > log.cartesianMesh 2>&1\n"], cwd=case)
+    with (case / "stages.txt").open("a") as f:
+        f.write(f"{int(_t.time())} mesh_end\n")
+    subprocess.run(["openfoam", "-c", "checkMesh -constant -writeFields '(cellVolume)' > log.checkMesh 2>&1 || true"], cwd=case)
+    cl = (case / "log.cartesianMesh").read_text(errors="replace") if (case / "log.cartesianMesh").exists() else ""
+    from carscript.preflight import stage2
+    g = stage2(case)
+    rec = {"patch_triangles": counts, "cartesianMesh_ok": "\nEnd" in cl and "FOAM FATAL" not in cl}
+    rec["gate_reject"] = [r for r in g["reject"] if not r.startswith(("S1", "S4"))] + ([] if rec["cartesianMesh_ok"] else ["S1 cartesianMesh did not finish"])
+    rec["cover"] = layer_cover(case, zc) if not rec["gate_reject"] else None
+    ok = not rec["gate_reject"] and rec["cover"]["all"]["resolved_share"] >= 0.60
+    if ok:
+        subprocess.run(["openfoam", "-c", "decomposePar -force > log.decomposePar 2>&1"], cwd=case, check=True)
+    return ok, rec
+
+
 def trial(name, **kw):
     ok, mem0 = memory_ok()
     if not ok:
         print(json.dumps({"trial": name, "started": False, "memory": mem0}))
         sys.exit(3)
-    v = dict(WB.VARIANTS["w2a"])
+    geom = kw.get("geom", "w2a")
+    v = dict(WB.VARIANTS[geom])
+    mesher = kw.get("mesher", "cartesianMesh")
     layers, first, ratio = int(kw.get("layers", 16)), float(kw.get("first", 2.5e-5)), float(kw.get("ratio", 1.3))
     case = ROOT / name
-    WB.write(case, "w2a")                                   # controlDict, schemes, 0.orig: W2a's own
+    WB.write(case, geom)                                    # controlDict, schemes, 0.orig: the variant's own
     counts, st, h0, zc = domain_surface(case, v)
     (case / "system/meshDict").write_text(mesh_dict(st, h0, layers, first, ratio, int(kw.get("optimiseLayer", 1)),
                                                     int(kw.get("maxNumIterations", 5)), int(kw.get("allowDiscontinuity", 0)),
@@ -225,7 +259,7 @@ def trial(name, **kw):
     cd.write_text(cd.read_text().replace("writeFormat     binary;", "writeFormat     ascii;"))
     ang = kw.get("featureAngle", 30)
     script = (f"surfaceFeatureEdges -angle {ang} constant/triSurface/domain.stl constant/triSurface/domain.fms > log.surfaceFeatureEdges 2>&1\n"
-              "cartesianMesh > log.cartesianMesh 2>&1\n")
+              f"{mesher} > log.{mesher} 2>&1\n")
     if kw.get("post") == "improve":
         opts = " ".join(f"-{k} {kw[k]}" for k in ("nLoops", "qualityThreshold") if k in kw)
         script += (f"improveMeshQuality {opts} > log.improveMeshQuality 2>&1\n"
@@ -235,7 +269,7 @@ def trial(name, **kw):
     (case / "Allmesh-cf").chmod(0o755)
     import cfd.run_case as RC
     from cfd.run_case import MemSampler
-    RC.PROCS = tuple(dict.fromkeys(RC.PROCS + ("cartesianMesh", "surfaceFeatureEdges", "improveMeshQuality", "improveSymmetryPlanes")))   # sample cfMesh too
+    RC.PROCS = tuple(dict.fromkeys(RC.PROCS + ("cartesianMesh", "pMesh", "surfaceFeatureEdges", "improveMeshQuality", "improveSymmetryPlanes")))   # sample cfMesh too
     mem = MemSampler()
     mem.start()
     t0 = time.time()
@@ -248,7 +282,7 @@ def trial(name, **kw):
         out["symmetry_snap_m"] = snap_symmetry(case, st["DOMAIN"]["y"][0])
     subprocess.run(["openfoam", "-c", check], cwd=case)
     mem.stop_flag = True
-    cl = (case / "log.cartesianMesh").read_text(errors="replace") if (case / "log.cartesianMesh").exists() else ""
+    cl = (case / f"log.{mesher}").read_text(errors="replace") if (case / f"log.{mesher}").exists() else ""
     out["cartesianMesh_ok"] = "\nEnd" in cl and "FOAM FATAL" not in cl
     cm = (case / "log.checkMesh").read_text(errors="replace") if (case / "log.checkMesh").exists() else ""
     c = re.search(r"cells:\s+(\d+)", cm)
@@ -256,7 +290,7 @@ def trial(name, **kw):
     out["checkMesh_ok"] = "Mesh OK." in cm
     from carscript.preflight import stage2
     g = stage2(case)
-    out["gate_reject"] = [r for r in g["reject"] if not r.startswith(("S1", "S4"))] + ([] if out["cartesianMesh_ok"] else ["S1 cartesianMesh did not finish"])
+    out["gate_reject"] = [r for r in g["reject"] if not r.startswith(("S1", "S4"))] + ([] if out["cartesianMesh_ok"] else [f"S1 {mesher} did not finish"])
     out["gate_warn"] = [w for w in g["warn"] if not w.startswith("S6")]
     try:
         out["cover"] = layer_cover(case, zc) if out["cells"] else None

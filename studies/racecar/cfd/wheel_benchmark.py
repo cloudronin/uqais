@@ -64,6 +64,7 @@ WAKE_X = (0.104, 0.35, 0.52)    # planes, x/d behind the axle (L-W2 Fig. 6)
 K = D / 0.720        # the car's tyre diameter is 720 mm (D-03)
 CAR_SINK = 0.008     # D-06
 
+WALL_TRIAL_W2D, WALL_LAYERS_W2D = "s1", 8      # the step trial that passed the mesh gate (wheel-layer.md)
 VARIANTS = {
     # W1: the car's tyre treatment, scaled (D-89)
     "w1": {"sink": CAR_SINK * K, "step": 0.0, "surf": (4, 5), "contact_level": 5, "layers": 0},
@@ -81,6 +82,11 @@ VARIANTS = {
     # and low-Re wall conditions on the wheel (D-95). The ground keeps wall functions
     "w2c": {"sink": CAR_SINK * K, "step": 0.0, "surf": (4, 5), "contact_level": 5, "layers": 0,
             "wedge": (7, 0.08, 0.015, 0.010), "wall": (16, 2.5e-5, 1.3)},
+    # W2d: W2b (L-W2's 2.08 mm step, D-93) with the wheel's wall resolved as in W2c (low-Re
+    # conditions on the wheel, D-95), meshed by cfMesh (D-96) with the settings of mesh-only trial
+    # WALL_TRIAL_W2D, the trial that passed the mesh gate (wheel-layer.md, W2d pre-run)
+    "w2d": {"sink": 0.0, "step": 0.005 * D, "surf": (4, 5), "contact_level": 5, "layers": 0,
+            "wedge": (7, 0.08, 0.015, 0.010), "wall": (WALL_LAYERS_W2D, 2.5e-5, 1.3), "mesher": "cfmesh"},
 }
 
 
@@ -207,7 +213,17 @@ def run(case_dir, variant="w1", iters=3000, avg=1000):
     from cfd.run_case import MemSampler   # summed RSS of the OpenFOAM processes, as for the car
     mem = MemSampler()
     mem.start()
-    for phase in ("mesh", "solve"):
+    phases = ("mesh", "solve")
+    if VARIANTS[variant].get("mesher") == "cfmesh":
+        from cfd.wheel_cfmesh_trials import mesh_case
+        ok, rec = mesh_case(case_dir, VARIANTS[variant])
+        info["cfmesh"] = rec
+        (case_dir / "wheel.json").write_text(json.dumps(info, indent=1))
+        if not ok:
+            mem.stop_flag = True
+            raise SystemExit(f"cfMesh mesh failed the gate: {rec['gate_reject']}, cover {rec['cover'] and rec['cover']['all']}")
+        phases = ("solve",)
+    for phase in phases:
         r = subprocess.run(["openfoam", "-c", f"./Allrun {phase}"], cwd=case_dir)
         if r.returncode:
             raise SystemExit(f"{phase} failed ({r.returncode})")
@@ -303,7 +319,13 @@ def _wall(case_dir, info):
             f = line.split()
             if len(f) == 5 and f[1] == "wheel_front":
                 out["yplus_wheel"] = {"min": float(f[2]), "max": float(f[3]), "mean": float(f[4])}
-    if info.get("treatment", {}).get("wall"):
+    if info.get("cfmesh"):
+        # cfMesh: the layer cover measured from the mesh (wheel_cfmesh_trials.layer_cover); validity
+        # rule as W2c's (60 % of faces, mean y+ at most 5)
+        share = info["cfmesh"]["cover"]["all"]["resolved_share"]
+        out["layer_face_share"] = share
+        out["resolved_wall_tested"] = share >= 0.60 and out.get("yplus_wheel", {}).get("mean", 1e9) <= 5.0
+    elif info.get("treatment", {}).get("wall"):
         log = (case_dir / "log.snappyHexMesh")
         hits = re.findall(r"Extruding (\d+) out of (\d+) faces", log.read_text()) if log.exists() else []
         if hits:
