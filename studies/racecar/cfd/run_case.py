@@ -338,6 +338,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
         "shape_revision": __import__("carscript.dims", fromlist=["x"]).SHAPE_REVISION,
+        "omit": sorted(__import__("carscript.geometry", fromlist=["x"]).OMIT),
         "field_avg_start": __import__("cfd.case", fromlist=["x"]).FIELD_AVG_START,
         **meta,
     }
@@ -414,6 +415,7 @@ if __name__ == "__main__":
     ap.add_argument("--mem-limit-mb", type=float, default=None)
     ap.add_argument("--revision", default=None, help="shape revision to build (default: dims.SHAPE_REVISION)")
     ap.add_argument("--avg", type=int, default=0, help="average fields over the last N iterations (fieldAverage)")
+    ap.add_argument("--omit", default="", help="comma-separated parts to leave out (isolation runs only): front_wing")
     a = ap.parse_args()
     from carscript import dims as _dims
     from carscript.dims import NOMINAL
@@ -423,6 +425,10 @@ if __name__ == "__main__":
         _dims.SHAPE_REVISION = a.revision
     if a.avg:
         _case.FIELD_AVG_START = a.iters - a.avg
+    if a.omit:
+        from carscript import geometry as _geom
+        _geom.OMIT = frozenset(x for x in a.omit.split(",") if x)
+        assert _geom.OMIT <= {"front_wing"}, _geom.OMIT
 
     prm = dict(NOMINAL)
     if a.params:

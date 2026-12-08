@@ -20,6 +20,9 @@ from . import dims as _dims
 from .dims import NOMINAL, PARAMS, dim
 
 SEG = 64  # points around a loft section and around a wheel (design choice D-18)
+# Parts left out of build_car, for isolation runs only (D-91: the body without the front wing).
+# Empty for every car the band grades.
+OMIT = frozenset()
 
 
 # --------------------------------------------------------------------------- helpers ---
@@ -555,7 +558,7 @@ def build_car(params=None, half=True, detail=False, fine=False):
             floor = floor_edge_cut(floor)
         body = body_loft() + sidepods() + floor
     rev_b = _dims.at_least("B")
-    fw = front_wing(p["fw_flap_angle"])
+    fw = Manifold() if "front_wing" in OMIT else front_wing(p["fw_flap_angle"])
     # revision B adds the front wing inside the nudge loop below (D-60): it is far from every
     # cut that follows, so adding it last gives the same solid
     body = (body if rev_b else body + fw) + rear_wing(p["rw_flap_angle"])
