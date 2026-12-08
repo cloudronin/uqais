@@ -478,6 +478,34 @@ class TestFloorFences(unittest.TestCase):
             self.assertTrue(ok, f"{w}: {n} vertices outside RV-FW-PROFILES")
         self.assertEqual(D.DIMS, before)
 
+    def test_front_wing_sweep_is_built(self):
+        # D-99: the main plane's leading edge follows the A1-21.10 line at every span station,
+        # and the flap sits behind it, not on top of it
+        import math as _m
+        import numpy as np
+        from carscript import geometry as g
+        from carscript.dims import dim
+        w = g.front_wing(22.0, profiles_only=True).rotate([90, 0, 0])
+        for y in (0.0, 200.0, 500.0, 640.0, 800.0, 890.0):
+            pieces = sorted(np.asarray(p)[:, 0].min() for p in w.slice(y).to_polygons())
+            self.assertAlmostEqual(pieces[0], dim("fw_le_x_at_y0") + dim("fw_sweep") * y, delta=1.0, msg=y)
+        sec = sorted((np.asarray(p)[:, 0].min(), np.asarray(p)[:, 0].max()) for p in w.slice(0.0).to_polygons())
+        main_te = dim("fw_le_x_at_y0") + dim("fw_main_chord") * _m.cos(_m.radians(dim("fw_main_angle_deg")))
+        self.assertGreater(sec[1][0], main_te - 30.0)   # flap leading edge at the slot, not mid-chord
+
+    def test_r2_sees_faces_between_vertices(self):
+        # D-99: the wing as built before D-99 has vertices only at the element ends and passed R2;
+        # its centre part leaves RV-FW-PROFILES between them
+        from carscript import geometry as g, preflight as P, dims as D
+        old = D.DIMS["fw_sweep_exact"]
+        try:
+            D.DIMS["fw_sweep_exact"] = (False, "D-99")
+            ok, n = P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))
+        finally:
+            D.DIMS["fw_sweep_exact"] = old
+        self.assertFalse(ok)
+        self.assertTrue(P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))[0])
+
     def test_side_gap_variants_keep_art_3_5_1(self):
         from carscript import donor_floor as D, rv_floor as rv
         base = D.legality(D.donor_floor(D.DONOR_T17)[0] ^ rv.rv_floor_body())

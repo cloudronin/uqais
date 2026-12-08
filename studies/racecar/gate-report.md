@@ -2553,3 +2553,52 @@ sideways measure must be measured again before any number below means anything.
   baseline with the fixed wing (fa_e00s, about 2.2 h, its own pre-run); (c) the top candidate
   against fa_e00s. Steps (a) and (b) change the baseline that every wing and car result so far
   stands on, so they wait for Vishnu.
+
+### Vishnu's decision (2026-12-08): "Fix and rebaseline"
+
+- **Done (D-99):** `geometry.front_wing` now sweeps each half by an exact shear, and the
+  dimension `fw_sweep_exact` (False) rebuilds the old wing for any earlier run. Preflight R2
+  now tests points spread over every face (a 6 × 6 barycentric lattice per triangle) as well as
+  the vertices. Two tests were added: the leading edge follows the A1-21.10 line at six span
+  stations and the flap sits at the slot; R2 rejects the old wing and passes the fixed one.
+  84 tests pass.
+- **Found while doing it (measured), for B3 when it resumes:** on the fixed wing R2 passes up
+  to a flap angle of **23.0°**. Above that, the flap's trailing edge crosses A1-21.10's plan
+  line (XF −800 at Y 0). The nominal 22° passes with 1° of margin. The sampling plan's range
+  for `fw_flap_angle` is 12–32° (D-22), so **126 of the 280 planned cases (86 train, 22
+  test_in, 18 test_out) would now be rejected by R2.** The reserve list cannot replace that
+  many. The flap range, or the wing's layout at the centre, needs a decision before B3. B3 is
+  on hold, so nothing runs on it now.
+
+### Step 2C, run fa_e00s: the baseline again, with the swept wing as designed (D-99). Written before the run (2026-12-08)
+
+- **The change from fa_e00 (one):** the front wing is built as designed (D-13, A1-21.10, D-99):
+  main-plane leading edge at XF −1340 on the centreline, −998 at the tip, flap behind it in the
+  15 mm-overlap slot. Same floor (`donor_t17`), same tyre, the wing on its own patch, revision C
+  dimensions, 3,000 iterations with the last 1,000 averaged. The case files were written and
+  compared with fa_e00's: every dictionary and every other surface is byte-identical; only
+  `front_wing.stl` differs (its bounds now start at x = −1.342 m, inside the fwing4 box, which
+  starts at −1.5 m).
+- **Legality:** R2 with the surface-point test passes at flap 22° (0 points outside).
+- **This is not a candidate run, so there is no keep rule.** fa_e00's wing is outside
+  RV-FW-PROFILES, so fa_e00s becomes the baseline if it passes the run's own checks: the mesh
+  gate passes, all 3,000 iterations finish, and the floor total's SE of the mean stays under
+  15 N. The difference from fa_e00 is reported as the size of the fault (measured).
+- **What I expect (inference, low confidence).** fa_w02 moved only the inboard main plane
+  98 mm forward and gained 320 N on the wing. Here the main plane moves up to 346 mm forward,
+  the flap is fully uncovered, and more of the load sits inboard and ahead.
+
+| Quantity | fa_e00 | Expect fa_e00s |
+|---|---|---|
+| Front-wing downforce | 1170 N | 1500–2100 N |
+| Floor underside | 1335 N | 1200–1400 N |
+| Floor total | 1020 N | 850–1050 N |
+| Wake's inner edge, x = 0.45 / 0.60 m (z 0–4 cm) | 0.395 / 0.385 m | 0 to 5 cm further inboard |
+| Wing drag | 129 N | 150–250 N |
+
+- **What it changes afterwards:** every later wing candidate is measured against fa_e00s. The
+  candidate ranking above is checked against fa_e00s's sideways measure before the top
+  candidate's pre-run is written. The in-car floor figure (1226 N) and the whole-car runs still
+  carry the old wing. They are not re-run here; that is a stated limit on them.
+- **Cost and memory:** about 1.96 M cells (fa_e00: 1.96 M, 4.1 min mesh; fa_w02: 128.8 min
+  solve), so about 2.2 h. Memory 3.0–3.6 GB; it fits on the mini. $0.

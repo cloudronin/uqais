@@ -256,7 +256,16 @@ def front_wing(flap_angle, profiles_only=False):
     y0, y1, ex0, ex1, ez0, ez1 = dim("fw_endplate")
     ep = box(ex0, ex1, y0, y1, ez0, ez1)
     wing = main + flap
-    wing = wing.warp_batch(lambda p: np.column_stack([p[:, 0] + sweep * np.abs(p[:, 1]), p[:, 1], p[:, 2]]))
+    if dim("fw_sweep_exact"):
+        # D-99: sweep each half by an exact shear (x += sweep * |Y|). A shear maps flat faces to
+        # flat faces, so the result is the designed wing whatever vertices the mesh has.
+        right = wing.trim_by_plane([0, 1, 0], 0.0).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+        left = wing.trim_by_plane([0, -1, 0], 0.0).transform([[1, -sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+        wing = right + left
+    else:
+        # up to D-99 (every run before fa_e00s): the sweep moved vertices only, and the extruded
+        # elements have vertices only at their ends, so pieces spanning Y = 0 stayed straight
+        wing = wing.warp_batch(lambda p: np.column_stack([p[:, 0] + sweep * np.abs(p[:, 1]), p[:, 1], p[:, 2]]))
     if profiles_only:
         return wing
     return wing + ep + ep.mirror([0, 1, 0])

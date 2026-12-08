@@ -21,6 +21,7 @@ Stage 1, geometry and rules (seconds; no OpenFOAM). Built in the car's own frame
   R1  reject  rear main plane and flap inside RV-RW-PROFILES (A1-28.1, 28.2)
   R2  reject  front main plane and flap inside RV-FW-PROFILES, as far as the text defines it
               without the §21.7-21.8 trim of the low centre part (A1-21.1-21.6, 21.10-21.13).
+              Tested on the vertices and on points spread over every face (D-99).
               Only the flap moves with a parameter; the main plane is checked once per car anyway.
   R3  reject  diffuser roof under the A1-5.12 line and at or below Z=310 at XR=450 (D-24)
   M1  reject  floor-to-ground gap of at least 1 cell at the gap box's level; warn under 3 cells
@@ -95,8 +96,23 @@ def rw_profiles_ok(rw_profiles):
     return bool(ok.all()), int((~ok).sum())
 
 
+def _surface_points(solid, n=6):
+    """The vertices plus a fixed barycentric lattice of points on every triangle (D-99): a
+    vertex-only test misses a face that leaves the volume between its vertices."""
+    m = solid.to_mesh()
+    v = np.asarray(m.vert_properties)[:, :3].astype(float)
+    t = np.asarray(m.tri_verts)
+    a, b, c = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]
+    pts = [v]
+    for i in range(1, n):
+        for j in range(1, n - i):
+            u, w = i / n, j / n
+            pts.append(a + u * (b - a) + w * (c - a))
+    return np.vstack(pts)
+
+
 def fw_profiles_ok(fw_profiles):
-    v = _verts(fw_profiles)
+    v = _surface_points(fw_profiles)
     y = np.abs(v[:, 1])
     yz = np.column_stack([y, v[:, 2]])
     in_x = (v[:, 0] >= -1350 - TOL_MM) & (v[:, 0] <= -450 + TOL_MM)
@@ -154,7 +170,7 @@ def stage1(params, h0, nominal_volume=None):
     ok, n = fw_profiles_ok(front_wing(params["fw_flap_angle"], profiles_only=True))
     val["R2_vertices_outside"] = n
     if not ok:
-        rej.append(f"R2 RV-FW-PROFILES: {n} vertices outside")
+        rej.append(f"R2 RV-FW-PROFILES: {n} surface points outside")
     ok, worst = diffuser_ok(params["diffuser_exit_height"])
     val["R3_roof_minus_line_mm"] = round(worst, 1)
     if not ok:
