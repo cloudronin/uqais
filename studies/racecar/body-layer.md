@@ -225,6 +225,51 @@ causes there. Whatever remains is the body's own lift, in the presence of the ty
 **Queue:** fa_w01 (solving, ends about 19:05) → wh_w2a (wheel, minutes) → **h05d_nofw** → fa_w02
 and the next wheel run, each written before it runs.
 
+### Result: run h05d_nofw, revision D without the front wing (measured, 2026-12-08). **The top of the body changes by +150.6 N: rule 2 by 0.6 N, and all of it is the front arms**
+
+| Quantity (mean fields, last 1000 of 2500 iterations, by part) | h05d | h05d_nofw | Change | Expected | Result |
+|---|---|---|---|---|---|
+| **Top of body, net** | −1207 N | **−1057 N** | **+151 N** | −850 to −1150 N | as expected |
+| Nose tip, X −1.5 to −0.5 | +102 N | +16 N | **−85 N** | not predicted | the wing *helps* the nose tip |
+| X −0.5 to 1.0 (nose, cell, front arms) | −116 N | +84 N | +200 N | −20 to −100 N | **not as expected** (the arms) |
+| of which front arms | −9 N | **+148 N** | **+157 N** | −80 to +60 N | **not as expected** |
+| of which nose, cell and the rest | −108 N | −64 N | +43 N | | |
+| Sidepods, X 1.0 to 2.5 | −581 N | −561 N | +20 N | −450 to −600 N | as expected |
+| Rear of the car, X ≥ 2.5 | −254 N | −238 N | +16 N | within ±60 N | as expected |
+| Floor + tunnels | +1226 N | +1185 N | **−41 N** | +1300 to +1700 N | **not as expected** |
+| Rear wing, endplates, pylon | +689 N | +779 N | +90 N | not predicted | |
+| Tyres | −705 N | −714 N | −9 N | | |
+| **Whole car** | +943 N (SE 16) | **+246 N** (SE 32) | −697 N | +300 to +900 N | **below** |
+| CDA | 1.15 m² | 1.125 m² | | | |
+| Cells / mesh / solve / memory | 2.17 M | 2.01 M / 5.3 / 114.8 min / 3.3 GB | | about 2.1 M / 5 / 120 min / 3.5 GB | as expected |
+
+The whole car's four batch means are 168, 219, 302 and 293 N: still rising over the averaging
+window, so this run is less settled than h05d, and its SE (32 N) is twice what the rule assumed.
+
+**Grading by the decision rule written before the run.** The top of the body rose by 150.6 N:
+150 N or more, so **rule 2 applies, by 0.6 N.** Rule 3 (mixed signs) needs a net change under
+150 N, so it does not apply, also by 0.6 N. A margin of 0.6 N against an SE of 32 N means the run
+sits on the line. Rule 2 is applied as written: the ranking in §4 is redone with the wing's
+inboard loading as a candidate. What the run shows decides where it ranks:
+
+- **The whole +151 N is the front arms (+157 N).** The arms were turned to the flow measured
+  *with* the wing (D-81), so with the wing they are near zero (−9 N). Without it, the flow they
+  meet changes, and at their old angles they make downforce. That is an alignment effect, not
+  lift the wing causes on the body. Any change to the wing's loading would be followed by
+  re-aligning the arms, as D-81 did.
+- **The rest of the body changes by −7 N, in both directions.** Without the wing the nose tip
+  loses 85 N, so the wing pushes it down. The nose and cell behind it gain 43 N, the sidepods
+  20 N and the rear 16 N.
+- **The sidepod suction is the body's own:** −561 N without the wing against −581 N with it.
+- **Re-ranked §4:** B5 (front-wing inboard loading) **stays last**. Unloading the wing inboard
+  would give up wing downforce for at most what re-aligning the arms already recovers. B1 stays
+  first. **No nominal wing angle is proposed for change.**
+- **Not expected, reported:** the front wing *helps* the floor in the whole car (floor and
+  tunnels −41 N without it). In step 2, with no body and no rear of the car, the wing alone cost
+  the floor 876 N (fa_d01_wing). Inference: with the tyre, body and rear wing present, the wing's
+  effect on the floor is small. The rear wing gains 90 N without the front wing ahead. The air
+  reaching it was not probed in this run.
+
 ## 4. Shape changes: proposals, one per whole-car run, ranked by expected gain (2026-12-07)
 
 Not built yet. The first is built once the isolation run (§3) has been graded, because its
@@ -247,7 +292,7 @@ can feed downwash to the floor and rear wing (L-B2), so only the whole car decid
 | 2 | **B2: a lower sidepod top.** Tops at XF 1450, 1700 and 2400 come down from 580, 565 and 500 mm to 450, 450 and 430 mm. Plan unchanged | the same crown suction, by making the body thinner | Art. 3.7.1, App. 1 §12 (ceiling only) | body +80 to +200 N; whole car +30 to +180 N |
 | 3 | **B3: close the slot between cell and sidepod.** From XF 1250 to 1750 the sidepod's inner wall moves onto the survival cell's side, trimmed to it with a 50 mm fillet. That removes the 20 mm, 450 mm-deep slot and the crevice it feeds | the five worst tiles (Y 0.2–0.3, X 1.25–2.25), with Cp −0.4 to −0.6 at the slot's mouth | Art. 3.7.1 (RV-RBW-SPOD reaches Y = 0), Art. 3.11.1 (fillet ≤ 50 mm between front and rear bodywork) | body +50 to +200 N; whole car −50 to +150 N. The crevice now nets about +100 N on the floor, and it goes away with the slot |
 | 4 | **B4: rounder sidepod shoulders.** Superellipse exponent 3.5 → 2.6, the cell's own value (D-11) | the outer-shoulder suction (tile X 1.0–1.25, Y 0.4–0.5, Cp −0.46) | Art. 3.7.1 b (convex curves only) | sign uncertain: body −100 to +150 N |
-| 5 | **B5: front-wing inboard loading.** Only if §3 shows the wing's wash causes 150 N or more of the body's lift. A nominal wing angle would change, so it goes to Vishnu first, with its effect on the planned ranges | the wash on the nose and cell | Art. 3.9 / RV-FW | from §3 |
+| 5 | **B5: front-wing inboard loading.** §3 (h05d_nofw) triggered rule 2 by 0.6 N, but the whole change was the front arms' alignment; the wing's wash on the rest of the body nets −7 N. Ranked last. A nominal wing angle would change, so it goes to Vishnu first, with its effect on the planned ranges | the wash on the nose and cell | Art. 3.9 / RV-FW | from §3 |
 | — | **Engine cover: no candidate.** It carries −113 N, and the principal structure fixes its top at Z ≥ 968 (Art. 12.4.1; RS-RBW-EC must also stay hidden from the side, Art. 3.7.3 b), so there is little room | | | |
 | — | **Sidepod undercut** (claimed by L-B2: downwash seals the floor's side) | targets the floor, not the body; our superellipse loft cannot make an undercut without new code | Art. 3.7.1 | later, after B1–B3 |
 
@@ -386,3 +431,49 @@ leading edge and behind the trailing edge, along each member's own chord; the me
   keep rule (§4) written before it.
 - **Queue:** after h05d_nofw (running, finishes about 21:20) and the wheel run wh_w2b (about
   6 min). So h05e starts about 21:30 and takes about 2 h.
+
+### Result: run h05e, revision E, the rear arms re-aligned and nothing else (measured, 2026-12-08). **Not kept: the rear suspension gains 24 N, the rule needs 40 N**
+
+| Quantity (mean fields, last 1000 of 2500 iterations) | h05d | h05e | Change | Expected | Result |
+|---|---|---|---|---|---|
+| **Rear suspension (6 members)** | −115 N | **−90 N** | **+24 N** | −60 to +10 N | **below** |
+| of which up-facing / down-facing | −366 / +253 N | −367 / +276 N | −1 / +23 N | | |
+| Front suspension | −9 N | −10 N | −1 N | −35 to +15 N | as expected |
+| Floor + tunnels | +1226 N | +1268 N | +42 N | +1170 to +1290 N | as expected |
+| Rear wing / beam wing | +689 / +60 N | +688 / +52 N | −1 / −8 N | ±30 / ±20 N | as expected |
+| Every other part | | | within 8 N | within ±25 N | as expected |
+| **Whole car** | +943 N (SE 16) | **+986 N** (SE 25; batch means 1032, 1015, 919, 976) | **+43 N** | +960 to +1100 N | as expected |
+| CDA / CLA | 1.15 / 0.63 m² | 1.145 / 0.657 m² | | 1.13–1.17 / 0.64–0.73 | as expected; CLA still fails the band |
+| Cells / mesh / solve / memory | 2.17 M / 5.2 / 120.5 min / 3.5 GB | 2.17 M / 5.0 / 116.1 min / 3.6 GB | | the same / 5–6 / 115–130 min / under 4 GB | as expected |
+
+Rear-arm flow angle, measured again in h05e (`cfd/flow_probe.py`, incidence in degrees nose down):
+
+| Member | Set (E) | Flow in h05d | Flow in h05e |
+|---|---|---|---|
+| Upper, front leg | 2.0 | 1.97 | 1.42 |
+| Upper, rear leg | 0.7 | 0.69 | −0.53 |
+| Lower, front leg | 9.7 | 9.71 | 9.50 |
+| Lower rear leg and driveshaft | 9.9 (limit) | 10.70 | 11.11 |
+| Toe link | 2.7 | 2.73 | 2.06 |
+| Pull rod | 9.9 (limit) | 13.18 | 12.73 |
+
+**Keep rule (written before the run, approved by Vishnu):**
+1. Rear suspension up by at least 40 N: **+24 N, fails.**
+2. Whole car not down by more than 2√(16² + 25²) = 59 N: +43 N, holds.
+3. Underfloor not down by more than 100 N: +42 N, holds.
+4. CDA in band and legal: holds.
+
+**Revision E is not kept.** For comparison only, against the 100 N whole-car rule: +43 N, also
+under.
+
+- **The alignment did what it was meant to; the gain is smaller than I expected.** The four
+  free members now sit within 1.2° of the flow, as expected. The 24 N came from the lower faces
+  (+23 N). The suction on the upper faces (−367 N) did not move. So the remaining −90 N is not an
+  angle error. Inference, not checked: it is the members' thickness in the air the diffuser draws
+  upward, plus the two members held at the 10° limit (the pull rod wants 12.7°, the driveshaft
+  leg 11.1°). My expectation assumed the lift scaled with the angle error, and it did not.
+- **The whole car gained 43 N, mostly on the floor (+29 N) and tunnels (+13 N).** That is within
+  the whole car's noise (59 N), so it is not evidence either way.
+- **What follows:** B1 is revision F, built on revision D (the arms stay at D-81). The arms go
+  back on the list: a thinner section, inside the rules D-60 cites (Art. 3.14.1, 3.14.3), is the candidate the
+  measurement points to, not the angle. Not proposed yet.

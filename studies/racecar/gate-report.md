@@ -595,6 +595,8 @@ What it shows (measured unless labelled):
 | Revision B | 16 shape changes (D-50..D-65): bib, airbox, cockpit, helmet, halo, mirrors, beam wing, drums, suspension, floor edge, edge wing, fences, sidepods, front flap | 2.67 M | 0.21 | 1.20 | +952 | +610 | +1295 | −1908 | −658 |
 | Revision C | one change: tunnel mouths opened (D-66) | 2.68 M | −0.04 | 1.19 | +960 | +709 | +344 | −1347 | −686 |
 | Revision D | donor floor with keel tail, arms turned to the flow (D-70..D-81) | 2.17 M | 0.63 | 1.15 | +986 | +678 | +1283 | −1299 | −704 |
+| h05d_nofw (isolation, not a revision) | revision D without the front wing (D-91), body-layer.md §3 | 2.01 M | 0.16 | 1.13 | +21 (nose tip) | +767 | +1457 | −1285 | −714 |
+| Revision E, not kept | rear arms re-aligned, alone (D-92), body-layer.md §6 | 2.17 M | 0.66 | 1.14 | +985 | +678 | +1327 | −1305 | −700 |
 
 CLA and CDA: solver forces, mean of the last 500 iterations (revision D: last 1000). Region forces: `cfd/breakdown.py`,
 last iteration (revision D: fields averaged over the last 1000 iterations), corrected 2026-12-06 for the wall-shear sign (changes of 0–11 N per region). The skirt error of D-66 was present in H0.4, A and B, so their tunnels were

@@ -346,3 +346,33 @@ x = 0.35 d, 0.480 / 0.448 → 0.500 / 0.470. Centreline Cp at the check angles: 
   from W2a.
 - **Queue:** after h05d_nofw (the body isolation run, started 19:15, about 2 h), so the two do
   not share the mini's cores.
+
+## W2b result: run wh_w2b, L-W2's step in place of the sink. **Not kept: every graded number moved the wrong way or not at all** (measured, 2026-12-08)
+
+| Check | Experiment | Band | wh_w2a (base) | wh_w2b | Change | Expected | Result |
+|---|---|---|---|---|---|---|---|
+| **P1** peak Cp | 2.15–2.2 at θ 83–95° | 1.8–3.0 | 1.14 at 77° | **1.10 at 82°** | −0.04; 5° nearer the contact | 1.2–1.8 at 80–88° | fail; the angle as expected, the height not |
+| P2 mean abs. difference / base mean | — / −0.39 | ≤ 0.15 / −0.55 to −0.30 | 0.122 / −0.44 | 0.119 / −0.43 | | 0.11–0.16 | pass |
+| P3 CD / CL (code-to-code) | — | 0.45–0.70 / 0.15–0.45 | 0.702 / 0.403 | **0.682 / 0.358** | −0.020 / −0.045 | +0.00 to +0.08 / +0.00 to +0.10 | in band; **the opposite way to L-W2's trend** |
+| **P4** wake top, x = 0.52 d | 1.10 | 1.04–1.16 | 1.12 | 1.13 | +0.01 | 1.10–1.14 | pass |
+| **P5** half-width, z/d 0.2 / 0.1 | 0.59 / 0.71 | 0.53–0.65 / 0.64–0.78 | 0.510 / 0.532 | **0.478 / 0.516** | −0.032 / −0.016 | +0.00 to +0.06 | fail |
+| Cells / mesh / solve / memory | | | 85 k / 0.3 / 5.5 min / 959 MB | 101 k / 0.2 / 5.3 min / 1093 MB | | 85–110 k / under 1 / 5–8 min / under 1.2 GB | as expected |
+
+Half-width at the nearer planes (z/d 0.1 / 0.2): x = 0.104 d, 0.36 / 0.28 (W2a 0.41 / 0.34);
+x = 0.35 d, 0.48 / 0.43 (W2a 0.50 / 0.47). Narrower at every plane.
+
+- **Keep rule:** P1 fell 0.04 (needs +0.10); P5 fell at both heights (needs +0.03 d). **Not
+  kept. W2a stays the base.**
+- **The P5 values equal W1's to three decimals (0.478 and 0.516).** The edge is read on a
+  0.002 d grid between cells 46 mm wide, so equal readings from different meshes are possible.
+  I report it as a coincidence I cannot rule out, not as a check.
+- **What the three runs say together.** Finer cells at the contact moved P1 by +0.08; the step
+  moved it by −0.04 and pulled the peak 5° nearer the contact, where the experiment has it. The
+  peak's height has not moved more than 0.08 from 1.06 in any run. The papers that reach 2.7–2.8
+  all resolve the wall (y+ ≈ 1, 10–12 prism layers), and L-W3 shows the peak rising with wall
+  resolution alone (2.80 to 3.93). Inference: with wall functions, the contact geometry and cells
+  are not the limit; the wall treatment is.
+- **Next wheel run (W2c): the wall treatment,** on W2a. Its pre-run (layers, y+, cells, memory,
+  and what it would cost on the car) is written before it runs. If W2c also fails, the
+  remaining step is W3, the unsteady-cost note. **No unsteady run starts without Vishnu's OK.**
+

@@ -78,3 +78,6 @@ CFD against reality: **not assessed**.
 | Body lift against a published split (Toet 2013, Fig. 7, an early 2009 car) | relative to its floor, our bodywork lifts about six times as much (−0.88 against −0.15), our wings are close (0.72 / 0.61 against 0.55 / 0.47) | measured (ours) against claimed |
 | Air reaching the rear wing, revision D | Cp0 0.57 over the wing's window, 0.32–0.39 over the inboard 0.2 m; from the airbox and roll-structure wake (inference) | measured |
 | Wheel W2a: level-7 cells (1.45 mm) in the contact wedge (wh_w2a, D-90) | P1 1.06 → 1.14 (needs 1.8); P5 half-width 0.478 → 0.510 d at z/d 0.2 (needs 0.53); kept by 0.002 d; CD 0.702, just past the code-to-code band | measured |
+| Body without the front wing (h05d_nofw, D-91) | top of body −1207 → −1057 N (+151 N, rule 2 by 0.6 N); the front arms give +157 N of it (an alignment effect); the rest of the body −7 N; sidepods −581 → −561 N, their lift is their own | measured |
+| Revision E: rear arms re-aligned alone (h05e, D-92) | rear suspension −115 → −90 N (+24 N, rule needs 40 N): not kept; arms now within 1.2° of the flow; the upper-face suction did not move; whole car +43 N, inside noise | measured |
+| Wheel W2b: L-W2's 2.08 mm step in place of the sink (wh_w2b, D-93) | P1 1.14 → 1.10, peak 5° nearer contact; P5 0.510 → 0.478 d; CL −0.045: not kept | measured |
