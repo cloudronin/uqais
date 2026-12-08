@@ -711,3 +711,106 @@ Harness keys `mesher` and `geom`.
   work closes and W3, the unsteady-cost note, is written, with c13 and s1 recorded as the resolved
   walls tried. **No unsteady run starts without Vishnu's OK.**
 - **Queue:** next; nothing else is running on the mini.
+
+## W2d result: run wh_w2d, the resolved wall on W2b's step. **Not kept: a valid test, and P1 and P5 both fell** (measured, 2026-12-08)
+
+| Check | Experiment | Band | wh_w2a (base) | wh_w2b | **wh_w2d** | Change on W2b | Expected | Result |
+|---|---|---|---|---|---|---|---|---|
+| **P1** peak Cp | 2.15–2.2 at θ 83–95° | 1.8–3.0 | 1.14 at 77° | 1.10 at 82° | **0.90 at 82°** | −0.20 | 1.1–1.8 at 80–90° | fail; **below** the expected range |
+| P2 mean abs. diff / base mean | — / −0.39 | ≤ 0.15 / −0.55 to −0.30 | 0.122 / −0.44 | 0.119 / −0.43 | 0.143 / −0.42 | +0.024 | 0.10–0.18 | pass |
+| P3 CD / CL (code-to-code) | — | 0.45–0.70 / 0.15–0.45 | 0.702 / 0.403 | 0.682 / 0.358 | **0.503 / 0.264** (SE 0.0005 each) | −0.179 / −0.094 | 0.55–0.72 / 0.20–0.40 | in band; CD below the expected range |
+| **P4** wake top, x = 0.52 d | 1.10 | 1.04–1.16 | 1.12 | 1.13 | 1.15 | +0.02 | 1.08–1.16 | pass |
+| **P5** half-width, z/d 0.2 / 0.1 | 0.59 / 0.71 | 0.53–0.65 / 0.64–0.78 | 0.510 / 0.532 | 0.478 / 0.516 | **0.420 / 0.372** | −0.058 / −0.144 | +0.00 to +0.05 | fail; the wrong way |
+| y+ on the wheel, mean / max | | | 77 / 687 | — | **0.84 / 4.9** | | 0.2–0.6 / under 5 | valid (≤ 5); mean above the expected range |
+| Layer cover | | | — | — | 100 % | | 100 % | |
+| Cells / mesh / solve / memory | | | 85 k / 0.3 / 5.5 min / 959 MB | 101 k / 0.2 / 5.3 min / 1,093 MB | 299 k / 0.15 / 16.1 min / 1,826 MB | | 0.30 M / 0.2 / 15–40 min / 1.4–1.8 GB | memory 26 MB above the range |
+
+The mesh was made again inside the run and gated before the solve: 299,091 cells, Mesh OK,
+non-orthogonality 76.8, largest skewness 3.82 (s1: 77.0, 3.84). Forces over the last 2,000
+iterations, in blocks of 500: Fx 4.077, 4.072, 4.067, 4.081 N; Fz 2.156, 2.138, 2.137, 2.149 N.
+
+- **Validity:** every wheel face resolved and mean y+ 0.84, so the run **did test** a resolved
+  wall (rule written before the run). Wake half-width at the nearer planes (z/d 0.1 / 0.2):
+  x = 0.104 d, 0.29 / 0.35 (W2b 0.36 / 0.28); x = 0.35 d, 0.35 / 0.39 (W2b 0.48 / 0.43).
+- **Keep rule (against W2a):** P1 fell 0.24 (needs +0.10); P5 fell 0.09 and 0.16 d (needs
+  +0.03). **Not kept. W2a stays the base.**
+- **The forces moved onto the published resolved RANS.** CD 0.503 and CL 0.264, against L-W2's
+  0.51 / 0.28 and L-W3's 0.63 / 0.26 (claimed). The pressure peak and the wake moved the other way.
+  A force match with the peak and the jets wrong says the forces are not a test of this flow.
+  That is why P3 was never graded.
+- **The centreline is noisier than in W2a and W2b.** Between 79° and 82° it scatters by about
+  ±0.1 (0.65 to 0.90), and one face at 97.7° reads −1.71 while its neighbours read −0.39 to −0.49.
+  That face sits at the plinth's rear edge; I count it as one bad face, not a suction peak. The
+  scatter is less than the 0.34 by which P1 misses the keep rule.
+- **What cannot be separated here:** the run changed the wall treatment and, with it, the mesher.
+  The 1 mm fillet at the plinth's foot and the 3.7 mm cell beyond the 0.6 mm layer stack are in
+  this run only. Inference, not tested: the narrower jets (P5) may come from the fillet, which
+  fills the corner the jets leave from. The run cannot show that.
+
+## W3: the steady wheel work closes; the unsteady-cost note (2026-12-08)
+
+On Vishnu's instruction: "If both fail, close the steady wheel work at W2a and write the W3 note,
+recording c13 as the closest a resolved wall came." One of the two passed the mesh gate (s1), so
+its pre-run and run came first (above). W2d is not kept, and by its pre-run that also closes the
+steady work.
+
+### What the steady work found (measured, runs wh_w1 to wh_w2d)
+
+| Run | Change | P1 peak (2.15–2.2) | P5 half-width z/d 0.2 / 0.1 (0.59 / 0.71) | Kept |
+|---|---|---|---|---|
+| wh_w1 | the car's tyre treatment, scaled | 1.06 | 0.478 / 0.516 | (base) |
+| **wh_w2a** | finer cells in the wedge | **1.14** | **0.510 / 0.532** | **yes, the base** |
+| wh_w2b | L-W2's 2.08 mm step | 1.10 | 0.478 / 0.516 | no |
+| wh_w2c | 16 layers, snappyHexMesh | not tested: the layer mesh failed | | |
+| wh_w2d | resolved wall (8 layers, cfMesh) on the step | 0.90 | 0.420 / 0.372 | no |
+
+- **The best steady treatment is W2a**: P1 1.14 and P5 0.51 d, against 2.15–2.2 and 0.59 d
+  measured. It fails both. No steady lever we tried moved P1 by more than +0.08.
+- **Resolved walls tried:**
+  - **c13** (sink, 8 layers, cfMesh) is the closest a resolved wall came on the car's own
+    contact method: valid, every wheel face resolved, fails the gate only on the ground at the
+    contact (non-orthogonality 84.9, 1,217 skewed faces).
+  - **s1 / wh_w2d** (step, 8 layers) passed the gate and was solved. It made P1 and P5 worse.
+  - snappyHexMesh could not resolve the contact (best 60 % of faces), and thicker cfMesh stacks
+    (12, 16 layers) fail on either contact method.
+- **For the car:** the tyre's steady contact peak (Cp 1.02, fa_d01_tyre) and its narrow wake stay
+  a **measured, labelled limit**. Nothing from the wheel layer changes the car's tyre treatment
+  today. W2a's wedge cells would add about 400 k cells on the car for +0.08 on P1. Whether to carry
+  them over is a separate decision, not started.
+- **The original question** ("is our tyre building the wrong wake, and is that wake what fills
+  the tunnel mouth?"): the first half is **yes, measured**. The steady method builds a weak
+  contact peak and a wake too narrow at the ground in every run. The second half, whether that
+  wake fills the tunnel mouth, is **not assessed** by the wheel layer.
+
+### What an unsteady wheel run would cost on the mini (estimate, not a run)
+
+What the sources say it would buy (claimed): L-02's unsteady RANS, DES and LES on this wheel
+give peaks of 1.62–1.74 on a 3.48 M-cell mesh with y+ < 1. That is higher than our 1.14 but still
+below the 2.15–2.2 measured. Steady resolved RANS in L-W2 and L-W3 gives 2.7–2.8, above it. So
+unsteady is not known to close the gap. It is the one method family the sources tie to the right
+separation on top (about 280°, L-02); ours stays attached too long (P2's worst angle).
+
+**Basis (measured):** our solver costs 1.06–1.08 µs per cell per iteration on six processes
+(wh_w2b, wh_w2d), and 1.49 µs on the car (h05f: 2.16 M cells, 2,500 iterations in 134 min).
+
+**Assumptions (our choice):** pimpleFoam, k-ω SST, as the steady runs. 10 convective times
+(d / U = 22.4 ms) to wash out the start, then 20 averaged: 0.67 s of flow. Time step at a
+Courant number of 1 to 4 in the 1.45 mm wedge cells: 0.08–0.31 ms, so 2,150–8,600 steps. Each
+step costs 3–5 steady iterations (outer correctors). That totals **6,500–43,000 iteration-equivalents**.
+
+| Unsteady case | Cells (half model) | Solver time on the mini | Peak memory | Fits in 8 GB? |
+|---|---|---|---|---|
+| URANS on W2a's mesh (wall functions) | 85 k | **10–65 min** | about 1 GB | yes |
+| URANS on wh_w2d's mesh (resolved wall; time step set by the same wedge cells) | 0.30 M | **35 min – 3.8 h** | about 2 GB | yes |
+| URANS at L-02's size, resolved wall | 1.74 M (L-02's 3.48 M full wheel, halved) | **3.3–22 h** | 3.5–4 GB | yes; needs a mesh we have not built |
+| DES or LES | finer cells and a Courant number under 1: more than the row above, likely several times | | | not estimated |
+| **URANS on the car (revision D)** | 2.16 M | **40–67 h per run** (3 s of flow, 30 car lengths of 5 m at 50 m/s, as the wheel's 30 convective times; 2.5 mm contact cells, Courant 4, 45–75 k iteration-equivalents at 3.2 s each) | about 4–4.5 GB | yes, but two to three days each |
+
+- These are estimates from our measured rates, labelled **not assessed** until a run measures
+  them. Time is the cost, at $0. No GPU and no rented machine is assumed.
+- **A wheel URANS on W2a's mesh is cheap** (under about an hour). It would show whether
+  unsteadiness alone moves P1, P2 or P5 on the kept base. Then the resolved-wall mesh (wh_w2d's)
+  under three hours.
+- **On the car, unsteady runs are days each.** They would be worth it only if the wheel shows
+  unsteadiness closes a real part of the gap.
+- **No unsteady run starts without Vishnu's OK.** None is started.
