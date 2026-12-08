@@ -67,6 +67,10 @@ CAR_SINK = 0.008     # D-06
 VARIANTS = {
     # W1: the car's tyre treatment, scaled (D-89)
     "w1": {"sink": CAR_SINK * K, "step": 0.0, "surf": (4, 5), "contact_level": 5, "layers": 0},
+    # W2a: W1 plus a level-7 box (1.45 mm) in the wedge ahead of and behind the contact patch,
+    # where the gap under the tread is below 15 mm (x +-0.08 m), across the tread and 10 mm beyond
+    "w2a": {"sink": CAR_SINK * K, "step": 0.0, "surf": (4, 5), "contact_level": 5, "layers": 0,
+            "wedge": (7, 0.08, 0.015, 0.010)},
 }
 
 
@@ -123,7 +127,8 @@ def settings(v, avg_start):
             ("near3", 3, (-0.8 * D, 0.0, 0.0), (2.5 * D, 0.55 * D, 1.25 * D)),
             # the car's contactF5 relative to its tyre (x -0.30..0.45, 40 mm either side, z < 0.08), scaled
             ("contact", lv, (-0.30 * K, 0.0, 0.0), (0.45 * K, hw + 0.04 * K, 0.08 * K)),
-        ],
+        ] + ([("wedge", v["wedge"][0], (-v["wedge"][1], 0.0, 0.0), (v["wedge"][1], hw + v["wedge"][3], v["wedge"][2]))]
+             if v.get("wedge") else []),
         "SURF_LEVELS": {"wheel_front": (s0, s1)},
         "FEATURE_LEVEL": s1,
         "U_INF": U,
@@ -185,10 +190,15 @@ def run(case_dir, variant="w1", iters=3000, avg=1000):
     case_dir = Path(case_dir)
     info = write(case_dir, variant, iters, avg)
     t0 = time.time()
+    from cfd.run_case import MemSampler   # summed RSS of the OpenFOAM processes, as for the car
+    mem = MemSampler()
+    mem.start()
     for phase in ("mesh", "solve"):
         r = subprocess.run(["openfoam", "-c", f"./Allrun {phase}"], cwd=case_dir)
         if r.returncode:
             raise SystemExit(f"{phase} failed ({r.returncode})")
+    mem.stop_flag = True
+    info["peak_rss_MB"] = round(mem.peak, 1)
     subprocess.run(["openfoam", "-c", f"mpirun -np {C.N_PROCS} postProcess -parallel -latestTime "
                     f"-fields '(p pTotal U pMean pTotalMean UMean)' -dict system/wheelPlanes > log.wheelPlanes 2>&1"],
                    cwd=case_dir)
@@ -230,12 +240,18 @@ def wake_edge(case_dir, xd, level=0.9):
         return None
     d, av, cen = s
     p0 = (d["pTotalMean"] if "pTotalMean" in d else d["pTotal"]) / (0.5 * U ** 2)
-    wake = p0 < level
+    # The contour is found on a fine grid by linear interpolation between face centres, so the
+    # result does not depend on where the cut faces happen to sit (the first version took face
+    # centres within 0.012 d of each height and found none at z/d 0.2 in 23 mm cells).
+    from scipy.interpolate import LinearNDInterpolator
     y, z = cen[:, 1] / D, cen[:, 2] / D
-    out = {"top_z_over_d": float(z[wake].max()) if wake.any() else None}
+    gy, gz = np.meshgrid(np.arange(0.0, 1.0, 0.002), np.arange(0.0, 1.4, 0.002))
+    g = LinearNDInterpolator(np.c_[y, z], p0)(gy, gz)
+    wake = np.nan_to_num(g, nan=1.0) < level
+    out = {"top_z_over_d": float(gz[wake].max()) if wake.any() else None}
     for zz in (0.1, 0.2):
-        row = wake & (np.abs(z - zz) < 0.012)
-        out[f"half_width_y_over_d_at_z{zz}"] = float(y[row].max()) if row.any() else None
+        row = wake[int(round(zz / 0.002))]
+        out[f"half_width_y_over_d_at_z{zz}"] = float(gy[0][row].max()) if row.any() else None
     return out
 
 
@@ -266,7 +282,7 @@ def report(case_dir):
     case_dir = Path(case_dir)
     info = json.loads((case_dir / "wheel.json").read_text())
     zc = info["zc_m"]
-    out = {"variant": info["variant"], "cells": _cells(case_dir)}
+    out = {"variant": info["variant"], "cells": _cells(case_dir), "peak_rss_MB": info.get("peak_rss_MB")}
     out["forces"] = _forces(case_dir)
     cl = centreline(case_dir, zc)
     if cl is not None:

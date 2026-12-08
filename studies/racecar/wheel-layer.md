@@ -184,3 +184,103 @@ found here is the gap the car's tyre has. The scale factor is k = 416 / 720 = 0.
 | P4 wake top | z/d 1.0–1.15 | low |
 | P5 sideways spread | narrower than measured at z/d 0.1 (below 0.64): **fail**, if the weak peak means a weak jet | medium |
 | Cells / mesh / solve / memory | 0.15–0.4 M; 2–5 min; 15–40 min; under 1.5 GB | medium |
+
+## W1 result: run wh_w1, the wheel as we model the car's tyre today. **Fails P1 and P5** (measured, 2026-12-07)
+
+| Check | Experiment (L-W2, L-W4) | Band | wh_w1 | Gap to the experiment | Result | Expected |
+|---|---|---|---|---|---|---|
+| **P1** peak Cp within 30° ahead of contact | 2.15–2.2 at θ 83–95° | 1.8–3.0 | **1.06 at θ 75°** | −1.1: half the measured peak, and 10–20° further from contact | **fail** | 1.0–1.3, fail |
+| P2 centreline, mean absolute difference | — | ≤ 0.15 | 0.127 | | pass | 0.10–0.25 |
+| P2 base mean, θ 120–270° | about −0.39 | −0.55 to −0.30 | −0.45 | −0.06 | pass | −0.3 to −0.5 |
+| P3 CD (code-to-code) | no reliable A2 value | 0.45–0.70 | 0.676 (SE 0.002) | published RANS 0.51–0.64 | in band | 0.5–0.7 |
+| P3 CL (code-to-code) | no reliable A2 value | 0.15–0.45 | 0.396 (SE 0.001) | published RANS 0.18–0.28 | in band, above the published range | 0.2–0.5 |
+| **P4** wake top, x = 0.52 d | z/d 1.10 | 1.04–1.16 | 1.12 | +0.02 | pass | 1.0–1.15 |
+| **P5** half-width at z/d 0.2, x = 0.52 d | y/d 0.59 | 0.53–0.65 | **0.48** | −0.11 | **fail** | narrower, fail |
+| **P5** half-width at z/d 0.1, x = 0.52 d | y/d 0.71 | 0.64–0.78 | **0.52** | −0.19 | **fail** | |
+| Cells / mesh / solve / memory | | | 47,212 / 0.1 min / 3.2 min / not recorded | | | 0.15–0.4 M / 2–5 / 15–40 min / < 1.5 GB |
+
+Averaged over the last 1000 of 3000 iterations, as the car is. The force SE comes from 4 batch
+means. At iteration 3000 the initial residuals are 2e-2 (p) and 2e-3 (Ux).
+
+**Centreline Cp at the check angles** (measured values from Diasinos Fig. 5, read by us):
+
+| θ | 0 | 45 | 120 | 150 | 180 | 210 | 240 | 270 | 330 |
+|---|---|---|---|---|---|---|---|---|---|
+| Experiment | 0.97 | 0.58 | −0.40 | −0.40 | −0.37 | −0.37 | −0.49 | −0.44 | 0.38 |
+| wh_w1 | 1.00 | 0.75 | −0.30 | −0.35 | −0.35 | −0.34 | −0.60 | **−1.00** | 0.46 |
+
+**Wake edge (Cp0 = 0.9) at the three planes:**
+
+| x/d | top z/d | half-width y/d at z/d 0.1 | at z/d 0.2 |
+|---|---|---|---|
+| 0.104 | 1.03 | 0.38 | 0.31 |
+| 0.35 | 1.08 | 0.48 | 0.45 |
+| 0.52 | 1.12 | 0.52 | 0.48 |
+| 0.52, experiment | 1.10 | 0.71 | 0.59 |
+
+What it shows (measured unless marked):
+
+- **The peak ahead of the contact patch is the car's peak.** The wheel gives 1.06 where the car's
+  tyre gives 1.02, at the same cells per diameter. The measured peak is twice that, so the
+  treatment, not the tyre's shape, sets the number.
+- **The wake is the right height but too narrow at the ground.** At x = 0.52 d it reaches 0.52 d
+  sideways at z/d 0.1, against 0.71 d measured. The experiment's wake is widest at the ground; ours
+  is only slightly wider there (0.52 against 0.48). That is the footprint the jets leave, so the
+  jets are weak. Both points agree with what the papers tie together (L-W2, L-W3), but that link
+  is **claimed**, not shown by this run.
+- **Over the top, the flow stays attached too long.** At θ 270° the suction is −1.00, against
+  −0.44 measured. The other angles are within 0.17.
+- **The forces are in the code-to-code band.** CL is 0.40, above the 0.18–0.28 that published
+  RANS with the step gives. Inference: a weak peak ahead of the contact means less pressure
+  under the front of the wheel, and the strong suction over the top adds lift. Not checked.
+- **My cell estimate was wrong by a factor of 3–8.** The lone wheel has no car around it to need
+  cells, so 47 k cells were enough to copy the car's levels. Memory was not recorded: the
+  wheel script had no memory sampler. It now records memory the way the car's runs do. For 47 k
+  cells it is far below 1 GB (inference: the car uses about 1.6 kB per cell).
+- **Correction made after the first grading, before this write-up.** The wake edge was first read
+  from cut-face centres within ±0.012 d of each height. At x = 0.52 d the cells are 23 mm
+  (0.057 d), so no face centre fell near z/d 0.2. At z/d 0.1, only the fine cells next to the
+  wheel were read. That first reading gave half-widths of 0.33 d and none, and a top of 1.02 (a
+  P4 fail). The edge is now found by linear interpolation on a 0.002 d grid. At z/d 0.2 the
+  samples go from Cp0 0.52 at y/d 0.43 to 0.92 at 0.49, so the edge is at 0.48. The first output
+  is kept as `wheel_result_v1_facecentres.json`. The band is unchanged. **Measurement
+  uncertainty:** the edge is good to about ±0.03 d, half a cell. The P5 gaps (0.11 d and 0.19 d)
+  are larger than that.
+- **A limit of this test case, noted:** the level-3 box round the wheel reaches y = 0.55 d.
+  The measured edge (0.59–0.71 d) lies in level-2 cells (46 mm). If the jets were right, their
+  edge would sit in coarser cells. That makes a wider wake harder to reach, but it cannot make
+  the wake narrower than it is.
+
+## W2: closing the gap, one change per run
+
+**Order, and why the step is not first.** The step the papers use is 0.0028–0.005 d high: 1.2–2.1 mm
+on this wheel. The car's cells at the contact are 5.8 mm here, so a step would be less than half
+a cell, and snappyHexMesh would smear it into the sink we already have. Finer cells in the wedge
+come first. The step, the sink depth and the wall treatment are tried on top of that, one change at
+a time. Each run keeps everything else from the last kept run. If the wedge cells are not kept, the
+step still needs them, so the step run would then add both, and I will say so before it runs.
+
+### W2 run wh_w2a: finer cells in the wedge. Written before the run (2026-12-07)
+
+- **The change (one):** W1 plus a level-7 box (1.45 mm cells) round the contact patch:
+  x ±0.08 m (the wheel's gap to the ground is under 15 mm there), z 0–15 mm, and from the
+  mid-plane to 10 mm beyond the tread. Everything else is W1: the sink is 4.6 mm, with no step,
+  wall functions and no layers. `--variant w2a`.
+- **Carries to the car as:** a level-7 box (2.5 mm cells) at each tyre's contact, ±0.14 m by
+  26 mm high (scaled by 1/k).
+- **Expectation:**
+
+| Check | wh_w1 | Expect | Confidence |
+|---|---|---|---|
+| P1 peak | 1.06 at 75° | 1.2–1.6, closer to contact (θ 80–88°): still a fail | low |
+| P2 | 0.127 | 0.11–0.15, unchanged in effect | medium |
+| P4 | 1.12 | 1.10–1.14 | medium |
+| P5 (z/d 0.2 / 0.1) | 0.48 / 0.52 | +0.00 to +0.05 each: still a fail | low |
+| CD / CL | 0.676 / 0.396 | within ±0.03 | low |
+| Cells / mesh / solve / memory | 47 k / 0.1 / 3.2 min / — | 0.15–0.3 M / 1–3 min / 10–20 min / under 0.8 GB | medium |
+
+- **Keep rule:** keep the change if P1 rises by at least 0.10, **or** either P5 half-width rises
+  by at least 0.03 d (the measurement's half-cell uncertainty), **and** no passing check (P2, P4)
+  turns into a fail. Otherwise drop it; the next run starts from W1.
+- **Queue:** after fa_w01 (running now, about 1.6 h), then the next W2 run or fa_w02,
+  whichever its pre-run is written for first. Wheel runs take minutes, so they go first.
