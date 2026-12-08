@@ -2390,3 +2390,51 @@ for running the wheel before more wing runs (below) now applies to fa_w01 too.
 
 The known-answer result is not in it yet; that folder holds a status note. Nothing has been
 sent. Vishnu publishes the job post and invites the reviewer.
+
+## Step 2C resumed: the front end (Vishnu, 2026-12-08)
+
+Vishnu's instruction (2026-12-08): "go back to the front end. The floor makes 2187 N alone and
+1226 N in the car, so about 960 N is lost to the wing and tyre ahead of it. That is the largest
+lever. Run fa_w02 and fa_g01f, each with its pre-run. Then propose new legal candidates for
+steering the tyre wake away from the tunnel mouths, ranked by expected gain, with the regulation
+article for each. Hold B3 until then."
+
+- **The wheel layer's verdict, for the wing runs:** the steady tyre makes a weak contact peak and
+  a wake too narrow at the ground (wheel-layer.md, W3). No treatment we tried fixes that, so the
+  car keeps its tyre treatment. Wing runs are graded on that tyre, and that is a stated limit:
+  a wing change that moves the modelled wake may move the real wake by a different amount.
+- **The sideways measure's script** is now in the repository (`cfd/sideways.py`). It reproduces
+  fa_e00's and fa_w01's published values exactly. Before this, it lived only in a working
+  folder, although the gate report said it was in the reviewer package. It is there now too.
+
+### Step 2C, run fa_w02: front wing, main plane flatter outboard of the flap (D-87). Written before the run (2026-12-08)
+
+- **The change from fa_e00 (one):** the main plane outboard of Y = ±650 mm, ahead of the tyre
+  and outboard of the flap's end, runs at 0° instead of 4° (D-13), turned about the same leading
+  edge. There is a 10 mm overlap at the split. Nothing else changes. Same floor (`donor_t17`),
+  same tyre, the wing on its own patch, revision C dimensions, 3,000 iterations with the last
+  1,000 averaged. The case files were written and compared with fa_e00's. The floor, tyre and
+  refinement surfaces and every dictionary are byte-identical; only `front_wing.stl` differs.
+- **Legality:** inside RV-FW-PROFILES (preflight R2 and the test written with D-87).
+- **Why:** fa_w01 showed that taking load off the wing near the tyre moves the wake's inner edge
+  outboard, by about 1 cm for each 50 N of wing load (flap, Y 400–650). The main plane's tip
+  (Y 650–900) sits directly ahead of the tyre and feeds the tip vortex whose downwash turns
+  ground air inboard (finding of 2026-12-07). Unloading it should weaken that vortex, with less
+  wing load lost than the flap change cost, because only 250 mm of span changes.
+- **What I expect (inference, low confidence):**
+
+| Quantity | fa_e00 | Expect fa_w02 |
+|---|---|---|
+| Front-wing downforce | 1170 N | −20 to −80 N |
+| Floor underside | 1335 N | 0 to +120 N |
+| Sum, underside + wing | 2505 N | −60 to +100 N; a pass (over +100 N) unlikely |
+| Wake's inner edge at x = 0.45 / 0.60 m (z 0–4 cm) | 0.395 / 0.385 m | 0 to +3 cm |
+| Inwash Y 0.60–0.80, x = 0.45 | −0.106 | weaker by 0.00–0.04 |
+
+- **Keep rule (the wing rule, confirmed by Vishnu):** the sum, floor underside plus front-wing
+  downforce, rises by more than max(100 N, 2√(se_b² + se_r²)); the floor total does not fall;
+  the wing stays legal. Reported as for fa_w01: floor underside, floor total, wing, sum, front
+  share, tyre, and the sideways measure.
+- **Cost and memory:** about 1.96 M cells (fa_w01: 1.96 M, 4.3 min mesh, 125.6 min solve), so
+  about 2.2 h. Memory 3.0–3.6 GB (the car's 2.16 M cells peak at 3.6 GB); it fits on the mini.
+  $0.
