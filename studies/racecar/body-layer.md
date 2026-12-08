@@ -377,6 +377,9 @@ leading edge and behind the trailing edge, along each member's own chord; the me
     4. CDA stays in band, and the car stays legal (Art. 3.14.1 h, tested).
   - The whole car's change is also reported against the body rule (more than 100 N), for
     comparison only.
+  - **Approved by Vishnu before the run (2026-12-07):** "Use the part-level keep rule for h05e
+    as written in body-layer.md §6. Report the whole-car change against the 100 N rule for
+    comparison only."
   - **If E is not kept,** B1 is built on revision D, and the arms go back on the list with what
     this run shows.
 - **Then B1, as revision F on top of the kept revision, its own run,** with its expectation and
