@@ -573,7 +573,7 @@ are asked 1 % above (`up = 1.01`); the log's levels match W2a's (wake1 8 ... wed
 - **c13 is the best mesh: valid, every wheel face resolved, 0.27 M cells, 0.54 GB.** It fails only
   S3: non-orthogonality 84.9° (limit 80°) and 1217 skewed faces (limit 100).
 - **Every one of those faces is on the ground under the contact patch** (checkMesh's sets, c13: all
-  4338 faces above 70° and all 1217 skewed faces lie at z 0–1 mm, |x| < 50 mm). That is the sliver
+  4338 faces above 70° lie at |x| < 55 mm and z 0–3 mm, 95 % of them below 1 mm; all 1217 skewed faces are ground faces at z = 0 on the contact patch's outline, |x| < 44 mm). That is the sliver
   where the wheel sinks 4.6 mm into the ground (D-89). The wheel's layers themselves pass. The
   base mesh already fails there with one layer (c5: 82.2°).
 - **Sixteen layers break the mesh at that same corner** (c2, c6, c12: a face on the symmetry plane
@@ -588,3 +588,41 @@ are asked 1 % above (`up = 1.01`); the log's levels match W2a's (wake1 8 ... wed
    stay as c13. Minutes each, $0.
 2. **Close the steady wheel work** at W2a, with c13 recorded as the closest a resolved wall came.
    Write the W3 note.
+
+#### W2c ground trials under the contact (option 1): **no mesh passes; both changes made it worse** (measured, 2026-12-08)
+
+On Vishnu's choice of option 1 (2026-12-08). Every trial is c13 (8 layers, first layer 0.025 mm,
+ratio 1.3, feature angle 60°, discontinuity allowed) with one change. Same gate, same 60 % cover,
+one trial at a time, mesh only. Harness: `cfd/wheel_cfmesh_trials.py` (keys `groundBox`, `post`).
+
+| Trial | Change from c13 | Cells | Gate | Wheel faces resolved: all / tread / shoulders | Peak memory | Minutes |
+|---|---|---|---|---|---|---|
+| c13 | (base) | 0.269 M | rejected: valid; non-orthogonality 84.9, 1217 skewed faces | 100 % / 100 / 100 | 0.54 GB | 0.4 |
+| g1 | a box of 0.73 mm cells (one level finer than the wedge box) on the ground under the contact: \|x\| ≤ 65 mm, z 0–4 mm, the wedge box's y span | 0.408 M | rejected: valid; non-orthogonality **85.8**, **1427** skewed | 100 % / 100 / 100 | 0.70 GB | 0.5 |
+| g2 | cfMesh's `improveMeshQuality` after meshing, then `improveSymmetryPlanes` | — | **rejected**: checkMesh refused the mesh, symmetry plane not planar | — | 0.52 GB | 7.1 |
+| g3 | g2, then every symmetry-plane point set back to y = 0 (largest move 1.0 mm) | 0.269 M | rejected: valid; non-orthogonality **88.4**, 1136 skewed, 17 770 faces above 70° | **32 %** / 42 / 32 | 0.52 GB | 6.7 |
+
+- **Finer ground cells do not help (g1).** The skewed faces are ground faces at z = 0 along the
+  contact patch's outline (|x| < 44 mm), and the faces above 70° sit in the wedge just above it.
+  Halving the ground cells there adds 0.14 M cells and raises both counts.
+- **cfMesh's smoother wrecks the layers (g2, g3).** Its first smoothing pass turned 66 565 faces
+  inside out, and its untangling left 51 bad faces of its own count. It moved symmetry-plane points
+  up to 1.0 mm off the plane. Once they are put back, the mesh is valid, but layer cover falls from
+  100 % to 32 % and the faces above 70° spread over the whole wheel (|x| up to 210 mm, z up to
+  413 mm). This route is closed. (Its `-constrainedCellsSet` option, which would hold the layer
+  cells, is read under a different name in the v2606 source, `constrainedCellSet`, so it cannot
+  take effect.)
+- **Why the contact is hard.** With the 4.6 mm sink (D-89) on a 208 mm radius, the contact patch
+  runs to x = ±43.6 mm, and the tread meets the ground there at 12°. Cells that touch both the tread
+  and the ground in that wedge are cut at a shallow angle with or without layers. c5, with no
+  layers, already fails at 82.2°. The layers add the skewed ground faces where their stack ends
+  on the ground.
+- **No mesh passes the gate, so still no solve and no pre-run.**
+
+**Options (not started):**
+1. **Close the steady wheel work at W2a** and write the W3 note: c13 is recorded as the closest a
+   resolved wall came (valid, every wheel face resolved, fails S3 only, on the ground at the
+   contact).
+2. **One last mesh-only trial with a different cfMesh mesher** (`pMesh`, polyhedral cells, same
+   surface, layers and boxes as c13). It is untried here, and the wedge geometry stays the same,
+   so I expect the same failure. Minutes, $0.

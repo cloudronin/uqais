@@ -17,7 +17,13 @@ about 1.3 at W2a's measured shear, against 77 without layers).
 Keys: layers, first, ratio, featureAngle (surfaceFeatureEdges, degrees), optimiseLayer (0/1),
 maxNumIterations (layer optimisation), allowDiscontinuity (0/1), minCellSize (m; the floor of
 cfMesh's automatic refinement), surfLevel (the wheel's surface cells, h0 / 2^level; W2a: 5, 5.8 mm), quality=key:value,... (cfMesh's
-meshQualitySettings: the targets its optimiser counts bad faces against, e.g. maxNonOrthogonality:75).
+meshQualitySettings: the targets its optimiser counts bad faces against, e.g. maxNonOrthogonality:75),
+groundBox=xhalf_mm,zmax_mm,level (a thin box of finer cells on the ground under the contact, over
+the wedge box's y span: |x| <= xhalf, 0 <= z <= zmax, cells h0 / 2^level; the wedge box is level 7),
+post=improve (after cartesianMesh: cfMesh's improveMeshQuality, then improveSymmetryPlanes; as that
+can leave points off the plane (g2: checkMesh refused the patch as not planar), every point of the
+symmetryY patch is then set to the plane's own y by snap_symmetry, and the largest move is recorded
+as symmetry_snap_m (g3: 1.0 mm); nLoops, qualityThreshold pass through to improveMeshQuality).
 """
 import json
 import re
@@ -72,7 +78,7 @@ def domain_surface(case, v):
     return {pn: int((name == pn).sum()) for pn in PATCHES}, st, h0, zc
 
 
-def mesh_dict(st, h0, layers, first, ratio, opt=1, iters=5, disc=0, min_cell=None, s1=None, quality=None):
+def mesh_dict(st, h0, layers, first, ratio, opt=1, iters=5, disc=0, min_cell=None, s1=None, quality=None, ground=None):
     s1 = WB.VARIANTS["w2a"]["surf"][1] if s1 is None else s1
     # cfMesh picks the coarsest octree level whose cell is no larger than the size asked for. W2a's
     # sizes are h0 / 2^level exactly, and printing them to 6 digits can round them a hair below the
@@ -84,6 +90,11 @@ def mesh_dict(st, h0, layers, first, ratio, opt=1, iters=5, disc=0, min_cell=Non
         ln = [b - a for a, b in zip(lo, hi)]
         boxes.append(f"    {nm} {{ type box; cellSize {up * h0 / 2 ** lv:.6g}; centre ({c[0]:.6g} {c[1]:.6g} {c[2]:.6g}); "
                      f"lengthX {ln[0]:.6g}; lengthY {ln[1]:.6g}; lengthZ {ln[2]:.6g}; }}")
+    if ground:                       # (xhalf mm, zmax mm, level) on the wedge box's y span
+        xh, zm, lv = ground
+        _, _, lo, hi = next(b for b in st["BOXES"] if b[0] == "wedge")
+        boxes.append(f"    groundSliver {{ type box; cellSize {up * h0 / 2 ** lv:.6g}; centre (0 {(lo[1] + hi[1]) / 2:.6g} {zm / 2e3:.6g}); "
+                     f"lengthX {2 * xh / 1e3:.6g}; lengthY {hi[1] - lo[1]:.6g}; lengthZ {zm / 1e3:.6g}; }}")
     ren = "\n".join(f"        {pn} {{ newName {pn}; type {TYPES[pn]}; }}" for pn in PATCHES)
     return f"""FoamFile {{ version 2.0; format ascii; class dictionary; object meshDict; }}
 surfaceFile "constant/triSurface/domain.fms";
@@ -169,6 +180,31 @@ def layer_cover(case, zc):
     return rows
 
 
+def snap_symmetry(case, y0):
+    """Put every point of the symmetryY patch at y = y0 exactly; returns the largest move (m)."""
+    pm = case / "constant/polyMesh"
+    t = (pm / "points").read_text()
+    head = t[: re.search(r"\n(\d+)\s*\n\(", t).end()]
+    pts = _foam_list(pm / "points", tuple)
+    bnd = (pm / "boundary").read_text()
+    m = re.search(r"symmetryY\s*\{[^}]*nFaces\s+(\d+);[^}]*startFace\s+(\d+);", bnd)
+    nf, sf = int(m.group(1)), int(m.group(2))
+    ft = (pm / "faces").read_text()
+    tok = re.findall(r"\d+|\(|\)", ft[re.search(r"\n(\d+)\s*\n\(", ft).end():])
+    ids, i, k = set(), 0, 0
+    while k < sf + nf:
+        n = int(tok[i])
+        if k >= sf:
+            ids.update(int(x) for x in tok[i + 2: i + 2 + n])
+        i += n + 3
+        k += 1
+    ids = np.array(sorted(ids))
+    move = float(np.abs(pts[ids, 1] - y0).max())
+    pts[ids, 1] = y0
+    (pm / "points").write_text(head + "\n".join(f"({a:.12g} {b:.12g} {c:.12g})" for a, b, c in pts) + "\n)\n")
+    return move
+
+
 def trial(name, **kw):
     ok, mem0 = memory_ok()
     if not ok:
@@ -183,18 +219,23 @@ def trial(name, **kw):
                                                     int(kw.get("maxNumIterations", 5)), int(kw.get("allowDiscontinuity", 0)),
                                                     float(kw["minCellSize"]) if "minCellSize" in kw else None,
                                                     int(kw["surfLevel"]) if "surfLevel" in kw else None,
-                                                    [q.split(":") for q in kw["quality"].split(",")] if "quality" in kw else None))
+                                                    [q.split(":") for q in kw["quality"].split(",")] if "quality" in kw else None,
+                                                    tuple(float(x) for x in kw["groundBox"].split(",")) if "groundBox" in kw else None))
     cd = case / "system/controlDict"
     cd.write_text(cd.read_text().replace("writeFormat     binary;", "writeFormat     ascii;"))
     ang = kw.get("featureAngle", 30)
     script = (f"surfaceFeatureEdges -angle {ang} constant/triSurface/domain.stl constant/triSurface/domain.fms > log.surfaceFeatureEdges 2>&1\n"
-              "cartesianMesh > log.cartesianMesh 2>&1\n"
-              "checkMesh -constant -writeFields '(cellVolume)' > log.checkMesh 2>&1 || true\n")
-    (case / "Allmesh-cf").write_text("#!/bin/sh\ncd \"${0%/*}\" || exit 1\n" + script)
+              "cartesianMesh > log.cartesianMesh 2>&1\n")
+    if kw.get("post") == "improve":
+        opts = " ".join(f"-{k} {kw[k]}" for k in ("nLoops", "qualityThreshold") if k in kw)
+        script += (f"improveMeshQuality {opts} > log.improveMeshQuality 2>&1\n"
+                   "improveSymmetryPlanes > log.improveSymmetryPlanes 2>&1\n")
+    check = "checkMesh -constant -writeFields '(cellVolume)' > log.checkMesh 2>&1 || true\n"
+    (case / "Allmesh-cf").write_text("#!/bin/sh\ncd \"${0%/*}\" || exit 1\n" + script + check)
     (case / "Allmesh-cf").chmod(0o755)
     import cfd.run_case as RC
     from cfd.run_case import MemSampler
-    RC.PROCS = tuple(dict.fromkeys(RC.PROCS + ("cartesianMesh", "surfaceFeatureEdges")))   # sample cfMesh too
+    RC.PROCS = tuple(dict.fromkeys(RC.PROCS + ("cartesianMesh", "surfaceFeatureEdges", "improveMeshQuality", "improveSymmetryPlanes")))   # sample cfMesh too
     mem = MemSampler()
     mem.start()
     t0 = time.time()
@@ -202,8 +243,11 @@ def trial(name, **kw):
     # DYLD_LIBRARY_PATH for /bin/sh, and cfMesh, built into the user folders, finds OpenFOAM's own
     # libraries only through it
     subprocess.run(["openfoam", "-c", script], cwd=case)
-    mem.stop_flag = True
     out = {"trial": name, "layers": layers, "first_m": first, "ratio": ratio, "extra": kw, "patch_triangles": counts}
+    if kw.get("post") == "improve" and (case / "constant/polyMesh/points").exists():
+        out["symmetry_snap_m"] = snap_symmetry(case, st["DOMAIN"]["y"][0])
+    subprocess.run(["openfoam", "-c", check], cwd=case)
+    mem.stop_flag = True
     cl = (case / "log.cartesianMesh").read_text(errors="replace") if (case / "log.cartesianMesh").exists() else ""
     out["cartesianMesh_ok"] = "\nEnd" in cl and "FOAM FATAL" not in cl
     cm = (case / "log.checkMesh").read_text(errors="replace") if (case / "log.checkMesh").exists() else ""
