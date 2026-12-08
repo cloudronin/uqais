@@ -185,6 +185,8 @@ WING_VARIANTS = {
     # D-87: the main plane outboard of the flap's end (|Y| > 650, ahead of the tyre) 4 deg flatter
     # (4 -> 0 deg), so the wing's tip carries less and its tip vortex is weaker
     "w02": {"fw_main_outer": ((650.0, -4.0), "D-87")},
+    # D-101: the endplate (D-100) toed out 6 deg, trailing edge outboard (Art. 3.9.2 a i)
+    "w03": {"fw_endplate_toe_deg": (6.0, "D-101")},
 }
 
 

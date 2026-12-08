@@ -291,15 +291,31 @@ def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep):
     trimmed by the §21.14 plane, below Z 200 by the A1-21.10 plan line. A fill joins the main
     plane's tip section to it (Y 900..y0, below Z tip_z, the part of RV-FW-TIP §21.15 leaves)."""
     y0, y1, x0, x1, z_top, tip_z = dim("fw_endplate_legal")
+    toe = dim("fw_endplate_toe_deg")
     plate = box(x0, x1, y0, y1, 100.0, z_top)          # Z >= 100: A1-21.1 h
+    if toe:
+        # step 2C candidate (D-101): the plate turned in plan about its inboard leading corner,
+        # trailing edge outboard (Art. 3.9.2 a i allows up to 10 deg to the X axis)
+        plate = plate.translate([-x0, -y0, 0.0]).rotate([0.0, 0.0, toe]).translate([x0, y0, 0.0])
     plate = _plane_keep(plate, (-825, 975, 100), (-475, 975, 125), (-475, 350, 160), (-700, 950, 400))
-    upper = _plane_keep(plate ^ box(x0 - 50, x1 + 50, y0 - 5, y1 + 5, 200.0, z_top + 5),
+    y_hi = 990.0 if toe else y1 + 5
+    upper = _plane_keep(plate ^ box(x0 - 50, x1 + 50, y0 - 5, y_hi, 200.0, z_top + 5),
                         (-975, 975, 200), (-975, 900, 200), (-825, 975, 475), (-600, 950, 300))
-    lower = plate ^ box(x0 - 50, x1 + 50, y0 - 5, y1 + 5, 80.0, 200.0)
+    lower = plate ^ box(x0 - 50, x1 + 50, y0 - 5, y_hi, 80.0, 200.0)
     lower = _plane_keep(lower, (-1350, 0, 0), (-975, 975, 0), (-1350, 0, 500), (-600, 950, 100))
     sec = inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, tip_angle)
     fill = extrude_y(sec, 899.0, y0 + 1.0).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
-    fill = fill ^ box(-1100.0, -400.0, 899.0, y0 + 1.0, 0.0, tip_z)
+    if toe:
+        t = math.radians(toe)
+        y_far = y0 + (x1 - x0) * math.tan(t) + 1.0
+        fill = extrude_y(sec, 899.0, y_far).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+        fill = fill ^ box(-1100.0, -400.0, 899.0, y_far, 0.0, tip_z)
+        # keep the fill inboard of the plate's outer face, so it ends inside the plate
+        cx, cy = x0 - (y1 - y0) * math.sin(t), y0 + (y1 - y0) * math.cos(t)
+        fill = _plane_keep(fill, (cx, cy, 0.0), (cx + math.cos(t), cy + math.sin(t), 0.0), (cx, cy, 100.0),
+                           (x0, 0.0, 100.0))
+    else:
+        fill = fill ^ box(-1100.0, -400.0, 899.0, y0 + 1.0, 0.0, tip_z)
     return upper + lower + fill
 
 

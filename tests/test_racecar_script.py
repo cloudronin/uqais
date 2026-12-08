@@ -475,7 +475,9 @@ class TestFloorFences(unittest.TestCase):
         for w in F.WING_VARIANTS:
             with F.wing_dims(w):
                 ok, n = P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))
-            self.assertTrue(ok, f"{w}: {n} vertices outside RV-FW-PROFILES")
+                ok_b, n_b = P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True))
+            self.assertTrue(ok, f"{w}: {n} points outside RV-FW-PROFILES")
+            self.assertTrue(ok_b, f"{w}: {n_b} points outside RV-FW-EP / RV-FW-TIP")
         self.assertEqual(D.DIMS, before)
 
     def test_front_wing_sweep_is_built(self):
