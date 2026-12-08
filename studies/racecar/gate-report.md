@@ -2438,3 +2438,118 @@ article for each. Hold B3 until then."
 - **Cost and memory:** about 1.96 M cells (fa_w01: 1.96 M, 4.3 min mesh, 125.6 min solve), so
   about 2.2 h. Memory 3.0–3.6 GB (the car's 2.16 M cells peak at 3.6 GB); it fits on the mini.
   $0.
+
+### Step 2C result: run fa_w02, main plane 0° outboard of Y ±650 (D-87). **Not a valid test: the run changed two things, because the built front wing is not the designed wing** (measured, 2026-12-08)
+
+| Quantity (mean of the last 1000 of 3000 iterations) | fa_e00 baseline | fa_w02 | Change | Expected |
+|---|---|---|---|---|
+| Floor underside downforce | 1335 N | 1322 N | **−13 N** | 0 to +120 N |
+| Front-wing downforce | 1170 N | 1490 N | **+320 N** | −20 to −80 N |
+| **Sum, underside + wing** | **2505 N** | **2811 N** | **+306 N** | −60 to +100 N |
+| Floor total (force record) / SE of mean | 1020 / 6.7 N | 967 / 5.3 N | **−54 N** | must not fall: **fails** |
+| Keep threshold, max(100, 2√(6.7² + 5.3²)) | | | 100 N | |
+| Front share, wing ÷ (wing + floor total) | 53 % | 61 % | +8 points | |
+| Front tyre downforce / drag | −322 / 355 N | −296 / 369 N | +26 / +14 N | |
+| Wing drag | 129 N | 147 N | +18 N | |
+| Cells / mesh / solve | 1.96 M / 4.1 / – min | 1.96 M / 4.2 / 128.8 min | | |
+
+Sideways flow behind the tyre (mean fields, `sideways.py`):
+
+| Plane | Edge, z 0–4 / 4–8 / 8–12 cm (m) | Inwash Y 0.60–0.80 | Inwash Y 0.40–0.60 |
+|---|---|---|---|
+| fa_e00, x = 0.45 | 0.395 / 0.395 / 0.405 | −0.106 | −0.075 |
+| **fa_w02, x = 0.45** | **0.365 / 0.355 / 0.365** | −0.075 | −0.068 |
+| fa_e00, x = 0.60 | 0.385 / 0.385 / 0.385 | −0.135 | −0.057 |
+| **fa_w02, x = 0.60** | **0.355 / 0.345 / 0.345** | −0.144 | −0.104 |
+
+Wing downforce by span strip (pressure on the mean surface; it sums to the force record):
+
+| Y (m) | 0–0.20 | 0.20–0.40 | 0.40–0.55 | 0.55–0.65 | 0.65–0.75 | 0.75–0.85 | 0.85–0.90 |
+|---|---|---|---|---|---|---|---|
+| fa_e00 | 342 | 314 | 207 | 125 | 85 | 70 | 27 |
+| fa_w02 | 435 | 411 | 276 | 157 | 101 | 78 | 29 |
+
+- **Every expectation missed, in the wrong direction.** The wing gained load everywhere, most of
+  it inboard of the change (Y 0–0.55: +259 N), where nothing was meant to change. That is what
+  led to the finding below.
+- **The finding: the front wing's sweep is not built (measured).** `geometry.front_wing` sweeps
+  the wing by moving each vertex aft by 0.385·|Y| (`fw_sweep`, A1-21.10). An extruded element
+  has vertices only at its ends, so a piece that spans the centreline gets its two ends moved
+  the same distance and stays straight. On the wing every run so far has used (fa_e00, every
+  fa_* run, and the car itself through `build_car`), the mesh has vertices only at
+  |Y| = 395, 405, 650, 900 and 912 mm. Measured on sections of the built solid at flap 22°:
+
+| Y (mm) | Designed main-plane LE (XF) | Built main plane (XF) | Built flap (XF) | fa_w02 main plane (XF) |
+|---|---|---|---|---|
+| 0 | −1340 | −994 to −665 | −874 to −685 | −1092 to −759 |
+| 200 | −1263 | −994 to −665 | −874 to −685 | −1092 to −759 |
+| 500 | −1148 | −994 to −665 | −833 to −639 | −1092 to −759 |
+| 640 | −1094 | −994 to −665 | −780 to −586 | −1092 to −759 |
+| 800 | −1032 | −994 to −665 | – | −1032 to −702 |
+| 890 | −998 | −994 to −665 | – | −998 to −668 |
+
+  - The built main plane is straight, at the position the design gives only at its tip. At the
+    centreline it sits 346 mm aft of the design. Inboard of Y 395 the flap is straight too. The
+    flap overlaps the main plane by about 190 mm of chord, 10 mm above it, instead of sitting
+    behind it in a 15 mm slot.
+  - fa_w02 split the main plane at Y 650. That put vertices at 645/655, so the inboard piece
+    moved 98 mm forward (towards the design) and the tip piece was swept as designed. So fa_w02
+    changed the inboard main plane's position as well as the tip's angle. Its result does not
+    measure D-87. The +320 N comes mostly from the inboard main plane uncovering the flap.
+  - **The built wing is not legal.** Preflight R2 tests vertices only, and the built wing has none
+    between |Y| 0 and 395. Points sampled densely on the surface (about 38,000 per wing): about
+    1,000 lie outside RV-FW-PROFILES at flap 12°, 22° and 32°, all at |Y| < 195 mm. There the
+    trailing edge (XF −665) is behind A1-21.10's plan line (XF −800 at Y 0). fa_w02's wing has
+    754 points outside, at |Y| < 160 mm.
+  - **The fix (not applied yet):** build the wing unswept, cut it at Y = 0, and shear each half
+    (x + 0.385·Y on the right, x − 0.385·Y on the left). A shear maps flat faces to flat faces,
+    so the result is exact, with no refinement needed. Sections of the fixed solid match the
+    designed leading edge at every station above (−1340, −1263, −1148, −1094, −1032, −998). The
+    flap lies behind the main plane with the designed 15 mm overlap. The dense check finds 0
+    points outside at flap 12° and 22°. At flap 32° (the top of the training range, D-22) 965
+    points lie outside, at |Y| < 195 mm. There the flap's trailing edge crosses XF −800, so
+    the top of the flap range would be illegal with the fixed wing.
+- **What still holds from fa_w02 (measured on this wing, not a test of D-87):** more wing load
+  ahead of the tyre moved the wake's inner edge inboard by 3–4 cm at both planes. It also made
+  the inwash inboard of the tyre (Y 0.40–0.60, x = 0.60) almost twice as strong. The floor
+  total lost 54 N even though the wing gained 320 N. That agrees with fa_w01 in sign: wing
+  load near the tyre moves the edge inboard. Here it was about 1 cm per 90 N, against about
+  1 cm per 50 N in fa_w01.
+- **Keep rule, as written:** (1) holds (+306 N against 100 N); (2) fails (floor total −54 N);
+  (3) fails (the wing is outside RV-FW-PROFILES, as fa_e00's is). **Not kept. fa_e00 stays the
+  baseline for now, but its wing carries the same fault.** Every result built on this wing is
+  affected: the fa_* wing runs, the in-car floor (1226 N), the whole-car runs and the
+  reviewer package. Those runs measured the wing as built, not the wing in sources.md (D-13,
+  A1-21.10). From now on this is a stated limit on every result that includes the front wing.
+
+### Step 2C: candidates for steering the tyre wake away from the tunnel mouths, ranked (2026-12-08)
+
+Ranked by expected change in the sum (floor underside + wing). Every estimate is an inference
+with low confidence. They are calibrated on fa_w01 (edge +1 cm, floor underside +40 N) and
+fa_e01/fa_e02 (fences +22 N and +5 N). **The ranking assumes the fixed (swept) wing.** On that
+wing the main plane sits up to 346 mm further forward at the centre, so the wake and the
+sideways measure must be measured again before any number below means anything.
+
+| Rank | Candidate | Article / volume | Idea | Expected Δ sum | Expected edge move |
+|---|---|---|---|---|---|
+| 1 | Endplate toed out (trailing edge outboard), up to 10° to X | Art. 3.9.2, RV-FW-EP (the surface may lie up to 10° to the X axis) | turns the air along its inner face outboard ahead of the tyre, without unloading the wing | −30 to +80 N | +1 to +3 cm |
+| 2 | Outwash vane(s) in the wing tip | Art. 3.9.3, RV-FW-TIP (outboard of Y 900, below Z ≈ 200; up to 4 sections in planes through [Y, Z] = [900, 170]) | a vortex of the opposite sense to the main plane's tip vortex, low down, to cancel the inwash at Y 0.6–0.8 | −40 to +80 N | +1 to +4 cm |
+| 3 | Main plane unloaded outboard of Y 650 (D-87 again, on the fixed wing) | Art. 3.9.1, RV-FW-PROFILES | less tip load, a weaker tip vortex | −80 to +60 N | +1 to +3 cm |
+| 4 | Diveplane on the endplate | Art. 3.9.4, RV-FW-DP (XF −960 to −475, Y 900–1000, Z 200–350) | a vortex above the tyre's shoulder | −30 to +50 N | 0 to +2 cm |
+| 5 | Floor fences, steeper | Art. 3.5.2 (≤ 50° to X; ≤ 40° for the fence over RS-FLOOR-FENCE) | turn the wake at the mouth | 0 to +40 N (measured +22, +5) | 0 to +1 cm |
+| 6 | Floor edge wing, changed | Art. 3.5.3, RV-FLOOR-EDGE | too far aft to act at the mouth | 0 to +30 N | ~0 |
+| 7 | Suspension fairings turned | Art. 3.14.1 h | already aligned with the flow (D-81) | 0 to +20 N | ~0 |
+| – | Front brake-drum deflector, ±6° | Art. 3.13.5 | **not buildable:** it is defined by the FIA's RS-FWH-DEFL CAD, which the cleanroom rule excludes (D-59) | – | – |
+| last | Side-plate gap with wing and tyre (fa_g01) | – | last resort, as Vishnu set | (fa_g01f: −159 N) | – |
+
+- **Top candidate: the endplate toed out (Art. 3.9.2).** It acts where fa_w01 and fa_w02 show
+  the trouble starts, ahead of and inboard of the tyre, and it does not take load off the wing,
+  which is the trade that failed in fa_w01. It is one dimension (the toe angle), so the run
+  changes one thing.
+- **It is not run yet.** Run on the current wing, any wing change also moves the
+  unswept pieces. fa_w02 showed this: a split anywhere in the main plane moves the inboard
+  piece. The result would not be a one-change run, and it would be graded on an illegal
+  wing. The order I propose: (a) fix the sweep, with a dense-surface test on R2; (b) re-run the
+  baseline with the fixed wing (fa_e00s, about 2.2 h, its own pre-run); (c) the top candidate
+  against fa_e00s. Steps (a) and (b) change the baseline that every wing and car result so far
+  stands on, so they wait for Vishnu.
