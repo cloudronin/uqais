@@ -11,8 +11,8 @@ breakdown, literature, isolate, then shape changes one per run.
 cell and nose, sidepods, airbox and engine cover, mirrors, helmet, halo, brake drums, the
 suspension members and the cut surfaces of the cockpit and airbox inlet (as in the gate report's
 step 3). Full car, newtons, downforce positive, so a negative number is lift. All values are
-**measured** by this CFD (revision D, h05d, fields averaged over the last 1000 of 3000
-iterations) unless marked. Not a claim about any real car.
+**measured** by this CFD (revision D, h05d, fields averaged over the last 1000 of 2500
+iterations, the whole-car default D-45) unless marked. Not a claim about any real car.
 
 ## 1. Breakdown (measured, 2026-12-07)
 
@@ -90,10 +90,92 @@ drawn as from above.
 **Up-facing surfaces carry the loss (−1524 N); the down-facing ones (+463 N) and the crevices
 partly offset it.** 78 % of the net lift (−939 N) is between X = 1.0 and 2.5 m.
 
-## 2. Literature
+## 2. Literature (2026-12-07): **no known-answer case exists; the layer is "not assessed against experiment"**
 
-Pending: a search is running (written up here when it returns). Ideas will be taken from it, not
-numbers, unless a test case matches our body.
+Sources L-B1 to L-B5 in `sources.md`. Ideas are taken from them; no numbers, because no case
+matches our body.
+
+- **Is there a measured test case for a body like ours? No.** The nearest is Newbon's Durham
+  thesis (L-B1): a 25 % generic car with sidepods and an engine cover, a rolling road, a balance
+  and 119 pressure taps. But it is built to 2006–08 rules (a stepped flat floor, no tunnels), it
+  has only five taps on the sidepod top, and its split of forces between body and floor comes
+  from CFD, not measurement. It can at most check the trend of Cp along the sidepod top, and its
+  geometry is not published as data. The others (L-B4, L-B5, a Formula Student model) give
+  whole-car forces only. **So the top-of-body forces stay "measured by our CFD, not assessed
+  against experiment".**
+- **Is body lift of this kind reported? Yes, as a computed or inferred result.** L-B1's CFD finds
+  that the upper body makes lift, much of it from suction at the sidepod's leading edge, and that
+  the floor alone gives about the whole car's downforce. L-B3's RANS of a different car gives
+  lift on the sidepods and the upper body, "because they deflect the flow downwards".
+- **Is our size in line? Ours is about twice as large (plausibility only, claimed vs measured).**
+  L-B3's table sums to about 0.44 m² of lift area on the sidepods, upper body, cockpit and driver,
+  less 0.10 m² of downforce on the front bodywork. Ours is 0.80 m² for the top of the body
+  (1207 N / 1500 Pa), 0.42 m² of it on the sidepods against their 0.20. Their car is a 2017 car
+  and a computation, so this says only that ours is on the high side, not what it should be.
+- **Lift on the body is not always a loss (claimed, L-B2).** Honda describes making lift on parts
+  high above the ground on purpose: it turns the front wing's upwash into downwash, which feeds
+  the floor and rear wing. L-B1 adds that this helps only if the downwash lands where it is
+  used. **Consequence for us:** every body change is judged on the whole car (total downforce, the
+  floor and the rear wing), not on the body's own number. The keep rule in §4 says so.
+- **Half-model caution (claimed, L-B1):** its CFD with a symmetry plane gave 16 % less downforce
+  than the full model (CL −0.79 against −0.94; measured −1.10). Ours is a half model too. A full
+  model of revision D would need about 4.3 M cells and about 7 GB, too close to the mini's 8 GB.
+  The effect on our car is **not assessed**.
+- **Shaping ideas taken (claimed by their sources):**
+  1. A sharp sidepod leading edge separates, and its suction makes much of the sidepod's lift.
+     Round it, or turn the flow with vanes (L-B1).
+  2. A sidepod undercut whose downwash seals the floor's side (L-B2, +1.5 % in their tunnel).
+  3. Too much front-wing load makes upwash that stalls the parts behind it. The front arms can
+     turn that upwash down (L-B2; our D-81 front arms are now neutral).
+  4. An open engine-cover exit (chimney) added downforce and drag in L-B2. We model no
+     cooling flow (D-12), so this does not apply until cooling is modelled.
+  5. 2022-era "downwash" sidepods: a gully on top and a ramp down toward the floor's rear.
+     This comes from journalism (not measured), so it is an idea only.
+
+**Added the same evening: five papers Vishnu supplied (L-B6 to L-B10, in refs/ outside the
+repository).** Two of them matter here.
+
+- **Toet 2013 (L-B6) gives a team's split of a whole car's forces.** Its Fig. 7 splits an early
+  2009 car's downforce and drag into six groups. Our revision D, split the same way:
+
+| Group | Toet 2009 car: % of total downforce (read by us from the chart) | Revision D (N) | Revision D ÷ its floor | Toet ÷ its floor | Drag, Toet % | Drag, revision D % |
+|---|---|---|---|---|---|---|
+| Front wing assembly | +29 | +880 | +0.72 | +0.55 | 20 | 5 |
+| Front wheel, suspension, drum | −0.5 | −322 | −0.26 | −0.01 | 9.5 | 29 |
+| **Chassis, bodywork etc.** | **−8** | **−1076** | **−0.88** | **−0.15** | 9.5 | 13 |
+| Floor and diffuser | +53 | +1226 | 1 | 1 | 13.5 | 7 |
+| Rear wheel, suspension, drum | +2 | −515 | −0.42 | +0.04 | 18 | 35 |
+| Rear wing assembly (with the beam wing) | +25 | +749 | +0.61 | +0.47 | 29.5 | 11 |
+
+  Per cent of the total is misleading for us, because our total is small (943 N). So the
+  comparison is against each car's own floor. Toet does not say whether his split was
+  measured or computed, so it is **claimed**, not a known answer for our shape. Read that way:
+  - **Our wings are close to his** (0.72 and 0.61 of the floor, against 0.55 and 0.47).
+  - **Our bodywork lifts about six times as much** (0.88 of the floor, against 0.15).
+  - **Our wheel groups lift −837 N where his are about zero.** They also make 64 % of our drag,
+    against his 27.5 %.
+  - Inference, not a target: with his body and wheel ratios on our floor, revision D would make
+    about 2700 N, a CLA of about 1.8 m², inside the band. That is the size of the two gaps, the
+    body and the wheels, together.
+  - The same section says "parts are very interactive". Making the front suspension neutral on
+    their car lowered its total downforce. That supports judging every body change on the whole
+    car (§4).
+- **Katz 2006 (L-B7) explains why our body lifts.** A body with a flat bottom and a curved top
+  near the ground lifts, and the lift grows as the gap falls (potential flow over a hemisphere
+  gives CL = 11/8 from its top alone). Our sidepods and cell are exactly that: closed, curved
+  tops sitting on the floor. The remedies he names act on the underside (streamline or seal it),
+  which our floor already does. On the top, the lever is the shape of the curvature: B1 and B2 in
+  §4.
+- Zhang, Toet and Zerihan (L-B8) note that the sidepods, the undertray and the rear wing all
+  work in the front wing's wake and vortices, which is the question §3 measures. Soso and Wilson
+  (L-B9) and Fanger-Vexler et al. (L-B10) are about a following car and a road saloon; they are
+  not used.
+- **The verdict stands: there is no known-answer case for our body.** L-B6's bar chart is the
+  only number for a whole open-wheel car's bodywork, and it is a different car, so it can only
+  serve as a plausibility check.
+
+**Still not reached:** Katz (1985), SAE 850283, and Katz and Garcia (2002), SAE 2002-01-3311
+(paywalled at SAE; measured open-wheel bodies, old). Neither is needed to go on.
 
 ## 3. Isolate: the body with and without the front wing ahead of it. Written before the run (2026-12-07)
 
@@ -142,3 +224,51 @@ causes there. Whatever remains is the body's own lift, in the presence of the ty
 
 **Queue:** fa_w01 (solving, ends about 19:05) → wh_w2a (wheel, minutes) → **h05d_nofw** → fa_w02
 and the next wheel run, each written before it runs.
+
+## 4. Shape changes: proposals, one per whole-car run, ranked by expected gain (2026-12-07)
+
+Not built yet. The first is built once the isolation run (§3) has been graded, because its
+decision rule can reorder this list. Each run is revision D plus one change, with the rear arms
+re-aligned riding along as a low-risk fix already logged (D-92, §6), and the same mesh,
+solver and averaging. Expected gains are **inference, low confidence**. No other party's CAD
+or picture is used: every shape below is a change to our own stations, within the volume the
+regulation text defines.
+
+**Keep rule for every body change (written before any runs):** keep it if the **whole car's
+downforce** rises by more than max(100 N, 2√(se_b² + se_r²)), **and** the underfloor (floor
+and tunnels, by part) does not fall by more than that same threshold, **and** CDA stays in
+band and the car stays legal. The body's own number is reported, not graded: lift on the body
+can feed downwash to the floor and rear wing (L-B2), so only the whole car decides.
+
+| Rank | Change | What it targets | Rule it stays inside | Expected change (body / whole car) |
+|---|---|---|---|---|
+| **1** | **B1: a longer, lower sidepod nose.** The sidepod top rises steadily from Z 300 at XF 1100 to its full height at XF 2000, instead of reaching 560–580 by XF 1250–1450. Widths are unchanged. Today the section grows from 100 × 140 mm to 445 × 550 mm within 350 mm, a blunt front edge. | the −581 N on the sidepods' front, X 1.0–2.25: suction at the sidepod's leading edge (our §1; claimed by L-B1 for its car). A forward-facing ramp should see pressure, not suction | Art. 3.7.1 (inside RV-RBW-SPOD, App. 1 §12, which sets only a ceiling; the curves stay convex and open); D-12 and D-64 heights are our own choice | body +100 to +300 N; whole car +50 to +250 N; drag ±20 N |
+| 2 | **B2: a lower sidepod top.** Tops at XF 1450, 1700 and 2400 come down from 580, 565 and 500 mm to 450, 450 and 430 mm. Plan unchanged | the same crown suction, by making the body thinner | Art. 3.7.1, App. 1 §12 (ceiling only) | body +80 to +200 N; whole car +30 to +180 N |
+| 3 | **B3: close the slot between cell and sidepod.** From XF 1250 to 1750 the sidepod's inner wall moves onto the survival cell's side, trimmed to it with a 50 mm fillet. That removes the 20 mm, 450 mm-deep slot and the crevice it feeds | the five worst tiles (Y 0.2–0.3, X 1.25–2.25), with Cp −0.4 to −0.6 at the slot's mouth | Art. 3.7.1 (RV-RBW-SPOD reaches Y = 0), Art. 3.11.1 (fillet ≤ 50 mm between front and rear bodywork) | body +50 to +200 N; whole car −50 to +150 N. The crevice now nets about +100 N on the floor, and it goes away with the slot |
+| 4 | **B4: rounder sidepod shoulders.** Superellipse exponent 3.5 → 2.6, the cell's own value (D-11) | the outer-shoulder suction (tile X 1.0–1.25, Y 0.4–0.5, Cp −0.46) | Art. 3.7.1 b (convex curves only) | sign uncertain: body −100 to +150 N |
+| 5 | **B5: front-wing inboard loading.** Only if §3 shows the wing's wash causes 150 N or more of the body's lift. A nominal wing angle would change, so it goes to Vishnu first, with its effect on the planned ranges | the wash on the nose and cell | Art. 3.9 / RV-FW | from §3 |
+| — | **Engine cover: no candidate.** It carries −113 N, and the principal structure fixes its top at Z ≥ 968 (Art. 12.4.1; RS-RBW-EC must also stay hidden from the side, Art. 3.7.3 b), so there is little room | | | |
+| — | **Sidepod undercut** (claimed by L-B2: downwash seals the floor's side) | targets the floor, not the body; our superellipse loft cannot make an undercut without new code | Art. 3.7.1 | later, after B1–B3 |
+
+**Order:** B1 → B2 or B3, whichever is not made pointless by B1's result. One whole-car run each,
+about 2 h, spend $0. Wheel runs and the front-wing runs go in between, each written up before
+it runs.
+
+## 5. The wings: loading on their own area, and the air reaching the rear wing (no runs; measured on h05d)
+
+Each wing's downforce over its own planform: the plan area of its upward-looking faces, full
+car. Endplates and the pylon are vertical, so they add force but no area. q = 1500 Pa.
+
+| Wing | Downforce | Drag | Planform | **CL** | CD | L/D |
+|---|---|---|---|---|---|---|
+| Front wing (main 4°, flap 22°, outboard of Y 0.4 flap 14°) | 880 N | 84 N | 0.740 m² | **0.79** | 0.076 | 10.5 |
+| Rear wing with endplates and pylon (main 6°, flap 35°) | 689 N | 166 N | 0.396 m² | **1.16** | 0.280 | 4.1 |
+| Beam wing (one element, 10°) | 60 N | 18 N | 0.168 m² | **0.24** | 0.072 | 3.3 |
+
+Spanwise, as CL on each 0.1 m strip's own planform (full car):
+
+| Y (m) | 0–0.1 | 0.1–0.2 | 0.2–0.3 | 0.3–0.4 | 0.4–0.5 | 0.5–0.6 | 0.6–0.7 | 0.7–0.8 | 0.8–0.9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Front wing | (nose) | 0.87 | 0.86 | 0.81 | 0.75 | 0.72 | 0.74 | 0.77 | 0.65 |
+| Rear wing | **0.86** | 1.11 | 1.36 | 1.39 | 1.08 | | | | |
+| Beam wing | 0.14 | 0.19 | 0.29 | 0.31 | 0.18 | | | | |

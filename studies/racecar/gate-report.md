@@ -2255,8 +2255,9 @@ Incidence is the angle between the chord and the car's Z=0 plane, positive nose 
 | CLA/CDA | 1–5 | −0.03 | **0.55** | 0.3–0.9 (most likely a fail) | **fails** |
 | Front share of downforce | | | 51 % (492 N front, 464 N rear) | not predicted | reported |
 
-Forces: the mean over the last 1000 of 3000 iterations, SE from 4 batch means of 250. Fields are
-averaged over the same 1000 iterations. 2,172,244 cells; mesh 5.2 min, solve 120.5 min (2.89 s per
+Forces: the mean over the last 1000 of 2500 iterations, SE from 4 batch means of 250. Fields are
+averaged over the same 1000 iterations. (Corrected the same evening: the pre-run note says 3000,
+but `--avg 1000` without `--iters` keeps the whole-car default of 2500 (D-45); the run did 2500.) 2,172,244 cells; mesh 5.2 min, solve 120.5 min (2.89 s per
 iteration on 6 processes); peak memory 3.5 GB. The downforce still moves 18 % (one standard
 deviation) from one iteration to the next, so the solver's own "converged" checks fail; the
 four batch means agree to within ±4 %. It is a measurement, not a gate, and it is not the final car.
