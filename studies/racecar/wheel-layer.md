@@ -438,3 +438,30 @@ x = 0.35 d, 0.48 / 0.43 (W2a 0.50 / 0.47). Narrower at every plane.
   are used up for this mesh family. The next step is W3, the unsteady-cost note. **No unsteady
   run starts without Vishnu's OK.**
 - **Queue:** next, before h05f (about 30 min).
+
+### W2c outcome: run wh_w2c, **not tested; the layer mesh failed, and the solve was stopped** (measured, 2026-12-08)
+
+| Mesh item | Expected | wh_w2c |
+|---|---|---|
+| Wheel faces extruded | 70–95 % | 66 % (6,360 of 9,636) |
+| Layers, mean of 16 | — | **2.29** |
+| Stack thickness, share of the target | — | **32.5 %** (1.73 mm against 5.5 mm) |
+| Cells | 0.19–0.25 M | 106,820 |
+| checkMesh | pass | **fails 5 checks: 30 negative-volume cells, 73 non-orthogonality errors (max 180°), aspect ratio 3e94** |
+| Mesh time | 1–5 min | 0.4 min |
+
+- **What I did, and why:** the solve started on this mesh, because the wheel script runs on past
+  checkMesh, as the car's Allrun does. I stopped it at iteration 1. A mesh with negative-volume
+  cells fails the car's mesh gate (D-44). With 2.3 layers on average, it is not a resolved wall,
+  so its forces would say nothing about the treatment. The validity rule written before the run
+  covered face share and y+, not a broken mesh. Stopping is my decision, made after seeing the
+  mesh, and I flag it as such.
+- **Result: not tested.** By the rule written before the run, the next step is the layer mesh,
+  not a verdict on the treatment. W2a stays the base.
+- **Inference, not checked:** the layers collapse where the gap is thin, at the 4.6 mm sink's
+  wedge (1.45 mm cells) and in the hub recess's corners. The negative cells are probably there.
+  The car's ground layers failed the same way in revision B (D-44).
+- **Next (written before any run):** mesh-only trials, at about 30 s each with no solve, to find
+  a layer set that passes checkMesh with at least 60 % of the wheel's faces extruded. Candidates
+  are fewer layers (8–10) with a thicker first layer, and a wider feature angle. Only then a
+  W2c solve, with its own pre-run.
