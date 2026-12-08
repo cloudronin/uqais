@@ -531,3 +531,60 @@ options are for Vishnu (not started):
    anything unsteady needs Vishnu's OK.
 3. Install cfMesh and try its layers. That means downloading and building software, which
    needs Vishnu's OK first.
+
+### W2c mesh-only trials with cfMesh (option 3, D-96): **a valid mesh with every wheel face resolved, but none passes the gate yet** (measured, 2026-12-08)
+
+On Vishnu's instruction ("Go ahead with option 3 ... Then mesh-only trials first, with the same
+gate, and a new pre-run before any solve"). cfMesh came from the v2606 tree and built on the second
+attempt (sources.md D-96). Harness: `cfd/wheel_cfmesh_trials.py`; every trial row is in
+`runs/wh_w2c_cfmesh/trials.jsonl`. Each trial meshes the same tunnel and half wheel as W2a, with
+W2a's refinement boxes as cfMesh cell sizes, and asks for layers on the wheel only. It is graded
+with the car's mesh gate (S2, S3 on checkMesh; S1 from cartesianMesh's own log). The layer cover is
+measured from the mesh: a wheel face is resolved when the cell on it is under 0.1 mm tall. The
+gate also needs cover ≥ 60 %. One trial at a time; nothing else ran; the memory guard passed
+before each.
+
+| Trial | One change | Cells | Gate | Cover: all / tread / shoulders / contact (θ 75–95°) | Peak memory | Minutes |
+|---|---|---|---|---|---|---|
+| c1 | W2c's request: 16 layers, first 0.025 mm, ratio 1.3 | — | not run: the harness started cfMesh under /bin/sh, which drops the library path (fixed) | — | — | — |
+| c1r | the same, run | 2.12 M* | **rejected**: 8221 negative cells, 71 366 inverted faces | 96 % / 100 / 94 / 100 | 1.96 GB | 11.3 |
+| c2 | layers on the wheel only (`allowDiscontinuity`) | — | **rejected**: checkMesh stops, a symmetry-plane face flipped at the contact (x 52, z 2 mm) | — | 1.98 GB | 13.6 |
+| c3 | 1 layer (cfMesh's default) | 0.66 M* | rejected: valid, but non-orthogonality 86.0, 337 skewed faces | 0.6 % | 0.82 GB | 0.7 |
+| c4 | c3 with `minCellSize` 5.8 mm | 0.69 M* | rejected: valid, non-orthogonality 81.5 | 0 % | 0.83 GB | 0.6 |
+| c5 | c3 with W2a's cell sizes (fix below) | 0.115 M | rejected: valid, non-orthogonality 82.2 | 0 % | 0.31 GB | 0.2 |
+| c6 | 16 layers, W2a's cell sizes | — | **rejected**: symmetry-plane face flipped at x −66, z 6 mm | — | 0.97 GB | 7.7 |
+| c7 | 4 layers | 0.204 M | **rejected**: 12 negative cells (on the shoulders), 219 inverted faces | 77 % / 100 / 65 / 100 | 0.54 GB | 0.9 |
+| c8 | 16 layers, layer optimisation off | 0.419 M | **rejected**: 3885 negative cells | 81 % / 100 / 74 / 100 | 0.97 GB | 6.1 |
+| c9 | 4 layers, feature angle 60° (was 30°) | 0.199 M | rejected: **valid**; non-orthogonality 86.3, 635 skewed faces | **100 % / 100 / 100 / 100** | 0.49 GB | 0.5 |
+| c10 | 4 layers, feature angle 15° | 0.204 M | **rejected**: 31 negative cells | 78 % / 100 / 66 / 100 | 0.54 GB | 0.9 |
+| c11 | 4 layers, 60°, wheel surface 2.9 mm (W2a: 5.8) | 0.453 M | rejected: valid; non-orthogonality 83.1, 617 skewed | 100 % | 0.70 GB | 0.6 |
+| c12 | 16 layers, 60° | — | **rejected**: symmetry-plane face flipped at x −66, z 6 mm | — | 0.96 GB | 0.6 |
+| **c13** | **8 layers, 60°** | **0.269 M** | rejected: **valid**; non-orthogonality **84.9**, **1217** skewed faces | **100 % / 100 / 100 / 100** | 0.54 GB | 0.4 |
+| c14 | 12 layers, 60° | 0.339 M | rejected: valid; non-orthogonality 83.0, 1747 skewed | 100 % | 0.71 GB | 0.4 |
+| c15 | c13 with cfMesh's own quality targets (non-orthogonality 75, skewness 4) | — | **rejected**: the optimiser moved points off the symmetry plane | — | 0.73 GB | 8.2 |
+
+\* c1r–c4 have every refinement box one level finer than asked. The harness printed each size to
+six digits, a hair below the octree's own size, and cfMesh took the next level. From c5 on, sizes
+are asked 1 % above (`up = 1.01`); the log's levels match W2a's (wake1 8 ... wedge 14).
+
+- **cfMesh resolves the contact; snappyHexMesh did not.** Every cfMesh mesh with layers covers the
+  tread at 100 %, the contact region (θ 75–95°) included, where snappyHexMesh's best covered 60 %.
+  With a 60° feature angle the shoulders reach 100 % too (c9, c13, c14).
+- **c13 is the best mesh: valid, every wheel face resolved, 0.27 M cells, 0.54 GB.** It fails only
+  S3: non-orthogonality 84.9° (limit 80°) and 1217 skewed faces (limit 100).
+- **Every one of those faces is on the ground under the contact patch** (checkMesh's sets, c13: all
+  4338 faces above 70° and all 1217 skewed faces lie at z 0–1 mm, |x| < 50 mm). That is the sliver
+  where the wheel sinks 4.6 mm into the ground (D-89). The wheel's layers themselves pass. The
+  base mesh already fails there with one layer (c5: 82.2°).
+- **Sixteen layers break the mesh at that same corner** (c2, c6, c12: a face on the symmetry plane
+  turns over where wheel, ground and symmetry plane meet). Eight and twelve do not.
+- **No mesh passes the gate, so no solve is proposed and no pre-run is written.** Under the rule
+  as written, a pre-run comes before any solve, and only for a mesh that passes.
+
+**Options (not started):**
+1. **Work on the ground sliver under the contact** with a few more mesh-only trials. For example,
+   finer cells in a thin box on the ground under the contact patch only, or cfMesh's
+   `improveMeshQuality` run after meshing with the symmetry plane held. The wheel and its layers
+   stay as c13. Minutes each, $0.
+2. **Close the steady wheel work** at W2a, with c13 recorded as the closest a resolved wall came.
+   Write the W3 note.

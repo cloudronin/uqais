@@ -15,7 +15,9 @@ about 1.3 at W2a's measured shear, against 77 without layers).
 
     python -m cfd.wheel_cfmesh_trials <trial_name> key=value ...   # layers=16 first=2.5e-5 ratio=1.3
 Keys: layers, first, ratio, featureAngle (surfaceFeatureEdges, degrees), optimiseLayer (0/1),
-maxNumIterations (layer optimisation), allowDiscontinuity (0/1).
+maxNumIterations (layer optimisation), allowDiscontinuity (0/1), minCellSize (m; the floor of
+cfMesh's automatic refinement), surfLevel (the wheel's surface cells, h0 / 2^level; W2a: 5, 5.8 mm), quality=key:value,... (cfMesh's
+meshQualitySettings: the targets its optimiser counts bad faces against, e.g. maxNonOrthogonality:75).
 """
 import json
 import re
@@ -70,25 +72,29 @@ def domain_surface(case, v):
     return {pn: int((name == pn).sum()) for pn in PATCHES}, st, h0, zc
 
 
-def mesh_dict(st, h0, layers, first, ratio, opt=1, iters=5, disc=0):
-    s1 = WB.VARIANTS["w2a"]["surf"][1]
+def mesh_dict(st, h0, layers, first, ratio, opt=1, iters=5, disc=0, min_cell=None, s1=None, quality=None):
+    s1 = WB.VARIANTS["w2a"]["surf"][1] if s1 is None else s1
+    # cfMesh picks the coarsest octree level whose cell is no larger than the size asked for. W2a's
+    # sizes are h0 / 2^level exactly, and printing them to 6 digits can round them a hair below the
+    # octree's own size, which costs a whole extra level (half the cell). Ask 1 % above instead.
+    up = 1.01
     boxes = []
     for nm, lv, lo, hi in st["BOXES"]:
         c = [(a + b) / 2 for a, b in zip(lo, hi)]
         ln = [b - a for a, b in zip(lo, hi)]
-        boxes.append(f"    {nm} {{ type box; cellSize {h0 / 2 ** lv:.6g}; centre ({c[0]:.6g} {c[1]:.6g} {c[2]:.6g}); "
+        boxes.append(f"    {nm} {{ type box; cellSize {up * h0 / 2 ** lv:.6g}; centre ({c[0]:.6g} {c[1]:.6g} {c[2]:.6g}); "
                      f"lengthX {ln[0]:.6g}; lengthY {ln[1]:.6g}; lengthZ {ln[2]:.6g}; }}")
     ren = "\n".join(f"        {pn} {{ newName {pn}; type {TYPES[pn]}; }}" for pn in PATCHES)
     return f"""FoamFile {{ version 2.0; format ascii; class dictionary; object meshDict; }}
 surfaceFile "constant/triSurface/domain.fms";
 maxCellSize {h0:.6g};
-objectRefinements
+{"" if min_cell is None else f"minCellSize {min_cell:.6g};{chr(10)}"}objectRefinements
 {{
 {chr(10).join(boxes)}
 }}
 localRefinement
 {{
-    wheel_front {{ cellSize {h0 / 2 ** s1:.6g}; }}
+    wheel_front {{ cellSize {up * h0 / 2 ** s1:.6g}; }}
 }}
 boundaryLayers
 {{
@@ -99,7 +105,7 @@ boundaryLayers
     optimiseLayer {opt};
     optimisationParameters {{ nSmoothNormals 3; maxNumIterations {iters}; featureSizeFactor 0.4; reCalculateNormals 1; relThicknessTol 0.1; }}
 }}
-renameBoundary
+{"" if not quality else "meshQualitySettings { " + " ".join(f"{k} {x};" for k, x in quality) + " }" + chr(10)}renameBoundary
 {{
     newPatchNames
     {{
@@ -133,12 +139,18 @@ def layer_cover(case, zc):
     nf, sf = int(m.group(1)), int(m.group(2))
     ft = (pm / "faces").read_text()
     ft = ft[re.search(r"\n(\d+)\s*\n\(", ft).end():]
-    faces = re.findall(r"\d+\(([\d ]+)\)", ft)[sf: sf + nf]
-    conn = [np.array(f.split(), int) for f in faces]
+    # each face is n(a b c ...), on one line or, for long faces, spread over several lines
+    tok = re.findall(r"\d+|\(|\)", ft)
+    conn, i = [], 0
+    while len(conn) < sf + nf:
+        n = int(tok[i])
+        conn.append(np.array(tok[i + 2: i + 2 + n], int))
+        i += n + 3
+    conn = conn[sf:]
     sz = np.array([len(c) for c in conn])
     av, cen = face_geometry(pts, sz, np.concatenate(conn))
     area = np.linalg.norm(av, axis=1)
-    vol = _foam_list(case / "0/cellVolume")
+    vol = _foam_list(next(f for f in (case / "constant/cellVolume", case / "0/cellVolume") if f.exists()))   # checkMesh -constant writes to constant/
     h = vol[owner[sf: sf + nf]] / area
     x, y, z = cen.T
     r = np.hypot(x, z - zc)
@@ -168,7 +180,10 @@ def trial(name, **kw):
     WB.write(case, "w2a")                                   # controlDict, schemes, 0.orig: W2a's own
     counts, st, h0, zc = domain_surface(case, v)
     (case / "system/meshDict").write_text(mesh_dict(st, h0, layers, first, ratio, int(kw.get("optimiseLayer", 1)),
-                                                    int(kw.get("maxNumIterations", 5)), int(kw.get("allowDiscontinuity", 0))))
+                                                    int(kw.get("maxNumIterations", 5)), int(kw.get("allowDiscontinuity", 0)),
+                                                    float(kw["minCellSize"]) if "minCellSize" in kw else None,
+                                                    int(kw["surfLevel"]) if "surfLevel" in kw else None,
+                                                    [q.split(":") for q in kw["quality"].split(",")] if "quality" in kw else None))
     cd = case / "system/controlDict"
     cd.write_text(cd.read_text().replace("writeFormat     binary;", "writeFormat     ascii;"))
     ang = kw.get("featureAngle", 30)
@@ -183,7 +198,10 @@ def trial(name, **kw):
     mem = MemSampler()
     mem.start()
     t0 = time.time()
-    subprocess.run(["openfoam", "-c", "./Allmesh-cf"], cwd=case)
+    # run the commands in the openfoam shell itself, not through Allmesh-cf's #!/bin/sh: macOS drops
+    # DYLD_LIBRARY_PATH for /bin/sh, and cfMesh, built into the user folders, finds OpenFOAM's own
+    # libraries only through it
+    subprocess.run(["openfoam", "-c", script], cwd=case)
     mem.stop_flag = True
     out = {"trial": name, "layers": layers, "first_m": first, "ratio": ratio, "extra": kw, "patch_triangles": counts}
     cl = (case / "log.cartesianMesh").read_text(errors="replace") if (case / "log.cartesianMesh").exists() else ""
