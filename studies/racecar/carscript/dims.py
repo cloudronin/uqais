@@ -139,6 +139,11 @@ DIMS = {
                             (1450, 245, 690, 30, 580), (1700, 240, 720, 30, 565),
                             (2400, 220, 600, 30, 500), (3000, 150, 420, 30, 420),
                             (3500, 120, 250, 30, 340), (3560, 150, 220, 60, 300)], "D-64"),
+    # revision F (B1, D-94): a longer, lower sidepod nose. (XF, z_bottom, z_top) ahead of XF 2000
+    # only; widths everywhere, and everything from XF 2000 rearward, stay D-64's loft. The top
+    # rises in a straight line (about 15 deg) from Z 300 at XF 1100 to D-64's own height at XF 2000
+    "sidepod_nose_f": ([(1100, 220, 300), (1250, 90, 340), (1450, 30, 394), (1700, 30, 461),
+                        (2000, 30, 540.6)], "D-94"),
     # front-wing flap split: outboard of this half-span the flap runs this many degrees flatter
     "fw_flap_outer": ((400.0, -8.0), "D-65"),
     "fw_main_outer": (None, "D-87"),     # step 2C wing work: (Y split, angle change) of the main plane; None = one section
@@ -204,13 +209,22 @@ PARAMS = {
 # D-66; in use from 2026-12-06), "D" (D-70..D-81) or "E" (D plus D-92 alone, the rear arms
 # re-aligned; its own run, h05e: not kept, 2026-12-08). The first body change of body-layer.md §4 (B1) will be "F", on top
 # of E if E is kept, otherwise on D. Each revision keeps every change of the ones before it.
-REVISIONS = ("original", "B", "C", "D", "E")
+# "F": D plus B1 (D-94), not E. A revision listed in DROPPED was run and not kept: later revisions
+# do not carry its changes (has() below), only that revision itself builds them.
+REVISIONS = ("original", "B", "C", "D", "E", "F")
+DROPPED = {"E": "h05e, 2026-12-08: rear suspension +24 N against the 40 N keep rule"}
 SHAPE_REVISION = "C"
 
 
 def at_least(rev):
-    """True when the shape being built includes revision `rev`'s changes."""
+    """True when the shape being built comes at or after revision `rev` in REVISIONS."""
     return REVISIONS.index(SHAPE_REVISION) >= REVISIONS.index(rev)
+
+
+def has(rev):
+    """True when the shape being built includes revision `rev`'s changes: as at_least, except a
+    dropped revision's changes are built only by that revision itself."""
+    return at_least(rev) and (rev not in DROPPED or SHAPE_REVISION == rev)
 
 NOMINAL = {"front_ride_height": 40.0, "rear_ride_height": 95.0, "fw_flap_angle": 22.0,
            "rw_flap_angle": 35.0, "diffuser_exit_height": 215.0}

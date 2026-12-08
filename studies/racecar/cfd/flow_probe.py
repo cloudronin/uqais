@@ -57,7 +57,7 @@ def members():
             b = np.array([xc + pout[0], yc + pout[1], zc + pout[2]])
             s = (y_in - 15.0 - a[1]) / (b[1] - a[1])
             c = a + s * (b - a)
-            phi = g._phi_for_incidence(a, b, dim("susp_incidence_e" if _dims.at_least("E") else "susp_incidence_d")[f"{key}.{name}"], alpha) if _dims.at_least("D") else 0.0
+            phi = g._phi_for_incidence(a, b, dim("susp_incidence_e" if _dims.has("E") else "susp_incidence_d")[f"{key}.{name}"], alpha) if _dims.at_least("D") else 0.0
             t, u, v = g._member_frame(a, b, phi)
             ss = np.linspace(0.05, 0.95, 30)
             line = a[None, :] + ss[:, None] * (c - a)[None, :]

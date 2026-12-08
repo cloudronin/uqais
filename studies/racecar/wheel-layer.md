@@ -376,3 +376,65 @@ x = 0.35 d, 0.48 / 0.43 (W2a 0.50 / 0.47). Narrower at every plane.
   and what it would cost on the car) is written before it runs. If W2c also fails, the
   remaining step is W3, the unsteady-cost note. **No unsteady run starts without Vishnu's OK.**
 
+
+### W2 run wh_w2c: the wheel's wall resolved, not modelled. Written before the run (2026-12-08)
+
+- **The change (one): the wall treatment on the wheel.** It has two parts, and both are needed
+  for it to work. A wall function cannot be used inside the viscous sublayer, and low-Re wall
+  conditions need cells there.
+  - **Layers:** 16 prism layers on the wheel's surface, the first 0.025 mm thick, growing by
+    1.3 each time. The stack is 5.5 mm, and the last layer is 1.28 mm, next to the 5.8 mm surface
+    cells.
+  - **Low-Re conditions on the wheel:** k fixed near zero and `nutLowReWallFunction`. omega
+    keeps `omegaWallFunction`, which in OpenFOAM blends to its viscous-sublayer value at y+ < 1.
+  - **Everything else is W2a, the kept base:** the 4.6 mm sink, the level-7 wedge cells and the
+    car's levels. **The ground keeps wall functions** (mean y+ 157 in W2a). `--variant w2c`
+    (D-95).
+- **Why these numbers:** W2a's wheel has 9,863 faces, mean y+ 77 and maximum 687, at a first
+  cell centre about 2.9 mm off the wall. A 0.025 mm first layer puts the cell centre at 0.0125 mm,
+  so mean y+ ≈ 0.3 and maximum ≈ 3. L-W3 used 0.018 mm with 10–12 layers at ratio 1.25, on a
+  mesh that grew smoothly from the wall. snappyHexMesh has to meet 5.8 mm cells, so the stack
+  needs more layers and a steeper growth ratio.
+- **Cells, memory, and whether it fits on the mini:**
+
+| Item | Count | How |
+|---|---|---|
+| W2a mesh | 84,822 cells | measured |
+| Layer cells at full coverage | 157,808 | 16 × 9,863 wheel faces |
+| Layer cells expected | 110–150 k | snappyHexMesh drops layers where the gap is thin (the contact wedge) or the surface is sharp: 70–95 % coverage |
+| **Total** | **0.19–0.25 M cells** | |
+| **Peak memory** | **1.5–2.5 GB** | W2a 959 MB at 85 k cells, W2b 1,093 MB at 101 k: about 0.9 GB of fixed overhead for six processes, plus 2–5 kB per cell (layer addition costs more than the solver's 1.6 kB per cell on the car) |
+| **Fits on the mini (8 GB)?** | **Yes, with at least 5 GB to spare** | |
+| Time | mesh 1–5 min, solve 10–25 min | layer addition iterates; the thin cells slow the solver |
+
+- **What it would cost on the car (estimate, not a run):**
+  - **Layers on both tyres** of the half model (18,184 faces in h05d): the car's tyres need a
+    first layer of 0.01–0.02 mm (y+ up to 2,600 at 50 m/s today). That is 19–22 layers, a stack
+    of about 10 mm, and 345–400 k cells.
+  - **W2a's wedge boxes** at both tyres (level 7, 2.5 mm): about 400 k cells.
+  - **Car total about 2.9–3.0 M cells** against 2.17 M; peak memory 4.8–5.5 GB against 3.6 GB.
+  - **It fits in 8 GB, with 2.5–3 GB to spare.** The risk on the car is mesh quality, not
+    memory: ground layers failed the car's mesh gate in revision B (D-44).
+- **Expectation (low confidence):**
+
+| Check | wh_w2a (base) | Expect | Why |
+|---|---|---|---|
+| P1 peak | 1.14 at 77° | **1.3–2.2**: a pass (≥ 1.8) is possible, not likely | L-W3's peak rose with wall resolution alone (2.80 to 3.93). Ours keeps the sink and coarse cells away from the wall |
+| P2 | 0.122 | 0.10–0.18; it could fail if the suction over the top grows | the attached flow over the top (−0.98 at 270°, measured −0.44) is the largest P2 error. A resolved wall may move separation either way |
+| P4 | 1.12 | 1.08–1.16 | |
+| P5 (z/d 0.2 / 0.1) | 0.510 / 0.532 | +0.00 to +0.08 each; likely still a fail | the jets depend on the contact more than on the wall |
+| CD / CL | 0.702 / 0.403 | 0.55–0.72 / 0.20–0.40 | L-W3's resolved SST gave 0.63 / 0.26 |
+| y+ on the wheel | mean 77, max 687 | mean 0.2–0.6, max under 5 where layers are present | |
+| Layer coverage on the wheel | — | 70–95 % (from log.snappyHexMesh) | |
+
+- **Keep rule (same as W2a and W2b):** keep if P1 rises by at least 0.10, **or** either P5
+  half-width rises by at least 0.03 d, **and** P2 and P4 still pass. Otherwise drop it; the next
+  run starts from W2a.
+- **Validity, decided before the run:** if fewer than 60 % of the wheel's faces get layers, or
+  the mean y+ on the wheel is above 5, the run did not test a resolved wall. It is then reported
+  as "not tested", not graded, and the next step is the layer mesh, not a verdict on the
+  treatment.
+- **If W2c is kept but still fails P1 or P5,** the steady-RANS levers (cells, contact, wall)
+  are used up for this mesh family. The next step is W3, the unsteady-cost note. **No unsteady
+  run starts without Vishnu's OK.**
+- **Queue:** next, before h05f (about 30 min).

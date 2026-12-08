@@ -76,6 +76,11 @@ VARIANTS = {
     # a plinth whose outline is its own section at z = step (D-93)
     "w2b": {"sink": 0.0, "step": 0.005 * D, "surf": (4, 5), "contact_level": 5, "layers": 0,
             "wedge": (7, 0.08, 0.015, 0.010)},
+    # W2c: W2a (the kept base, sink and wedge cells) with the wheel's wall resolved instead of wall
+    # functions: 16 prism layers from 0.025 mm at ratio 1.3 (a 5.5 mm stack, last layer 1.28 mm)
+    # and low-Re wall conditions on the wheel (D-95). The ground keeps wall functions
+    "w2c": {"sink": CAR_SINK * K, "step": 0.0, "surf": (4, 5), "contact_level": 5, "layers": 0,
+            "wedge": (7, 0.08, 0.015, 0.010), "wall": (16, 2.5e-5, 1.3)},
 }
 
 
@@ -141,6 +146,10 @@ def settings(v, avg_start):
         "LOCATION_IN_MESH": (-1.5123, 0.5123, 0.9123),
         "FIELD_AVG_START": avg_start,
         "GROUND_LAYERS": v["layers"],
+        "WALL_LAYERS": {"wheel_front": v["wall"][0]} if v.get("wall") else {},
+        "WALL_FIRST_LAYER": v["wall"][1] if v.get("wall") else None,
+        "WALL_EXPANSION": v["wall"][2] if v.get("wall") else None,
+        "LOW_RE_PATCHES": ("wheel_front",) if v.get("wall") else (),
     }, h0
 
 
@@ -283,6 +292,30 @@ def _cells(case_dir):
     return None
 
 
+def _wall(case_dir, info):
+    """y+ on the wheel (yPlus function object) and, with wall layers (W2c), how many of the wheel's
+    faces snappyHexMesh extruded: the last 'Extruding n out of m faces' line of its log."""
+    import re
+    out = {}
+    ys = sorted(glob.glob(str(case_dir / "postProcessing/yPlus1/*/yPlus.dat")))
+    if ys:
+        for line in Path(ys[-1]).read_text().splitlines():
+            f = line.split()
+            if len(f) == 5 and f[1] == "wheel_front":
+                out["yplus_wheel"] = {"min": float(f[2]), "max": float(f[3]), "mean": float(f[4])}
+    if info.get("treatment", {}).get("wall"):
+        log = (case_dir / "log.snappyHexMesh")
+        hits = re.findall(r"Extruding (\d+) out of (\d+) faces", log.read_text()) if log.exists() else []
+        if hits:
+            n, m = map(int, hits[-1])
+            out["layer_faces_extruded"] = [n, m]
+            out["layer_face_share"] = round(n / m, 3)
+        # validity rule written before the run (wheel-layer.md, W2c)
+        out["resolved_wall_tested"] = bool(hits) and out.get("layer_face_share", 0) >= 0.60 and \
+            out.get("yplus_wheel", {}).get("mean", 1e9) <= 5.0
+    return out
+
+
 def report(case_dir):
     case_dir = Path(case_dir)
     info = json.loads((case_dir / "wheel.json").read_text())
@@ -317,6 +350,7 @@ def report(case_dir):
         "P5": inb(w52.get("half_width_y_over_d_at_z0.2"), b["P5_z02"]) and inb(w52.get("half_width_y_over_d_at_z0.1"), b["P5_z01"]),
     }
     out["pass"] = all(out["checks"][k] for k in ("P1", "P2", "P4", "P5"))
+    out.update(_wall(case_dir, info))
     stf = case_dir / "stages.txt"
     if stf.exists():
         stg = {n: int(t) for t, n in (ln.split() for ln in stf.read_text().split("\n") if ln.strip())}

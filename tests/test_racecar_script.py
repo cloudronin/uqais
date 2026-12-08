@@ -533,6 +533,47 @@ class TestFloorFences(unittest.TestCase):
         self.assertEqual(out["b_uncovered_from_below_mm2"], 0.0)
         self.assertEqual(out["c_RS_FLOOR_REAR_uncovered_from_side_mm2"], 0.0)
 
+    def test_revision_f_is_b1_on_d_and_legal(self):
+        """D-94: revision F is revision D plus B1 only (revision E dropped); the sidepod nose is
+        lower than D-64 and no wider, the top rises steadily to XF 2000, and the car passes."""
+        import numpy as np
+
+        import carscript.dims as dims
+        from carscript.check import check_one, corner_sets
+        from carscript.geometry import build_car
+
+        old = dims.SHAPE_REVISION
+        try:
+            dims.SHAPE_REVISION = "F"
+            self.assertTrue(dims.has("D") and dims.has("F"))
+            self.assertFalse(dims.has("E"))          # the dropped arms are not carried
+            body = build_car(dims.NOMINAL, half=True)["body"]
+            corners = list(corner_sets())
+            for p in (dims.NOMINAL, corners[0], corners[-1]):
+                r = check_one(p, body.volume())
+                self.assertTrue(r["pass"], (p, r["fails"]))
+            # the loft as built: section tops, bottoms and widths every 20 mm, F against D
+            from carscript.geometry import sidepods
+            def sections(rev):
+                dims.SHAPE_REVISION = rev
+                m = sidepods()
+                out = []
+                for x in np.arange(1110.0, 3550.0, 20.0):
+                    v = np.asarray(m.trim_by_plane([1, 0, 0], x).trim_by_plane([-1, 0, 0], -(x + 1.0))
+                                   .to_mesh().vert_properties)[:, :3]
+                    v = v[v[:, 1] > 0]
+                    out.append((v[:, 2].max(), v[:, 2].min(), v[:, 1].min(), v[:, 1].max()))
+                return np.array(out)
+            d, f = sections("D"), sections("F")
+            dims.SHAPE_REVISION = "F"
+            xs = np.arange(1110.0, 3550.0, 20.0)
+            self.assertTrue(np.all(f[:, 0] <= d[:, 0] + 1.0))                     # top: lower or equal
+            self.assertTrue(np.all(np.abs(f[:, 2:] - d[:, 2:]) < 1.0))              # widths unchanged
+            self.assertTrue(np.all(np.abs(f[xs >= 2000] - d[xs >= 2000]) < 1.0))    # XF 2000 on unchanged
+            self.assertTrue(np.all(np.diff(f[xs <= 1990, 0]) > 0))                 # the top rises steadily
+        finally:
+            dims.SHAPE_REVISION = old
+
     def test_wheel_benchmark_is_the_published_a2(self):
         """Wheel layer (D-88): the A2 from its published dimensions; the step footprint matches
         L-W3 Table 6.1 (44 x 129 mm at 0.0028 D), which checks the derived 40 mm shoulder."""

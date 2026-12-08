@@ -477,3 +477,59 @@ under.
 - **What follows:** B1 is revision F, built on revision D (the arms stay at D-81). The arms go
   back on the list: a thinner section, inside the rules D-60 cites (Art. 3.14.1, 3.14.3), is the candidate the
   measurement points to, not the angle. Not proposed yet.
+
+## 7. B1: a longer, lower sidepod nose (revision F = D + B1, D-94)
+
+![B1 against revision D: sidepod top and bottom (side), and widths (plan)](figures/body/revF_b1_sidepod.png)
+
+**Built (2026-12-08).** Only the sidepods' top and bottom ahead of XF 2000 change. The top now
+rises in a straight line, about 15°, from Z 300 at XF 1100 to revision D's own height at XF 2000
+(540.6 mm). It passes 340, 394 and 461 mm at XF 1250, 1450 and 1700, where revision D has 560,
+580 and 565. The nose section at XF 1100 is 100 mm wide and 80 mm tall, Z 220–300 (D: 100 × 140,
+Z 300–440). Widths everywhere, and the whole loft from XF 2000 back, are revision D's. The
+sidepods lose 11 % of their volume (0.722 to 0.640 m³ for the pair, as the loft is built; half
+body 1.0514 to 1.0104 m³).
+
+- **Built on revision D**, not E (E was not kept). The rear arms stay at D-81.
+  `dims.DROPPED` records E, and `dims.has()` keeps a dropped revision's changes out of later
+  revisions. Revision F builds with D's arms: tested.
+- **Legal:** the car passes the regulation checks (`check_one`) at the nominal ride heights and
+  at the two extreme corners. It sits inside RV-BODY-REAR (A1-12, a ceiling only): lower than
+  D-64 and no wider, tested every 20 mm along the loft. The sections are convex superellipses
+  (Art. 3.7.1). The top's crest at XF 2000 is convex. Test:
+  `test_revision_f_is_b1_on_d_and_legal`.
+- **No other party's CAD or picture is used.** The shape is our own stations, changed as §4
+  described.
+
+### Run h05f: revision F. Written before the run (2026-12-08)
+
+- **The change (one):** B1 (D-94), against revision D (h05d). Mesh settings, solver and
+  averaging are revision D's: 2500 iterations, forces and fields averaged over the last 1000,
+  SE from 4 batch means. `run_case h05f --revision F --avg 1000 --keep-scratch`.
+- **Expectation (inference, low confidence):**
+
+| Quantity (mean fields, by part) | h05d | Expect | Why |
+|---|---|---|---|
+| Sidepods | −623 N | **−300 to −530 N** (+90 to +320 N) | the blunt front's suction (−581 N at X 1.0–2.25) is what B1 targets; a 15° ramp should see less suction, but its top still curves over at XF 2000 |
+| Nose and survival cell | −382 N | −450 to −330 N | the cell's sides are now open above the sidepod from XF 1100 to 2000; that could go either way |
+| **Top of body, net** | −1207 N | **−1100 to −850 N** (+100 to +350 N) | §4: +100 to +300 N |
+| Floor + tunnels | +1226 N | +1120 to +1330 N | the sidepods sit on the floor's edge; less blockage may change the air reaching the floor's side either way |
+| Rear wing / beam wing | +689 / +60 N | ±50 / ±20 N | the air reaching the rear wing comes mostly from the airbox and roll-structure wake (§5), not the sidepods |
+| Tyres | −705 N | ±40 N | |
+| **Whole car** | **+943 N** (SE 16) | **+990 to +1190 N** (+50 to +250 N) | §4 |
+| CDA | 1.15 m² | 1.10–1.17 m² | a smaller frontal area of the sidepods; §4 said drag ±20 N, which was too narrow |
+| CLA | 0.63 m² | 0.66–0.80 m²: **still fails the band** (1.0) | |
+| Cells / mesh / solve / memory | 2.17 M / 5.2 / 120.5 min / 3.5 GB | 2.1–2.2 M / 5–6 / 115–130 min / under 4 GB | the same mesh settings, a slightly smaller body |
+
+- **Keep rule (§4, written before any body run):** keep revision F if the **whole car's
+  downforce** rises by more than max(100 N, 2√(se_D² + se_F²)), **and** the underfloor (floor
+  and tunnels, by part) does not fall by more than that threshold, **and** CDA stays in band,
+  **and** the car stays legal (tested). The body's own number is reported, not graded.
+- **Note on the rule:** the expected whole-car gain (+50 to +250 N) straddles the 100 N floor,
+  like h05e's did. Unlike the arms, a body change acts on the whole car through the air it sends
+  to the floor and rear wing (L-B2), so §4's rule stays as written: the whole car decides.
+- **Measured after the run, not graded:** the top of body by part and X bin (`body_breakdown`),
+  the surface pressure from above against h05d, and the air reaching the rear wing
+  (`flow_probe`).
+- **Queue:** after the wheel run wh_w2c (below, about 30 min). Starts about when that finishes,
+  about 2 h.

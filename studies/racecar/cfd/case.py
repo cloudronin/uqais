@@ -56,6 +56,14 @@ GROUND_LAYERS = 0
 # kept for a later try: absolute layer sizes (m)
 GROUND_FIRST_LAYER = 0.002
 GROUND_EXPANSION = 1.25
+# Resolved-wall prism layers on named patches (wheel layer W2c, D-95): patch -> number of layers,
+# with their own first-layer thickness (m) and expansion ratio. Empty for the car (wall functions).
+WALL_LAYERS = {}
+WALL_FIRST_LAYER = None
+WALL_EXPANSION = None
+# Patches given low-Re wall conditions (k fixed near zero, nut nutLowReWallFunction; omega keeps
+# omegaWallFunction, which blends to the viscous-sublayer value at y+ < 1). Empty for the car.
+LOW_RE_PATCHES = ()
 SURF_LEVELS = {"body": (5, 6), "wheel_front": (4, 5), "wheel_rear": (4, 5)}
 FEATURE_LEVEL = 6
 LOCATION_IN_MESH = (-5.0123, 3.0123, 2.0123)   # a point in the fluid, for snappyHexMesh
@@ -143,10 +151,13 @@ boundary
     if has_fine:
         regions += f"\n        fine {{ mode distance; levels (({FINE_DIST} {FINE_LEVEL})); }}"
     layers = f"ground {{ nSurfaceLayers {GROUND_LAYERS}; }}" if GROUND_LAYERS else ""
+    layers += "".join(f" {n} {{ nSurfaceLayers {k}; }}" for n, k in WALL_LAYERS.items())
+    first = WALL_FIRST_LAYER if WALL_LAYERS else GROUND_FIRST_LAYER
+    expansion = WALL_EXPANSION if WALL_LAYERS else GROUND_EXPANSION
     _w(case / "system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
 castellatedMesh true;
 snap            true;
-addLayers       {"true" if GROUND_LAYERS else "false"};
+addLayers       {"true" if GROUND_LAYERS or WALL_LAYERS else "false"};
 geometry
 {{
 {geom}
@@ -190,9 +201,9 @@ addLayersControls
 {{
     relativeSizes false;
     layers {{ {layers} }}
-    firstLayerThickness {GROUND_FIRST_LAYER};
-    expansionRatio {GROUND_EXPANSION};
-    minThickness {GROUND_FIRST_LAYER / 4};
+    firstLayerThickness {first};
+    expansionRatio {expansion};
+    minThickness {first / 4};
     nGrow 0;
     featureAngle 60;
     nRelaxIter 3;
@@ -406,7 +417,7 @@ boundaryField
     outlet {{ type inletOutlet; inletValue uniform {k_in:.6g}; value uniform {k_in:.6g}; }}
     "(top|side)" {{ type slip; }}
     "(ground|body|front_wing|wheel_front|wheel_rear)" {{ type kqRWallFunction; value uniform {k_in:.6g}; }}
-""")
+""" + "".join(f"    {n} {{ type fixedValue; value uniform 1e-10; }}\n" for n in LOW_RE_PATCHES))
     field("omega", "volScalarField", "[0 0 -1 0 0 0 0]", f"{om_in:.6g}", f"""
     inlet  {{ type fixedValue; value uniform {om_in:.6g}; }}
     outlet {{ type inletOutlet; inletValue uniform {om_in:.6g}; value uniform {om_in:.6g}; }}
@@ -418,7 +429,7 @@ boundaryField
     outlet { type calculated; value uniform 0; }
     "(top|side)" { type calculated; value uniform 0; }
     "(ground|body|front_wing|wheel_front|wheel_rear)" { type nutkWallFunction; value uniform 0; }
-""")
+""" + "".join(f"    {n} {{ type nutLowReWallFunction; value uniform 0; }}\n" for n in LOW_RE_PATCHES))
 
     (case / "Allrun").write_text(f"""#!/bin/sh
 # Runs inside the OpenFOAM environment: openfoam -c "./Allrun [mesh|solve|all]"

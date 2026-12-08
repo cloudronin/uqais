@@ -139,9 +139,16 @@ def sidepods():
     st = dim("sidepod_stations_b") if _dims.at_least("B") else dim("sidepod_stations")
     xs = np.array([s[0] for s in st], float)
     cols = [PchipInterpolator(xs, [s[k] for s in st]) for k in (1, 2, 3, 4)]
+    nose = dim("sidepod_nose_f") if _dims.has("F") else None     # D-94: the top and bottom ahead of XF 2000
+    if nose:
+        nx = np.array([s[0] for s in nose], float)
+        ncol = [PchipInterpolator(nx, [s[k] for s in nose]) for k in (1, 2)]
+        xs = np.concatenate([xs, nx])
     rings_r = []
-    for x in np.unique(np.concatenate([np.linspace(xs[0], xs[-1], 50), xs])):
+    for x in np.unique(np.concatenate([np.linspace(xs.min(), xs.max(), 50), xs])):
         yi, yo, zb, zt = (float(c(x)) for c in cols)
+        if nose and x < nx[-1]:
+            zb, zt = (float(c(x)) for c in ncol)
         rings_r.append((x, superellipse(0.5 * (yi + yo), 0.5 * (zb + zt), 0.5 * (yo - yi),
                                         0.5 * (zt - zb), dim("sidepod_exponent"))))
     right = loft(rings_r)
@@ -504,7 +511,7 @@ def corner_parts(p, alpha_deg, nudge=0.0):
             c = a + s * (b - a)
             phi = 0.0
             if _dims.at_least("D"):
-                phi = _phi_for_incidence(a, b, dim("susp_incidence_e" if _dims.at_least("E") else "susp_incidence_d")[f"{key}.{name}"], alpha_deg)
+                phi = _phi_for_incidence(a, b, dim("susp_incidence_e" if _dims.has("E") else "susp_incidence_d")[f"{key}.{name}"], alpha_deg)
             t, u, v = _member_frame(a, b, phi)
             k = dim("susp_section_centroid")
             for e in (c - k * chord * u, c + (1 - k) * chord * u, c + 0.5 * thick * v, c - 0.5 * thick * v):
