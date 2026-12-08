@@ -2084,6 +2084,43 @@ front wing (7).
   Reported: floor underside, floor total, wing, sum, and front share = wing ÷ (wing + floor
   total), which is 53 % on fa_e00.
 
+### Step 2C result: run fa_w01, outboard flap 16° flatter (D-84). **Not kept: the sum falls 12 N** (measured, 2026-12-07)
+
+| Quantity (mean of the last 1000 of 3000 iterations) | fa_e00 baseline | fa_w01 | Change | Expected |
+|---|---|---|---|---|
+| Floor underside downforce | 1335 N | 1375 N | **+40 N** | 0 to +200 N |
+| Front-wing downforce | 1170 N | 1119 N | **−51 N** | −40 to −120 N |
+| **Sum, underside + wing** | **2505 N** | **2494 N** | **−12 N** | −120 to +150 N |
+| Floor total (force record) / SE of mean | 1020 / 6.7 N | 1083 / 4.0 N | +63 N | must not fall: holds |
+| Keep threshold, max(100, 2√(6.7² + 4.0²)) | | | 100 N | |
+| Front share, wing ÷ (wing + floor total) | 53 % | 51 % | −2 points | |
+| Front tyre downforce / drag | −322 / – N | −325 / 354 N | −3 N | |
+| Wing drag | – | 118 N | | |
+| Cells / mesh / solve | 2.02 M | 1.96 M / 4.3 / 125.6 min | | |
+
+Sideways flow behind the tyre (mean fields, `sideways.py`):
+
+| Plane | Edge, z 0–4 / 4–8 / 8–12 cm (m) | Inwash Y 0.60–0.80 | Inwash Y 0.40–0.60 |
+|---|---|---|---|
+| fa_e00, x = 0.45 | 0.395 / 0.395 / 0.405 | −0.106 | −0.075 |
+| **fa_w01, x = 0.45** | **0.405 / 0.405 / 0.405** | −0.114 | −0.061 |
+| fa_e00, x = 0.60 | 0.385 / 0.385 / 0.385 | −0.135 | −0.057 |
+| **fa_w01, x = 0.60** | **0.395 / 0.395 / 0.395** | −0.122 | −0.034 |
+
+- **Keep rule:** (1) fails, since the sum fell by 12 N against a threshold of +100 N; (2) holds;
+  (3) holds. **D-84 is dropped. fa_e00 stays the baseline.**
+- **What the change did:** it moved the wake's inner edge 1 cm outboard at both planes and in
+  every height band (the measure's bin width, so it is marginal). It also weakened the inwash
+  inboard (Y 0.40–0.60) by a fifth to two fifths. The floor gained 40 N, less than the 51 N the
+  wing lost.
+- **Every expectation was met, and none of them was enough.** Taking load off the outer flap
+  moves the wake the right way, but by about 1 cm for each 50 N of wing load. Closing the 6–8 cm
+  gap to the tyre-alone edge this way would cost the wing more than the floor gains.
+- **fa_w02 (D-87, the main plane outboard of the flap) is not run yet.** The wheel layer found
+  that the tyre's own wake is likely wrong (wheel-layer.md, W1: jets too weak, wake too narrow at
+  the ground). Wing runs graded on that tyre may not carry over. fa_w02 waits for the wheel's W2
+  verdict, as the queue note below says.
+
 ### Vishnu's decisions after fa_e02 (2026-12-07), and the run order they give
 
 1. **Candidate 8 runs** (the mouth's outer edge moved inboard, away from the tyre). The "only if

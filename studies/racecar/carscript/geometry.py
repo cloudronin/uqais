@@ -504,7 +504,7 @@ def corner_parts(p, alpha_deg, nudge=0.0):
             c = a + s * (b - a)
             phi = 0.0
             if _dims.at_least("D"):
-                phi = _phi_for_incidence(a, b, dim("susp_incidence_d")[f"{key}.{name}"], alpha_deg)
+                phi = _phi_for_incidence(a, b, dim("susp_incidence_e" if _dims.at_least("E") else "susp_incidence_d")[f"{key}.{name}"], alpha_deg)
             t, u, v = _member_frame(a, b, phi)
             k = dim("susp_section_centroid")
             for e in (c - k * chord * u, c + (1 - k) * chord * u, c + 0.5 * thick * v, c - 0.5 * thick * v):

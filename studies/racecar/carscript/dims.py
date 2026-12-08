@@ -110,6 +110,16 @@ DIMS = {
                           "susp_rear.upper_front": 3.6, "susp_rear.upper_rear": -3.2,
                           "susp_rear.lower_front": 9.9, "susp_rear.lower_rear_driveshaft": 9.9,
                           "susp_rear.toe_link": -2.0, "susp_rear.pull_rod": 9.9}, "D-81"),
+    # D-92 (revision E onward): the rear members re-aligned to the flow angle measured in revision
+    # D's solution (h05d, UMean, cfd/flow_probe.py), held inside Art. 3.14.1 h with 0.1 deg margin.
+    # Measured: rear 1.97, 0.69, 9.71, 10.70, 2.73, 13.18. Front kept at D-81 (measured within
+    # 2.2 deg of their setting; the front axle's six sum to -9 N).
+    "susp_incidence_e": ({"susp_front.upper_front": 9.9, "susp_front.upper_rear": 9.9,
+                          "susp_front.lower_front": 9.9, "susp_front.lower_rear": 9.3,
+                          "susp_front.track_rod": 9.0, "susp_front.push_rod": 7.7,
+                          "susp_rear.upper_front": 2.0, "susp_rear.upper_rear": 0.7,
+                          "susp_rear.lower_front": 9.7, "susp_rear.lower_rear_driveshaft": 9.9,
+                          "susp_rear.toe_link": 2.7, "susp_rear.pull_rod": 9.9}, "D-92"),
     # floor edge (A1-5.14..5.17): plan of the region where the floor body must stay low, as
     # (x, inner y) with the outer side at Y=800; the tunnels' outer wall stays 30 mm inboard
     "floor_edge_region": ([(1000, 700), (2000, 700), (2300, 688), (2600, 652), (2900, 591), (3250, 495)], "D-61"),
@@ -191,8 +201,9 @@ PARAMS = {
 }
 
 # Which body shape the script builds: "original" (D-10, D-11), "B" (D-50..D-65) or "C" (B plus
-# D-66; in use from 2026-12-06). Each revision keeps every change of the ones before it.
-REVISIONS = ("original", "B", "C", "D")
+# D-66; in use from 2026-12-06), "D" (D-70..D-81) or "E" (D plus D-92 and the first body change
+# of body-layer.md §4; not yet run). Each revision keeps every change of the ones before it.
+REVISIONS = ("original", "B", "C", "D", "E")
 SHAPE_REVISION = "C"
 
 

@@ -57,7 +57,7 @@ def members():
             b = np.array([xc + pout[0], yc + pout[1], zc + pout[2]])
             s = (y_in - 15.0 - a[1]) / (b[1] - a[1])
             c = a + s * (b - a)
-            phi = g._phi_for_incidence(a, b, dim("susp_incidence_d")[f"{key}.{name}"], alpha) if _dims.at_least("D") else 0.0
+            phi = g._phi_for_incidence(a, b, dim("susp_incidence_e" if _dims.at_least("E") else "susp_incidence_d")[f"{key}.{name}"], alpha) if _dims.at_least("D") else 0.0
             t, u, v = g._member_frame(a, b, phi)
             ss = np.linspace(0.05, 0.95, 30)
             line = a[None, :] + ss[:, None] * (c - a)[None, :]
@@ -83,22 +83,22 @@ def write(case):
             sets.append(f"  {m['name'].replace('.', '_')}_{side} {{ type cloud; axis xyz; points ({pts}); }}")
     (case / "system/probeArms").write_text(
         "FoamFile { version 2.0; format ascii; class dictionary; object probeArms; }\n"
-        "probeArms { type sets; libs (sampling); setFormat raw; interpolationScheme cellPoint; fields (UMean U);\n"
-        "sets {\n" + "\n".join(sets) + "\n}}\n")
+        "functions { probeArms { type sets; libs (sampling); setFormat raw; interpolationScheme cellPoint; fields (UMean U);\n"
+        "sets {\n" + "\n".join(sets) + "\n}}}\n")
     x = rw_plane()
     (case / "system/probeRW").write_text(
         "FoamFile { version 2.0; format ascii; class dictionary; object probeRW; }\n"
-        "probeRW { type surfaces; libs (sampling); surfaceFormat vtk; interpolate false; fields (pTotalMean UMean pMean);\n"
+        "functions { probeRW { type surfaces; libs (sampling); surfaceFormat vtk; formatOptions { vtk { format binary; legacy true; } }; interpolate false; fields (pTotalMean UMean pMean);\n"
         f"surfaces {{ rwIn {{ type cuttingPlane; point ({x:.4f} 0 0); normal (1 0 0); interpolate false;\n"
-        "  bounds (( -10 0 0.45) (10 0.75 1.25)); } } }\n")
+        "  bounds (-10 0 0.45) (10 0.75 1.25); } } } }\n")
     return x
 
 
 def run(case):
     write(case)
     t = sorted((p.name for p in (case / "processor0").iterdir() if p.name.replace(".", "").isdigit()), key=float)[-1]
-    for d in ("probeArms", "probeRW"):
-        subprocess.run(["openfoam", "-c", f"mpirun -np {N_PROCS} postProcess -parallel -time {t} -dict system/{d} > log.{d} 2>&1"],
+    for d in ("probeRW",) if (case / "postProcessing/probeArms").exists() else ("probeArms", "probeRW"):
+        subprocess.run(["openfoam", "-c", f"mpirun -np {N_PROCS} postProcess -parallel -time {t} -fields '(U UMean pMean pTotalMean)' -dict system/{d} > log.{d} 2>&1"],
                        cwd=case, check=True)
 
 
@@ -116,7 +116,9 @@ def report(case):
                 ang[side] = None
                 continue
             arr = np.loadtxt(fs[0], ndmin=2)
-            U = arr[:, 3:6]                      # first field listed: UMean
+            flds = Path(fs[0]).stem.split(f"_{side}_", 1)[1].split("_")     # e.g. U_UMean, in file order
+            k = flds.index("UMean")
+            U = arr[:, 3 + 3 * k: 6 + 3 * k]
             ang[side] = (float(np.degrees(np.arctan2((U @ m["v"]).mean(), (U @ m["u"]).mean()))), len(arr))
         phi = float(np.mean([x[0] for x in ang.values() if x]))
         cd = math.cos(math.radians(phi)) * m["u"] + math.sin(math.radians(phi)) * m["v"]

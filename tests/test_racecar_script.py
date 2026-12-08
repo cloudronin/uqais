@@ -497,7 +497,14 @@ class TestFloorFences(unittest.TestCase):
         import numpy as np
         from carscript import geometry as g
         from carscript.dims import dim, NOMINAL, PARAMS
-        inc = dim("susp_incidence_d")
+        for table in ("susp_incidence_d", "susp_incidence_e"):    # D-81 and D-92 (revision E)
+            self._arm_incidence_table(dim(table))
+
+    def _arm_incidence_table(self, inc):
+        import math
+        import numpy as np
+        from carscript import geometry as g
+        from carscript.dims import dim, NOMINAL, PARAMS
         lo_hi = {"susp_front": (0.0, 10.0), "susp_rear": (-10.0, 10.0)}
         for hf in (PARAMS["front_ride_height"]["train"][0], NOMINAL["front_ride_height"], PARAMS["front_ride_height"]["train"][1]):
             for hr in (PARAMS["rear_ride_height"]["train"][0], NOMINAL["rear_ride_height"], PARAMS["rear_ride_height"]["train"][1]):

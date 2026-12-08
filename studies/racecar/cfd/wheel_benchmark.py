@@ -71,6 +71,11 @@ VARIANTS = {
     # where the gap under the tread is below 15 mm (x +-0.08 m), across the tread and 10 mm beyond
     "w2a": {"sink": CAR_SINK * K, "step": 0.0, "surf": (4, 5), "contact_level": 5, "layers": 0,
             "wedge": (7, 0.08, 0.015, 0.010)},
+    # W2b: W2a with L-W2's step (0.005 d = 2.08 mm, the height at and below which L-W3 found the
+    # forces settle) in place of the car's 4.6 mm sink: the wheel touches the ground and stands on
+    # a plinth whose outline is its own section at z = step (D-93)
+    "w2b": {"sink": 0.0, "step": 0.005 * D, "surf": (4, 5), "contact_level": 5, "layers": 0,
+            "wedge": (7, 0.08, 0.015, 0.010)},
 }
 
 

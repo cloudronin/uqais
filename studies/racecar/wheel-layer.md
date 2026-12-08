@@ -284,3 +284,65 @@ step still needs them, so the step run would then add both, and I will say so be
   turns into a fail. Otherwise drop it; the next run starts from W1.
 - **Queue:** after fa_w01 (running now, about 1.6 h), then the next W2 run or fa_w02,
   whichever its pre-run is written for first. Wheel runs take minutes, so they go first.
+
+## W2a result: run wh_w2a, finer cells in the wedge. **Kept, by the narrowest margin; still fails P1 and P5** (measured, 2026-12-07)
+
+| Check | Experiment | Band | wh_w1 | wh_w2a | Change | Expected | Result |
+|---|---|---|---|---|---|---|---|
+| **P1** peak Cp | 2.15–2.2 at θ 83–95° | 1.8–3.0 | 1.06 at 75° | **1.14 at 77°** | +0.08 | 1.2–1.6 at 80–88° | fail; below the expectation |
+| P2 centreline, mean abs. difference | — | ≤ 0.15 | 0.127 | 0.122 | −0.005 | 0.11–0.15 | pass |
+| P2 base mean | about −0.39 | −0.55 to −0.30 | −0.45 | −0.44 | +0.01 | | pass |
+| P3 CD (code-to-code) | — | 0.45–0.70 | 0.676 | **0.702** (SE 0.0004) | +0.026 | within ±0.03 | **just out of band** |
+| P3 CL (code-to-code) | — | 0.15–0.45 | 0.396 | 0.403 (SE 0.0005) | +0.007 | within ±0.03 | in band |
+| **P4** wake top, x = 0.52 d | 1.10 | 1.04–1.16 | 1.12 | 1.12 | 0 | 1.10–1.14 | pass |
+| **P5** half-width, z/d 0.2 | 0.59 | 0.53–0.65 | 0.478 | **0.510** | **+0.032** | +0.00 to +0.05 | fail |
+| **P5** half-width, z/d 0.1 | 0.71 | 0.64–0.78 | 0.516 | 0.532 | +0.016 | +0.00 to +0.05 | fail |
+| Cells / mesh / solve / memory | | | 47,212 / 0.1 / 3.2 min / — | **84,822 / 0.3 / 5.5 min / 959 MB** | | 0.15–0.3 M / 1–3 / 10–20 min / under 0.8 GB | cells and time below, memory above the expectation |
+
+Half-width at the two nearer planes (y/d, z/d 0.1 / 0.2): x = 0.104 d, 0.382 / 0.310 → 0.408 / 0.336;
+x = 0.35 d, 0.480 / 0.448 → 0.500 / 0.470. Centreline Cp at the check angles: 1.00, 0.76, −0.30,
+−0.34, −0.35, −0.35, −0.56, −0.98, 0.46 (θ 0 … 330°), within 0.01 of W1 except 45° (+0.01).
+
+- **Keep rule (written before the run):** P1 +0.10, or either P5 half-width +0.03 d, and no
+  pass turning to a fail. P1 rose 0.08 (no). P5 at z/d 0.2 rose 0.032 d (yes, by 0.002 d). P2
+  and P4 still pass. **Kept. W2a is the base for the next wheel run.**
+- **How much weight the keep carries.** The margin is smaller than the edge's ±0.03 d reading
+  uncertainty. Two things say the widening is real, not noise: it appears at all three planes and
+  both heights (+0.016 to +0.032 d), and it runs the same way as P1. Even so, a 0.03 d gain on a
+  0.08–0.19 d gap does not close the gap. The wedge cells alone are not the answer.
+- **P3 CD left its band (0.702 against 0.70).** P3 is code-to-code and outside the keep rule as
+  written, so it does not block the keep. I flag it because the step, next, is expected to push
+  drag further up (L-W2: a lower step gives more drag and lift). If CD keeps climbing while P1
+  and P5 stay short, that points at the wall treatment, not the contact.
+- **My estimates missed again, both ways.** Cells: 85 k against 0.15–0.3 M; the box is small and
+  only about 37 k cells were added. Memory: 959 MB against "under 0.8 GB". It is the summed
+  resident memory of all six solver processes, and most of it is each process's fixed overhead,
+  not cells. Either way, it is about an eighth of the mini.
+
+### W2 run wh_w2b: L-W2's step in place of the sink. Written before the run (2026-12-07)
+
+- **The change (one):** W2a with the contact treatment of the papers. The wheel touches the
+  ground and stands on a plinth 0.005 d (2.08 mm) high, whose outline is the wheel's own section
+  at that height (L-W2 §2, Fig. 3d; D-93). It replaces the car's 4.6 mm sink. The footprint
+  shortens from 87 mm to 59 mm. The step spans about 1.4 of the wedge's 1.45 mm cells.
+  Everything else is W2a. `--variant w2b`.
+- **Why 0.005 d and not 0.0028 d:** L-W3 found the forces settle at 0.005 d and below. With
+  1.45 mm cells, a 1.2 mm step (0.0028 d) would be less than one cell and would mesh as a sink.
+- **Carries to the car as:** a 3.6 mm step at each tyre (0.005 × 720 mm) in place of the 8 mm sink
+  (D-06), with the level-7 contact box. Not until W3.
+- **Expectation:**
+
+| Check | wh_w2a | Expect | Confidence |
+|---|---|---|---|
+| P1 peak | 1.14 at 77° | 1.2–1.8, at θ 80–88°: still likely a fail | low |
+| P2 | 0.122 | 0.11–0.16; the angles near the contact (0°, 330°) may move most | medium |
+| P4 | 1.12 | 1.10–1.14 | medium |
+| P5 (z/d 0.2 / 0.1) | 0.510 / 0.532 | +0.00 to +0.06 each: still a fail | low |
+| CD / CL | 0.702 / 0.403 | CD +0.00 to +0.08, CL +0.00 to +0.10 (L-W2: the lower step gives more of both) | low |
+| Cells / mesh / solve / memory | 85 k / 0.3 / 5.5 min / 959 MB | 85–110 k / under 1 / 5–8 min / under 1.2 GB | medium |
+
+- **Keep rule (same as W2a):** keep if P1 rises by at least 0.10, **or** either P5 half-width
+  rises by at least 0.03 d, **and** P2 and P4 still pass. Otherwise drop it; the next run starts
+  from W2a.
+- **Queue:** after h05d_nofw (the body isolation run, started 19:15, about 2 h), so the two do
+  not share the mini's cores.

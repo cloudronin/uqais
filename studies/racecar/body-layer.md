@@ -272,3 +272,67 @@ Spanwise, as CL on each 0.1 m strip's own planform (full car):
 | Front wing | (nose) | 0.87 | 0.86 | 0.81 | 0.75 | 0.72 | 0.74 | 0.77 | 0.65 |
 | Rear wing | **0.86** | 1.11 | 1.36 | 1.39 | 1.08 | | | | |
 | Beam wing | 0.14 | 0.19 | 0.29 | 0.31 | 0.18 | | | | |
+
+**The air reaching the rear wing (measured, `cfd/flow_probe.py`):** total pressure on the plane
+50 mm ahead of the main plane's leading edge (x = 3.689 m), over the wing's frontal window (Y 0 to
+0.48 m, Z 0.757 to 0.942 m in the ground frame). Total pressure is not changed by the wing's own
+upstream influence, so Cp0 is the measure; Ux is shown for reference only.
+
+| Y (m) | 0–0.1 | 0.1–0.2 | 0.2–0.3 | 0.3–0.4 | 0.4–0.48 | Window |
+|---|---|---|---|---|---|---|
+| Cp0 (1 = clean air) | **0.32** | **0.39** | 0.76 | 0.76 | 0.66 | **0.57**; 94 % of the window below 0.9 |
+| Ux/U∞ | 0.44 | 0.49 | 0.79 | 0.79 | 0.71 | |
+| Rear-wing strip CL (above) | 0.86 | 1.11 | 1.36 | 1.39 | 1.08 | 1.16 |
+
+![Revision D: total pressure 50 mm ahead of the rear wing](figures/body/h05d_rear_wing_inflow.png)
+
+- **The rear wing is in dirty air across its whole span, and badly so over its inboard
+  0.2 m.** The weak centre of its loading (CL 0.86 against 1.39 at Y 0.3–0.4) sits where the
+  inflow's Cp0 is 0.3–0.4.
+- **Where the dirty air comes from (measured on the centre plane, `planes.npz`):** air with Cp0
+  below 0.5 first appears above the airbox and roll structure at X = 2.0 m (Z 1.04–1.12, minimum
+  Cp0 −0.62). From there it thickens down the engine cover: Z 0.85–1.08 at X 2.8 m, 0.59–1.12 at
+  X 3.6 m. Two low lobes at Y ±0.1–0.15 m, Z 0.8–1.05 m reach the wing. **Inference, not
+  checked:** this is the wake of the airbox and roll structure, which our model leaves closed
+  (no engine intake flow, D-53 with the inlet as a cut, D-12). The helmet adds to it.
+  Outboard, at Y 0.45–0.55 m, the rear tyre's top wake lowers the edge of the window.
+- **Is either wing under-loaded?**
+  - **Front wing: not in dirty air.** Nothing is ahead of it. Its loading is even across the
+    span (0.65–0.87). Against the floor it carries 0.72 of the floor's downforce, against 0.55
+    in L-B6, so it is not light for this car. Whether CL 0.79 is low for this section and
+    setting in clean air is **not assessed**: we have no isolated-wing run.
+  - **Rear wing: in dirty air,** as above. Its CL of 1.16 is an average over a centre at 0.86
+    and an outer half at 1.36–1.39. On this inflow, the inboard 40 % of its span is under-loaded
+    for the reason of the air it gets, not its setting. A higher flap angle would not fix it.
+    The candidate is the wake ahead of it: the airbox and engine-cover region (later, after the
+    sidepod work in §4).
+  - **Beam wing: lightly loaded (CL 0.24, one element at 10°).** It sits under the engine cover's
+    wake and above the diffuser exit. Not assessed further.
+- **No nominal wing angle is moved.**
+
+## 6. The rear suspension, re-measured and re-aligned (D-92, for the next whole-car run)
+
+Flow angle at each member, measured on revision D's averaged solution (lines 30 mm ahead of the
+leading edge and behind the trailing edge, along each member's own chord; the mean of the two,
+`cfd/flow_probe.py`). Incidence is degrees nose down against the car's Z=0 plane, Art. 3.14.1 h.
+
+| Member | Revision D setting (D-81) | Flow, measured in h05d | **Revision E (D-92)** | Held at the limit? |
+|---|---|---|---|---|
+| Rear upper, front leg | 3.6 | 1.97 | **2.0** | no |
+| Rear upper, rear leg | −3.2 | 0.69 | **0.7** | no |
+| Rear lower, front leg | 9.9 | 9.71 | **9.7** | no |
+| Rear lower rear leg + driveshaft | 9.9 | 10.70 | 9.9 | yes (±10°) |
+| Rear toe link | −2.0 | 2.73 | **2.7** | no |
+| Rear pull rod | 9.9 | 13.18 | 9.9 | yes, 3.3° short |
+| Front members (6), for comparison | 7.7–9.9 | 7.2–10.5 | unchanged | front upper front leg and lower rear leg want 10.2 and 10.5 |
+
+- **The two members that moved most, the upper rear leg (+3.9°) and the toe link (+4.7°),** were
+  set from revision C's flow, which the donor floor has changed. The pull rod still wants 13°,
+  so it keeps some lift.
+- **The front axle is left alone.** Every front member is within 2.2° of its setting, and the
+  six sum to −9 N.
+- **Expected in the next whole-car run (inference):** rear suspension from −115 N to −60 to
+  +10 N. It rides along with B1 as a low-risk fix, so B1's run will report the arms separately.
+- **Built and tested:** `dims.susp_incidence_e`, used from revision E; the Art. 3.14.1 h test
+  covers both tables at all nine ride-height corners. Revision E builds (1.051443 m³ half body,
+  against 1.051442 for D). No run uses it yet.
