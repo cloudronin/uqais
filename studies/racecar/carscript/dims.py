@@ -201,8 +201,9 @@ PARAMS = {
 }
 
 # Which body shape the script builds: "original" (D-10, D-11), "B" (D-50..D-65) or "C" (B plus
-# D-66; in use from 2026-12-06), "D" (D-70..D-81) or "E" (D plus D-92 and the first body change
-# of body-layer.md §4; not yet run). Each revision keeps every change of the ones before it.
+# D-66; in use from 2026-12-06), "D" (D-70..D-81) or "E" (D plus D-92 alone, the rear arms
+# re-aligned; its own run, h05e). The first body change of body-layer.md §4 (B1) will be "F", on top
+# of E if E is kept, otherwise on D. Each revision keeps every change of the ones before it.
 REVISIONS = ("original", "B", "C", "D", "E")
 SHAPE_REVISION = "C"
 

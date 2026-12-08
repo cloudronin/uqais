@@ -228,9 +228,10 @@ and the next wheel run, each written before it runs.
 ## 4. Shape changes: proposals, one per whole-car run, ranked by expected gain (2026-12-07)
 
 Not built yet. The first is built once the isolation run (§3) has been graded, because its
-decision rule can reorder this list. Each run is revision D plus one change, with the rear arms
-re-aligned riding along as a low-risk fix already logged (D-92, §6), and the same mesh,
-solver and averaging. Expected gains are **inference, low confidence**. No other party's CAD
+decision rule can reorder this list. Each run is one change on the last kept revision, with
+the same mesh, solver and averaging. **Corrected 2026-12-07 on Vishnu's instruction:** the rear
+arms (D-92) no longer ride along with B1. They are revision E, run alone first (h05e, §6). B1 is
+revision F, built on E if E is kept and on D if not. Expected gains are **inference, low confidence**. No other party's CAD
 or picture is used: every shape below is a change to our own stations, within the volume the
 regulation text defines.
 
@@ -250,7 +251,7 @@ can feed downwash to the floor and rear wing (L-B2), so only the whole car decid
 | — | **Engine cover: no candidate.** It carries −113 N, and the principal structure fixes its top at Z ≥ 968 (Art. 12.4.1; RS-RBW-EC must also stay hidden from the side, Art. 3.7.3 b), so there is little room | | | |
 | — | **Sidepod undercut** (claimed by L-B2: downwash seals the floor's side) | targets the floor, not the body; our superellipse loft cannot make an undercut without new code | Art. 3.7.1 | later, after B1–B3 |
 
-**Order:** B1 → B2 or B3, whichever is not made pointless by B1's result. One whole-car run each,
+**Order:** h05e (the arms alone, §6) → B1 → B2 or B3, whichever is not made pointless by B1's result. One whole-car run each,
 about 2 h, spend $0. Wheel runs and the front-wing runs go in between, each written up before
 it runs.
 
@@ -332,7 +333,53 @@ leading edge and behind the trailing edge, along each member's own chord; the me
 - **The front axle is left alone.** Every front member is within 2.2° of its setting, and the
   six sum to −9 N.
 - **Expected in the next whole-car run (inference):** rear suspension from −115 N to −60 to
-  +10 N. It rides along with B1 as a low-risk fix, so B1's run will report the arms separately.
+  +10 N. **Not bundled with B1** (Vishnu, 2026-12-07: one change per run): it runs alone as revision E,
+  below.
 - **Built and tested:** `dims.susp_incidence_e`, used from revision E; the Art. 3.14.1 h test
   covers both tables at all nine ride-height corners. Revision E builds (1.051443 m³ half body,
   against 1.051442 for D). No run uses it yet.
+
+### Run h05e: revision E, the rear arms re-aligned and nothing else. Written before the run (2026-12-07)
+
+- **The change (one):** D-92 alone. The six rear fairings turn about their load lines to the
+  angles in the table above. Floor, body, wings, tyres, mesh settings, solver and averaging are
+  revision D's (h05d): 2500 iterations, fields and forces averaged over the last 1000, SE from 4
+  batch means. `run_case h05e --revision E --avg 1000 --keep-scratch`, kept so that the arms'
+  flow angle can be measured again with `cfd/flow_probe.py`.
+- **Expectation (inference, from the measured flow angles; low to medium confidence):**
+
+| Quantity | h05d | Expect | Confidence |
+|---|---|---|---|
+| Rear suspension (6 members) | −115 N | **−60 to +10 N** (+55 to +125 N) | medium |
+| Front suspension | −9 N | −35 to +15 N (unchanged) | medium |
+| Floor + tunnels | +1226 N | +1170 to +1290 N; the arms sit over the diffuser, so their wake may move it either way | low |
+| Rear wing / beam wing | +689 / +60 N | ±30 / ±20 N | medium |
+| Every other part | | within ±25 N of h05d | medium |
+| **Whole car** | **+943 N** (SE 16) | **+960 to +1100 N** | low |
+| CDA | 1.15 m² | 1.13–1.17 m² (the rear arms make 14 N of drag) | medium |
+| CLA | 0.63 m² | 0.64–0.73 m²: **still fails the band** | medium |
+| Rear arms' flow angle, re-measured | | within ±1.5° of the new settings, except the pull rod and lower rear leg, still held at 9.9° | low |
+| Cells / mesh / solve / memory | 2.17 M / 5.2 / 120.5 min / 3.5 GB | the same within 1 % / 5–6 / 115–130 min / under 4 GB | high |
+
+- **Keep rule (written before the run).** This is not the body-change rule of §4, and the reason
+  is stated here so it can be checked:
+  - The expected whole-car gain (+55 to +125 N) straddles the 100 N floor of the body rule. So
+    that rule would most likely drop a fix that works, or keep it only by chance. The change is
+    local, so it is graded where it acts: on the rear suspension, by part. Run-to-run scatter of
+    a part that did not change is measured: from revision C to D the sidepods moved 12 N, the
+    survival cell 9 N and the airbox 1 N, although the floor under them was replaced.
+  - **Keep revision E if all of these hold:**
+    1. the rear suspension's downforce rises by **at least 40 N** (about three times that
+       scatter);
+    2. the whole car's downforce does not fall by more than its own noise:
+       **Δ ≥ −2√(se_D² + se_E²)**, about −45 N with SE 16 N;
+    3. the underfloor (floor and tunnels, by part) does not fall by more than 100 N;
+    4. CDA stays in band, and the car stays legal (Art. 3.14.1 h, tested).
+  - The whole car's change is also reported against the body rule (more than 100 N), for
+    comparison only.
+  - **If E is not kept,** B1 is built on revision D, and the arms go back on the list with what
+    this run shows.
+- **Then B1, as revision F on top of the kept revision, its own run,** with its expectation and
+  keep rule (§4) written before it.
+- **Queue:** after h05d_nofw (running, finishes about 21:20) and the wheel run wh_w2b (about
+  6 min). So h05e starts about 21:30 and takes about 2 h.

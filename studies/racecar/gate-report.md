@@ -2347,6 +2347,11 @@ What it shows (measured unless marked):
 - **Not done:** no change to revision D. The rear-arm angle, the top of the body and the tyre wait
   for Vishnu's decision; the wheel layer and the wing runs go on in the order below.
 
+
+**Next whole-car runs (2026-12-07, on Vishnu's instruction "one change per run still holds"):**
+h05e is revision E, the rear arms re-aligned (D-92) and nothing else. Its expectation and keep
+rule are in body-layer.md §6, written before the run. B1 follows as revision F, its own run.
+
 ### The wheel layer (Vishnu, 2026-12-07): queue order
 
 Vishnu's new task: a known-answer isolated wheel (Fackrell and Harvey's A2), steps W0 to W3,
