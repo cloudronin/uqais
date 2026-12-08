@@ -533,3 +533,45 @@ body 1.0514 to 1.0104 m³).
   (`flow_probe`).
 - **Queue:** after the wheel run wh_w2c (below, about 30 min). Starts about when that finishes,
   about 2 h.
+
+### Result: run h05f, revision F, B1 alone (measured, 2026-12-08). **Not kept: the whole car gains 52 N, the rule needs 100 N**
+
+| Quantity (mean fields, last 1000 of 2500 iterations, by part) | h05d | h05f | Change | Expected | Result |
+|---|---|---|---|---|---|
+| **Sidepods** | −623 N | **−558 N** | **+65 N** | −300 to −530 N | **below** |
+| of which X 1.0–1.5 / 1.5–2.0 / 2.0–2.5 / ≥ 2.5 | −259 / −219 / −103 / −42 N | −105 / −207 / −181 / −63 N | **+154** / +12 / **−78** / −22 N | | |
+| Nose and survival cell | −382 N | −314 N | +68 N | −450 to −330 N | **above** (+64 N of it at X 1.0–2.0, beside the new nose) |
+| **Top of body, net** | −1207 N | **−1069 N** | **+138 N** | −1100 to −850 N | as expected |
+| Floor + tunnels | +1226 N | +1164 N | **−62 N** | +1120 to +1330 N | as expected; all of it on the floor's up-facing faces (402 → 341 N) |
+| Rear wing / beam wing | +689 / +60 N | +668 / +61 N | −21 / +1 N | ±50 / ±20 N | as expected |
+| Tyres | −705 N | −713 N | −8 N | ±40 N | as expected |
+| Cockpit opening / engine cover / rear suspension | +57 / −113 / −115 N | +84 / −125 / −123 N | +27 / −12 / −8 N | not predicted | |
+| **Whole car** | **+943 N** (SE 16) | **+995 N** (SE 22; batch means 934, 1020, 1032, 994) | **+52 N** | +990 to +1190 N | as expected, at the bottom |
+| CDA / CLA | 1.15 / 0.63 m² | 1.142 / 0.663 m² | drag −13 N | 1.10–1.17 / 0.66–0.80 | as expected; CLA still fails the band |
+| Cells / mesh / solve / memory | 2.17 M / 5.2 / 120.5 min / 3.5 GB | 2.16 M / 5.1 / 134.3 min / 3.45 GB | | 2.1–2.2 M / 5–6 / 115–130 min / under 4 GB | solve **above**: the wheel mesh-only trials ran alongside (3.22 s per iteration, against 2.89 for h05d) |
+
+Air reaching the rear wing (`cfd/flow_probe.py`, plane 50 mm ahead of the main plane): Cp0 over
+the wing's frontal window 0.573 → 0.561. Inboard (Y 0–0.3 m) it falls (0.32, 0.39, 0.76 → 0.29,
+0.34, 0.67); outboard (Y 0.3–0.48 m) it rises (0.76, 0.66 → 0.78, 0.76). The share of the window
+below Cp0 0.9 is 0.935 → 0.991.
+
+**Keep rule (§4, written before the run):**
+1. Whole car up by more than max(100 N, 2√(16² + 22²) = 54 N) = 100 N: **+52 N, fails.**
+2. Floor and tunnels not down by more than 100 N: −62 N, holds.
+3. CDA in band and car legal: holds.
+
+**Revision F is not kept.** The next body run builds on revision D again.
+
+- **B1 did what it targeted, and the suction moved back.** The sidepods' front (X 1.0–1.5) lost
+  154 N of suction, about what §4 expected. But the top's crest at XF 2000 now carries the
+  curvature the blunt nose had, and X 2.0–2.5 gained 78 N of suction. My expectation counted the
+  first and not the second.
+- **The floor lost 62 N, all on its upper faces.** Inference, not checked: revision D's blunt
+  sidepod front stagnated the air on the floor's top ahead of it, which pushed the floor down;
+  B1's ramp lets that air rise instead. The floor's lower faces did not move (−4 N).
+- **The whole car's +52 N is the sum of +138 N on the body and −86 N elsewhere** (floor −62,
+  rear wing −21). That is about the same as the noise threshold (54 N), so it is not evidence of
+  a gain either way.
+- **What follows:** B2 (a lower top, §4 rank 2) acts on the same crest suction that moved here,
+  so B1's result says B2 will likely trade the same way. B3 (closing the slot between cell and
+  sidepod, rank 3) is the next candidate that targets something B1 did not touch. Not built yet.

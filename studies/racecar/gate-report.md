@@ -597,6 +597,7 @@ What it shows (measured unless labelled):
 | Revision D | donor floor with keel tail, arms turned to the flow (D-70..D-81) | 2.17 M | 0.63 | 1.15 | +986 | +678 | +1283 | −1299 | −704 |
 | h05d_nofw (isolation, not a revision) | revision D without the front wing (D-91), body-layer.md §3 | 2.01 M | 0.16 | 1.13 | +21 (nose tip) | +767 | +1457 | −1285 | −714 |
 | Revision E, not kept | rear arms re-aligned, alone (D-92), body-layer.md §6 | 2.17 M | 0.66 | 1.14 | +985 | +678 | +1327 | −1305 | −700 |
+| Revision F, not kept | B1, a longer, lower sidepod nose, alone on D (D-94), body-layer.md §7: whole car +52 N, the rule needs 100 N | 2.16 M | 0.66 | 1.14 | +992 | +657 | +1291 | −1233 | −711 |
 
 CLA and CDA: solver forces, mean of the last 500 iterations (revision D: last 1000). Region forces: `cfd/breakdown.py`,
 last iteration (revision D: fields averaged over the last 1000 iterations), corrected 2026-12-06 for the wall-shear sign (changes of 0–11 N per region). The skirt error of D-66 was present in H0.4, A and B, so their tunnels were
@@ -2353,6 +2354,8 @@ What it shows (measured unless marked):
 **Next whole-car runs (2026-12-07, on Vishnu's instruction "one change per run still holds"):**
 h05e is revision E, the rear arms re-aligned (D-92) and nothing else. Its expectation and keep
 rule are in body-layer.md §6, written before the run. B1 follows as revision F, its own run.
+Both ran on 2026-12-08 and neither was kept (E: +24 N on the rear arms, the rule needed 40 N;
+F: +52 N on the whole car, the rule needs 100 N). Revision D stays the base.
 
 ### The wheel layer (Vishnu, 2026-12-07): queue order
 

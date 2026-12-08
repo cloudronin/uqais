@@ -82,5 +82,6 @@ CFD against reality: **not assessed**.
 | Revision E: rear arms re-aligned alone (h05e, D-92) | rear suspension −115 → −90 N (+24 N, rule needs 40 N): not kept; arms now within 1.2° of the flow; the upper-face suction did not move; whole car +43 N, inside noise | measured |
 | Wheel W2b: L-W2's 2.08 mm step in place of the sink (wh_w2b, D-93) | P1 1.14 → 1.10, peak 5° nearer contact; P5 0.510 → 0.478 d; CL −0.045: not kept | measured |
 | Revision F built: B1, a longer, lower sidepod nose on revision D (D-94) | sidepod top lowered ahead of XF 2000 (340/394/461 mm at XF 1250/1450/1700, was 560/580/565); legal at nominal and both extreme corners; run h05f queued | design |
+| Revision F: B1 alone (h05f, D-94) | whole car 943 → 995 N (+52 N, rule needs 100 N): not kept. Sidepod front +154 N, but the crest at XF 2000 −78 N and the floor's upper faces −62 N; top of body +138 N | measured |
 | Wheel W2c: resolved wall (16 layers, low-Re) (wh_w2c, D-95) | not tested: 2.3 of 16 layers on average, 30 negative-volume cells; solve stopped at iteration 1 | measured |
 | Wheel W2c mesh-only layer trials (t0–t7) | the gate-passing layer mesh covers 66 % of the wheel's faces; at the contact (θ 75–95°) 40 % have no layers and the rest about 2 of 16; relaxing quality gives 72 % but fails the mesh gate; cfMesh not installed | measured |
