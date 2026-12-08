@@ -87,6 +87,12 @@ VARIANTS = {
     # WALL_TRIAL_W2D, the trial that passed the mesh gate (wheel-layer.md, W2d pre-run)
     "w2d": {"sink": 0.0, "step": 0.005 * D, "surf": (4, 5), "contact_level": 5, "layers": 0,
             "wedge": (7, 0.08, 0.015, 0.010), "wall": (WALL_LAYERS_W2D, 2.5e-5, 1.3), "mesher": "cfmesh"},
+    # W2e: W2a, the kept base, solved unsteady (URANS, pimpleFoam) on W2a's own mesh, started from
+    # W2a's converged steady fields: 10 convective times (d / U) to wash out, 20 averaged; Courant
+    # number at most 1 (D-98)
+    "w2e": {"sink": CAR_SINK * K, "step": 0.0, "surf": (4, 5), "contact_level": 5, "layers": 0,
+            "wedge": (7, 0.08, 0.015, 0.010),
+            "transient": {"washout_dU": 10, "avg_dU": 20, "maxCo": 1.0, "init": "wh_w2a"}},
 }
 
 
@@ -190,6 +196,81 @@ surfaces
 """)
 
 
+def transient_times(tr):
+    """(start of averaging, half of the averaging window, end), seconds."""
+    tc = D / U
+    t0 = tr["washout_dU"] * tc
+    return t0, t0 + tr["avg_dU"] * tc / 2, t0 + tr["avg_dU"] * tc
+
+
+def _make_transient(case, tr):
+    """Turn the steady case files into W2e's URANS (pimpleFoam). Everything else stays: mesh,
+    boundary conditions, turbulence model, spatial schemes (less the steady-only 'bounded')."""
+    case = Path(case)
+    t0, th, t1 = transient_times(tr)
+    def sub(f, a, b):
+        t = (case / f).read_text()
+        assert a in t, (f, a)
+        (case / f).write_text(t.replace(a, b))
+    import re
+    cd = case / "system/controlDict"
+    t = cd.read_text()
+    t = t.replace("application     simpleFoam;", "application     pimpleFoam;")
+    t = re.sub(r"endTime\s+\d+;", f"endTime         {t1:.6g};", t)
+    t = t.replace("deltaT          1;", f"deltaT          1e-05;\nadjustTimeStep  yes;\nmaxCo           {tr['maxCo']};\nmaxDeltaT       0.001;")
+    t = re.sub(r"writeControl    timeStep;\nwriteInterval   \d+;\npurgeWrite      1;",
+               f"writeControl    adjustableRunTime;\nwriteInterval   {th - t0:.6g};\npurgeWrite      0;", t)
+    t = re.sub(r"timeStart \d+;", f"timeStart {t0:.6g};", t)
+    t = t.replace("base iteration;", "base time;").replace("restartOnRestart true;", "restartOnRestart false;")
+    assert "pimpleFoam" in t and "adjustTimeStep" in t and "adjustableRunTime" in t and "base time" in t
+    cd.write_text(t)
+    sub("system/fvSchemes", "ddtSchemes { default steadyState; }", "ddtSchemes { default backward; }")
+    sub("system/fvSchemes", "div(phi,U)      bounded Gauss", "div(phi,U)      Gauss")
+    sub("system/fvSchemes", "div(phi,k)      bounded Gauss", "div(phi,k)      Gauss")
+    sub("system/fvSchemes", "div(phi,omega)  bounded Gauss", "div(phi,omega)  Gauss")
+    fv = case / "system/fvSolution"
+    fv.write_text(fv.read_text().split("solvers")[0] + """solvers
+{
+    p { solver GAMG; smoother GaussSeidel; tolerance 1e-7; relTol 0.01; }
+    pFinal { $p; relTol 0; }
+    Phi { $p; }
+    "(U|k|omega)" { solver smoothSolver; smoother GaussSeidel; tolerance 1e-8; relTol 0.1; nSweeps 1; }
+    "(U|k|omega)Final" { $U; relTol 0; }
+}
+PIMPLE
+{
+    nOuterCorrectors 1;
+    nCorrectors 2;
+    nNonOrthogonalCorrectors 1;
+    momentumPredictor yes;
+}
+potentialFlow { nNonOrthogonalCorrectors 5; }
+cache { grad(U); }
+""")
+    # the fields come from the steady run (run()), so no 0.orig copy and no potentialFoam
+    sub("Allrun", 'for d in processor*; do rm -rf "$d/0"; cp -r 0.orig "$d/0"; done\n', "")
+    sub("Allrun", f"mpirun -np {C.N_PROCS} potentialFoam -parallel -writephi > log.potentialFoam 2>&1\n", "")
+    sub("Allrun", "simpleFoam -parallel > log.simpleFoam", "pimpleFoam -parallel > log.pimpleFoam")
+
+
+def _init_from(case, init):
+    """W2e: W2a's own mesh and its converged steady fields, copied per processor."""
+    import shutil
+    src = Path(case).parent / init
+    for p in sorted(src.glob("processor*")):
+        last = max((d for d in p.iterdir() if d.name.replace(".", "").isdigit() and d.name != "0"), key=lambda d: float(d.name))
+        dst = Path(case) / p.name
+        shutil.rmtree(dst, ignore_errors=True)
+        shutil.copytree(p / "constant", dst / "constant")
+        (dst / "0").mkdir(parents=True)
+        for f in ("U", "p", "k", "omega", "nut", "phi"):
+            shutil.copy2(last / f, dst / "0" / f)
+    for f in ("log.checkMesh", "log.snappyHexMesh"):
+        if (src / f).exists():
+            shutil.copy2(src / f, Path(case) / f)
+    return str(src)
+
+
 def write(case_dir, variant="w1", iters=3000, avg=1000):
     v = VARIANTS[variant]
     solid, zc = wheel_solid(v["sink"], v["step"])
@@ -200,6 +281,8 @@ def write(case_dir, variant="w1", iters=3000, avg=1000):
     with _patched(st):
         meta = C.write_case(case_dir, None, h0, end_iter=iters, parts=parts)
     write_planes(case_dir)
+    if v.get("transient"):
+        _make_transient(case_dir, v["transient"])
     info = {"variant": variant, "treatment": v, "zc_m": zc, "D": D, "W": W, "U": U, "h0": h0, "iters": iters,
             "avg_iters": avg, "A_ref_m2": frontal_area(), "omega": U / zc, **meta}
     (Path(case_dir) / "wheel.json").write_text(json.dumps(info, indent=1))
@@ -214,6 +297,11 @@ def run(case_dir, variant="w1", iters=3000, avg=1000):
     mem = MemSampler()
     mem.start()
     phases = ("mesh", "solve")
+    if VARIANTS[variant].get("transient"):
+        info["init_from"] = _init_from(case_dir, VARIANTS[variant]["transient"]["init"])
+        info["transient_times_s"] = transient_times(VARIANTS[variant]["transient"])
+        (case_dir / "wheel.json").write_text(json.dumps(info, indent=1))
+        phases = ("solve",)
     if VARIANTS[variant].get("mesher") == "cfmesh":
         from cfd.wheel_cfmesh_trials import mesh_case
         ok, rec = mesh_case(case_dir, VARIANTS[variant])
@@ -232,14 +320,33 @@ def run(case_dir, variant="w1", iters=3000, avg=1000):
     subprocess.run(["openfoam", "-c", f"mpirun -np {C.N_PROCS} postProcess -parallel -latestTime "
                     f"-fields '(p pTotal U pMean pTotalMean UMean)' -dict system/wheelPlanes > log.wheelPlanes 2>&1"],
                    cwd=case_dir)
+    if VARIANTS[variant].get("transient"):         # the half-window means too, for the convergence rule
+        th = _half_time_dir(case_dir)
+        if th:
+            subprocess.run(["openfoam", "-c", f"mpirun -np {C.N_PROCS} postProcess -parallel -time {th} "
+                            f"-fields '(p pTotal U pMean pTotalMean UMean)' -dict system/wheelPlanes > log.wheelPlanes.half 2>&1"],
+                           cwd=case_dir)
     info["wall_s"] = time.time() - t0
     (case_dir / "wheel.json").write_text(json.dumps(info, indent=1))
     return report(case_dir)
 
 
 # ---------------------------------------------------------------------------- grading ---
-def _surface(case_dir, name):
+def _half_time_dir(case_dir):
+    """The written time nearest the middle of W2e's averaging window (processor0's names)."""
+    info = json.loads((Path(case_dir) / "wheel.json").read_text())
+    if "transient_times_s" not in info:
+        return None
+    th = info["transient_times_s"][1]
+    ts = [d.name for d in (Path(case_dir) / "processor0").iterdir() if d.name.replace(".", "").replace("e-", "").isdigit()]
+    ts = [x for x in ts if abs(float(x) - th) < 0.02]
+    return min(ts, key=lambda x: abs(float(x) - th)) if ts else None
+
+
+def _surface(case_dir, name, at=None):
     fs = sorted(glob.glob(str(case_dir / f"postProcessing/*/*/{name}.vtk")), key=lambda f: float(Path(f).parent.name))
+    if at is not None:
+        fs = [f for f in fs if Path(f).parent.name == at]
     if not fs:
         return None
     m = read_polydata(fs[-1])
@@ -248,10 +355,10 @@ def _surface(case_dir, name):
     return m["cell_data"], av, cen
 
 
-def centreline(case_dir, zc, band=0.004):
+def centreline(case_dir, zc, band=0.004, at=None):
     """Cp on the wheel's tread faces nearest the mid-plane, by theta (0 front, 90 contact,
     180 rear, 270 top). Mean field if present."""
-    s = _surface(case_dir, "car")
+    s = _surface(case_dir, "car", at)
     if s is None:
         return None
     d, av, cen = s
@@ -263,9 +370,9 @@ def centreline(case_dir, zc, band=0.004):
     return th[o], p[sel][o] / (0.5 * U ** 2)
 
 
-def wake_edge(case_dir, xd, level=0.9):
+def wake_edge(case_dir, xd, level=0.9, at=None):
     """Top (z/d) of the Cp0 < level region and its half-width (y/d) at z/d = 0.1 and 0.2."""
-    s = _surface(case_dir, f"wx{int(round(xd * 1000)):03d}")
+    s = _surface(case_dir, f"wx{int(round(xd * 1000)):03d}", at)
     if s is None:
         return None
     d, av, cen = s
@@ -297,6 +404,34 @@ def _forces(case_dir, n=1000, batches=4):
     return {"iterations": int(rows[-1, 0]), "CD": float(cd.mean()), "CL": float(cl.mean()),
             "CD_se": float(bm(cd).std(ddof=1) / math.sqrt(batches)),
             "CL_se": float(bm(cl).std(ddof=1) / math.sqrt(batches))}
+
+
+def _forces_transient(case_dir, t0, batches=4):
+    """W2e: time-weighted means over the averaging window (t >= t0), the standard error from
+    `batches` equal time blocks, the RMS of the fluctuation and the strongest frequency of CL."""
+    f = case_dir / "postProcessing/forcesWheels/0/force.dat"
+    rows = np.array([[float(v) for v in ln.replace("(", " ").replace(")", " ").split()[:4]]
+                     for ln in f.read_text().splitlines() if ln and not ln.startswith("#")])
+    q = 0.5 * C.RHO * U ** 2
+    A = frontal_area()
+    w = rows[rows[:, 0] >= t0]
+    t = w[:, 0]
+    dt = np.gradient(t)
+    cd, cl = 2 * w[:, 1] / (q * A), 2 * w[:, 3] / (q * A)
+    mean = lambda a, m=slice(None): float(np.average(a[m], weights=dt[m]))  # noqa: E731
+    edges = np.linspace(t[0], t[-1], batches + 1)
+    blk = lambda a: np.array([mean(a, (t >= lo) & (t <= hi)) for lo, hi in zip(edges[:-1], edges[1:])])  # noqa: E731
+    tu = np.linspace(t[0], t[-1], 4096)
+    clu = np.interp(tu, t, cl) - cl.mean()
+    spec = np.abs(np.fft.rfft(clu))
+    fr = np.fft.rfftfreq(len(tu), tu[1] - tu[0])
+    k = 1 + int(np.argmax(spec[1:]))
+    return {"window_s": [float(t[0]), float(t[-1])], "time_steps": int(len(t)),
+            "CD": mean(cd), "CL": mean(cl),
+            "CD_se": float(blk(cd).std(ddof=1) / math.sqrt(batches)), "CL_se": float(blk(cl).std(ddof=1) / math.sqrt(batches)),
+            "CD_rms": float(np.sqrt(np.average((cd - mean(cd)) ** 2, weights=dt))),
+            "CL_rms": float(np.sqrt(np.average((cl - mean(cl)) ** 2, weights=dt))),
+            "CL_peak_frequency_Hz": float(fr[k]), "CL_peak_Strouhal_on_d": float(fr[k] * D / U)}
 
 
 def _cells(case_dir):
@@ -343,7 +478,8 @@ def report(case_dir):
     info = json.loads((case_dir / "wheel.json").read_text())
     zc = info["zc_m"]
     out = {"variant": info["variant"], "cells": _cells(case_dir), "peak_rss_MB": info.get("peak_rss_MB")}
-    out["forces"] = _forces(case_dir)
+    tts = info.get("transient_times_s")
+    out["forces"] = _forces_transient(case_dir, tts[0]) if tts else _forces(case_dir)
     cl = centreline(case_dir, zc)
     if cl is not None:
         th, cp = cl
@@ -372,6 +508,21 @@ def report(case_dir):
         "P5": inb(w52.get("half_width_y_over_d_at_z0.2"), b["P5_z02"]) and inb(w52.get("half_width_y_over_d_at_z0.1"), b["P5_z01"]),
     }
     out["pass"] = all(out["checks"][k] for k in ("P1", "P2", "P4", "P5"))
+    th = _half_time_dir(case_dir) if tts else None
+    if th:
+        # convergence rule written before the run (wheel-layer.md, W2e): the means over the first
+        # half of the averaging window against the whole window
+        c = centreline(case_dir, zc, at=th)
+        h = {"time": th}
+        if c is not None:
+            tt, cc = c
+            a = (tt > 60) & (tt <= 90)
+            h["P1_peak_Cp"] = float(cc[a].max()) if a.any() else None
+        h.update({f"wake_0.52_{k}": v for k, v in (wake_edge(case_dir, 0.52, at=th) or {}).items()})
+        out["half_window"] = h
+        d1 = abs(out["P1_peak_Cp"] - h["P1_peak_Cp"]) if h.get("P1_peak_Cp") is not None else None
+        d5 = [abs((w52.get(k) or 0) - (h.get(f"wake_0.52_{k}") or 0)) for k in ("half_width_y_over_d_at_z0.2", "half_width_y_over_d_at_z0.1")]
+        out["averaging_converged"] = d1 is not None and d1 <= 0.05 and max(d5) <= 0.015
     out.update(_wall(case_dir, info))
     stf = case_dir / "stages.txt"
     if stf.exists():

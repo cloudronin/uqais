@@ -814,3 +814,52 @@ step costs 3–5 steady iterations (outer correctors). That totals **6,500–43,
 - **On the car, unsteady runs are days each.** They would be worth it only if the wheel shows
   unsteadiness closes a real part of the gap.
 - **No unsteady run starts without Vishnu's OK.** None is started.
+
+### W3 run wh_w2e: W2a solved unsteady (URANS). Written before the run (2026-12-08)
+
+On Vishnu's go-ahead (2026-12-08): "Run wheel URANS", the first row of the W3 cost table.
+
+- **The change, against W2a (one): the time treatment.** pimpleFoam in place of simpleFoam,
+  second-order backward time steps at a Courant number of at most 1, the mean taken over time.
+  Everything else is W2a: **its own mesh** (copied, not meshed again), its boundary conditions,
+  k-ω SST with wall functions, its spatial schemes (less `bounded`, which is for steady runs only).
+  It starts from **W2a's converged steady fields**. `--variant w2e` (D-98).
+- **Time:** 10 convective times (0.224 s) to wash out the steady start, then 20 averaged (0.447 s),
+  so 0.671 s of flow. Fields are written at 0.224, 0.447 and 0.671 s.
+- **Cost, memory, and whether it fits on the mini:**
+
+| Item | Value | How |
+|---|---|---|
+| Cells | 84,822 (W2a's mesh) | measured |
+| Time step | about 40 µs | W2a's smallest cell is 0.6 mm³ (about 0.84 mm across) at up to about 20 m/s, Courant 1 |
+| Steps | about 16,000 | 0.671 s / 40 µs |
+| **Solve time** | **30–90 min** | W2a's measured 0.11 s per steady iteration; 1.3–3 steady iterations per step. The W3 note's 10–65 min assumed 1.45 mm cells as the smallest |
+| **Peak memory** | **1.0–1.3 GB** | W2a 959 MB; the solver keeps two older time levels |
+| **Fits on the mini (8 GB)?** | **Yes, with about 6.5 GB to spare** | memory guard before the run |
+| Cost | $0 | the mini only |
+
+- **Stop rule, decided before the run:** if, after 2 % of the simulated time, the projected solve
+  time is over 3 h, I stop the run and report; no result is graded from it.
+- **Expectation (low confidence):**
+
+| Check | wh_w2a (steady) | Expect W2e (time mean) | Why |
+|---|---|---|---|
+| P1 peak | 1.14 at 77° | 1.05–1.35 | L-02's unsteady runs give 1.62–1.74 with a resolved wall. Ours keeps wall functions, which held P1 near 1.1 in every steady run |
+| P2 mean abs. diff / base | 0.122 / −0.44 | 0.08–0.15 / −0.50 to −0.30 | L-02 ties unsteady methods to separation at about 280°; ours stays attached too long (−0.98 at 270°, measured −0.44). An earlier separation lowers P2 |
+| P3 CD / CL | 0.702 / 0.403 | 0.60–0.80 / 0.25–0.45 | |
+| P4 wake top | 1.12 | 1.06–1.16 | |
+| P5 half-width z/d 0.2 / 0.1 | 0.510 / 0.532 | 0.49–0.56 / 0.51–0.60 | the jets are set at the contact, which unsteadiness changes little in a URANS with wall functions |
+| CL fluctuation | — | RMS 1–10 % of CL; Strouhal on d 0.1–0.3 | wheels in the sources shed weakly |
+
+- **Possible outcome, named before the run:** URANS with SST may settle to the steady solution
+  (CL RMS under 1 % of CL). Then the result is "no unsteadiness resolved", and P1 to P5 should
+  match W2a's to within the averaging scatter.
+- **Convergence rule for the mean:** P1 and the P5 widths from the first half of the averaging
+  window (written at 0.447 s) are compared with the whole window. If P1 moves more than 0.05, or
+  either width more than 0.015 d, the run is continued once by 10 convective times before it is
+  graded. Either way both are reported.
+- **Keep rule (as W2a to W2d), against W2a:** keep if P1 rises by at least 0.10, **or** either P5
+  half-width rises by at least 0.03 d, **and** P2 and P4 still pass. If kept, URANS becomes the
+  wheel's base, and the car's cost row (40–67 h per run) is the next question for Vishnu. If not
+  kept, the steady close-out at W2a stands.
+- **Queue:** next; nothing else is running on the mini.
