@@ -465,3 +465,69 @@ x = 0.35 d, 0.48 / 0.43 (W2a 0.50 / 0.47). Narrower at every plane.
   a layer set that passes checkMesh with at least 60 % of the wheel's faces extruded. Candidates
   are fewer layers (8–10) with a thicker first layer, and a wider feature angle. Only then a
   W2c solve, with its own pre-run.
+
+### W2c mesh-only trials: can snappyHexMesh put a resolved wall on this wheel? (measured, 2026-12-08)
+
+Run on Vishnu's instruction, one at a time, alongside h05f, with a memory guard: no trial starts
+under memory pressure or with less than 25 % free. None was held back (memory free 43–57 %,
+pressure normal throughout). No solve. `cfd/wheel_layer_trials.py`; each mesh is graded by the
+car's own mesh gate (`carscript/preflight.stage2`, S1–S3; S4 checks the car's patches and does
+not apply to a lone wheel). Every trial is W2c (16 layers, 0.025 mm, ratio 1.3) with one or two
+settings changed.
+
+| Trial | Change from W2c | Cells | Faces extruded | Mean layers | Stack, % of target | Mesh gate | Peak memory |
+|---|---|---|---|---|---|---|---|
+| t0 | none (W2c as run) | 106,260 | 66 % | 2.23 | 32 | **rejected**: 30 negative cells, non-orthogonality 180° | 0.62 GB |
+| **t1** | **minimum layer thickness = the first layer (was ¼)** | 106,377 | **66 %** | 2.24 | 32 | **passes** | 0.65 GB |
+| t2 | layer-to-medial-axis ratio 0.1 (was 0.3) | 104,496 | 65 % | 2.05 | 30 | checkMesh fails 1 | 0.68 GB |
+| t3 | 8 layers from 0.05 mm (min thickness the same) | 106,906 | 47 % | 2.29 | 38 | checkMesh fails 1 | 0.62 GB |
+| t4 | t1 + feature angle 130° (was 60°) | 104,191 | 54 % | 2.01 | 25 | passes, under 60 % | 0.60 GB |
+| t5 | t1 + relaxed quality after 5 iterations (non-orthogonality 75°, determinant 1e-6) | 106,363 | 66 % | 2.24 | 33 | **rejected (S1)**: snappy reports illegal faces | 0.59 GB |
+| t6 | t1 + relaxed quality from the start | 112,715 | 72 % | 2.89 | 37 | **rejected (S1)**: 234 illegal faces | 0.63 GB |
+| t7 | t1 + wheel surface level 5–6 (was 4–5) | 159,434 | 66 % | 2.14 | 42 | passes | 0.66 GB |
+
+Each trial took 2.2–2.7 min with h05f solving; peak memory is the mesh processes' own.
+
+**Where the layers go (t1, layer fields written by snappyHexMesh):**
+
+| Wheel region | Faces | Faces without layers | Mean layers of 16 | Mean stack |
+|---|---|---|---|---|
+| Tread, θ 0–45° | 87 | 77 % | 0.3 | 0.37 mm |
+| Tread, θ 45–75° | 1,008 | 4 % | 6.4 | 2.65 mm |
+| **Tread, θ 75–95°: the contact, where P1 is graded** | 185 | **40 %** | **1.2** | **0.70 mm** |
+| Tread, θ 95–135° | 1,193 | 10 % | 5.6 | 2.32 mm |
+| Tread, θ 135–315° (over the top) | 326 | 29–74 % | 0.3–1.5 | 0.4–2.2 mm |
+| Shoulders | 5,378 | 50 % | 1.0 | |
+| Outer face and hub recess | 1,372 | 9 % | 1.7 | |
+
+What the trials show (measured):
+
+- **The negative cells were layers collapsed to almost nothing.** They sat at the contact line,
+  where the tread's shoulder meets the ground (x ±7 mm, y 93–101 mm, z 3–7 mm). Setting the
+  minimum layer thickness equal to the first layer removes them (t1).
+- **About a third of the wheel gets no layers in every setting that passes the gate.** The
+  layers start on 84 % of the faces, and the quality checks remove them where a 0.025 mm layer
+  sits next to a 5.8 mm cell: non-orthogonality above 65°, poor tet quality, low determinant.
+  Relaxing those checks gives more layers (72 %), but leaves faces that snappyHexMesh itself
+  calls illegal, and the car's gate rejects them. Finer surface cells (t7) do not help.
+- **The layers are thinnest exactly where it matters.** In the contact region (θ 75–95°), 40 %
+  of the faces have none and the rest about two. Over the top, where P2's largest error is
+  (270°), it is not much better. A W2c solve on t1's mesh would test a resolved wall on the
+  front and rear of the tread, not at the contact or over the top.
+- **cfMesh, the mesher L-W3 used for its layers, is not installed** in this OpenFOAM build
+  (`cartesianMesh` absent).
+
+**Conclusion: in this mesh family (snappyHexMesh, the car's cells), the wheel's wall cannot be
+resolved where P1 and P2 are decided.** That is a limit of the mesher at these cell sizes. It
+is not a verdict on the wall treatment, which stays **not tested**. W2a stays the base. The
+options are for Vishnu (not started):
+
+1. Run W2c on t1's mesh anyway, with wall conditions valid at any y+ (Spalding's law, so the
+   faces without layers act as wall functions). About 25 min. It would show whether a resolved
+   wall on the front and rear of the tread moves P1 at all. It cannot settle the question.
+2. Close the steady wheel work. W2a is the best steady treatment found (P1 1.14, P5 0.51 d
+   against 2.2 and 0.59 measured), and the car's tyre gap stays a measured, labelled limit.
+   Write W3, the unsteady-cost note, as planned. Writing the note costs nothing. Running
+   anything unsteady needs Vishnu's OK.
+3. Install cfMesh and try its layers. That means downloading and building software, which
+   needs Vishnu's OK first.
