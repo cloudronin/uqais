@@ -38,7 +38,7 @@ BAND = {
 }
 CONVERGENCE = {"rel_std": 0.01, "rel_drift": 0.01, "p_residual": 1e-2}  # D-45
 
-PROCS = ("snappyHexMesh", "simpleFoam", "potentialFoam", "checkMesh")
+PROCS = ("snappyHexMesh", "simpleFoam", "pimpleFoam", "potentialFoam", "checkMesh")
 
 
 class MemSampler(threading.Thread):

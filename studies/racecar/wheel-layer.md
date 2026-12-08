@@ -863,3 +863,36 @@ On Vishnu's go-ahead (2026-12-08): "Run wheel URANS", the first row of the W3 co
   wheel's base, and the car's cost row (40–67 h per run) is the next question for Vishnu. If not
   kept, the steady close-out at W2a stands.
 - **Queue:** next; nothing else is running on the mini.
+
+## W2e result: run wh_w2e, W2a solved unsteady. **Not kept: the time mean is W2a's** (measured, 2026-12-08)
+
+| Check | Experiment | Band | wh_w2a (steady) | **wh_w2e (URANS, time mean)** | Change | Expected | Result |
+|---|---|---|---|---|---|---|---|
+| **P1** peak Cp | 2.15–2.2 at θ 83–95° | 1.8–3.0 | 1.139 at 77.0° | **1.143 at 77.0°** | +0.004 | 1.05–1.35 | fail |
+| P2 mean abs. diff / base mean | — / −0.39 | ≤ 0.15 / −0.55 to −0.30 | 0.122 / −0.44 | 0.128 / −0.44 | +0.006 | 0.08–0.15 | pass; θ 270° still −1.01 (measured −0.44), so separation on top did **not** move, against the expectation |
+| P3 CD / CL (code-to-code) | — | 0.45–0.70 / 0.15–0.45 | 0.702 / 0.403 | 0.720 / 0.423 (SE 0.0012 / 0.0007) | +0.018 / +0.020 | 0.60–0.80 / 0.25–0.45 | CD just over the band (not graded) |
+| **P4** wake top, x = 0.52 d | 1.10 | 1.04–1.16 | 1.12 | 1.12 | 0 | 1.06–1.16 | pass |
+| **P5** half-width, z/d 0.2 / 0.1 | 0.59 / 0.71 | 0.53–0.65 / 0.64–0.78 | 0.510 / 0.532 | **0.510 / 0.532** | 0 / 0 | 0.49–0.56 / 0.51–0.60 | fail |
+| CL fluctuation | | | — | RMS 0.024 (5.7 % of CL); strongest at 26.8 Hz, Strouhal on d **0.60** | | 1–10 %; 0.1–0.3 | RMS as expected; frequency **twice** the expected range |
+| Solve / memory | | | 5.5 min / 959 MB | **56.1 min** (15,688 steps of 28 µs) / **not recorded** | | 30–90 min / 1.0–1.3 GB | time as expected |
+
+- **Averaging converged (rule written before the run):** the first half of the window gives
+  P1 1.143 and P5 0.510 / 0.532, the same as the whole window. No extension was needed.
+- **The unsteadiness is real but small, and it does not change the mean.** CL fluctuates by
+  5.7 % RMS at the same level in every 0.11 s block from the start to the end (0.023–0.031). It
+  is not the steady solution reproduced. But the time mean of every graded number is W2a's,
+  to 0.006 or better.
+- **P5 equal to three decimals, at both heights and both halves of the window.** The wake edge is
+  read on a 0.002 d grid between cells 46 mm wide (as noted for W2b). Equal readings from very
+  similar fields are expected. It says the wake's mean edge did not move by a grid step, not that
+  the fields are identical.
+- **Memory was not recorded.** The memory sampler watched simpleFoam but not pimpleFoam; it does
+  now (`cfd/run_case.py` PROCS). The run finished with the mini's memory guard clear.
+- **Keep rule (against W2a):** P1 +0.004 (needs +0.10); P5 unchanged (needs +0.03 d). **Not
+  kept. W2a stays the base; the steady close-out stands.**
+- **For W3:** a URANS with wall functions on the car's cells does not move the contact peak or
+  the jets. The gap to the experiment is not unsteadiness that a URANS of this mesh can resolve.
+  What the sources tie to a higher peak is a resolved wall with smooth growth (L-W3) or
+  scale-resolving methods on finer meshes (L-02: DES and LES, still 1.62–1.74). On the mini those
+  are the 3.3–22 h row and beyond, on a mesh we have not built. **On the car,** the 40–67 h URANS
+  row is not supported by this result. Nothing further is started.
