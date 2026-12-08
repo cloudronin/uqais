@@ -506,6 +506,18 @@ class TestFloorFences(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))[0])
 
+    def test_front_endplate_in_rv_fw_ep_and_tip(self):
+        # D-100: the endplate lies in RV-FW-EP / RV-FW-TIP; the box used before D-100 does not
+        from carscript import geometry as g, preflight as P, dims as D
+        self.assertEqual(P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True)), (True, 0))
+        old = D.DIMS["fw_endplate_legal"]
+        try:
+            D.DIMS["fw_endplate_legal"] = (None, "D-100")
+            ok, n = P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True))
+        finally:
+            D.DIMS["fw_endplate_legal"] = old
+        self.assertFalse(ok)
+
     def test_side_gap_variants_keep_art_3_5_1(self):
         from carscript import donor_floor as D, rv_floor as rv
         base = D.legality(D.donor_floor(D.DONOR_T17)[0] ^ rv.rv_floor_body())

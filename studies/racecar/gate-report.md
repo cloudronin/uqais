@@ -2602,3 +2602,44 @@ sideways measure must be measured again before any number below means anything.
   carry the old wing. They are not re-run here; that is a stated limit on them.
 - **Cost and memory:** about 1.96 M cells (fa_e00: 1.96 M, 4.1 min mesh; fa_w02: 128.8 min
   solve), so about 2.2 h. Memory 3.0–3.6 GB; it fits on the mini. $0.
+
+### fa_e00s stopped while meshing; the endplate is also outside its volume (measured, 2026-12-08)
+
+- **Why it was stopped:** before the top candidate (the endplate) was designed, the endplate
+  itself was checked against Art. 3.9.2 and App. 1 §21.13–21.15. The box every run so far has
+  used (Y 900–912, XF −1000 to −520, Z 110–420) is not legal. About 20 % of points spread
+  through its volume lie outside RV-FW-EP / RV-FW-TIP:
+  - the forward top corner lies ahead of the §21.14 plane;
+  - the inner 10 mm between Z 170 and 200 lies in the §21.15 trim;
+  - the bottom lies below Z 100 and the §21.3 plane.
+
+  Its top (Z 420) also leaves RS-FWEP-BODY (up to Z 470) visible from the side, against
+  Art. 3.9.2 c.
+  A baseline with an illegal endplate would confound the endplate candidate, which would then
+  change both its legality and its toe. fa_e00s was stopped during meshing (about 5 min lost,
+  nothing solved) so that the baseline carries both fixes.
+- **The fix (D-100):** a plate at Y 910–922 (12 mm thick), XF −995 to −520, from Z 100 and the
+  §21.3 plane up to Z 472. Above Z 200 its front is trimmed by the §21.14 plane, and below Z 200
+  by the A1-21.10 plan line. A fill of the main plane's tip section joins the wing to the plate
+  between Y 900 and 910, below Z 170, which is the part of RV-FW-TIP that §21.15 leaves. Above
+  Z 170 the main plane's tip now ends 10 mm short of the plate (a small leak, stated). Preflight
+  has a new check, R2b, which tests the same surface points against RV-FW-EP / RV-FW-TIP.
+  Measured: 0 points outside, RS-FWEP-BODY fully covered from the side; the old box fails R2b
+  (test added). The nominal car passes stage 1 with no reject and no warning. 85 tests pass.
+
+### fa_e00s, revised pre-run: the baseline with the swept wing (D-99) and the legal endplate (D-100). Written before the run (2026-12-08)
+
+- **The change from fa_e00:** the front wing as designed and legal, D-99 and D-100 together.
+  This is two fault fixes in one baseline, so their effects cannot be separated. That is
+  accepted because the old wing is illegal either way. The case files were written again and
+  compared with fa_e00's: only `front_wing.stl` differs. Its bounds are x −1.342 to −0.522 m,
+  y up to 0.922 m, z 0.125 to 0.504 m. The endplate's top (above 0.45 m) lies above the fwing4
+  refinement box, as the old top (about 0.46 m) did; the boxes are unchanged.
+- **Legality:** R2 0 points outside RV-FW-PROFILES; R2b 0 points outside RV-FW-EP / RV-FW-TIP.
+- **Acceptance, no keep rule (unchanged):** the mesh gate passes, all 3,000 iterations
+  finish, and the floor total's SE of the mean stays under 15 N.
+- **What I expect (inference, low confidence):** as in the first version above (wing
+  1500–2100 N, floor underside 1200–1400 N, floor total 850–1050 N, wake edge 0 to 5 cm further
+  inboard, wing drag 150–250 N). The endplate moves 10 mm outboard and grows 52 mm taller,
+  which should add a little: wing +0 to +60 N, edge 0 to +1 cm.
+- **Cost and memory:** unchanged, about 2.2 h and 3.0–3.6 GB. $0.

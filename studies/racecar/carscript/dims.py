@@ -174,6 +174,8 @@ DIMS = {
     "slot_gap_z": (14.0, "D-15"),
     "slot_overlap_x": (15.0, "D-15"),
     "fw_endplate": ((900.0, 912.0, -1000.0, -520.0, 110.0, 420.0), "A1-23.1"),
+    # D-100: legal endplate (Y0, Y1, XF0, XF1, Z top, tip-fill Z max); None rebuilds the box above
+    "fw_endplate_legal": ((910.0, 922.0, -995.0, -520.0, 472.0, 170.0), "D-100"),
     # --- rear wing (XR coordinates converted with the wheelbase) -------------------------
     "rw_main_le_xr": (150.0, "A1-28.1"),         # RV-RW-PROFILES spans XR=140..555
     "rw_main_le_z": (700.0, "A1-28.1"),          # and Z=670..825/910

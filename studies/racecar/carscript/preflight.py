@@ -22,6 +22,8 @@ Stage 1, geometry and rules (seconds; no OpenFOAM). Built in the car's own frame
   R2  reject  front main plane and flap inside RV-FW-PROFILES, as far as the text defines it
               without the §21.7-21.8 trim of the low centre part (A1-21.1-21.6, 21.10-21.13).
               Tested on the vertices and on points spread over every face (D-99).
+  R2b reject  front endplate and tip inside RV-FW-EP / RV-FW-TIP (A1-21.13-21.15), on the same
+              surface points (D-100)
               Only the flap moves with a parameter; the main plane is checked once per car anyway.
   R3  reject  diffuser roof under the A1-5.12 line and at or below Z=310 at XR=450 (D-24)
   M1  reject  floor-to-ground gap of at least 1 cell at the gap box's level; warn under 3 cells
@@ -123,6 +125,29 @@ def fw_profiles_ok(fw_profiles):
     return bool(ok.all()), int((~ok).sum())
 
 
+def _in_rv_fw(pts):
+    """Inside the RV-FW volume of A1-21.1-21.12 (the 21.7-21.8 trim not applied)."""
+    x, y, z = pts[:, 0], np.abs(pts[:, 1]), pts[:, 2]
+    yz = np.column_stack([y, z])
+    in_x = (x >= -1350 - TOL_MM) & (x <= -450 + TOL_MM)
+    upper = _inside(RV_FW_UPPER, yz) & _above_plane(np.column_stack([x, y, z]), RV_FW_PLANE)
+    return in_x & (upper | _inside(RV_FW_LOWER, yz)) & _inside(RV_FW_PLAN, np.column_stack([x, y]))
+
+
+def fw_endplate_ok(fw_full, fw_profiles):
+    """R2b (D-100): the endplate and tip (the wing minus its profiles) lie in RV-FW-EP (above
+    Z 200, outboard of Y 900, aft of the A1-21.14 plane) or RV-FW-TIP (Z 200 and below,
+    outboard of Y 900, less the A1-21.15 trim: inboard of Y 910 above Z 170)."""
+    v = _surface_points(fw_full - fw_profiles)
+    v = v[np.abs(v[:, 1]) > 900 + TOL_MM]          # faces on Y = 900 are shared with the profiles
+    x, y, z = v[:, 0], np.abs(v[:, 1]), v[:, 2]
+    base = _in_rv_fw(v)
+    ep = base & (z >= 200 - TOL_MM) & (x >= -975 + (z - 200) * 150 / 275 - TOL_MM)
+    tip = base & (z <= 200 + TOL_MM) & ~((y < 910 - TOL_MM) & (z > 170 + TOL_MM))
+    ok = ep | tip
+    return bool(ok.all()), int((~ok).sum())
+
+
 def diffuser_ok(exit_height):
     from .geometry import roof_profile
 
@@ -171,6 +196,10 @@ def stage1(params, h0, nominal_volume=None):
     val["R2_vertices_outside"] = n
     if not ok:
         rej.append(f"R2 RV-FW-PROFILES: {n} surface points outside")
+    ok, n = fw_endplate_ok(front_wing(params["fw_flap_angle"]), front_wing(params["fw_flap_angle"], profiles_only=True))
+    val["R2b_points_outside"] = n
+    if not ok:
+        rej.append(f"R2b RV-FW-EP / RV-FW-TIP: {n} surface points outside")
     ok, worst = diffuser_ok(params["diffuser_exit_height"])
     val["R3_roof_minus_line_mm"] = round(worst, 1)
     if not ok:

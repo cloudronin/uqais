@@ -253,8 +253,11 @@ def front_wing(flap_angle, profiles_only=False):
         sec_i = inverted_element(dim("fw_flap_naca"), dim("fw_flap_chord"), *flap_le, flap_angle)
         flap = (extrude_y(sec_i, -y_split - 5.0, y_split + 5.0) + extrude_y(sec_o, y_split - 5.0, span)
                 + extrude_y(sec_o, -span, -y_split + 5.0))
-    y0, y1, ex0, ex1, ez0, ez1 = dim("fw_endplate")
-    ep = box(ex0, ex1, y0, y1, ez0, ez1)
+    if dim("fw_endplate_legal"):
+        ep = _legal_endplate(c_m, x_le, z_m, a_m + (dim("fw_main_outer") or (0.0, 0.0))[1], sweep)
+    else:
+        y0, y1, ex0, ex1, ez0, ez1 = dim("fw_endplate")
+        ep = box(ex0, ex1, y0, y1, ez0, ez1)
     wing = main + flap
     if dim("fw_sweep_exact"):
         # D-99: sweep each half by an exact shear (x += sweep * |Y|). A shear maps flat faces to
@@ -269,6 +272,35 @@ def front_wing(flap_angle, profiles_only=False):
     if profiles_only:
         return wing
     return wing + ep + ep.mirror([0, 1, 0])
+
+
+def _plane_keep(solid, p1, p2, p3, keep_point):
+    """Trim solid by the plane through p1, p2, p3, keeping the side keep_point is on."""
+    a, b, c = (np.array(p, float) for p in (p1, p2, p3))
+    n = np.cross(b - a, c - a)
+    if n @ (np.array(keep_point, float) - a) < 0:
+        n = -n
+    n = n / np.linalg.norm(n)
+    return solid.trim_by_plane(list(n), float(n @ a))
+
+
+def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep):
+    """D-100: the endplate inside RV-FW-EP (above Z 200) and RV-FW-TIP (below), App. 1 §21.
+    A plate Y y0..y1 (outboard of Y 910, so clear of the §21.15 trim), XF x0..x1, from the §21.3
+    plane up to z_top (covers RS-FWEP-BODY from the side, Art. 3.9.2 c). Above Z 200 its front is
+    trimmed by the §21.14 plane, below Z 200 by the A1-21.10 plan line. A fill joins the main
+    plane's tip section to it (Y 900..y0, below Z tip_z, the part of RV-FW-TIP §21.15 leaves)."""
+    y0, y1, x0, x1, z_top, tip_z = dim("fw_endplate_legal")
+    plate = box(x0, x1, y0, y1, 100.0, z_top)          # Z >= 100: A1-21.1 h
+    plate = _plane_keep(plate, (-825, 975, 100), (-475, 975, 125), (-475, 350, 160), (-700, 950, 400))
+    upper = _plane_keep(plate ^ box(x0 - 50, x1 + 50, y0 - 5, y1 + 5, 200.0, z_top + 5),
+                        (-975, 975, 200), (-975, 900, 200), (-825, 975, 475), (-600, 950, 300))
+    lower = plate ^ box(x0 - 50, x1 + 50, y0 - 5, y1 + 5, 80.0, 200.0)
+    lower = _plane_keep(lower, (-1350, 0, 0), (-975, 975, 0), (-1350, 0, 500), (-600, 950, 100))
+    sec = inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, tip_angle)
+    fill = extrude_y(sec, 899.0, y0 + 1.0).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+    fill = fill ^ box(-1100.0, -400.0, 899.0, y0 + 1.0, 0.0, tip_z)
+    return upper + lower + fill
 
 
 def rear_wing(flap_angle, profiles_only=False):
