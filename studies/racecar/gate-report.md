@@ -594,9 +594,10 @@ What it shows (measured unless labelled):
 | Revision A | mesh only: 10 mm cells in the floor-to-ground gap | 1.79 M | 0.47 | 1.01 | +1272 | +978 | +541 | −1419 | −825 |
 | Revision B | 16 shape changes (D-50..D-65): bib, airbox, cockpit, helmet, halo, mirrors, beam wing, drums, suspension, floor edge, edge wing, fences, sidepods, front flap | 2.67 M | 0.21 | 1.20 | +952 | +610 | +1295 | −1908 | −658 |
 | Revision C | one change: tunnel mouths opened (D-66) | 2.68 M | −0.04 | 1.19 | +960 | +709 | +344 | −1347 | −686 |
+| Revision D | donor floor with keel tail, arms turned to the flow (D-70..D-81) | 2.17 M | 0.63 | 1.15 | +986 | +678 | +1283 | −1299 | −704 |
 
-CLA and CDA: solver forces, mean of the last 500 iterations. Region forces: `cfd/breakdown.py`,
-last iteration, corrected 2026-12-06 for the wall-shear sign (changes of 0–11 N per region). The skirt error of D-66 was present in H0.4, A and B, so their tunnels were
+CLA and CDA: solver forces, mean of the last 500 iterations (revision D: last 1000). Region forces: `cfd/breakdown.py`,
+last iteration (revision D: fields averaged over the last 1000 iterations), corrected 2026-12-06 for the wall-shear sign (changes of 0–11 N per region). The skirt error of D-66 was present in H0.4, A and B, so their tunnels were
 closed pockets.
 
 ## Change of plan (Vishnu, 2026-12-06, after revision C)
@@ -2243,6 +2244,70 @@ Incidence is the angle between the chord and the car's Z=0 plane, positive nose 
   forces come from the averaged surface fields (`cfd/parts_breakdown.py`, the revision D parts).
 - **Band:** unchanged (D-30). This is a measurement, not a gate, and there is no keep rule. The
   wing and floor work continue after it, whatever the result.
+
+### Whole-car revision D result: run h05d. **Fails the band: CLA 0.63 m², as expected** (measured, 2026-12-07)
+
+| Check | Band | Revision C (h05c) | Revision D (h05d) | Expected | Result |
+|---|---|---|---|---|---|
+| Total downforce | | −21 to −60 N | **+943 N** (SE 16 N; batch means 911–984) | +600 to +1500 N | as expected |
+| CLA | 1.0–6.0 m² | −0.04 m² | **0.63 m²** | 0.4–1.0 m² (most likely a fail) | **fails** |
+| CDA | 0.5–2.0 m² | 1.19 m² | **1.15 m²** (1725 N) | 1.1–1.3 m² | passes |
+| CLA/CDA | 1–5 | −0.03 | **0.55** | 0.3–0.9 (most likely a fail) | **fails** |
+| Front share of downforce | | | 51 % (492 N front, 464 N rear) | not predicted | reported |
+
+Forces: the mean over the last 1000 of 3000 iterations, SE from 4 batch means of 250. Fields are
+averaged over the same 1000 iterations. 2,172,244 cells; mesh 5.2 min, solve 120.5 min (2.89 s per
+iteration on 6 processes); peak memory 3.5 GB. The downforce still moves 18 % (one standard
+deviation) from one iteration to the next, so the solver's own "converged" checks fail; the
+four batch means agree to within ±4 %. It is a measurement, not a gate, and it is not the final car.
+
+**Force breakdown by part** (averaged fields, `cfd/parts_breakdown.py`; full car, newtons,
+downforce positive; the parts sum to the solver's total, 943 N and 1725 N):
+
+| Part | Revision C net | Revision D net | Up-facing | Down-facing | Side | Drag | Expected (D) |
+|---|---|---|---|---|---|---|---|
+| Floor (donor floor) | | **+1047** | +402 | +646 | −1 | 80 | |
+| Tunnel walls and roof (cut) | | +179 | 0 | +179 | 0 | 39 | |
+| Front wing | +960 | +880 | +239 | +643 | −1 | 84 | 810–1110: as expected |
+| Rear wing, endplates, pylon | +709 | +689 | +166 | +523 | 0 | 166 | 559–859: as expected |
+| Beam wing | | +60 | −53 | +113 | 0 | 18 | |
+| Front suspension (6 members) | −191 | **−9** | −355 | +347 | −1 | 43 | −60 to +10: as expected |
+| Rear suspension (6 members) | −94 | **−115** | −366 | +253 | −1 | 14 | −40 to +20: **not as expected** |
+| Sidepods | −611 | −623 | −455 | −98 | −70 | 97 | |
+| Nose and survival cell | −391 | −382 | −138 | −181 | −62 | 34 | |
+| Airbox and engine cover | −114 | −113 | −104 | 0 | −9 | −6 | |
+| Mirrors, helmet, halo, drums, cockpit and airbox cuts | +18 | +33 | | | | 173 | |
+| **Top of body, sum (as in step 3)** | **−1383** | **−1209** | | | | | about −1100 |
+| Tyres | −685 | −705 | −903 | +207 | −9 | 984 | |
+| **Total** | **−21** | **+943** | | | | **1725** | |
+
+By the region boxes used for every whole-car run (`cfd/breakdown.py`, here on the averaged fields):
+front wing +986 N, rear wing +678 N, underfloor +1283 N, upper body −1299 N, wheels −704 N.
+
+What it shows (measured unless marked):
+
+- **The donor floor works in the car.** The underfloor gives +1283 N, against +344 N in
+  revision C: the floor and its tunnels give +1226 N. That is close to the floor's own 1020 N net
+  behind the wing and tyre alone (fa_e00), so the sidepods, the rear tyre and the rear wing
+  together add about +200 N to it (inference: from the difference of two runs with different
+  surroundings).
+- **The front arms are neutral; the rear arms are not.** The front six sum to −9 N, inside the
+  ±25 N of D-81, although three of them are held at the 10° limit. I expected the front to miss
+  and the rear to pass; the reverse happened. The rear six sum to −115 N, 21 N worse than in
+  revision C, outside both my expectation and ±25 N. Inference, not checked: the donor floor's
+  diffuser draws the air under the rear arms upward more steeply than the h05c angles that D-81
+  was set from, so the arms now sit at the wrong angle again. Measuring the angle in h05d and
+  repeating D-81 once would show it.
+- **The top of the body still lifts by 1.2 kN.** The sidepods (−623 N) and the survival cell
+  (−382 N) are unchanged from revision C to within 12 N. The top-of-body sum gains 174 N; the
+  front arms alone gain 182 N, and the rear arms lose 21 N.
+- **The tyres lift by 705 N and make 984 N of the 1725 N drag (57 %).** That is the tyre model
+  that the wheel layer (wheel-layer.md) is testing now. Whether the real figure is like this is
+  **not assessed**.
+- **The gap to the band's lower edge is about 560 N** (CLA 1.0 m² = 1500 N). The top-of-body lift
+  (−1209 N) and the tyre lift (−705 N) are each larger than the gap.
+- **Not done:** no change to revision D. The rear-arm angle, the top of the body and the tyre wait
+  for Vishnu's decision; the wheel layer and the wing runs go on in the order below.
 
 ### The wheel layer (Vishnu, 2026-12-07): queue order
 
