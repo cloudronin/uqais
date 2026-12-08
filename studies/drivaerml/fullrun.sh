@@ -15,7 +15,8 @@
 # Budget stop, two triggers, whichever comes first:
 # - running time: the host counts its own running time (state/running_seconds, kept across
 #   restarts) and stops training at TRAIN_STOP_RUNNING_H (set at launch from the money left, after
-#   reserving the cost of inference and the controls);
+#   reserving the cost of inference and the controls), or at the hours in state/stop_running_h if
+#   the operator wrote one (added 2026-12-08, approved by Vishnu, when the cap went to $150);
 # - money: the operator writes state/money_stop (one line: why) when the guard's spend reaches the
 #   trigger that still leaves enough for inference and the controls. Pauses bill disk and bumps
 #   waste running time, so money can run out before the running-time limit does (added 2026-12-07,
@@ -78,11 +79,19 @@ print("\n".join(d) if isinstance(d, list) else d)' "$SPLIT" "$@"; }
 EPOCHS=$(jget epochs value); INTERVAL=$(jget training checkpoint_interval_epochs); SEED=$(jget training seed)
 if [ "$LOCAL" = "1" ]; then EPOCHS="${FULLRUN_EPOCHS:-6}"; INTERVAL="${FULLRUN_INTERVAL:-2}"; fi
 STOP_S=$(python3 -c "print(int(float('${TRAIN_STOP_RUNNING_H:-1e9}') * 3600))")
-log "plan: $EPOCHS epochs, a save every $INTERVAL, seed $SEED; training stops at $STOP_S s of running time"
+# Operator override (added 2026-12-08, approved by Vishnu: train to 500 under a $150 cap): if
+# state/stop_running_h holds a number of hours, it replaces TRAIN_STOP_RUNNING_H. It is read at every
+# check, so a new value needs no restart.
+stop_s() {
+  local h; h=$(head -1 "$STATE/stop_running_h" 2>/dev/null | tr -dc '0-9.')
+  if [ -n "$h" ]; then awk -v h="$h" 'BEGIN { printf "%d\n", h * 3600 }'; else echo "$STOP_S"; fi
+}
+log "plan: $EPOCHS epochs, a save every $INTERVAL, seed $SEED; training stops at $(stop_s) s of running time$([ -f "$STATE/stop_running_h" ] && echo " (operator override in state/stop_running_h)")"
 log "money stop: training also stops if state/money_stop appears$([ -f "$STATE/money_stop" ] && echo " (it is there now)")"
 budget_reached() {  # prints why training must stop now, if it must
   if [ -f "$STATE/money_stop" ]; then echo "money stop from the operator ($(head -1 "$STATE/money_stop"))"; return 0; fi
-  if [ "$(running_s)" -ge "$STOP_S" ]; then echo "running time $(running_s) s reached $STOP_S s"; return 0; fi
+  local lim; lim=$(stop_s)
+  if [ "$(running_s)" -ge "$lim" ]; then echo "running time $(running_s) s reached $lim s"; return 0; fi
   return 1
 }
 

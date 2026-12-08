@@ -7,6 +7,7 @@
 #   studies/drivaerml/fullrun_ssh.sh pull      <instance> <key> <local-dir> # copies, results, progress log
 #   studies/drivaerml/fullrun_ssh.sh collected <instance> <key>            # tell the host the copy is done
 #   studies/drivaerml/fullrun_ssh.sh moneystop <instance> <key> <why>      # stop training: money trigger hit
+#   studies/drivaerml/fullrun_ssh.sh stoplimit <instance> <key> <hours>    # new running-time limit (hours)
 #
 # moneystop writes state/money_stop; fullrun.sh checks for it every 15 s, ends training, and scores
 # the last save as "stopped by budget" (the frozen rule in split.json). Writing it twice is harmless.
@@ -14,7 +15,7 @@
 # The progress log and the copies never hold a loss value. Results (with drag) exist only after the
 # checkpoint is fixed.
 set -uo pipefail
-CMD="${1:?usage: fullrun_ssh.sh addr|events|pull|collected|moneystop <instance> <key> [...]}"
+CMD="${1:?usage: fullrun_ssh.sh addr|events|pull|collected|moneystop|stoplimit <instance> <key> [...]}"
 I="${2:?instance id}"; KEY="${3:?private key file}"
 KNOWN="$(dirname "$KEY")/uqais_vast_e_known_hosts"
 
@@ -47,5 +48,11 @@ case "$CMD" in
         echo \"OPERATOR [\$(date -u +%Y-%m-%dT%H:%M:%SZ)] money stop written: \$(head -1 money_stop)\" >> events.log
       fi
       echo \"host has state/money_stop: \$(head -1 money_stop)\"" ;;
+  stoplimit)
+    H="${4:?hours}"; [[ "$H" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "hours must be a number" >&2; exit 1; }
+    "${SSH[@]}" "root@$IP" "cd /root/e/state || exit 1
+      echo '$H' > stop_running_h.tmp && mv stop_running_h.tmp stop_running_h || exit 1
+      echo \"OPERATOR [\$(date -u +%Y-%m-%dT%H:%M:%SZ)] running-time limit set to $H h (state/stop_running_h)\" >> events.log
+      echo \"host has state/stop_running_h: \$(cat stop_running_h) h\"" ;;
   *) echo "unknown command $CMD" >&2; exit 1 ;;
 esac
