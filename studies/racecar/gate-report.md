@@ -2996,9 +2996,10 @@ flap-sweep result.
   Two other clauses pass. 3.9.1 a: 2 sections. 3.9.1 c: the gap between sections is 7.5–10.3 mm
   inboard and 5.0–8.1 mm outboard of Y 400, against 5–15 mm; at flap 12° outboard it sits exactly
   on the 5.0 mm limit.
-  The other clauses of 3.9.1 (b, d–h, j, k) are not checked by the preflight. Clause l needs the FIA
-  surface RS-FW-PROFILES, which is excluded (D-59), so it cannot be checked. Preflight R2 tests the
-  volume only. **This changes the wing and the baseline again, so it waits for Vishnu.** A thicker
+  The other clauses of 3.9.1 (b, d–h, j, k) are not checked by the preflight. ~~Clause l needs the FIA
+  surface RS-FW-PROFILES, which is excluded (D-59), so it cannot be checked.~~ [Corrected the same day:
+  RS-FW-PROFILES is defined in the text, App. 1 §24.1, so clause l can be checked; see "Art. 3.9.1 audit"
+  below.] Preflight R2 tests the volume only. **This changes the wing and the baseline again, so it waits for Vishnu.** A thicker
   inboard flap would change the load a little; I expect only a small effect (inference). It is a
   stated limit on fa_e00s, fa_w03 and h05d_wfix.
 
@@ -3024,3 +3025,41 @@ from the tyre model, worked out as follows, before the result is seen:
 - **Reported as:** the measured whole-car downforce; the tyre-lift bias as a range in newtons (30–45 %
   of the measured tyre lift, sign: the true downforce is higher); and the floor bias as a direction
   only. The adjusted totals are not used for any gate or band.
+
+### Art. 3.9.1 audit of the built front wing (measured, 2026-12-08)
+
+A scratch checker (sections every 10 mm of Y, flap 22° and 12°, wing as built for fa_e00s / h05d_wfix)
+tests each clause of Art. 3.9.1 against the text. The two flap angles give the same verdicts.
+
+| Clause | Requirement (short) | Ours | Verdict |
+|---|---|---|---|
+| a | ≤ 4 closed sections per Y plane | 2 | pass |
+| b | no concave radius < 50 mm | smallest 189 mm | pass |
+| c | gap between sections 5–15 mm | 5.0–10.3 mm (5.0 at 12°, outboard) | pass, on the limit |
+| d, e | trailing edges seen / hidden as required | as required | pass |
+| f | no concave part visible from below | none | pass |
+| g | lower surface slope positive within 40 mm of TE | yes | pass |
+| h | within 40 mm of TE, upper-to-lower ≤ 8 mm outboard of Y 500, ≤ 15 mm inboard | main plane 8.5 mm at Y 505–895; step at the flap split, Y 395 | **fail** (main plane by 0.5 mm) |
+| i | first two sections ≥ 25 mm thick in Z inboard of Y 300 | flap 16.2–16.9 mm | **fail** |
+| j | surface normal within 25° (first two elements) of the plane normal to RS-FW-SECTION (App. 1 §26) | flat end caps (flap tip at Y 650, the steps at the Y 400 flap split, main plane end at Y 900), up to 69°; 25,300 mm² in all | **fail** (the Y 900 cap is joined to the endplate fill; whether it counts is a reading) |
+| k | trailing edges in plan: one tangent-continuous curve, radius ≥ 200 mm | V-kink at Y 0 on both elements (the sweep meets the mirror); step at the flap split, Y 400 | **fail** |
+| l | RS-FW-PROFILES (App. 1 §24.1, plan at Z 400) hidden from below by the profiles | uncovered outboard of the flap tip, Y 655–895: from the main-plane TE back to the §24.1 line, up to about 180 mm of chord at Y 800 | **fail** |
+
+- **What this means.** The wing breaks five clauses, not one. i, h and k are local fixes: a thicker
+  inboard flap, a thinner main-plane trailing edge outboard, and a rounded trailing edge at the centre.
+  j needs the flap's ends and its Y 400 split blended instead of stepped. **l needs a redesign of the
+  outboard wing:** the profiles must reach back to the §24.1 line (XF −525 at Y 800–900), so the flap or
+  a third element has to run out to Y 900, below the A1-21.1 line d roof. That is where the front
+  tyre's wake starts, the largest lever in the study, so the fix is not a small change to the car.
+- **Rounding the centre (k) moves the flap TE rearward there**, by at least s·y0/2 ≈ 15 mm for a 200 mm
+  radius (s = 375/975). At 22° the flap TE at Y 0 is XF −821; the A1-21.10 e rear line is at −800, so
+  about 6 mm would remain (geometry, measured on the current wing; the rounded wing is not built).
+- **Trials for clause i alone (geometry only, not run in CFD):** a flap t/c 0.13 inboard gives 26.3–27.4 mm.
+  Raising the slot to keep the gap pushes the 22° nominal over the A1-21.1 Z 280 line (R2 first fails at
+  21.5–22.0°). Cutting the plan overlap from 15 to 3 mm keeps the gap at 6.6–9.3 mm and R2 passes to
+  23.0°. A t/c 0.13 flap outboard of Y 500 would break h (about 11 mm at 40 mm from TE, limit 8), so the
+  thickening must taper out between Y 300 and 500.
+- **Status.** All front-assembly and whole-car runs to date used this wing, so each carries these
+  failures as a stated limit. The preflight did not catch them because R2 tests the volume, not the
+  sections; a 3.9.1 section check will join the preflight with the fix. **The fix waits for Vishnu's
+  scope decision (i alone, or all five in one wing revision).**
