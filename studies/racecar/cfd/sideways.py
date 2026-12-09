@@ -24,8 +24,8 @@ for cs in sys.argv[1:]:
         av, cen = F.face_geometry(m["points"].astype(float), sz, np.concatenate(m["faces"]))
         a = np.linalg.norm(av, axis=1); d = m["cell_data"]
         mean = "UMean" in d
-        uy = d.get("UMean", d["U"])[:, 1] / C.U_INF
-        cp0 = d.get("pTotalMean", d["pTotal"]) / q
+        uy = (d["UMean"] if mean else d["U"])[:, 1] / C.U_INF
+        cp0 = (d["pTotalMean"] if "pTotalMean" in d else d["pTotal"]) / q
         y, z = cen[:, 1], cen[:, 2]
         def amean(f, k): return (f[k] * a[k]).sum() / a[k].sum()
         out = [f"{case.name:16s} x={xp:.2f} {'mean' if mean else 'snap'}",

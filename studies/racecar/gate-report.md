@@ -2842,3 +2842,54 @@ written again; the earlier file was revision B under the old range).
 - **Open point found while doing this:** `dims.SHAPE_REVISION` still defaults to "C". Revision D is
   the reference car (E and F were not kept), and stage 1 here was run on D. The revision the batch
   builds should be set before B3 starts. B3 stays on hold.
+
+**h05d measured by `cfd/car_inflow.py` before h05d_wfix started (2026-12-08; the expectations above
+are not changed).** In the tunnel's band, under its roof, full car:
+
+| Plane x (m) | 0.45 | 0.60 | 0.80 | 1.00 | 1.20 | 1.50 |
+|---|---|---|---|---|---|---|
+| Flow (m³/s) | 7.933 | 7.413 | 6.281 | 5.652 | 4.989 | 3.899 |
+| Cp0 | 0.551 | 0.552 | 0.651 | 0.731 | 0.796 | 0.830 |
+| Ux/U | 0.607 | 0.613 | 0.637 | 0.739 | 0.846 | 0.960 |
+
+Sideways measure, h05d: wake edge Y 0.435–0.445 m at x = 0.45 and 0.435 m at x = 0.60; inwash at
+Y 0.60–0.80 +0.004 / +0.089, at Y 0.40–0.60 −0.055 / −0.016. In the car, the wake's inner edge sits
+4–5 cm further outboard than in fa_e00 (0.385–0.405 m). Fixed while doing it: `cfd/sideways.py`
+looked up `pTotal` even when `pTotalMean` was present, and failed on whole-car cases, which
+write only the mean. The result for the floor runs does not change.
+
+### fa_w03 result: the endplate toed out 6° (D-101). **Not kept** (measured, 2026-12-08)
+
+| Quantity | fa_e00s | fa_w03 | Change | Expected | In band |
+|---|---|---|---|---|---|
+| Front wing downforce (N) | 2071.5 | 2083.2 | +11.6 | −60 to +20 | yes |
+| Floor underside (N) | 1306.5 | 1302.4 | −4.1 | −20 to +100 | yes (low end) |
+| Floor total (N) | 923.2 | 917.0 | −6.2 | −20 to +80 | yes (low end) |
+| **Sum, underside + wing (N)** | 3378.0 | 3385.6 | **+7.5** | −60 to +120; **keep needs > +100** | **fails rule (1)** |
+| Floor total SE (N) | 5.5 | 2.7 | – | < 15 | yes |
+| Wing drag (N) | 193.7 | 198.7 | +5.0 | 0 to +15 | yes |
+| Wake edge, x = 0.45 (Y, m; z 0–4 / 4–8 / 8–12 cm) | 0.315 / 0.305 / 0.305 | 0.315 / 0.315 / 0.315 | 0 to +1 cm (outboard) | 0 to +3 cm | yes (low end) |
+| Wake edge, x = 0.60 | 0.305 / 0.295 / 0.295 | 0.305 / 0.305 / 0.305 | 0 to +1 cm | 0 to +3 cm | yes (low end) |
+| Inwash Y 0.60–0.80 (x = 0.45 / 0.60) | −0.036 / +0.025 | −0.003 / −0.002 | toward zero at both | – | – |
+| Inwash Y 0.40–0.60 (x = 0.45 / 0.60) | −0.078 / −0.072 | −0.061 / −0.071 | weaker at x = 0.45 | – | – |
+| Cells / mesh / solve (min) | 1,965,599 / 4.2 / 129.8 | 1,969,772 / 4.0 / 134.2 | – | about 2.2 h | yes |
+
+Floor underside by x (N), fa_e00s → fa_w03: 0.37–1.0 m −6 → −36 (−30); 1.0–1.5 m −68 → −69;
+1.5–2.0 m 129 → 135; 2.0–2.5 m 241 → 244; 2.5–3.15 m 611 → 622; 3.15–4.05 m 399 → 406. Wing by span
+strip: within ±6 N of fa_e00s inboard of Y 0.85 m; the tip strip (0.90–1.00 m) 14 → 22 N.
+
+- **Keep rule:** (1) fails (+7.5 N against 100 N); (2) the floor total fell 6.2 N, inside its noise
+  (2√(5.5² + 2.7²) = 12 N) but a fall all the same; (3) holds (R2, R2b pass). **Not kept;
+  fa_e00s stays the baseline.**
+- **Acceptance:** met. The mesh gate passes with 1 highly skewed face (max 4.50, warning only).
+  All 3,000 iterations ran.
+- **What it shows:** turning the plate cancels the inwash outboard (Y 0.60–0.80) at both planes,
+  and weakens it inboard at x = 0.45. But the wake edge moved by at most one 1 cm bin, and the
+  floor did not gain. So the flow beside the tyre can be turned without moving the edge.
+  Together with fa_w02 and fa_e00s (edge 1 cm per 90–113 N of wing load), the edge looks set by
+  the wing's load ahead of the tyre, not by the sideways flow at Y 0.6–0.8 (inference, three
+  runs). Candidates 3 (diveplane) and 4 (tip vanes) act in the same place as the toe, so I now
+  expect little from them. Candidate 2 (unloading the outboard main plane) acts on the load,
+  and costs wing downforce.
+- **Next:** wing candidates wait for h05d_wfix, as Vishnu set. The ranking is to be redone with
+  that run's balance in view.
