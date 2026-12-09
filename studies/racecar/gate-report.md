@@ -3290,3 +3290,17 @@ What it shows (measured unless marked):
   - one ride height and one flap angle;
   - coarse mesh and steady RANS;
   - tyre model W2a, with the bias above.
+
+### D-103 switched on; stage 1 on all 345 cars (measured, 2026-12-08)
+
+| Cars, revision D, h0 0.32 m, `fw391` on (D-104 off) | Pass | Rejected | R2 / R2b points outside | R2c failures | With a warning |
+|---|---|---|---|---|---|
+| 280 planned, 32 corners, 32 reserve, nominal | **345** | **0** | 0 / 0 | 0 | 25 (all M1, floor gap 1–3 cells), as before |
+
+11.4 min on 4 workers ([`preflight-stage1.csv`](preflight-stage1.csv), written again; it now also records R2b, R2c
+and the R3 value). 88 tests pass. Three tests of D-99 and D-100 now pin the old wing explicitly, because
+the default wing is D-103.
+
+- **Open point:** the step 2C wing candidates (`floor_alone.WING_VARIANTS`, w01–w03) change dimensions of
+  the old wing. On the D-103 wing, `fw_main_outer` (w02) is not built, and the flap blend replaces the
+  outboard flap step. A later wing candidate has to be written for D-103, against fa_e00l.

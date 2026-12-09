@@ -389,7 +389,8 @@ def main(argv=None):
             split = row[col] if fname == "design.csv" else f"reserve_{row[col]}"
             sets.append((row["case_id"], split, {n: float(row[n]) for n in PARAMS}))
     items = [(cid, split, p, a.h0) for cid, split, p in sets]
-    cols = ["R1_vertices_outside", "R2_vertices_outside", "R3_roof_minus_line_mm", "M1_gap_cells", "M3_thin_cells"]
+    cols = ["R1_vertices_outside", "R2_vertices_outside", "R2b_points_outside", "R2c_art391_fails",
+            "R3_roof_minus_line_mm", "R3_floor_outside_RV_FLOOR_BODY_L", "M1_gap_cells", "M3_thin_cells"]
     order = {cid: i for i, (cid, _, _) in enumerate(sets)}
     with Pool(a.workers) as pool:
         rows = sorted(pool.imap_unordered(_one, items), key=lambda t: order[t[0]])
@@ -402,7 +403,8 @@ def main(argv=None):
             n_warn += bool(r["warn"])
             w.writerow([cid, split, *(p[n] for n in PARAMS), "reject" if r["reject"] else "pass",
                         "; ".join(r["reject"]), "; ".join(r["warn"]), *(r["values"].get(c, "") for c in cols)])
-    print(f"stage 1 on {len(rows)} cars (shape revision {_dims.SHAPE_REVISION}, h0 {a.h0}): "
+    print(f"stage 1 on {len(rows)} cars (shape revision {_dims.SHAPE_REVISION}, fw391 {dim('fw391')}, "
+          f"d104 {dim('d104')}, d104_track {dim('d104_track')}, h0 {a.h0}): "
           f"{len(rows) - n_rej} pass, {n_rej} rejected, {n_warn} with warnings")
 
 

@@ -262,6 +262,19 @@ def _PASS(params, h0):
     return {"reject": [], "warn": [], "values": {}}
 
 
+class _OldWing:
+    """The D-99/D-100 wing (fw391 off): for the tests of those decisions, which D-103 replaced."""
+
+    def __enter__(self):
+        from carscript import dims as D
+        self._old = D.DIMS["fw391"]
+        D.DIMS["fw391"] = (False, "D-103")
+
+    def __exit__(self, *exc):
+        from carscript import dims as D
+        D.DIMS["fw391"] = self._old
+
+
 class BatchRunner(unittest.TestCase):
     """Resume without redoing finished cases; one log line per case; disk guard."""
 
@@ -500,7 +513,8 @@ class TestFloorFences(unittest.TestCase):
         import numpy as np
         from carscript import geometry as g
         from carscript.dims import dim
-        w = g.front_wing(22.0, profiles_only=True).rotate([90, 0, 0])
+        with _OldWing():
+            w = g.front_wing(22.0, profiles_only=True).rotate([90, 0, 0])
         for y in (0.0, 200.0, 500.0, 640.0, 800.0, 890.0):
             pieces = sorted(np.asarray(p)[:, 0].min() for p in w.slice(y).to_polygons())
             self.assertAlmostEqual(pieces[0], dim("fw_le_x_at_y0") + dim("fw_sweep") * y, delta=1.0, msg=y)
@@ -513,13 +527,14 @@ class TestFloorFences(unittest.TestCase):
         # its centre part leaves RV-FW-PROFILES between them
         from carscript import geometry as g, preflight as P, dims as D
         old = D.DIMS["fw_sweep_exact"]
-        try:
-            D.DIMS["fw_sweep_exact"] = (False, "D-99")
-            ok, n = P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))
-        finally:
-            D.DIMS["fw_sweep_exact"] = old
-        self.assertFalse(ok)
-        self.assertTrue(P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))[0])
+        with _OldWing():
+            try:
+                D.DIMS["fw_sweep_exact"] = (False, "D-99")
+                ok, n = P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))
+            finally:
+                D.DIMS["fw_sweep_exact"] = old
+            self.assertFalse(ok)
+            self.assertTrue(P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))[0])
 
     def test_flap_range_legal_with_margin(self):
         # D-102: every planned flap angle lies in the narrowed range, the range's top passes R2
@@ -599,11 +614,13 @@ class TestFloorFences(unittest.TestCase):
         from carscript import geometry as g, preflight as P, dims as D
         self.assertEqual(P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True)), (True, 0))
         old = D.DIMS["fw_endplate_legal"]
-        try:
-            D.DIMS["fw_endplate_legal"] = (None, "D-100")
-            ok, n = P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True))
-        finally:
-            D.DIMS["fw_endplate_legal"] = old
+        with _OldWing():
+            self.assertEqual(P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True)), (True, 0))
+            try:
+                D.DIMS["fw_endplate_legal"] = (None, "D-100")
+                ok, n = P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True))
+            finally:
+                D.DIMS["fw_endplate_legal"] = old
         self.assertFalse(ok)
 
     def test_side_gap_variants_keep_art_3_5_1(self):

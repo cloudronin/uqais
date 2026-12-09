@@ -150,7 +150,7 @@ DIMS = {
     "fw_main_outer": (None, "D-87"),     # step 2C wing work: (Y split, angle change) of the main plane; None = one section
     # D-103: the front wing rebuilt to Art. 3.9.1 (all clauses). False rebuilds the wing of every run
     # up to h05d_wfix (fails 3.9.1 h, i, j, k, l). The wing is lofted through span stations:
-    "fw391": (False, "D-103"),
+    "fw391": (True, "D-103"),    # on from 2026-12-08, after h05d_wfix was graded
     "fw391_le_x0": (-1345.0, "D-103"),            # LE at Y 0 (A1-21.10 corner XF -1350; rounding moves it aft)
     "fw391_round_y0": (90.0, "D-103"),            # 3.9.1 k: |Y| smoothed inside |Y| < y0; TE radius y0/sweep = 234 mm
     "fw391_flap_tc": ((0.13, 300.0, 450.0), "D-103"),        # 3.9.1 i: t/c inboard of Y 300, back to fw_flap_naca's by Y 450
