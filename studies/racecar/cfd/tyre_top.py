@@ -13,7 +13,12 @@ from cfd.case import U_INF
 R, ZC, YC = 0.360, 0.352, 0.820
 ANG = [0, 330, 315, 300, 290, 280, 270, 260, 250, 240, 230, 220, 200]
 print('case'.ljust(22), ' '.join(f'{a:>6d}' for a in ANG), ' minCp@θ   θ(Cp>=-0.45 after min)')
+import json, os
 for arg in sys.argv[1:]:
+    # the tyre's mid-plane follows the case's track (D-104: front outer face Y 977.5, mid-plane 0.7975 m)
+    sj = [os.path.join(arg, 'summary.json'), os.path.join(arg.replace('/runs/', '/dataset/'), 'summary.json')]
+    flags = next((json.load(open(f)).get('geometry_flags', {}) for f in sj if os.path.exists(f)), {})
+    YC = 0.7975 if flags.get('d104_track') else 0.820
     fs = sorted(glob.glob(arg + '/postProcessing/surfacesOut/*/car.vtk'), key=lambda s: float(s.split('/')[-2]))
     m = read_polydata(fs[-1]); P = m['points'].astype(float)
     cen = np.array([P[f].mean(0) for f in m['faces']])

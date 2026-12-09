@@ -689,9 +689,14 @@ def corner_parts(p, alpha_deg, nudge=0.0):
 
 # ------------------------------------------------------------------------- assembly ---
 def _pinches_at_float32(solid):
-    """True if two distinct vertices of the solid coincide once written as 32-bit floats (STL)."""
+    """True if two distinct vertices of the solid coincide once written as 32-bit floats (STL), or
+    once read back and merged on trimesh's 1e-8 m grid, as the H0.3 check does (o020, D-104:
+    two vertices 7.5e-9 m apart were distinct at float32 but merged on read-back)."""
     v = np.asarray(solid.to_mesh().vert_properties)[:, :3].astype(np.float32)
-    return len(np.unique(v, axis=0)) < len(v)
+    if len(np.unique(v, axis=0)) < len(v):
+        return True
+    grid = np.round(v.astype(np.float64) * 1e8).astype(np.int64)
+    return len(np.unique(grid, axis=0)) < len(v)
 
 
 def check_params(params):

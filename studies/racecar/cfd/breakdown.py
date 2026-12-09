@@ -39,8 +39,10 @@ def face_geometry(points, sizes, conn):
 def regions(cent, area_vec):
     x, y, z = cent.T
     r = np.full(len(cent), "body_upper", dtype=object)
-    in_front_tyre = (np.abs(x - 0.0) < 0.37) & (y > 0.63) & (z < 0.73)
-    in_rear_tyre = (np.abs(x - 3.6) < 0.37) & (y > 0.53) & (z < 0.73)
+    # tyre boxes start 12.5 / 15 mm inboard of the tyres' inner faces (640 / 545 mm; D-104 track: 617.5 / 530)
+    yf, yr = (0.605, 0.515) if TRACK_D104 else (0.63, 0.53)
+    in_front_tyre = (np.abs(x - 0.0) < 0.37) & (y > yf) & (z < 0.73)
+    in_rear_tyre = (np.abs(x - 3.6) < 0.37) & (y > yr) & (z < 0.73)
     r[(area_vec[:, 2] < 0)] = "floor_under"
     r[(x < -0.30) & (z < 0.48)] = "front_wing"
     r[(x > 3.70) & (z > 0.52)] = "rear_wing"
@@ -48,8 +50,18 @@ def regions(cent, area_vec):
     return r
 
 
-def breakdown(data_dir):
-    d = np.load(Path(data_dir) / "surface.npz")
+TRACK_D104 = False
+
+
+def breakdown(data_dir, mean=False):
+    """mean=True uses the averaged fields (pMean, wallShearStressMean). The tyre boxes follow the case's
+    own track (summary.json geometry_flags.d104_track; cases before D-104 have none: Y 1000 faces)."""
+    global TRACK_D104
+    sj = Path(data_dir) / "summary.json"
+    TRACK_D104 = bool(json.loads(sj.read_text()).get("geometry_flags", {}).get("d104_track")) if sj.exists() else False
+    d = dict(np.load(Path(data_dir) / "surface.npz"))
+    if mean:
+        d["p"], d["wallShearStress"] = d["pMean"], d["wallShearStressMean"]
     av, cent = face_geometry(d["points"].astype(float), d["face_sizes"], d["face_conn"])
     # force on the body from the fluid: -p n dA - tau dA (kinematic), times rho; x2 for the full car.
     # OpenFOAM's surface normals point out of the fluid domain, i.e. into the solid.
@@ -71,4 +83,4 @@ def breakdown(data_dir):
 
 
 if __name__ == "__main__":
-    print(json.dumps(breakdown(sys.argv[1]), indent=1))
+    print(json.dumps(breakdown(sys.argv[1], mean="--mean" in sys.argv), indent=1))

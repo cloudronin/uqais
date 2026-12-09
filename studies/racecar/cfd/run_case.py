@@ -338,6 +338,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
         "shape_revision": __import__("carscript.dims", fromlist=["x"]).SHAPE_REVISION,
+        "geometry_flags": {k: __import__("carscript.dims", fromlist=["x"]).dim(k) for k in ("fw391", "d104", "d104_track")},
         "omit": sorted(__import__("carscript.geometry", fromlist=["x"]).OMIT),
         "field_avg_start": __import__("cfd.case", fromlist=["x"]).FIELD_AVG_START,
         **meta,

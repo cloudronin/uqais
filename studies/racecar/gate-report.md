@@ -3304,3 +3304,70 @@ the default wing is D-103.
 - **Open point:** the step 2C wing candidates (`floor_alone.WING_VARIANTS`, w01–w03) change dimensions of
   the old wing. On the D-103 wing, `fw_main_outer` (w02) is not built, and the flap blend replaces the
   outboard flap step. A later wing candidate has to be written for D-103, against fa_e00l.
+
+### Whole-car pre-run: run h05l, the legal baseline (revision D + D-103 + D-104). Written before the run (2026-12-08)
+
+Vishnu (2026-12-08): "run the whole car first, with both revisions on, pre-run written first. That is the
+legal baseline. fa_e00l comes after it, and only if front-end candidates resume. Hold further front-wing
+candidates: at 103% front share the rear is the lever." And for fa_e00l, when it runs: "yes, include the
+D-104 tyre position".
+
+- **The change from h05d_wfix:** the front wing rebuilt to Art. 3.9.1 (D-103), and the whole-car fixes
+  (D-104): fairings 3.33:1, the mirror inside its 3.6.4 box, the pylon at 24 mm and inside A1-33.1, and
+  the wheels moved inboard by 22.5 mm (front) and 15 mm (rear) for 10.10.1. These are several legality
+  fixes in one run, accepted as such: the effects cannot be separated.
+- **Command:** `python -m cfd.run_case h05l --revision D --avg 1000 --keep-scratch`. As for h05d and
+  h05d_wfix: nominal parameters (flap 22°), coarse mesh (h0 0.32 m), 2500 iterations, fields and forces
+  averaged over the last 1000, SE from 4 batch means of 250. `summary.json` now records the geometry
+  flags (`fw391`, `d104`, `d104_track`).
+- **Legality before the run:** stage 1 on all 345 cars with both revisions on (result below); the
+  legality audit rows are updated for D-104 (legality-audit.md: 43 clauses not checked, 14 partly,
+  1 fully).
+- **No keep rule:** this becomes the reference car. The band (D-30) stays as written.
+- **Acceptance:** the mesh gate passes (S1–S6), all 2500 iterations run, and SE stays under 30 N.
+- **Measures, as for h05d_wfix:**
+  - parts and regions (averaged fields; the region tyre boxes now follow the case's track);
+  - front share;
+  - `car_inflow` for the floor (tunnel flow and the sideways measure, with the same fixed Y bins as
+    before);
+  - `flow_probe` for the rear-wing window;
+  - `tyre_top`, now on the tyre's own mid-plane, Y 0.7975 m.
+  - For the rear list Vishnu asked for, extra planes are sampled on the kept solution, with no solver
+    time: x behind the airbox and engine cover, and ahead of the rear wing.
+
+**What I expect against h05d_wfix (inference, low confidence):**
+
+| Quantity | h05d_wfix | Expect h05l | Why |
+|---|---|---|---|
+| Front wing (region) | +1590 N | +1350 to +1750 N | inboard about the same; outboard lower and flatter, with the flap added Y 650–900 |
+| Underfloor (region) | +1020 N | +920 to +1100 N | the front tyre's wake moves 2 cm closer to the tunnel mouths |
+| Rear wing (region) | +543 N | +500 to +600 N | pylon slimmer; wing wake much as before |
+| Upper body (region) | −1248 N | −1150 to −1300 N | smaller mirrors (−11 N by part), thicker fairings |
+| Wheels (region) | −740 N | −700 to −800 N | |
+| **Whole-car downforce** | **+1165 N** | **+1000 to +1400 N** | the sum; CLA 0.67–0.93, **fails the band** |
+| CDA | 1.14 m² | 1.10–1.18 m² | passes |
+| CLA/CDA | 0.68 | 0.6–0.85 | fails |
+| Front share | 103 % | 90–105 % | the wing still sits 0.9–1.3 m ahead of the axle |
+| Tunnel flow at x = 0.45 m | 7.371 m³/s | 7.0–7.6 m³/s | |
+| Wake edge at x = 0.45 m | 0.415–0.425 m | 0.39–0.43 m | the tyre is 2.25 cm further inboard |
+| Rear-wing inflow, Cp0 | 0.453 | 0.42–0.50 | |
+| Cells / mesh / solve / memory | 2.18 M / 5.6 / 129 min / 3.46 GB | +0–3 % / 5–7 / 120–135 min / < 4 GB | the lofted wing has more surface |
+
+- **Tyre bias:** stated beside the result, by the method written before h05d_wfix.
+- **Cost:** about 2.3 h, under 4 GB, $0. **Afterwards:** the ranked rear list (Vishnu, item 3), from this
+  result.
+
+**Stage 1 with D-103 and D-104 on (measured, 2026-12-08), before h05l:**
+
+| Cars, revision D, h0 0.32 m, `fw391`, `d104`, `d104_track` on | Pass | Rejected | R2 / R2b outside | R2c failures | R3 floor outside RV-FLOOR-BODY | Warnings |
+|---|---|---|---|---|---|---|
+| First pass | 344 | 1 (o020: H0.3 body not watertight) | 0 / 0 | 0 | ≤ 2.5e-13 L | 25 (M1) |
+| **After the pinch-test fix** | **345** | **0** | 0 / 0 | 0 | ≤ 2.5e-13 L | 25 (M1), as before |
+
+- **o020, found and fixed:** the thicker rear fairing (D-104) met the body at two vertices 7.5e-9 m apart.
+  They are distinct at float32, so `_pinches_at_float32` passed them, but trimesh merges them on read-back
+  on its 1e-8 m grid, so the H0.3 check found a non-manifold edge.
+  - The pinch test now also checks on that grid, so the existing D-60 nudge clears it: o020 builds at
+    0.7 mm and passes.
+  - The nominal car still builds with no nudge, so h05l's geometry is unchanged by the fix.
+- 11.6 min on 4 workers each pass. 88 tests pass.

@@ -35,7 +35,7 @@ therefore produces a different car, and R2c is skipped unless `fw391` is True.
   interpolation of dims.py stations (scratch, not the built mesh). None of it is measured on the built car.
 
 **Cross-cutting findings (affect several rows).**
-1. **R3 does not check the floor that is in the car.** PF R3 (A1-5.12 diffuser line) tests
+1. **[Fixed by D-104, 2026-12-08: R3 now tests the donor floor against RV-FLOOR-BODY, bib aside.]** **R3 did not check the floor that is in the car.** PF R3 (A1-5.12 diffuser line) tests
    `geometry.roof_profile(diffuser_exit_height)`, which is the floor of revision C and earlier. From revision D the donor
    floor is built and `diffuser_exit_height` has no effect. The donor floor's §5.12 compliance rests on its construction
    (intersection with RV-FLOOR-BODY, `rv_floor.py`) and on the 3.5.1 a assertion.
@@ -72,7 +72,7 @@ therefore produces a different car, and R2c is skipped unless `fw391` is True.
 | 3.6.1 | Nose in RV-CH-NOSE; convex sections; RS-CH-NOSE hidden from above | loft XF < 0 | not checked | D-11 cites A1-9. Inference (d): half-width 87–95 mm at XF −1125..−1100 against RS-CH-NOSE's 100–101 (A1-§11). Inference (a): bottom Z 160–200 near XA=0 against the §9.1 l arc, which ends at Z 220 |
 | 3.6.2 | Forward chassis in RV-CH-FRONT; encloses RV-CH-FRONT-MIN; radii | loft XF 0–955 | not checked | D-11 claims the §10 minimums at XA and XB only. Inference: the loft bottom falls from Z 200 to 20 between XA and XB, against RV-CH-FRONT's lower arc (§9.1 k, Z ≈ 195–226) |
 | 3.6.3 | Mid chassis in RV-CH-MID | loft XF 955–2130 | not checked | D-51 cites A1-9.1 (top Z 640 under 645, 770 at C-C) |
-| 3.6.4 | Mirror body in an 80×160×75 mm box inside RV-MIR-HOU; stay limits | ellipsoids + stalks (D-57) | not checked | D-57 claims RV-MIR-HOU (A1-§13) only. Inference: housing 260×190×110 mm exceeds a. The stalk starts at Z 540 (r 12), below b ii's Z 550 |
+| 3.6.4 | Mirror body in an 80×160×75 mm box inside RV-MIR-HOU; stay limits | ellipsoid + two-piece stay (D-104) | code (partial) | **D-104:** a (body inside the box) asserted by T `test_d104_whole_car_fixes`; b i–iii checked by hand (GR "D-104", 2026-12-08: stay Z 563–644.5, X 1100–1124, inboard of Y 445). RV-MIR-HOU (A1-§13) not re-checked; the new body lies inside the old one (D-57). Before D-104: 260×190×110 mm, failed a |
 | 3.6.6 | Nose/chassis continuity and tangency | loft | not checked | One PCHIP loft, continuous by construction |
 | 3.7.1 | Sidepod in RV-RBW-SPOD; open tangent curves; concave radii ≥ 50/200 | sidepods XF 1100–1300 | not checked | D-12/D-64/D-94 cite A1-12. T `test_revision_f_is_b1_on_d_and_legal` compares F with D only, not with the volume. The loft is a closed tube; cell–sidepod slot (body-layer.md B3) |
 | 3.7.2 | Coke panel in RV-RBW-COKE, ≥ 50 mm from RV-FLOOR-EDGE | sidepods XF > 1300 | not checked | Inference: at XF 1700–2000 the sidepod (outer Y 720, bottom Z 30) comes within about 25–45 mm of RV-FLOOR-EDGE (A1-§8: Y ≥ 700, Z ≤ 75). The last station (XF 3560) is 10 mm behind RV-BODY-REAR |
@@ -83,7 +83,7 @@ therefore produces a different car, and R2c is skipped unless `fw391` is True.
 | 3.7.8 | Front/rear bodywork continuity and tangency | body + sidepods | not checked | Sidepods meet the cell at a sharp junction |
 | 3.8.1 | Tail in RV-TAIL; one section aft of XR 440; hidden from below | loft XR −50..730 | not checked | D-11 cites A1-18. Inference: loft top 476–506 against the §18.1 line at 465–480 (XDIF 0–100); half-width 73 against 62 at XDIF 400 |
 | 3.8.2 | Exhaust tailpipe Ø100–130, exit XR 550–565 above Z 350 | not modelled | part not modelled | Mandatory for a running car (the power-unit exhaust); there is no engine flow (D-53). A1-§19 |
-| 3.9.1 | FW profiles in RV-FW-PROFILES; section rules a–l | D-103 wing | code (partial) | **PF R2:** A1-§21.1–21.6, 21.10–21.13, without the §21.7–21.8 trim, 0.5 mm tolerance. **PF R2c** (`art391.py`): a, c, e, g–l (A1-§24.1, §26), sections every 25 mm. **b, d, f:** by hand (GR "D-103 …", 2026-12-08; SRC D-103). T `test_front_wing_meets_art_3_9_1` (12°, 22°). R2c runs only when `fw391` is True |
+| 3.9.1 | FW profiles in RV-FW-PROFILES; section rules a–l | D-103 wing | code (partial) | **PF R2:** A1-§21.1–21.6, 21.10–21.13, without the §21.7–21.8 trim, 0.5 mm tolerance. **PF R2c** (`art391.py`): a, c, e, g–l (A1-§24.1, §26), sections every 25 mm. **b, d, f:** by hand (GR "D-103 …", 2026-12-08; SRC D-103). T `test_front_wing_meets_art_3_9_1` (12°, 22°). `fw391` is on by default from 2026-12-08 |
 | 3.9.2 | Endplate body in RV-FW-EP; virtual surface ±10°; RS-FWEP-BODY hidden; concave R > 100 | D-100 plate | code (partial) | PF R2b + T `test_front_endplate_in_rv_fw_ep_and_tip` (volume). **c:** by hand (GR "fa_e00s stopped …", 2026-12-08). **a, b:** by construction only (flat 12 mm plate). **d:** not met (D-100: tangency not modelled) |
 | 3.9.3 | FW tip in RV-FW-TIP; section, radius, junction rules | tip fill + plate below Z 200 | code (partial) | PF R2b checks a (A1-§21.13–21.15). b–f not checked; the plate's square edges (< 20 mm) likely break e |
 | 3.9.4 | Diveplane in RV-FW-DP | not modelled | part not modelled | Optional (a candidate only, GR 2026-12-08) |
@@ -92,7 +92,7 @@ therefore produces a different car, and R2c is skipped unless `fw391` is True.
 | 3.9.7 | Flap adjustment axis, ≤ 35 mm travel | flap-angle parameter | not applicable to a rigid CFD shape | Adjustability. Each angle is its own design, held by R2/R2c (D-102, 12–22°) |
 | 3.9.8 | Flap brackets, slot separators, sensor fairing | not modelled | part not modelled | Optional |
 | 3.10.1 | RW profiles in RV-RW-PROFILES; two sections; gap 10–15 mm; normals | main + flap (D-16) | code (partial) | **a:** PF R1 (A1-§28), every variant. **b i–ii:** by dims (chords 280/150). **b iii–iv, c:** not checked; the gap is not measured |
-| 3.10.2 | Pylon in RV-RW-PYLON; ≤ 5000 mm²; ≤ 25 mm thick in Y | box pylon | not checked | Dimension cites A1-33.1. Inference: 30 mm thick; its lower rear corner (XR 175–260 at Z 300) lies behind the §33.1 e line |
+| 3.10.2 | Pylon in RV-RW-PYLON; ≤ 5000 mm²; ≤ 25 mm thick in Y | pylon (D-104) | code (partial) | **D-104:** a (corners inside the A1-§33.1 section) and b thickness (24 mm) asserted by T `test_d104_whole_car_fixes`; area 3720 mm² by hand. Before D-104: 30 mm, corner 85 mm outside line e |
 | 3.10.3 | Beam in RV-RW-BEAM; ≤ 2 sections; normals ≤ 15° to Y-plane | beam (D-58) | not checked | D-58 cites A1-30. Free end caps at Y ±440 break e; no tailpipe for b |
 | 3.10.4 | RW endplate body in RV-RWEP-BODY; one section; concave R ≥ 100 | box endplate | not checked | Dimension cites A1-27.1. Inference: the box spans XR 130–600, Z 560–900. A1-§27 starts at XR 140, stays below Z 660 and lies behind the §27.3 a line |
 | 3.10.5 | RW tip in RV-RW-TIP; section rules | upper half of the box | not checked | Inference: the box reaches Z 900 ahead of XR 355 (the §29.4 cap is 825) and enters the §29.5 cut-out aft of XR 555 |
@@ -117,7 +117,7 @@ therefore produces a different car, and R2c is skipped unless `fw391` is True.
 | 3.13.5 | Front drum deflector to RS-FWH-DEFL | not modelled | part not modelled | Mandatory; CAD-only (GR 2026-12-08: "not buildable") |
 | 3.13.6 | Rear drum deflector to RS-RWH-DEFL | not modelled | part not modelled | Mandatory; CAD-only |
 | 3.13.7 | Wheel cover to RS-FWH/RWH-COV | not modelled | part not modelled | Mandatory; the tyre solid's flat side stands in for it |
-| 3.14.1 | Fairing on every member: ≤ 100/150 mm, aspect ratio ≤ 3.5, set incidence | 12 faired members | code (partial) | **e:** T revision-B test (dims shared by D/F). **h:** T `test_revision_d_arm_incidence_inside_art_3_14_1_h`, at 9 ride-height corners, not at the 10.1.4 legality ride height. **a, c, d:** by construction. **g not met:** 90×24 mm (3.75) and 80×22 mm (3.64) in 9 of 12 fairings, although SRC D-81 says "at most 3.5:1" |
+| 3.14.1 | Fairing on every member: ≤ 100/150 mm, aspect ratio ≤ 3.5, set incidence | 12 faired members | code (partial) | **e:** T revision-B test (dims shared by D/F). **h:** T `test_revision_d_arm_incidence_inside_art_3_14_1_h`, at 9 ride-height corners, not at the 10.1.4 legality ride height. **a, c, d:** by construction. **g:** asserted with D-104 by T `test_d104_whole_car_fixes` (worst 3.33:1; before D-104 3.64–3.75 on 9 of 12) |
 | 3.14.2 | Shared-attachment fairings: local exceptions, still sealed | rear lower + driveshaft | not checked | — |
 | 3.14.3 | Fairing normals ≤ 15° from the plane normal to the load line | 12 fairings | code (partial) | T (same incidence test) asserts the section frame is perpendicular to the load line. That is a proxy; surface normals and end caps are not sampled |
 | 3.14.4 | Optional flexible seals, fillet ≤ 30 mm | not modelled | part not modelled | Optional |
@@ -147,7 +147,7 @@ therefore produces a different car, and R2c is skipped unless `fw391` is True.
 | 10.3.6 | Structural member: symmetric, constant section, centroid ≤ 5 mm from the load line | inside the fairings | part not modelled | Mandatory members are represented only by their fairings (centroid on the load line by construction) |
 | 10.7.2 | Rim width 335.3/429.3 mm, lip Ø490.6 | not modelled | part not modelled | Mandatory; the wheel is a closed tyre solid |
 | 10.8.1 | Tyre width 345–375/440–470; Ø ≤ 725 | tyres | not checked | Dimension cites it: 360, 455, 720 (D-03, D-04) |
-| 10.10.1 | Wheel origin Y ≤ 635 front, ≤ 548 rear | wheel placement | not checked | Inference: the origin is the rim's inboard plane, about 12 mm outboard of the tyre's inner face, so Y ≈ 652 front and ≈ 558 rear (tyre outer face at Y 1000, D-07) |
+| 10.10.1 | Wheel origin Y ≤ 635 front, ≤ 548 rear | wheel placement (D-104 track) | code | **D-104:** asserted by T `test_d104_whole_car_fixes`: origin Y 629.9 / 542.9, with the rim (10.7.2) centred in the tyre, a stated assumption. Before D-104: about 652 / 558 |
 | 12.1.4 | Planes A-A, B-B (XC −875), C-C (XA ≥ 1830) | datums | not checked | Dimension cites it (`cc_from_aa`, `bb_from_cc`) |
 | 12.2.1 | No cell in RV-COCKPIT-ENTRY; head sides ≤ 550 mm apart | cockpit cut (D-54) | not checked | RV-COCKPIT-ENTRY is CAD-only (excluded). Sides 340 mm apart by dims |
 | 12.2.2 | Cell between the minimum volumes and RV-CH-FRONT ∪ floor | loft XA..XC | not checked | RV-CH-MID-MIN is CAD-only. Inference: loft below RV-CH-FRONT (see 3.6.2); exponent-2.6 corners may cut RV-CH-FRONT-MIN's 50 mm radii |
@@ -169,7 +169,17 @@ therefore produces a different car, and R2c is skipped unless `fw391` is True.
 - Article 12: 12.2.3–12.2.8, 12.3, 12.5.1/3–6, 12.6–12.8.
 - The rest of Article 13, 14.1, 14.2.3–4, 14.4, and Articles 4–9, 11, 15–17.
 
-## Counts (112 rows)
+## Counts after D-104 (2026-12-08)
+
+| Status | Article 3 (91) | Articles 10, 12, 13, 14 (21) | Total |
+|---|---|---|---|
+| code (full) | 0 | 1 | **1** (10.10.1) |
+| code (partial) | 11 | 3 | **14** (+3.6.4, 3.10.2) |
+| not checked | 33 | 10 | **43** |
+| part not modelled | 22 | 7 | **29** |
+| not applicable to a rigid CFD shape | 25 | 0 | **25** |
+
+## Counts at the audit, before D-104 (112 rows)
 
 | Status | Article 3 (91) | Articles 10, 12, 13, 14 (21) | Total |
 |---|---|---|---|

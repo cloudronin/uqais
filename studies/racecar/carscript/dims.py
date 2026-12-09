@@ -162,8 +162,8 @@ DIMS = {
     # D-104: whole-car fixes from the legality audit (legality-audit.md). False rebuilds every car up to
     # h05d_wfix. d104: fairings, mirror, pylon. d104_track: the wheels moved inboard (10.10.1), kept apart
     # because it also changes the front-assembly runs.
-    "d104": (False, "D-104"),
-    "d104_track": (False, "D-104"),
+    "d104": (True, "D-104"),    # on from 2026-12-08 (Vishnu: whole car first)
+    "d104_track": (True, "D-104"),    # on from 2026-12-08 (Vishnu: whole car first)
     "susp_aspect_d104": (3.35, "D-104"),          # Art. 3.14.1 g: fairing thickness >= chord / 3.35 (limit 3.5)
     # Art. 3.6.4 a: centre XF, Y, Z; semi-axes along the face line, across it, in Z; face angle to Y=0 (deg)
     "mirror_d104": ((1150.0, 525.0, 655.0, 84.0, 30.0, 33.0, 65.0), "D-104"),
