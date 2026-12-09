@@ -2893,3 +2893,68 @@ strip: within ±6 N of fa_e00s inboard of Y 0.85 m; the tip strip (0.90–1.00 m
   and costs wing downforce.
 - **Next:** wing candidates wait for h05d_wfix, as Vishnu set. The ranking is to be redone with
   that run's balance in view.
+
+### Literature check: does the wing move the tyre's wake through its separation on top? (2026-12-08)
+
+Vishnu asked me to check Martins, Correia and Silva 2021 (L-07) against the edge finding (the
+wake's inner edge moves inboard by about 1 cm per 100 N of wing load: fa_w02, fa_e00s). L-07 ties
+the wheel wake to the flap setting: upwash ahead of the tyre moves the separation point on top of
+the tyre rearwards, which lowers the wake and spreads it. Our tyre is known to separate too late
+(wheel-layer.md: Cp −0.98 at θ 270° against −0.44 measured; the experiment separates near 280°).
+
+**Measured on our runs (`cfd/tyre_top.py`, new): Cp over the top of the front tyre at its mid-plane,
+averaged fields.** θ: 0 front, 270 top; the flow passes over the top with θ falling.
+
+| Run | Wing (N) | θ 300 | 290 | 280 | 270 | 260 | 250 | 240 | 230 | 220 | Cp min (θ) | Recovered to −0.45 at θ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| fa_e00 (old wing) | 1170 | −0.65 | −0.90 | −1.13 | −1.07 | −1.11 | −0.90 | −0.60 | −0.27 | −0.01 | −1.21 (263°) | 235° |
+| fa_w02 | 1490 | −0.64 | −0.89 | −1.13 | −1.08 | −1.12 | −0.92 | −0.63 | −0.30 | −0.03 | −1.22 (263°) | 235° |
+| fa_e00s (wing as designed) | 2072 | −0.64 | −0.89 | −1.13 | −1.08 | −1.12 | −0.92 | −0.63 | −0.30 | −0.04 | −1.22 (263°) | 235° |
+| fa_w03 (toe 6°) | 2083 | −0.62 | −0.88 | −1.13 | −1.08 | −1.13 | −0.94 | −0.66 | −0.32 | −0.05 | −1.23 (263°) | 232° |
+| h05d_nofw (car, no wing) | – | −0.62 | −0.85 | −1.06 | −0.97 | −0.96 | −0.71 | −0.45 | −0.26 | −0.22 | −1.12 (279°) | 243° |
+| h05d (car, old wing) | 986 (region) | −0.65 | −0.85 | −1.03 | −0.91 | −0.85 | −0.58 | −0.39 | −0.31 | −0.30 | −1.09 (279°) | 243° |
+
+- **In our model the separation over the top does not move with wing load.** From fa_e00 to fa_e00s
+  the wing gained 902 N. Behind the top, Cp changed by 0.01–0.03 and the recovery angle did not
+  move; the toe moved it 3°. The edge moved 8–10 cm over the same pair. So the route L-07
+  describes is not what moves our edge; something else does. My inference, not tested: the
+  wing's own wake, its lower-edge vortex and the blockage it adds at the tyre's inner lower
+  shoulder, where the jets leave.
+- **Our tyre's boundary layer stays attached far past where it should.** The suction peaks at
+  θ 263° and recovers only by about 235°, 35° past the top. The experiment separates near 280°,
+  10° before the top (wheel-layer.md). A layer that is already held on that long has little room
+  to be "delayed" further, which fits the null result above (inference).
+- **Even with the wing removed (h05d_nofw), the car's tyre top changes by at most 0.13 in Cp,** and
+  the change goes the other way to L-07's: with the wing, Cp behind the top is less negative. That
+  comparison also changes blockage and the stagnation point, so it is not a clean test.
+
+**What this implies for the 1 cm per 100 N finding:**
+
+1. **The sign agrees with L-07.** In L-07, the highest flap incidence put the wake at their "underbody
+   intake" plane closer to the car's centre, wider and shorter. That is the same direction as our
+   edge. L-07 is qualitative, from one 2° step, non-linear (30° and 32° are alike), and modelled
+   no underbody. It gives no rate to compare with ours.
+2. **The size of our rate is not assessed for the real flow.** The mechanism L-07 names is the very
+   feature our tyre model gets wrong, and in our model that route is shut (table). The real flow
+   has a route ours lacks, so its sensitivity could be larger than 1 cm per 100 N. Our route
+   could also be over- or under-predicted. Label: **measured in our model; not assessed for
+   the real flow.**
+3. **The baseline wake is probably biased too.** By L-07's logic, a separation that is too late gives
+   a lower, wider wake. So our edge probably sits further inboard than the real one (inference),
+   and the floor's loss at the tunnel mouths is probably overstated. In h05d the car's edge sits
+   4–5 cm further outboard than in the front-assembly runs (0.435 against 0.385–0.405 m).
+4. **For decisions:** any trade of wing load against floor load that rests on the edge rate carries
+   this as a stated limit. Fixing it is the wheel layer's open item. Steady wall functions (W2a),
+   a resolved wall (W2d) and URANS (W2e) all leave the top attached (W2e: Cp −1.01 at 270°).
+   L-07 used DDES, and that is the step not yet taken. It is held: an unsteady campaign needs
+   Vishnu's go-ahead.
+
+**Cravero and Marsano 2022 (L-W8) against W2a:** see wheel-layer.md, "Literature check: L-W8".
+In short, their rotating wheel gives CD ≈ 0.48, CL ≈ 0.22 with a resolved wall. W2a gives 0.70 / 0.40
+with wall functions. W2d (a resolved wall, not kept) gives 0.50 / 0.26, close to theirs. Their
+paper reports none of the checks W2a fails (the contact peak and the wake width).
+
+**The paper Vishnu attached (L-14, Granados-Ortiz et al. 2023)** is neither of the two named above.
+It builds its car on the PERRINN CAD, so under the cleanroom rule only its text findings are
+recorded (sources.md) and nothing of its geometry is used. It has no tyre-separation or
+flap-sweep result.

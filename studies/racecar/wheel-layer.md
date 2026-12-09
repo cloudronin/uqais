@@ -896,3 +896,30 @@ On Vishnu's go-ahead (2026-12-08): "Run wheel URANS", the first row of the W3 co
   scale-resolving methods on finer meshes (L-02: DES and LES, still 1.62–1.74). On the mini those
   are the 3.3–22 h row and beyond, on a mesh we have not built. **On the car,** the 40–67 h URANS
   row is not supported by this result. Nothing further is started.
+
+## Literature check: L-W8 (Cravero and Marsano 2022) against W2a (2026-12-08)
+
+| | Wheel | Method | Rotating CD | Rotating CL | Label |
+|---|---|---|---|---|---|
+| L-W8, their CFD | 620 × 320 mm, grooved, cambered, rims closed; Re 5.3 × 10⁵ | k-ω SST steady (CFX), 15 M cells, y+ ≈ 1 | ≈ 0.48 | ≈ 0.22 | claimed (read off Fig. 6, ±0.01) |
+| McManus and Zhang, as plotted in L-W8 | Fackrell A2 | RANS | ≈ 0.45 | ≈ 0.15 | claimed, second-hand |
+| Mears, as plotted in L-W8 (the experiment, per the text) | Mears's wheel | experiment | ≈ 0.51 | ≈ 0.28 | claimed, second-hand |
+| Published A2 RANS (L-W2, L-W3; our P3 band's basis) | A2 | RANS with a step | 0.51–0.64 | 0.18–0.28 | claimed |
+| **W2a (ours, the kept base)** | A2, 415.9 × 185.4 mm, smooth, 4.6 mm sink | k-ω SST steady, wall functions (mean y+ 77), 85 k cells | **0.702** | **0.403** | measured |
+| W2d (ours, not kept) | A2 on a 2.08 mm step | resolved wall (mean y+ 0.84), cfMesh | 0.503 | 0.264 | measured |
+
+- **Reference areas:** L-W8 uses d × b. Ours is d × b less the four shoulder corners, 1.7 % smaller,
+  so on d × b W2a would read 0.690 / 0.396. The difference is negligible here.
+- **W2a's forces sit above every source:** CD by 0.18–0.25, CL by 0.12–0.25. L-W8, McManus and Zhang
+  and Mears all fall inside our P3 band (CD 0.45–0.70, CL 0.15–0.45); W2a is at its top edge.
+- **The resolved wall matches them; W2a's wall functions do not.** W2d (y+ 0.84) gave 0.50 / 0.26,
+  within 0.03–0.05 of L-W8 and Mears. W2a's high CL fits the known error: the flow stays
+  attached over the top, so suction there is too strong (Cp −0.98 at 270°; measured −0.44).
+- **What L-W8 cannot settle:** it reports no centreline Cp, no contact-patch peak and no wake width,
+  which are the checks W2a fails (P1 1.14 against 2.15–2.2; P5 0.51 / 0.53 d against 0.59 / 0.71 d).
+  W2d's forces were closer, but its P1 and P5 were worse. So the forces alone do not reverse
+  the W2a / W2d decision.
+- **Its "validation" is weak as a benchmark:** it compares its own grooved, cambered 620 mm wheel
+  with other people's different wheels, and it matches the trends with rotation (CD −7 %,
+  CL −52 %), not values on one geometry. It is a code-to-code point at our Reynolds number,
+  not an experiment for our wheel. It does not change the P-bands.
