@@ -3214,3 +3214,79 @@ both off until h05d_wfix is graded. On the nominal car with D-103 and D-104, rev
   says, runs with it off. Whether the wing-candidate baseline should carry the new track is open.
 - **Not yet done:** the 345-car stage 1 with D-104, and the legality audit rows updated to the new
   status. Both come before the whole-car run.
+
+### Whole-car result: run h05d_wfix (interim), revision D with the wing of D-99/D-100. **Fails the band: CLA 0.78 m²** (measured, 2026-12-08)
+
+| Check | Band | h05d | **h05d_wfix (measured)** | Expected | Result |
+|---|---|---|---|---|---|
+| Whole-car downforce | | +943 N (SE 16) | **+1165 N** (SE 28; batch means 1082, 1191, 1182, 1205) | +1100 to +1700 N | as expected (low end) |
+| CLA | 1.0–6.0 m² | 0.63 | **0.78 m²** | 0.74–1.14 | **fails the band**, as expected |
+| CDA | 0.5–2.0 m² | 1.15 | **1.14 m²** (1711 N) | 1.18–1.22 | passes; under the expectation |
+| CLA/CDA | 1–5 | 0.55 | **0.68** | 0.6–0.95 | **fails the band**, as expected |
+| Front share of downforce | | 53 % (497 / 446 N) | **103 % (1194 N front, −29 N rear)** | 80–97 % | over the expectation: the rear axle carries net lift |
+| Tunnel flow, x = 0.45 / 0.60 m | | 7.933 / 7.413 m³/s | 7.371 / 7.025 m³/s (−7.1 % / −5.2 %) | 2–8 % lower | as expected |
+| Wake edge behind the front tyre (x = 0.45 m; z 0–4 / 4–8 / 8–12 cm) | | 0.435–0.445 m | 0.425 / 0.415 / 0.415 m (1–3 cm inboard) | 4–10 cm inboard | **under the expectation** |
+| Rear-wing inflow, Cp0 over its window | | 0.573 | **0.453** | 0.52–0.60 | **under the expectation** |
+| Cells / mesh / solve / memory | | 2.17 M / 5.2 / 120.5 min / 3.5 GB | 2.18 M / 5.6 / 129 min / 3.46 GB | +0–2 % / 5–6 / 115–130 / < 4 GB | as expected |
+
+Forces are the mean over the last 1000 of 2500 iterations (h05d recomputed the same way; its front share reads 53 %
+here against 51 % in its own report, from a different averaging window). SE is from 4 batch means of 250.
+**Tyre bias, stated beside the measured number (inference, method written before this result):**
+- The tyres carry −739 N by part (h05d: −705 N). If 30–45 % of that lift is tyre-model error (W2a's CL
+  0.40 against 0.22–0.28), the car's true downforce is higher by **about 220–330 N**, i.e. about 1390–1500 N,
+  CLA 0.93–1.00. That is still at or under the band's floor.
+- The tyres' 965 N of drag is about 30 % model error by the same reasoning, about 290 N, so the true CDA
+  is lower.
+- **Floor:** by L-07's reasoning, our late separation biases the floor number low. Only the direction is
+  given (low confidence).
+- These adjusted figures are not used for any gate or band. The measured numbers above stand.
+
+**Acceptance: met.** The mesh gate passes: 13 highly skewed faces (S3 rejects above 100), max
+non-orthogonality 65. All 2500 iterations ran. SE 28 N is under 30 N. The first batch mean (1082 N) is low,
+so the last 750 iterations average 1193 N. The run is interim (D-103 / D-104): its wing fails Art. 3.9.1 h–l.
+
+**By part** (`cfd/parts_breakdown.py`, averaged fields, full car, N; the parts sum to the solver's 1165 N and 1711 N):
+
+| Part | h05d | h05d_wfix | Change | Up-facing / down-facing (wfix) |
+|---|---|---|---|---|
+| Front wing | +880 | **+1473** | +593 | +552 / +922 |
+| Floor (donor floor) | +1047 | +1124 | +77 | +539 / +586 (h05d +402 / +646) |
+| Tunnel walls and roof (cut) | +179 | +161 | −18 | |
+| Rear wing, endplates, pylon | +689 | **+553** | −136 | +107 / +446 |
+| Beam wing | +60 | +62 | +2 | |
+| Front suspension | −9 | −75 | −66 | |
+| Rear suspension | −115 | −147 | −32 | |
+| Sidepods | −623 | −683 | −60 | |
+| Nose and survival cell | −382 | **−453** | −71 | |
+| Airbox and engine cover | −113 | −108 | +5 | |
+| Mirrors, helmet, halo, drums, cuts | +33 | −3 | −36 | |
+| Tyres | −705 | −739 | −34 | drag 965 |
+| **Total** | **+943** | **+1165** | **+222** | drag 1711 |
+
+By region (`cfd/breakdown.py` on the averaged fields): front wing +1590 N (expected +1600 to +1850),
+underfloor +1020 N (+1080 to +1200), rear wing +543 N (+580 to +640), upper body −1248 N (−1330 to −1450),
+wheels −740 N (−700 to −640). The region "underfloor" is every downward-facing face outside the wing and
+wheel boxes, not the floor part.
+
+What it shows (measured unless marked):
+- **The wing gained 593 N by part, but the car kept only 222 N of it.** The rest was lost from the rear wing
+  (−136 N), the nose and front arms (−137 N), the sidepods (−60 N) and the tyres (−34 N). The floor part
+  gained 77 N, but only because more pressure lands on its upper surfaces (+137 N up-facing). Its underside
+  lost 60 N.
+- **The rear wing is the clearest loss.** Its inflow Cp0 fell from 0.573 to 0.453, most of it inboard of
+  Y 0.30 m (0.32–0.39 → 0.22–0.26 at Y 0–0.2 m), behind the bigger wing's centre load. Reading
+  (inference): the front wing's wake, now stronger at the centre, reaches the rear wing at its pylon end.
+- **Balance:** all of the downforce sits on the front axle, and the rear axle carries 29 N of lift. The car
+  is far from the target of about 40 % front (claimed, lessons A10). As the pre-run said, the rear of the
+  car (floor and rear wing) is the larger lever before more front-wing load is worth having. That
+  includes the 22° nominal question Vishnu set aside for this result.
+- **The wake edge moved 1–3 cm inboard, not 4–10.** In the car the edge responds to wing load at about
+  1 cm per 200–600 N, against 1 cm per 100 N in the front-assembly runs. The tyre-top separation is
+  unchanged (suction minimum −1.13 at θ 279°, recovery 243°; h05d −1.09, 243°). So, as in fa_e00s,
+  our tyre does not move its separation with wing load; the Martins mechanism is absent here too.
+- **Stated limits:**
+  - the wing fails Art. 3.9.1 h–l;
+  - the car fails the other clauses in legality-audit.md;
+  - one ride height and one flap angle;
+  - coarse mesh and steady RANS;
+  - tyre model W2a, with the bias above.
