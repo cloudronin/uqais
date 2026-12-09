@@ -508,6 +508,19 @@ class TestFloorFences(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))[0])
 
+    def test_flap_range_legal_with_margin(self):
+        # D-102: every planned flap angle lies in the narrowed range, the range's top passes R2
+        # with the stated 1.0 deg margin, and the next degree up fails it
+        from carscript import geometry as g, preflight as P, dims as D
+        lo, hi = D.PARAMS["fw_flap_angle"]["train"]
+        self.assertEqual((lo, hi), (12.0, 22.0))
+        for name in ("design.csv", "reserve.csv"):
+            for row in csv.DictReader(open(RACECAR / name)):
+                self.assertTrue(lo <= float(row["fw_flap_angle"]) <= hi, (name, row["case_id"]))
+        self.assertTrue(P.fw_profiles_ok(g.front_wing(hi, profiles_only=True))[0])
+        self.assertTrue(P.fw_profiles_ok(g.front_wing(lo, profiles_only=True))[0])
+        self.assertFalse(P.fw_profiles_ok(g.front_wing(hi + 1.5, profiles_only=True))[0])
+
     def test_front_endplate_in_rv_fw_ep_and_tip(self):
         # D-100: the endplate lies in RV-FW-EP / RV-FW-TIP; the box used before D-100 does not
         from carscript import geometry as g, preflight as P, dims as D

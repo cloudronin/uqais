@@ -195,7 +195,7 @@ Five parameters, each a design choice recorded in [sources.md](sources.md#the-va
 |---|---|---|
 | Front ride height (mm) | 25 – 55 | 15 – 25 |
 | Rear ride height (mm) | 60 – 130 | – |
-| Front wing flap angle (°) | 12 – 32 | – |
+| Front wing flap angle (°) | 12 – 22 (12 – 32 until 2026-12-08, D-102) | – |
 | Rear wing flap angle (°) | 20 – 50 | – |
 | Diffuser exit height (mm) | 150 – 280 | – |
 
@@ -2564,7 +2564,8 @@ sideways measure must be measured again before any number below means anything.
   84 tests pass.
 - **Found while doing it (measured), for B3 when it resumes:** on the fixed wing R2 passes up
   to a flap angle of **23.0°**. Above that, the flap's trailing edge crosses A1-21.10's plan
-  line (XF −800 at Y 0). The nominal 22° passes with 1° of margin. The sampling plan's range
+  line (XF −800 at Y 0). [Corrected 2026-12-08, D-102: the binding line is A1-21.1's Z 280 at
+  the centreline, not the plan line, which keeps 40 mm to spare.] The nominal 22° passes with 1° of margin. The sampling plan's range
   for `fw_flap_angle` is 12–32° (D-22), so **126 of the 280 planned cases (86 train, 22
   test_in, 18 test_out) would now be rejected by R2.** The reserve list cannot replace that
   many. The flap range, or the wing's layout at the centre, needs a decision before B3. B3 is
@@ -2740,3 +2741,104 @@ of it inboard of Y 0.45); 1.5–2.0 m 136 → 129; 2.0–2.5 m 228 → 241; 2.5�
 - **Acceptance:** the mesh gate passes, all 3,000 iterations finish, and the floor total's SE
   stays under 15 N.
 - **Cost and memory:** about 2.2 h, 3.0–3.6 GB. $0.
+
+### Whole car, revision D, with the wing as designed (D-99, D-100): run h05d_wfix. Written before the run (2026-12-08)
+
+Vishnu (2026-12-08): "After fa_w03 finishes, run the whole car with the fixed wing and legal
+endplate (D-99, D-100) on revision D, nothing else changed … This goes ahead of further wing
+candidates."
+
+- **The change from h05d:** the front wing only (D-99 sweep, D-100 endplate). This is two fault
+  fixes, accepted together as in fa_e00s. `python -m cfd.run_case h05d_wfix --revision D --avg 1000
+  --keep-scratch`: nominal parameters (flap 22°), coarse mesh (h0 0.32 m), 2500 iterations
+  (D-45), fields and forces averaged over the last 1000, SE from 4 batch means of 250. These are
+  h05d's settings.
+- **Checked that nothing else changes (measured):** with `fw_sweep_exact` False and
+  `fw_endplate_legal` None, the revision D car written today is byte-identical to h05d's
+  (`body.stl`, `wheel_front.stl`, `wheel_rear.stl`). With the wing fixes, every vertex that
+  differs lies in the wing's box (x −1.342 to −0.522 m, Y ≤ 0.922 m, z 0.125 to 0.504 m).
+  The one exception is a single vertex on the half-car cut face at Y −0.05 m, outside the
+  domain. The wheels are unchanged.
+- **Known mesh difference, accepted:** the new endplate reaches about 0.51 m above the ground,
+  above the fwing4 box's top (0.45 m), so its top 60 mm is meshed one level coarser. The old
+  endplate's top (about 0.46 m) was already above it. The boxes stay as they are ("nothing
+  else changed"), as in fa_e00s.
+- **Legality:** stage 1 on the nominal car (R2, R2b, M2) is run with the flap-range check below.
+- **No keep rule.** This is a measurement and becomes the reference car for later work. The band
+  (D-30) stays as written.
+- **Acceptance:** the mesh gate passes (S1–S6), all 2500 iterations finish, and the whole-car
+  downforce's SE stays under 30 N (h05d: 16 N).
+- **The air reaching the floor and the rear wing, measured the same way on h05d and on this run:**
+  - Floor: `cfd/car_inflow.py` (new) samples the floor runs' inflow planes (x = 0.45–1.5 m)
+    on the kept solution with no solve. It writes the flow rate, Ux/U and Cp0 inside the
+    tunnel's band, plus the sideways measure behind the front tyre. h05d's solution is kept,
+    so it is measured the same way before this run starts (about 5 min).
+  - Rear wing: `cfd/flow_probe.py` (Cp0 on the plane 50 mm ahead of the main plane, over the
+    wing's frontal window), as for h05d.
+
+**What I expect (inference, low confidence).** Region boxes as in every whole-car run. The scaling
+comes from two measured pairs: fa_e00 → fa_e00s (the wing ×1.77 in the front assembly), and
+h05d → h05d_nofw (in the car, the wing's 965 N cost the underfloor 174 N and the rear wing 89 N,
+about 18 N and 9 N per 100 N of wing).
+
+| Quantity | h05d | Expect h05d_wfix | Why |
+|---|---|---|---|
+| Front wing (region) | +986 N | **+1600 to +1850 N** | ×1.6–1.9, as in fa_e00s |
+| Underfloor (region) | +1283 N | +1080 to +1200 N | 11–26 N lost per 100 N of added wing; fa_e00s lost 97 N of floor for 902 N |
+| Rear wing (region) | +678 N | +580 to +640 N | 5–13 N lost per 100 N of added wing (h05d_nofw) |
+| Upper body (region) | −1299 N | −1330 to −1450 N | more upwash at the front arms and nose (h05d_nofw: the wing's wash costs the body about 150 N by part) |
+| Wheels (region) | −704 N | −700 to −640 N | fa_e00s: front tyre +58 N |
+| **Whole-car downforce** | **+943 N** (SE 16) | **+1100 to +1700 N** | the sum |
+| CLA (band 1.0–6.0 m²) | 0.63 m² | 0.74–1.14 m²: **a pass needs 1500 N; about 1 chance in 3** | q = 1500 Pa |
+| CDA (band 0.5–2.0 m²) | 1.15 m² | 1.18–1.22 m²: pass | wing drag +40 to +100 N |
+| CLA/CDA (band 1–5) | 0.55 | 0.6–0.95: **most likely a fail** | a pass needs about 1800 N |
+| Front share of downforce | 51 % (492 / 464 N) | **80–97 %** | the wing sits 0.9 m ahead of the front axle, so each added 100 N puts about 125 N on the front axle and takes 25 N off the rear; the floor and rear-wing losses also come off the rear |
+| Tunnel flow rate at x = 0.45 / 0.60 m | to be measured on h05d first | 2–8 % lower | the wake edge moved 8–10 cm inboard in fa_e00s |
+| Wake edge behind the front tyre | to be measured on h05d first | 4–10 cm further inboard | fa_e00s |
+| Rear-wing inflow, Cp0 over its window | 0.573 | 0.52–0.60 | |
+| Cells / mesh / solve / memory | 2.17 M / 5.2 / 120.5 min / 3.5 GB | +0–2 % / 5–6 / 115–130 min / under 4 GB | |
+
+- **Balance:** at 80–97 % front the car is far from the design target of about 40 % (claimed,
+  lessons A10). Balance is reported, not graded. If the run confirms it, the rear of the car
+  (floor and rear wing) becomes the larger lever before more front-wing load is worth having.
+  That would be put to Vishnu with the result, not acted on.
+- **Stated limit:** one ride height and flap angle, coarse mesh, steady RANS. The tyre model and
+  the 18 % iteration-to-iteration scatter are as in h05d.
+- **Cost:** about 2.2 h, under 4 GB, $0. **Queue:** fa_w03 (solving, ends about 18:35) → h05d
+  measured by `car_inflow` (about 5 min) → h05d_wfix. Further wing candidates wait for it.
+
+### Front flap range narrowed for B3 (D-102, Vishnu's decision, 2026-12-08)
+
+| Cars, stage 1, shape revision D, h0 0.32 m | Pass | Rejected | R2 points outside | With a warning |
+|---|---|---|---|---|
+| 280 planned (192 train, 48 test_in, 40 test_out) | 280 | 0 | 0 | M1 only (floor gap 1–3 cells), as before |
+| Nominal, 32 corners, 32 reserve | 65 | 0 | 0 | |
+| **All: 345** | **345** | **0** | **0** | **25** (all M1) |
+
+Measured 2026-12-08, 15.2 min on 2 workers ([`preflight-stage1.csv`](preflight-stage1.csv),
+written again; the earlier file was revision B under the old range).
+
+- **Decision (Vishnu):** "narrow the front flap range so every case is legal. Do not redesign the
+  wing centre."
+- **New range: 12.0–22.0°** (was 12–32°). **Margin: 1.0° under the 23.0° limit,** which is 3.1 mm in Z
+  at the centreline. The flap's top reaches Z 276.9 mm at Y 0 at 22.0°, against A1-21.1's
+  Z 280 line, and the gap closes at about 3.2 mm per degree. At 23.0° the flap is already
+  0.17 mm over the line and passes only through R2's 0.5 mm tolerance, so the true limit is about
+  22.95°. The margin covers that tolerance and small later changes to the flap's section or slot.
+- **The binding line, corrected:** it is A1-21.1's upper outline at the centreline (Z 280 at Y 0),
+  not the A1-21.10 plan line named in the D-99 section, which keeps 40 mm to spare.
+- **The plan:** `design.py` was run again with the same seeds. Every column except the flap is
+  unchanged, case by case (design.csv and reserve.csv). The flap column is the old one mapped
+  onto the new range, 12 + (old − 12)/2, to within 0.005°. The splits and run order are
+  unchanged. No batch case had run, so redrawing the plan follows design.py's rule.
+- **A test** checks that every planned and reserve flap angle lies in 12–22°, that R2 passes at
+  12° and 22°, and that it fails at 23.5°.
+- **Nominal: I recommend it stays at 22.0°.** Every run so far (h0 to h05f, all fa_* runs) is at
+  22°, and the whole-car run h05d_wfix must change nothing but the wing. The cost: the nominal
+  car now sits on the top edge of the training range, where a surrogate is least certain. It is
+  inside the range, not an extrapolation, and in the plan about 24 of the 240 in-range cases
+  lie within 1° of it. Moving it to the centre (17°) would need its own baseline run. That is
+  Vishnu's call.
+- **Open point found while doing this:** `dims.SHAPE_REVISION` still defaults to "C". Revision D is
+  the reference car (E and F were not kept), and stage 1 here was run on D. The revision the batch
+  builds should be set before B3 starts. B3 stays on hold.

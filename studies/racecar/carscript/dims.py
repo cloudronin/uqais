@@ -204,7 +204,7 @@ def dim(name):
 PARAMS = {
     "front_ride_height": {"unit": "mm", "train": (25.0, 55.0), "oor": (15.0, 25.0), "source": "D-20"},
     "rear_ride_height": {"unit": "mm", "train": (60.0, 130.0), "oor": None, "source": "D-21"},
-    "fw_flap_angle": {"unit": "deg", "train": (12.0, 32.0), "oor": None, "source": "D-22"},
+    "fw_flap_angle": {"unit": "deg", "train": (12.0, 22.0), "oor": None, "source": "D-102"},
     "rw_flap_angle": {"unit": "deg", "train": (20.0, 50.0), "oor": None, "source": "D-23"},
     "diffuser_exit_height": {"unit": "mm", "train": (150.0, 280.0), "oor": None, "source": "D-24"},
 }
