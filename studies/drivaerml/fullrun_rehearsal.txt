@@ -219,3 +219,29 @@ checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 e
 /private/tmp/claude-501/s/002333811900/scratchpad/fullrun-limitF/state/events.log:0
 /private/tmp/claude-501/s/002333811900/scratchpad/fullrun-limitG/state/events.log:0
 (the script's last exit code is grep's: 1 means no loss lines found, as required)
+
+=== 2026-12-09: $0 rehearsal of a save every epoch (approved by Vishnu during the run). Laptop CPU, 2 cars, 6 epochs.
+Script: start with a save every 2, kill mid-epoch after the first save (a bump), restart with a save every 1.
+=== the committed split.json gives the host a save every: 1
+=== TEST H part 1: save every 2; kill the run mid-epoch after the first save (a bump)
+saves after the bump: DoMINO.0.1.mdlus 
+=== TEST H part 2: restart with a save every 1; must resume after epoch index 1 and save every epoch to the end
+exit 0
+saves at the end: DoMINO.0.1.mdlus DoMINO.0.2.mdlus DoMINO.0.3.mdlus DoMINO.0.4.mdlus DoMINO.0.5.mdlus 
+FULLRUN [2026-12-09T22:31:39Z] start 1; commit 7b18531; running so far 0 s
+FULLRUN [2026-12-09T22:31:39Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-09T22:31:58Z] training: resuming after no save yet
+FULLRUN [2026-12-09T22:32:28Z] epoch 0 of 6 (0-based) took 18.977 s; last save: 
+FULLRUN [2026-12-09T22:32:58Z] epoch 1 of 6 (0-based) took 17.950 s; last save: 
+FULLRUN [2026-12-09T22:33:24Z] start 2; commit 7b18531; running so far 90 s
+FULLRUN [2026-12-09T22:33:24Z] plan: 6 epochs, a save every 1, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-09T22:33:26Z] training: resuming after DoMINO.0.1.mdlus
+FULLRUN [2026-12-09T22:33:56Z] epoch 2 of 6 (0-based) took 18.449 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-09T22:34:26Z] epoch 3 of 6 (0-based) took 18.684 s; last save: DoMINO.0.2.mdlus
+FULLRUN [2026-12-09T22:34:56Z] epoch 4 of 6 (0-based) took 18.214 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-09T22:35:26Z] epoch 5 of 6 (0-based) took 18.288 s; last save: DoMINO.0.5.mdlus
+FULLRUN [2026-12-09T22:35:41Z] checkpoint fixed: DoMINO.0.5.mdlus, 6 of 6 epochs, complete, SHA-256 9d3a8c962013b0e76dbf17904991f5f59856bcef1cb9456b66a27fedb95d3ea7
+FULLRUN [2026-12-09T22:35:52Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.5.mdlus epoch_index	5 epochs_completed	6 epochs_planned	6 label	complete sha256	9d3a8c962013b0e76dbf17904991f5f59856bcef1cb9456b66a27fedb95d3ea7 fixed_at	2026-12-09T22:35:41Z seed	42 
+=== loss lines in the progress log (must be 0):
+0
