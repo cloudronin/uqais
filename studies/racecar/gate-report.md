@@ -3183,3 +3183,34 @@ Full table, one row per clause: [legality-audit.md](legality-audit.md).
   shape rules beyond the front wing. Each break is local, but the rear-wing, mirror and fairing sizes
   touch forces we report. No result changes. The audit is a stated limit on every car, and which fixes
   to make is Vishnu's call.
+
+### D-104: whole-car fixes from the legality audit (geometry measured, 2026-12-08)
+
+Vishnu: "Fix them first" (before the whole-car run with the D-103 wing). Behind `d104` and `d104_track`,
+both off until h05d_wfix is graded. On the nominal car with D-103 and D-104, revision D:
+
+| Clause | Was | D-104 | Limit |
+|---|---|---|---|
+| 3.14.1 g fairing aspect ratio | 3.64–3.75 on 9 of 12 | ≤ 3.33 (90×27, 80×24 mm) | ≤ 3.5 |
+| 3.6.4 a mirror body | 260 × 190 × 110 mm ellipsoid | 0 of 578 vertices outside the 80 × 160 × 75 mm box (face at 65°) | inside the box |
+| 3.6.4 b mirror inner stay | Z 528 at its lowest | Z 563–644.5, X 1100–1124, inboard of Y 445 | Z 550 to box floor + 25 (645) |
+| 3.10.2 b pylon thickness | 30 mm | 24 mm | ≤ 25 mm |
+| A1-33.1 pylon | lower rear corner 85 mm behind line e | trailing edge 5 mm inside line e | inside |
+| 10.10.1 wheel origin, front / rear | Y ≈ 652 / 558 (rim centred) | Y 629.9 / 542.9 | ≤ 635 / 548 |
+| R3 (A1-5) | tested the revision C floor | donor floor outside RV-FLOOR-BODY, bib aside: 2e-13 L | < 1 cm³ |
+| H0.3 | – | pass: one piece per part; drum–body 32.5 mm, member–member 23.0 mm, body–wheel 140 / 44.7 mm | – |
+
+- **Also fixed while building the whole car:** the D-103 wing's separate tip fill met the loft's ends in
+  vertices that coincide at STL precision, so the whole car could not be written. The loft now runs on
+  past Y 900 into the plate, and the wing is one surface. R2, R2b and R2c still pass at 12° and 22°.
+- **What it changes on the car (inference):**
+  - The wheels move inboard by 22.5 mm at the front and 15 mm at the rear. The front tyre's wake moves
+    inboard with it, towards the tunnel mouths, which is the study's largest lever, so the floor
+    number may move.
+  - The mirror is much smaller.
+  - The fairings are 3 mm thicker.
+  - The pylon is thinner and shorter at the bottom.
+- **`d104_track` also changes the front-assembly runs:** the front tyre moves. fa_e00l, as its pre-run
+  says, runs with it off. Whether the wing-candidate baseline should carry the new track is open.
+- **Not yet done:** the 345-car stage 1 with D-104, and the legality audit rows updated to the new
+  status. Both come before the whole-car run.

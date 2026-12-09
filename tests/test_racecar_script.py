@@ -555,6 +555,45 @@ class TestFloorFences(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue({"h", "i", "j", "k", "l"} <= set(n), n)
 
+    def test_d104_whole_car_fixes(self):
+        # D-104 with D-103 on revision D: Art. 3.14.1 g, 3.6.4 a, 3.10.2 b / A1-33.1, 10.10.1, R3 on the
+        # donor floor, and H0.3 on the nominal car
+        import numpy as np
+        from matplotlib.path import Path as MplPath
+        from carscript import geometry as g, dims as D, preflight as P
+        from carscript.check import check_one
+        keys = ("fw391", "d104", "d104_track")
+        old = {k: D.DIMS[k] for k in keys}
+        rev = D.SHAPE_REVISION
+        try:
+            D.SHAPE_REVISION = "D"
+            for k in keys:
+                D.DIMS[k] = (True, "test")
+            for key in ("susp_front", "susp_rear"):
+                for _, _, _, c, t in D.dim(key):
+                    self.assertLessEqual(c / max(t, math.ceil(c / D.dim("susp_aspect_d104"))), 3.5)
+            x, y, z, al, ac, az, face = D.dim("mirror_d104")
+            slope = math.tan(math.radians(90 - face))
+            body = g.Manifold.sphere(1.0, 48).scale([ac, al, az]).rotate([0, 0, -(90 - face)]).translate([x, y, z])
+            v = np.asarray(body.to_mesh().vert_properties)[:, :3]
+            z0 = D.dim("mirror_box_z0_d104")
+            self.assertTrue((np.abs(v[:, 0] - (x + (v[:, 1] - y) * slope)) <= 37.5).all())
+            self.assertTrue(((v[:, 1] >= y - 80) & (v[:, 1] <= y + 80) & (v[:, 2] >= z0) & (v[:, 2] <= z0 + 80)).all())
+            hw, px0, pa, pb, pz0, pz1 = D.dim("rw_pylon_d104")
+            self.assertLessEqual(2 * hw, 25.0)
+            rv = MplPath([(-50, 250), (-50, 580), (50, 860), (300, 860), (300, 725), (160, 250)])
+            self.assertTrue(rv.contains_points([(px0, pz0), (pa, pz0), (pb, pz1), (px0, pz1)]).all())
+            for front, w, rim, lim in ((True, "tyre_width_front", 335.3, 635.0), (False, "tyre_width_rear", 429.3, 548.0)):
+                self.assertLess(g.tyre_outer_y(front) - D.dim(w) / 2 - rim / 2, lim)
+            self.assertTrue(P.diffuser_ok(215.0)[0])
+            r = check_one(dict(D.NOMINAL))
+            self.assertTrue(r["pass"], r["fails"])
+        finally:
+            D.SHAPE_REVISION = rev
+            for k in keys:
+                D.DIMS[k] = old[k]
+            P._DONOR_R3 = None
+
     def test_front_endplate_in_rv_fw_ep_and_tip(self):
         # D-100: the endplate lies in RV-FW-EP / RV-FW-TIP; the box used before D-100 does not
         from carscript import geometry as g, preflight as P, dims as D

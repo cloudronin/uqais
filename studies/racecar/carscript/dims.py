@@ -159,6 +159,23 @@ DIMS = {
     "fw391_flap_blend": (150.0, "D-103"),         # 3.9.1 j, k: fw_flap_outer angle change spread over this span
     # 3.9.1 l, A1-21.15: outboard blend Y0..Y1 to main LE Z, main angle, flap angle, flap chord at Y 900
     "fw391_tip": ((550.0, 900.0, 144.0, -2.0, 4.0, 192.0), "D-103"),
+    # D-104: whole-car fixes from the legality audit (legality-audit.md). False rebuilds every car up to
+    # h05d_wfix. d104: fairings, mirror, pylon. d104_track: the wheels moved inboard (10.10.1), kept apart
+    # because it also changes the front-assembly runs.
+    "d104": (False, "D-104"),
+    "d104_track": (False, "D-104"),
+    "susp_aspect_d104": (3.35, "D-104"),          # Art. 3.14.1 g: fairing thickness >= chord / 3.35 (limit 3.5)
+    # Art. 3.6.4 a: centre XF, Y, Z; semi-axes along the face line, across it, in Z; face angle to Y=0 (deg)
+    "mirror_d104": ((1150.0, 525.0, 655.0, 84.0, 30.0, 33.0, 65.0), "D-104"),
+    "mirror_box_z0_d104": (620.0, "D-104"),        # the 3.6.4 a box's lower face (box Z 620-700)
+    # Art. 3.6.4 b: inner stay, inside Z 550 .. lower face + 25, inboard of Y 445, then into the box
+    "mirror_stay_d104": (((((1112.0, 180.0, 575.0), (1112.0, 445.0, 632.5)),
+                           ((1112.0, 445.0, 632.5), (1125.0, 480.0, 645.0))), 12.0), "D-104"),
+    # Art. 3.10.2 b and A1-33.1: half-width; XR front, XR rear at Z0, XR rear at Z1; Z0, Z1 (trailing edge
+    # 5 mm inside the A1-33.1 e line)
+    "rw_pylon_d104": ((12.0, 100.0, 169.0, 255.0, 300.0, 730.0), "D-104"),
+    # Art. 10.10.1 with the rim (10.7.2 widths) centred in the tyre: wheel origin Y 629.9 front, 542.9 rear
+    "tyre_outer_y_d104": ((977.5, 985.0), "D-104"),
     # how far each member runs on inside the body past its inboard point (mm)
     "susp_burial": (40.0, "D-60"),
     # sub-millimetre shifts (x, mm) of every inboard point, tried in turn only if the welded

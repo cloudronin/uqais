@@ -53,7 +53,8 @@ def _drum_zone(w):
     rd, ld_f, ld_r, ov = dim("drum")
     ld = ld_f if w == "wheel_front" else ld_r
     width = dim("tyre_width_front" if w == "wheel_front" else "tyre_width_rear")
-    y_in = dim("tyre_outer_y") - width
+    from .geometry import tyre_outer_y
+    y_in = tyre_outer_y(w == "wheel_front") - width
     xc = 0.0 if w == "wheel_front" else dim("wheelbase")
     zc = dim("tyre_diameter") / 2 - dim("tyre_squash")
     h = ld + 120.0

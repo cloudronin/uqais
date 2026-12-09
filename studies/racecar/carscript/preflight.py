@@ -25,7 +25,10 @@ Stage 1, geometry and rules (seconds; no OpenFOAM). Built in the car's own frame
   R2b reject  front endplate and tip inside RV-FW-EP / RV-FW-TIP (A1-21.13-21.15), on the same
               surface points (D-100)
               Only the flap moves with a parameter; the main plane is checked once per car anyway.
-  R3  reject  diffuser roof under the A1-5.12 line and at or below Z=310 at XR=450 (D-24)
+  R3  reject  diffuser roof under the A1-5.12 line and at or below Z=310 at XR=450 (D-24). With D-104 on
+              revision D or later: the donor floor (the floor in the car) has no volume outside
+              RV-FLOOR-BODY outside the bib's block (under 1 cm3), which includes the A1-5.12 trim (before
+              D-104, R3 tested the revision C floor)
   M1  reject  floor-to-ground gap of at least 1 cell at the gap box's level; warn under 3 cells
   M2  reject  the car lies inside its refinement boxes (near3, fwing4, rwing4), so every variant
               is meshed by the same rule
@@ -50,6 +53,7 @@ import re
 import numpy as np
 from matplotlib.path import Path as MplPath
 
+from . import dims as _dims_mod
 from .dims import PARAMS, dim
 
 TOL_MM = 0.5            # vertex-in-volume tolerance
@@ -148,7 +152,30 @@ def fw_endplate_ok(fw_full, fw_profiles):
     return bool(ok.all()), int((~ok).sum())
 
 
+_DONOR_R3 = None
+
+
+def donor_floor_r3():
+    """R3 from revision D (D-104): the floor in the car is the donor floor, whose shape does not
+    depend on the parameters, so A1-5.12 (with the rest of RV-FLOOR-BODY, A1-5) is tested on it once:
+    the floor volume outside RV-FLOOR-BODY (Art. 3.5.1 a), in litres."""
+    global _DONOR_R3
+    if _DONOR_R3 is None:
+        from . import donor_floor as _donor, rv_floor as _rv
+        from .geometry import extrude_y
+
+        floor, _ = _donor.donor_floor(dict(_donor.DONOR_T17, tail_cut=False))
+        # the bib (Art. 3.5.4, its own volume) is not Floor Body: its block is set aside
+        bib = extrude_y(dim("bib"), -dim("bib_halfwidth") - 1.0, dim("bib_halfwidth") + 1.0)
+        _DONOR_R3 = (floor - _rv.rv_floor_body() - bib).volume() / 1e6
+    return _DONOR_R3
+
+
 def diffuser_ok(exit_height):
+    from . import dims as _d
+    if _d.at_least("D") and dim("d104"):
+        out = donor_floor_r3()
+        return bool(out < 1e-3), out   # 1 cm3: boolean slivers along the RV edges (measured < 0.1 cm3)
     from .geometry import roof_profile
 
     roof = roof_profile(exit_height)
@@ -208,9 +235,14 @@ def stage1(params, h0, nominal_volume=None):
         if not ok:
             rej.append(f"R2c Art. 3.9.1: {n}")
     ok, worst = diffuser_ok(params["diffuser_exit_height"])
-    val["R3_roof_minus_line_mm"] = round(worst, 1)
-    if not ok:
-        rej.append(f"R3 A1-5.12: roof {worst:.1f} mm above the line")
+    if _dims_mod.at_least("D") and dim("d104"):
+        val["R3_floor_outside_RV_FLOOR_BODY_L"] = worst
+        if not ok:
+            rej.append(f"R3 A1-5: donor floor {worst:.6f} L outside RV-FLOOR-BODY")
+    else:
+        val["R3_roof_minus_line_mm"] = round(worst, 1)
+        if not ok:
+            rej.append(f"R3 A1-5.12: roof {worst:.1f} mm above the line")
 
     boxes = _boxes()
     lv = boxes[GAP_BOX][0]

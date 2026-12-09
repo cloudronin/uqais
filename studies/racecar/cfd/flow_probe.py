@@ -46,10 +46,11 @@ def members():
     alpha, p = _alpha()
     r = dim("tyre_diameter") / 2
     zc = r - dim("tyre_squash")
-    yo = dim("tyre_outer_y")
+    from carscript.geometry import tyre_outer_y
     k = dim("susp_section_centroid")
     out = []
     for key, xc, width in (("susp_front", 0.0, dim("tyre_width_front")), ("susp_rear", dim("wheelbase"), dim("tyre_width_rear"))):
+        yo = tyre_outer_y(key == "susp_front")
         y_in = yo - width
         yc = yo - width / 2
         for name, pin, pout, chord, thick in dim(key):

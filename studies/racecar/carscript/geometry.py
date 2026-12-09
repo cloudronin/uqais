@@ -287,21 +287,23 @@ def _loft_y(rings):
 
 
 def _front_wing_391(flap_angle, profiles_only):
+    """The loft runs on past Y 900 into the plate (Y 911, the tip's part of RV-FW-TIP below Z 170, A1-21.15),
+    so the profiles and the tip are one surface: no fill with faces next to the profiles' ends."""
     span = dim("fw_main_span_y")
-    ys = np.unique(np.concatenate([np.arange(-span, span + 0.1, 10.0), np.arange(-120.0, 120.1, 5.0)]))
+    y_end = dim("fw_endplate_legal")[0] + 1.0
+    ys = np.unique(np.concatenate([np.arange(-span, span + 0.1, 10.0), np.arange(-120.0, 120.1, 5.0),
+                                   [-y_end, y_end]]))
     rings = ([], [])
     for y in ys:
         dx = _fw391_shift(y)
-        for k, sec in enumerate(_fw391_sections(flap_angle, y)):
+        for k, sec in enumerate(_fw391_sections(flap_angle, min(abs(y), span))):
             rings[k].append(np.column_stack([sec[:, 0] + dx, np.full(len(sec), y), sec[:, 1]]))
     wing = _loft_y(rings[0]) + _loft_y(rings[1])
     if profiles_only:
-        return wing
-    tip = _fw391_sections(flap_angle, span)
-    tip = [np.column_stack([s[:, 0] + dim("fw391_le_x0"), s[:, 1]]) for s in tip]
+        return wing.trim_by_plane([0, -1, 0], -span).trim_by_plane([0, 1, 0], -span)
     a_tip = dim("fw391_tip")[3]
     ep = _legal_endplate(dim("fw_main_chord"), dim("fw391_le_x0"), dim("fw391_tip")[2], a_tip,
-                         dim("fw_sweep"), tip_secs=tip)
+                         dim("fw_sweep"), fill=False)
     return wing + ep + ep.mirror([0, 1, 0])
 
 
@@ -366,7 +368,7 @@ def _plane_keep(solid, p1, p2, p3, keep_point):
     return solid.trim_by_plane(list(n), float(n @ a))
 
 
-def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep, tip_secs=None):
+def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep, fill=True):
     """D-100: the endplate inside RV-FW-EP (above Z 200) and RV-FW-TIP (below), App. 1 §21.
     A plate Y y0..y1 (outboard of Y 910, so clear of the §21.15 trim), XF x0..x1, from the §21.3
     plane up to z_top (covers RS-FWEP-BODY from the side, Art. 3.9.2 c). Above Z 200 its front is
@@ -385,19 +387,14 @@ def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep, tip_secs=None):
                         (-975, 975, 200), (-975, 900, 200), (-825, 975, 475), (-600, 950, 300))
     lower = plate ^ box(x0 - 50, x1 + 50, y0 - 5, y_hi, 80.0, 200.0)
     lower = _plane_keep(lower, (-1350, 0, 0), (-975, 975, 0), (-1350, 0, 500), (-600, 950, 100))
-    secs = tip_secs or [inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, tip_angle)]
-    if tip_secs:   # D-103: both profiles' Y 900 sections carried into the tip, so their ends are covered
-        sec = None
-        fill = Manifold.batch_boolean([extrude_y(s, 899.0, y0 + 1.0) for s in secs], OpType.Add)
-    else:
-        sec = secs[0]
-        fill = extrude_y(sec, 899.0, y0 + 1.0)
-    fill = fill.transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+    if not fill:   # D-103: the profiles' loft carries on into the plate itself
+        return upper + lower
+    secs = [inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, tip_angle)]
+    fill = extrude_y(secs[0], 899.0, y0 + 1.0).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
     if toe:
         t = math.radians(toe)
         y_far = y0 + (x1 - x0) * math.tan(t) + 1.0
-        fill = (Manifold.batch_boolean([extrude_y(s, 899.0, y_far) for s in secs], OpType.Add)
-                .transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]))
+        fill = extrude_y(secs[0], 899.0, y_far).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
         fill = fill ^ box(-1100.0, -400.0, 899.0, y_far, 0.0, tip_z)
         # keep the fill inboard of the plate's outer face, so it ends inside the plate
         cx, cy = x0 - (y1 - y0) * math.sin(t), y0 + (y1 - y0) * math.cos(t)
@@ -422,9 +419,20 @@ def rear_wing(flap_angle, profiles_only=False):
         return main + flap
     y0, y1, ex0, ex1, ez0, ez1 = dim("rw_endplate")
     ep = box(xr0 + ex0, xr0 + ex1, y0, y1, ez0, ez1)
-    hw, px0, px1, pz0, pz1 = dim("rw_pylon")
-    pylon = box(xr0 + px0, xr0 + px1, -hw, hw, pz0, pz1)
+    if dim("d104"):   # Art. 3.10.2 b (25 mm) and A1-33.1 e
+        hw, px0, px1a, px1b, pz0, pz1 = dim("rw_pylon_d104")
+        pylon = extrude_y([(xr0 + px0, pz0), (xr0 + px1a, pz0), (xr0 + px1b, pz1), (xr0 + px0, pz1)], -hw, hw)
+    else:
+        hw, px0, px1, pz0, pz1 = dim("rw_pylon")
+        pylon = box(xr0 + px0, xr0 + px1, -hw, hw, pz0, pz1)
     return main + flap + ep + ep.mirror([0, 1, 0]) + pylon
+
+
+def tyre_outer_y(front=True):
+    """Outer tyre face Y (mm): D-07's Y 1000, or with D-104 the wheels moved inboard (Art. 10.10.1)."""
+    if dim("d104_track"):
+        return dim("tyre_outer_y_d104")[0 if front else 1]
+    return dim("tyre_outer_y")
 
 
 def wheel(width, x_c, y_inner):
@@ -505,6 +513,16 @@ def halo():
 
 
 def mirrors():
+    if dim("d104"):
+        # D-104, Art. 3.6.4: the body an ellipsoid along the box's face line, inside the 80 x 160 x 75 mm
+        # box; the inner stay in two pieces, the second inside the box
+        x, y, z, a_long, a_across, az, face = dim("mirror_d104")
+        th = 90.0 - face                       # face line from the Y axis, outer edge rearward
+        body = Manifold.sphere(1.0, 48).scale([a_across, a_long, az]).rotate([0, 0, -th]).translate([x, y, z])
+        segs, r = dim("mirror_stay_d104")
+        for p, q in segs:
+            body = body + capsule(p, q, r, 16)
+        return _mirror_pair(body)
     x, y, z, ax, ay, az = dim("mirror")
     p, q, r = dim("mirror_stalk")
     right = Manifold.sphere(1.0, 32).scale([ax, ay, az]).translate([x, y, z]) + capsule(p, q, r, 16)
@@ -640,16 +658,18 @@ def corner_parts(p, alpha_deg, nudge=0.0):
     the ground frame. Inboard ends move with the sprung body, outboard ends with the wheel."""
     r = dim("tyre_diameter") / 2
     zc = r - dim("tyre_squash")
-    yo = dim("tyre_outer_y")
     rd, ld_f, ld_r, ov = dim("drum")
     drums, members = [], []
     for key, xc, width, ld in (("susp_front", 0.0, dim("tyre_width_front"), ld_f),
                                ("susp_rear", dim("wheelbase"), dim("tyre_width_rear"), ld_r)):
+        yo = tyre_outer_y(key == "susp_front")
         y_in = yo - width
         yc = yo - width / 2
         drum = Manifold.cylinder(ld + ov, rd, rd, SEG).rotate([90, 0, 0]).translate([xc, y_in + ov, zc])
         drums.append(drum)
         for name, pin, pout, chord, thick in dim(key):
+            if dim("d104"):   # Art. 3.14.1 g
+                thick = max(thick, math.ceil(chord / dim("susp_aspect_d104")))
             a = _body_to_ground((pin[0] + nudge, pin[1], pin[2]), alpha_deg, p["front_ride_height"])
             b = np.array([xc + pout[0], yc + pout[1], zc + pout[2]])
             y_cut = y_in - 15.0
@@ -750,9 +770,8 @@ def build_car(params=None, half=True, detail=False, fine=False):
 
     r = dim("tyre_diameter") / 2
     zc = r - dim("tyre_squash")
-    yo = dim("tyre_outer_y")
-    wf = wheel(dim("tyre_width_front"), 0.0, yo - dim("tyre_width_front")).translate([0, 0, zc])
-    wr = wheel(dim("tyre_width_rear"), dim("wheelbase"), yo - dim("tyre_width_rear")).translate([0, 0, zc])
+    wf = wheel(dim("tyre_width_front"), 0.0, tyre_outer_y(True) - dim("tyre_width_front")).translate([0, 0, zc])
+    wr = wheel(dim("tyre_width_rear"), dim("wheelbase"), tyre_outer_y(False) - dim("tyre_width_rear")).translate([0, 0, zc])
 
     if half:
         body = body.trim_by_plane([0, 1, 0], dim("half_car_trim_y"))
