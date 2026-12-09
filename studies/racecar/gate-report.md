@@ -2643,3 +2643,100 @@ sideways measure must be measured again before any number below means anything.
   inboard, wing drag 150–250 N). The endplate moves 10 mm outboard and grows 52 mm taller,
   which should add a little: wing +0 to +60 N, edge 0 to +1 cm.
 - **Cost and memory:** unchanged, about 2.2 h and 3.0–3.6 GB. $0.
+
+### fa_e00s result: the baseline with the wing as designed (D-99 + D-100) (measured, 2026-12-08)
+
+| Quantity | fa_e00 (old wing) | fa_e00s | Change | Expected | In band |
+|---|---|---|---|---|---|
+| Front wing downforce (N) | 1169.5 | 2071.5 | +902.0 | 1500–2100 | yes (top) |
+| Front wing drag (N) | 129.4 | 193.7 | +64.3 | 150–250 | yes |
+| Floor underside (N) | 1334.6 | 1306.5 | −28.1 | 1200–1400 | yes |
+| Floor top and sides (N) | −314.3 | −383.3 | −68.9 | – | – |
+| Floor total (N) | 1020.3 | 923.2 | −97.0 | 850–1050 | yes |
+| Floor total, SE of the mean (N) | 6.7 | 5.5 | – | < 15 | yes |
+| Sum, floor underside + wing (N) | 2504.1 | 3378.0 | +873.9 | – | – |
+| Front tyre downforce (N) | −321.5 | −263.3 | +58.3 | – | – |
+| Total drag (N) | 727.7 | 801.4 | +73.6 | – | – |
+| Wake edge, x = 0.45 m (Y, m; z 0–4 / 4–8 / 8–12 cm) | 0.395 / 0.395 / 0.405 | 0.315 / 0.305 / 0.305 | 8–10 cm inboard | 0–5 cm inboard (+0–1 cm outboard from the endplate) | **no** |
+| Wake edge, x = 0.60 m | 0.385 / 0.385 / 0.385 | 0.305 / 0.295 / 0.295 | 8–9 cm inboard | as above | **no** |
+| Inwash Y 0.60–0.80 (Uy/U, x = 0.45 / 0.60) | −0.106 / −0.135 | −0.036 / +0.025 | much weaker; outward at x = 0.60 | – | – |
+| Inwash Y 0.40–0.60 (x = 0.45 / 0.60) | −0.075 / −0.057 | −0.078 / −0.072 | a little stronger at x = 0.60 | – | – |
+| Cells / mesh min / solve min | 1,963,721 / 4.1 / 130.6 | 1,965,599 / 4.2 / 129.8 | – | about 2.2 h | yes |
+
+Wing load by span strip (pressure, from the surface at iteration 3000):
+
+| Y (m) | 0–0.20 | 0.20–0.40 | 0.40–0.55 | 0.55–0.65 | 0.65–0.75 | 0.75–0.85 | 0.85–0.90 | 0.90–1.00 |
+|---|---|---|---|---|---|---|---|---|
+| fa_e00 (N) | 342 | 314 | 207 | 125 | 85 | 70 | 27 | 1 |
+| fa_e00s (N) | 603 | 580 | 371 | 209 | 146 | 110 | 39 | 14 |
+
+Floor underside by x (N), fa_e00 → fa_e00s: 0.37–1.0 m −28 → −6; 1.0–1.5 m −16 → −68 (−51, all
+of it inboard of Y 0.45); 1.5–2.0 m 136 → 129; 2.0–2.5 m 228 → 241; 2.5–3.15 m 618 → 611;
+3.15–4.05 m 396 → 399.
+
+- **Acceptance: met.** The mesh gate passes with a warning: 2 highly skewed faces (max
+  skewness 4.60, S3 rejects above 100 faces) at the main plane's trailing edge near the tip
+  (x ≈ −0.68 m, Y 0.85–0.90 m, z 0.218 m). They lie on the wing, away from the floor and the
+  sideways planes, and the wing force is as steady as fa_e00's (SD 4.4 N against 4.8 N). All
+  3,000 iterations ran. The floor total's batch means are 930, 929, 927, 907 N (SE 5.5 N).
+  F1–F5 read as fa_e00's (F3 and F4 pass; F1, F2 and F5 fail, as in every front-assembly run).
+- **fa_e00s is the baseline for every later wing run.** The old wing, which was illegal
+  (D-99, D-100), carried 902 N less.
+- **The wing:** load rose in every span strip, most at the centre (×1.76 at Y 0–0.20 m,
+  ×1.57 at 0.75–0.85 m). At the centre the main plane now sits 346 mm further forward, with the
+  flap in its slot. The wing's drag rose 64 N.
+- **The floor:** it lost 97 N. 69 N of that is on the top and sides; 51 N is on the underside at
+  x 1.0–1.5 m, inboard of Y 0.45 m (the tunnel mouths). Behind x 1.5 m the underside is within
+  ±13 N of fa_e00.
+- **The wake edge missed its band:** it moved 8–10 cm inboard, against the expected 0–5 cm. The
+  miss is in my expectation, not the run. At fa_w02's rate (1 cm per 90 N of wing load) the
+  expected wing gain of 330–930 N implied 4–10 cm. The measured rate here is 1 cm per 100–113 N,
+  which agrees with fa_w02. Two runs now tie the edge to wing load ahead of the tyre.
+- **But the inwash at Y 0.60–0.80 has nearly gone** (−0.106 → −0.036 at x = 0.45; −0.135 →
+  +0.025, outward, at x = 0.60). Inboard of the tyre (Y 0.40–0.60) it is unchanged or a little
+  stronger. Inference, low confidence: the edge moved because the wake is wider or lower, not
+  because the air at Y 0.60–0.80 is pushed inboard harder.
+- **Stated limit, unchanged:** the in-car floor (1226 N), the whole-car runs and the reviewer
+  package still stand on the old wing. Their numbers are not re-measured.
+
+### Candidate ranking checked against fa_e00s (2026-12-08)
+
+| Rank (was) | Candidate | Article | Change after fa_e00s |
+|---|---|---|---|
+| 1 (1) | Endplate toed out | Art. 3.9.2 | unchanged. Its target, the edge, is now 8–9 cm further inboard, so there is more to recover |
+| 2 (3) | Main plane unloaded outboard of Y 650 (D-87 on the fixed wing) | Art. 3.9.1 | up. Two runs now tie the edge to wing load near the tyre; outboard of Y 0.65 m the wing carries 309 N (183 N before) |
+| 3 (4) | Diveplane on the endplate | Art. 3.9.4 | up one, as the vanes drop |
+| 4 (2) | Outwash vanes in the wing tip | Art. 3.9.3 | down. Their target, the inwash at Y 0.60–0.80, has nearly gone (outward at x = 0.60) |
+| 5–7, –, last | as before | – | unchanged; fa_g01 stays last |
+
+### fa_w03 pre-run: the endplate toed out 6° (D-101), against fa_e00s. Written before the run (2026-12-08)
+
+- **The one change:** the endplate (D-100) turned 6° in plan about its inboard leading corner,
+  trailing edge outboard (`--wing w03`, `fw_endplate_toe_deg` 6.0). Its outer face reaches
+  Y 971.6 mm, inside RV-FW-EP (Y 975). The case files were written and compared with
+  fa_e00s's: only `front_wing.stl` (and the label in `floor_alone.json`) differ. The wing's
+  bounds change only in Y (0.922 → 0.972 m) and in the rear x (−0.522 → −0.524 m). The fwing4
+  refinement box reaches Y 1.0 m, so it still covers the plate.
+- **Legality:** R2 0 points outside RV-FW-PROFILES; R2b 0 points outside RV-FW-EP / RV-FW-TIP
+  (test); RS-FWEP-BODY still hidden from the side.
+- **Keep rule (the wing rule, unchanged):** (1) the sum (floor underside + wing) rises by more
+  than max(100 N, 2√(se_b² + se_r²)); (2) the floor total does not fall; (3) the wing stays
+  legal.
+- **What I expect against fa_e00s (inference, low confidence):**
+
+| Quantity | fa_e00s | Expected change |
+|---|---|---|
+| Front wing downforce (N) | 2071.5 | −60 to +20 |
+| Floor underside (N) | 1306.5 | −20 to +100 |
+| Floor total (N) | 923.2 | −20 to +80 |
+| Sum (N) | 3378.0 | −60 to +120 |
+| Wake edge (cm, + = outboard) | 0.30–0.315 m | 0 to +3 |
+| Wing drag (N) | 193.7 | 0 to +15 |
+
+- **Odds:** the keep threshold (100 N) sits near the top of the expected range, so I expect it
+  not to be kept (about 1 chance in 6). The run is still worth its cost: it measures whether
+  turning the plate moves the edge at all. That settles whether ranks 3 and 4, which act in
+  the same place, are worth a run.
+- **Acceptance:** the mesh gate passes, all 3,000 iterations finish, and the floor total's SE
+  stays under 15 N.
+- **Cost and memory:** about 2.2 h, 3.0–3.6 GB. $0.
