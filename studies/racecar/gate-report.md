@@ -2744,6 +2744,10 @@ of it inboard of Y 0.45); 1.5–2.0 m 136 → 129; 2.0–2.5 m 228 → 241; 2.5�
 
 ### Whole car, revision D, with the wing as designed (D-99, D-100): run h05d_wfix. Written before the run (2026-12-08)
 
+> **Interim (Vishnu, 2026-12-08).** h05d_wfix's front wing fails Art. 3.9.1 h, i, j, k and l (audit
+> below). Its result is graded and kept on record, but it is interim: the whole-car reference becomes
+> the run with the D-103 wing, which follows fa_e00l.
+
 Vishnu (2026-12-08): "After fa_w03 finishes, run the whole car with the fixed wing and legal
 endplate (D-99, D-100) on revision D, nothing else changed … This goes ahead of further wing
 candidates."
@@ -3124,3 +3128,58 @@ False until h05d_wfix is graded, because the grade rebuilds that car's wing from
   whole-car rerun.
 - **Cost and memory:** about 2.2 h and 3.0–3.6 GB, $0. The lofted wing has more surface
   triangles, and the mesh is not expected to grow by more than 5 %.
+
+### Disk housekeeping (2026-12-08)
+
+- **Done (Vishnu's instruction):** wh_w2c_cfmesh's meshes (`*/constant/polyMesh`) and cell-volume
+  fields (`*/constant/cellVolume`) were deleted, 2.0 GB. Its logs, `*.out`, `trials.jsonl`, `wheel.json`,
+  settings (`system`, `0.orig`) and input surfaces were kept, so the gate outcome stands and the trials
+  can be re-meshed. Free disk went from 14.8 to 17 GB.
+- **Large and safe to remove, not done (each needs Vishnu's yes).** Each front-assembly or whole-car
+  folder keeps its decomposed mesh and final fields in `processor*`. The result, the logs, `postProcessing`
+  (sampled planes and surfaces) and the grade files are separate and would stay. Removing `processor*`
+  loses only the ability to sample a new field from that run.
+  - Superseded, result recorded, no re-measure planned (about 9.3 GB): fa00_revC, fa_d00_donor, fa_d01_front,
+    fa_d01_t17, fa_d01_tyre, fa_d01_wing, fa_e00f, fa_e01, fa_e02, fa_g01f, fa_w01 (front assembly, 0.46–0.67 GB
+    each); h05a/b/c_nominal_coarse, h05e, h05f (whole car, 0.50–0.74 GB each).
+  - Safe after fa_e00l is graded (about 2.0 GB): fa_e00, fa_w02, fa_w03 (old-wing baseline and candidates).
+  - Keep: fa_e00s, h05d_nominal_coarse, h05d_nofw, h05d_wfix (current references), the wheel and
+    tutorial cases (small), reviewer-package.
+
+### Whole-car legality audit (2026-12-08, no geometry, no solver time)
+
+| Status | Article 3 | Arts 10, 12, 13, 14 | Total |
+|---|---|---|---|
+| Checked by code, all conditions | 0 | 0 | **0** |
+| Checked by code, some conditions (hand checks inside these rows) | 9 | 3 | **12** |
+| Checked by hand only | 0 | 0 | **0** |
+| **Not checked** (part modelled) | 35 | 11 | **46** |
+| Part not modelled (13 of them mandatory parts) | 22 | 7 | **29** |
+| Not applicable to a rigid CFD shape (flexibility, construction, adjustability, tappings, datums) | 25 | 0 | **25** |
+| Rows | 91 | 21 | **112** |
+
+Full table, one row per clause: [legality-audit.md](legality-audit.md).
+
+- **58 of the 87 clauses that apply to the modelled parts are unchecked or only partly checked**
+  (46 not checked, 12 partly). None is fully checked.
+- **Failures confirmed by reading code and text:**
+  - 3.14.1 g: the fairing aspect ratio is 3.64–3.75 on 9 of 12 fairings, against 3.5. sources.md D-81
+    said otherwise; that is now corrected.
+  - 3.6.4 a: the mirror body is 260 × 190 × 110 mm, against a box of 75 × 160 × 80.
+  - 3.10.2 b: the pylon is 30 mm thick, against 25.
+  - 10.10.1: the front wheel origin is at least 5 mm outboard of Y 635 (about 17 mm if the rim is
+    centred in the tyre).
+  - Preflight R3 tests the floor of revision C and earlier, not the donor floor that is in the car.
+- **Likely failures (inference from dims against the text):**
+  - the rear-wing endplate box (3.10.4, 3.10.5, 3.10.7) and the beam wing seen from the side (3.10.9);
+  - the engine cover in side view (3.7.3 b);
+  - the roll structure at XC 35, about 966.5 mm against 968 (12.4.1);
+  - the chassis below RV-CH-FRONT (3.6.2);
+  - the bib (3.5.4), the tail (3.8.1) and the sidepod's clearance to RV-FLOOR-EDGE (3.7.2).
+- **Already known and recorded:** 3.5.1 e–h, 3.9.2 d, 3.9.5 c and 3.9.6.
+- **Mandatory parts not modelled:** the plank, floor fences, tailpipe, rear-wing separators, wheel
+  bodywork, rims, rear impact structure, mirror glass and rear lights.
+- **What it means for the results:** every whole-car number so far comes from a car that breaks several
+  shape rules beyond the front wing. Each break is local, but the rear-wing, mirror and fairing sizes
+  touch forces we report. No result changes. The audit is a stated limit on every car, and which fixes
+  to make is Vishnu's call.
