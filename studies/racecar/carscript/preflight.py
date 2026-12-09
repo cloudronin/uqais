@@ -200,6 +200,13 @@ def stage1(params, h0, nominal_volume=None):
     val["R2b_points_outside"] = n
     if not ok:
         rej.append(f"R2b RV-FW-EP / RV-FW-TIP: {n} surface points outside")
+    if dim("fw391"):
+        from .art391 import fw_sections_ok
+
+        ok, n = fw_sections_ok(params["fw_flap_angle"])
+        val["R2c_art391_fails"] = n
+        if not ok:
+            rej.append(f"R2c Art. 3.9.1: {n}")
     ok, worst = diffuser_ok(params["diffuser_exit_height"])
     val["R3_roof_minus_line_mm"] = round(worst, 1)
     if not ok:

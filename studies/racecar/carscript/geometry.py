@@ -225,8 +225,90 @@ def tunnel_cavity(diffuser_exit_height):
     return cav
 
 
+def _blend(y, y0, y1):
+    """0 below y0, 1 above y1, cosine in between (smooth: no step for 3.9.1 j, no kink for k)."""
+    t = np.clip((y - y0) / (y1 - y0), 0.0, 1.0)
+    return 0.5 * (1.0 - np.cos(np.pi * t))
+
+
+def _fw391_sections(flap_angle, y):
+    """D-103: (main, flap) outlines in (x, z) at span station |y|, before the sweep shift."""
+    y = abs(y)
+    m, p, t_main = dim("fw_main_naca")
+    fm, fp, t_flap = dim("fw_flap_naca")
+    tc_in, fy0, fy1 = dim("fw391_flap_tc")
+    tc_out, my0, my1 = dim("fw391_main_tc_outer")
+    yb0, yb1, z_tip, a_tip, f_tip, cf_tip = dim("fw391_tip")
+    w = _blend(y, yb0, yb1)
+    y_split, d_ang = dim("fw_flap_outer")
+    hb = 0.5 * dim("fw391_flap_blend")
+    c_m = dim("fw_main_chord")
+    z_m = (1 - w) * dim("fw_main_le_z") + w * z_tip
+    a_m = (1 - w) * dim("fw_main_angle_deg") + w * a_tip
+    main_tc = t_main + (tc_out - t_main) * _blend(y, my0, my1)
+    main = inverted_element((m, p, main_tc), c_m, 0.0, z_m, a_m)
+    te_x, te_z = te_of(c_m, 0.0, z_m, a_m)
+    a_f = (1 - w) * (flap_angle + d_ang * _blend(y, y_split - hb, y_split + hb)) + w * f_tip
+    c_f = (1 - w) * dim("fw_flap_chord") + w * cf_tip
+    flap_tc = tc_in + (t_flap - tc_in) * _blend(y, fy0, fy1)
+    flap = inverted_element((fm, fp, flap_tc), c_f, te_x - dim("fw391_slot_overlap_x"), te_z + dim("slot_gap_z"), a_f)
+    return main, flap
+
+
+def _fw391_shift(y):
+    """Sweep shift in x at span station y: sweep * |y|, with |y| rounded inside y0 (3.9.1 k)."""
+    y0, ay = dim("fw391_round_y0"), abs(y)
+    g = ay if ay >= y0 else 0.5 * y0 + ay * ay / (2.0 * y0)
+    return dim("fw391_le_x0") + dim("fw_sweep") * g
+
+
+def _loft_y(rings):
+    """Closed solid through rings of 3-D points (same count), stacked along y."""
+    n, m = len(rings[0]), len(rings)
+    v = np.vstack(rings + [np.mean(rings[0], 0, keepdims=True), np.mean(rings[-1], 0, keepdims=True)]).astype(np.float32)
+    tris = []
+    for i in range(m - 1):
+        for j in range(n):
+            a, b = i * n + j, i * n + (j + 1) % n
+            c, d = a + n, b + n
+            tris += [(a, b, d), (a, d, c)]
+    c0, c1 = m * n, m * n + 1
+    for j in range(n):
+        tris.append((c0, (j + 1) % n, j))
+        tris.append((c1, (m - 1) * n + j, (m - 1) * n + (j + 1) % n))
+    t = np.array(tris, np.uint32)
+    p0, p1, p2 = v[t[:, 0]].astype(float), v[t[:, 1]].astype(float), v[t[:, 2]].astype(float)
+    if np.einsum("ij,ij->i", p0, np.cross(p1, p2)).sum() < 0:
+        t = t[:, ::-1].copy()
+    solid = Manifold(Mesh(vert_properties=v, tri_verts=t))
+    if solid.status().name != "NoError":
+        raise ValueError(f"wing loft is not a valid solid: {solid.status()}")
+    return solid
+
+
+def _front_wing_391(flap_angle, profiles_only):
+    span = dim("fw_main_span_y")
+    ys = np.unique(np.concatenate([np.arange(-span, span + 0.1, 10.0), np.arange(-120.0, 120.1, 5.0)]))
+    rings = ([], [])
+    for y in ys:
+        dx = _fw391_shift(y)
+        for k, sec in enumerate(_fw391_sections(flap_angle, y)):
+            rings[k].append(np.column_stack([sec[:, 0] + dx, np.full(len(sec), y), sec[:, 1]]))
+    wing = _loft_y(rings[0]) + _loft_y(rings[1])
+    if profiles_only:
+        return wing
+    tip = _fw391_sections(flap_angle, span)
+    tip = [np.column_stack([s[:, 0] + dim("fw391_le_x0"), s[:, 1]]) for s in tip]
+    a_tip = dim("fw391_tip")[3]
+    ep = _legal_endplate(dim("fw_main_chord"), dim("fw391_le_x0"), dim("fw391_tip")[2], a_tip,
+                         dim("fw_sweep"), tip_secs=tip)
+    return wing + ep + ep.mirror([0, 1, 0])
+
+
 def front_wing(flap_angle, profiles_only=False):
     """profiles_only=True: the main plane and flap alone (what must lie in RV-FW-PROFILES)."""
+    if dim("fw391"):
+        return _front_wing_391(flap_angle, profiles_only)
     sweep = dim("fw_sweep")
     x_le = dim("fw_le_x_at_y0")
     c_m, z_m, a_m = dim("fw_main_chord"), dim("fw_main_le_z"), dim("fw_main_angle_deg")
@@ -284,7 +366,7 @@ def _plane_keep(solid, p1, p2, p3, keep_point):
     return solid.trim_by_plane(list(n), float(n @ a))
 
 
-def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep):
+def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep, tip_secs=None):
     """D-100: the endplate inside RV-FW-EP (above Z 200) and RV-FW-TIP (below), App. 1 §21.
     A plate Y y0..y1 (outboard of Y 910, so clear of the §21.15 trim), XF x0..x1, from the §21.3
     plane up to z_top (covers RS-FWEP-BODY from the side, Art. 3.9.2 c). Above Z 200 its front is
@@ -303,12 +385,19 @@ def _legal_endplate(c_m, x_le, z_m, tip_angle, sweep):
                         (-975, 975, 200), (-975, 900, 200), (-825, 975, 475), (-600, 950, 300))
     lower = plate ^ box(x0 - 50, x1 + 50, y0 - 5, y_hi, 80.0, 200.0)
     lower = _plane_keep(lower, (-1350, 0, 0), (-975, 975, 0), (-1350, 0, 500), (-600, 950, 100))
-    sec = inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, tip_angle)
-    fill = extrude_y(sec, 899.0, y0 + 1.0).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+    secs = tip_secs or [inverted_element(dim("fw_main_naca"), c_m, x_le, z_m, tip_angle)]
+    if tip_secs:   # D-103: both profiles' Y 900 sections carried into the tip, so their ends are covered
+        sec = None
+        fill = Manifold.batch_boolean([extrude_y(s, 899.0, y0 + 1.0) for s in secs], OpType.Add)
+    else:
+        sec = secs[0]
+        fill = extrude_y(sec, 899.0, y0 + 1.0)
+    fill = fill.transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
     if toe:
         t = math.radians(toe)
         y_far = y0 + (x1 - x0) * math.tan(t) + 1.0
-        fill = extrude_y(sec, 899.0, y_far).transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
+        fill = (Manifold.batch_boolean([extrude_y(s, 899.0, y_far) for s in secs], OpType.Add)
+                .transform([[1, sweep, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]))
         fill = fill ^ box(-1100.0, -400.0, 899.0, y_far, 0.0, tip_z)
         # keep the fill inboard of the plate's outer face, so it ends inside the plate
         cx, cy = x0 - (y1 - y0) * math.sin(t), y0 + (y1 - y0) * math.cos(t)

@@ -148,6 +148,17 @@ DIMS = {
     "fw_flap_outer": ((400.0, -8.0), "D-65"),
     "fw_sweep_exact": (True, "D-99"),    # False rebuilds the wing of every run before fa_e00s (sweep not built)
     "fw_main_outer": (None, "D-87"),     # step 2C wing work: (Y split, angle change) of the main plane; None = one section
+    # D-103: the front wing rebuilt to Art. 3.9.1 (all clauses). False rebuilds the wing of every run
+    # up to h05d_wfix (fails 3.9.1 h, i, j, k, l). The wing is lofted through span stations:
+    "fw391": (False, "D-103"),
+    "fw391_le_x0": (-1345.0, "D-103"),            # LE at Y 0 (A1-21.10 corner XF -1350; rounding moves it aft)
+    "fw391_round_y0": (90.0, "D-103"),            # 3.9.1 k: |Y| smoothed inside |Y| < y0; TE radius y0/sweep = 234 mm
+    "fw391_flap_tc": ((0.13, 300.0, 450.0), "D-103"),        # 3.9.1 i: t/c inboard of Y 300, back to fw_flap_naca's by Y 450
+    "fw391_main_tc_outer": ((0.085, 400.0, 500.0), "D-103"), # 3.9.1 h: main t/c outboard of Y 500, blended from Y 400
+    "fw391_slot_overlap_x": (3.0, "D-103"),       # front slot plan overlap (rear wing keeps slot_overlap_x)
+    "fw391_flap_blend": (150.0, "D-103"),         # 3.9.1 j, k: fw_flap_outer angle change spread over this span
+    # 3.9.1 l, A1-21.15: outboard blend Y0..Y1 to main LE Z, main angle, flap angle, flap chord at Y 900
+    "fw391_tip": ((550.0, 900.0, 144.0, -2.0, 4.0, 192.0), "D-103"),
     # how far each member runs on inside the body past its inboard point (mm)
     "susp_burial": (40.0, "D-60"),
     # sub-millimetre shifts (x, mm) of every inboard point, tried in turn only if the welded

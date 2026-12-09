@@ -265,6 +265,19 @@ def _PASS(params, h0):
 class BatchRunner(unittest.TestCase):
     """Resume without redoing finished cases; one log line per case; disk guard."""
 
+    def setUp(self):
+        # the tests must not depend on this machine's free disk: the guard is off unless a test
+        # sets it (test_disk_guard_pauses_before_a_case)
+        import batch
+
+        self._min_free = batch.MIN_FREE_GB
+        batch.MIN_FREE_GB = 0.0
+
+    def tearDown(self):
+        import batch
+
+        batch.MIN_FREE_GB = self._min_free
+
     def _fake_run_case(self, calls):
         def run(cid, params, h0, runs_root, data_root, end_iter):
             calls.append(cid)
@@ -520,6 +533,27 @@ class TestFloorFences(unittest.TestCase):
         self.assertTrue(P.fw_profiles_ok(g.front_wing(hi, profiles_only=True))[0])
         self.assertTrue(P.fw_profiles_ok(g.front_wing(lo, profiles_only=True))[0])
         self.assertFalse(P.fw_profiles_ok(g.front_wing(hi + 1.5, profiles_only=True))[0])
+
+    def test_front_wing_meets_art_3_9_1(self):
+        # D-103: the lofted wing passes R2, R2b and every clause R2c checks at both ends of the flap
+        # range; the wing used up to h05d_wfix fails R2c (3.9.1 h, i, j, k, l)
+        from carscript import geometry as g, preflight as P, dims as D
+        from carscript.art391 import fw_sections_ok
+        old = D.DIMS["fw391"]
+        try:
+            D.DIMS["fw391"] = (True, "D-103")
+            for a in (12.0, 22.0):
+                prof = g.front_wing(a, profiles_only=True)
+                self.assertEqual(P.fw_profiles_ok(prof), (True, 0), a)
+                self.assertEqual(P.fw_endplate_ok(g.front_wing(a), prof), (True, 0), a)
+                self.assertEqual(fw_sections_ok(a), (True, {}), a)
+            self.assertFalse(P.fw_profiles_ok(g.front_wing(23.5, profiles_only=True))[0])
+            D.DIMS["fw391"] = (False, "D-103")
+            ok, n = fw_sections_ok(22.0)
+        finally:
+            D.DIMS["fw391"] = old
+        self.assertFalse(ok)
+        self.assertTrue({"h", "i", "j", "k", "l"} <= set(n), n)
 
     def test_front_endplate_in_rv_fw_ep_and_tip(self):
         # D-100: the endplate lies in RV-FW-EP / RV-FW-TIP; the box used before D-100 does not

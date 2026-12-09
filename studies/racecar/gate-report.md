@@ -3063,3 +3063,64 @@ tests each clause of Art. 3.9.1 against the text. The two flap angles give the s
   failures as a stated limit. The preflight did not catch them because R2 tests the volume, not the
   sections; a 3.9.1 section check will join the preflight with the fix. **The fix waits for Vishnu's
   scope decision (i alone, or all five in one wing revision).**
+
+### D-103: the front wing rebuilt to Art. 3.9.1 (geometry measured, 2026-12-08)
+
+Vishnu's decision: "All five, one revision". The new wing is behind the dimension `fw391`, which stays
+False until h05d_wfix is graded, because the grade rebuilds that car's wing from code.
+
+| Clause | Old wing (fa_e00s … h05d_wfix) | D-103 wing, flap 12° / 22° | Limit |
+|---|---|---|---|
+| c gap between sections | 5.0–10.3 mm | 7.9–9.3 / 9.2–10.6 mm | 5–15 mm |
+| h TE upper-to-lower, outboard of Y 500 | 8.5 mm (main plane) | 7.2 mm | ≤ 8 mm |
+| i flap Z-thickness, inboard of Y 300 | 16.2–16.9 mm | 26.2 / 27.4 mm | ≥ 25 mm |
+| j worst normal angle (exposed surface) | 69° (end caps, flap split) | 20.4° | ≤ 25° |
+| k smallest TE radius in plan | V-kink at Y 0 (0 mm), step at Y 400 | 234 mm | ≥ 200 mm |
+| l RS-FW-PROFILES cover, worst margin | up to 180 mm uncovered at Y 800 | +9.0 / +9.5 mm (Y 805) | ≥ 0 |
+| a, b, d–g | pass | pass | – |
+| R2 / R2b | pass / pass | pass / pass; R2 first fails at 23.25° | – |
+
+| Span station | Old wing at 22°: x (XF), z (mm) | D-103 at 22°: x, z |
+|---|---|---|
+| Y 5 | −1338…−838, 137…277 | −1328…−816, 137…277 |
+| Y 450 | −1167…−659, 137…250 | −1172…−652, 138…252 |
+| Y 600 | −1109…−601, 137…250 | −1114…−594, 138…246 |
+| Y 750 | −1052…−722, 137…188 (main plane only) | −1057…−536, 119…195 (two elements) |
+| Y 895 | −996…−667, 137…188 (main plane only) | −1001…−482, 106…160 (two elements) |
+
+- **The change:** both elements are lofted through span stations and run to Y 900. Inboard, the wing
+  is the old one, except for a thicker flap (t/c 0.13 inboard of Y 300), a slot overlap of 3 mm
+  instead of 15, and the centre rounded in plan. Outboard of Y 550 it blends down and flatter.
+  At Y 900 the main plane's LE is at Z 144 and 2° nose-up, and the flap is at 4° with a 192 mm
+  chord, so both fit under Z 170 and run into the tip fill. The flap now covers Y 650–900, where
+  there was only main plane before. Every number is a design choice: the smallest change I found
+  that passes, not optimised (D-103).
+- **Preflight R2c** (`carscript/art391.py`) checks clauses a, c, e, g–l on every car with
+  `fw391` on (about 6 s per car). b, d and f were checked once by hand; they pass. The old wing
+  fails R2c, which a test covers. 87 tests pass.
+- **The flap range (D-102) stands:** R2 first fails at 23.25°, as before.
+
+### fa_e00l pre-run: the baseline with the D-103 wing. Written before the run (2026-12-08)
+
+- **What it is:** fa_e00s's case with `fw391` on, nothing else changed:
+  `python -m cfd.floor_alone run fa_e00l --floor donor_t17 --front --front-sep --avg 1000`.
+  It runs after h05d_wfix is graded, with `fw391` set True by then. The case files are written and
+  compared with fa_e00s's before the solve; only `front_wing.stl` may differ.
+- **No keep rule:** this is a legality fix, so fa_e00l becomes the baseline if it passes acceptance.
+  Acceptance: the mesh gate passes, all 3,000 iterations run, and the floor total's SE of the mean
+  stays under 15 N.
+- **What I expect against fa_e00s (inference, low confidence):**
+  - Wing downforce 1850–2300 N (fa_e00s 2072 N). Inboard is about the same. Outboard of Y 0.55 m
+    (504 N in fa_e00s) the flap adds area and the wing sits nearer the ground, but both elements
+    run at lower angles. I cannot tell which wins.
+  - Wing drag 160–260 N (194 N).
+  - Floor underside 1200–1400 N; floor total 850–1050 N.
+  - Wake edge at x 0.45 m: within ±4 cm of fa_e00s's 0.30–0.32 m. The load rule (1 cm per
+    100 N) gives ±2 cm; the outboard geometry ahead of the tyre is new, hence the wider band.
+  - Inwash Y 0.60–0.80 m: not predicted. The outboard flap at 4° turns air differently in front
+    of the tyre.
+- **Afterwards:** every later wing candidate is measured against fa_e00l. The whole-car runs
+  (h05d, h05d_wfix) stay on the old wing and carry it as a stated limit, until Vishnu decides on a
+  whole-car rerun.
+- **Cost and memory:** about 2.2 h and 3.0–3.6 GB, $0. The lofted wing has more surface
+  triangles, and the mesh is not expected to grow by more than 5 %.
