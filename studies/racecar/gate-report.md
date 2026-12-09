@@ -2958,3 +2958,69 @@ paper reports none of the checks W2a fails (the contact peak and the wake width)
 It builds its car on the PERRINN CAD, so under the cleanroom rule only its text findings are
 recorded (sources.md) and nothing of its geometry is used. It has no tyre-separation or
 flap-sweep result.
+
+### Plausibility check: our front wing against L-14 (Granados-Ortiz et al. 2023) (2026-12-08)
+
+| | Full wing downforce | Full wing drag | L/D | Conditions | Label |
+|---|---|---|---|---|---|
+| Ours, fa_e00s (wing as designed, with floor and tyre) | 2072 N | 194 N | 10.7 | half model, forces doubled (`floor_alone`), 50 m/s, ρ 1.2 | measured |
+| L-14 parametric | 1545 N | 262 N | 5.9 | half model (Table 6 halves 772.5 / 131.0 N), 50 m/s, ρ 1.225 | claimed |
+| L-14 adjoint | 1595 N | 288 N | 5.5 | as above (797.5 / 144.1 N) | claimed |
+
+- **Ours is the full wing.** `floor_alone` doubles the half model's patch forces, and the span-strip sum
+  over the half wing, doubled, gives the same 2072 N. **L-14's 1545–1594 N is also the full wing.** I had
+  recorded it as the half wing in sources.md; that is corrected. At equal coefficients our ρ (1.2)
+  would make our force 2 % lower, so the gap is slightly larger than it looks.
+- **The rules do not explain the gap.** Both wings sit in the same RV-FW family. L-14 used the 2021
+  issue; ours is the 2022 Issue 13, with the same App. 1 §21 outline. Art. 3.9.1 a allows up to four
+  closed sections per Y plane. L-14 uses more elements and we use two (main plane 330 mm at 4°,
+  flap 200 mm at 22°). More elements usually allow more lift, not less.
+- **Geometry may explain part of the load (inference).** Our wing runs full chord to Y 900. At the
+  centre its lowest point is about 0.125 m above the ground, h/c ≈ 0.24 on the 530 mm total chord.
+  Its 6 % camber is high, and the sections are not optimised for L/D. The centre strip carries
+  1508 N per metre of span, a sectional CL of about 1.9 on the total chord. That is high, but a
+  two-element wing in strong ground effect can plausibly reach it (no figure from our sources).
+  L-14's elements were optimised in 2D for Cz/Cx and run behind a body we may not look at
+  (PERRINN), so its geometry cannot be compared.
+- **What it does not explain: half the drag at 30 % more load.** A rough check: with e = 1 in free air,
+  the induced drag of 2072 N on a 1.84 m span is about 270 N. Ground effect cuts that substantially,
+  so 194 N in total is possible, but at the optimistic end. Both studies use steady RANS with wall
+  functions on the wing. On our coarser mesh a 22° flap that stays attached would give too much
+  load and too little drag. That is the same direction as our tyre's known error (inference, not
+  tested). **Reading: our wing's L/D is probably optimistic. No correction is applied; the measured
+  numbers stand.**
+- **Legality finding while checking (measured): our wing breaks Art. 3.9.1 i.** "Inboard of Y=300, the
+  forward-most two closed sections, must have a maximum thickness of at least 25mm when measured
+  in the Z direction." Sections of the built wing (flap 22° and 12°, Y 50–290 mm): main plane 33.0 mm,
+  flap 16.2–16.9 mm. The flap is the second of the two forward-most sections, so it is 8–9 mm too thin.
+  Two other clauses pass. 3.9.1 a: 2 sections. 3.9.1 c: the gap between sections is 7.5–10.3 mm
+  inboard and 5.0–8.1 mm outboard of Y 400, against 5–15 mm; at flap 12° outboard it sits exactly
+  on the 5.0 mm limit.
+  The other clauses of 3.9.1 (b, d–h, j, k) are not checked by the preflight. Clause l needs the FIA
+  surface RS-FW-PROFILES, which is excluded (D-59), so it cannot be checked. Preflight R2 tests the
+  volume only. **This changes the wing and the baseline again, so it waits for Vishnu.** A thicker
+  inboard flap would change the load a little; I expect only a small effect (inference). It is a
+  stated limit on fa_e00s, fa_w03 and h05d_wfix.
+
+### Tyre bias, method written before h05d_wfix is graded (inference, 2026-12-08)
+
+The measured whole-car numbers and the band stay as they are. Beside them I report a **stated bias**
+from the tyre model, worked out as follows, before the result is seen:
+
+- **The tyre's own lift.** W2a (our tyre model on the benchmark wheel) gives CL 0.40. The sources
+  give 0.22–0.28 for a rotating wheel: Cravero and Marsano and Mears (L-W8), and our own
+  resolved-wall W2d, 0.26. So 0.12–0.18 of W2a's 0.40, **30–45 % of the tyre's lift, is likely
+  model error.** On the car this is applied to the tyres' net lift by part (h05d: 705 N). It
+  assumes the isolated wheel's error carries over to the car's tyres. They are a different size
+  and sit in the wing's wake, so this is an inference with low confidence.
+- **Which way it moves the floor (L-07's reasoning).** Our tyre separates too late over the top. By
+  L-07, a later separation gives a lower, wider wake, so more of the front tyre's wake reaches the
+  tunnel mouths. **The floor number is therefore probably understated.** The size is not assessed:
+  our model shows no separation response to compare with (tyre-top table above), and the
+  wake-width checks (P5) say our isolated wake is too narrow, not too wide. Those two pull in
+  opposite directions, so only the direction is stated, with low confidence.
+- **Drag, for completeness.** W2a's CD is 0.70 against 0.48–0.51, so about 30 % of the tyres' drag
+  is likely model error. Tyre drag was 984 N of 1725 N in h05d.
+- **Reported as:** the measured whole-car downforce; the tyre-lift bias as a range in newtons (30–45 %
+  of the measured tyre lift, sign: the true downforce is higher); and the floor bias as a direction
+  only. The adjusted totals are not used for any gate or band.

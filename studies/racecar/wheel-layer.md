@@ -923,3 +923,21 @@ On Vishnu's go-ahead (2026-12-08): "Run wheel URANS", the first row of the W3 co
   with other people's different wheels, and it matches the trends with rotation (CD −7 %,
   CL −52 %), not values on one geometry. It is a code-to-code point at our Reynolds number,
   not an experiment for our wheel. It does not change the P-bands.
+
+## W2a or W2d for the car: what each choice costs (on record as a choice, 2026-12-08)
+
+- **W2a (kept, the car's current tyre):** the wake is closer to the experiment (P5 0.51 / 0.53 d against
+  0.59 / 0.71 d; W2d 0.42 / 0.37 d), and so is the contact peak (P1 1.14 against W2d's 0.90). But the
+  tyre's own forces are high (CD 0.70, CL 0.40 against about 0.48–0.51 and 0.22–0.28). On the car
+  this probably overstates the tyres' lift by 30–45 % and their drag by about 30 % (inference).
+  Whole-car downforce therefore reads low and CDA high.
+- **W2d:** the tyre's own forces are close to the sources (0.50 / 0.26), so the tyres' direct lift
+  and drag on the car would be about right. But its wake is narrower and its contact jets
+  weaker. The tyre-wake effect on the floor, the largest single lever in the study (about 960 N
+  lost between the floor alone and the floor in the car), would rest on the worse wake. A
+  resolved wall on the car's four tyres is also untested at car scale: more cells and time,
+  cost not assessed.
+- **The choice:** W2a keeps the wake that the floor sees and gets the tyres' own forces wrong; W2d
+  does the reverse. Because the study's variables act through the floor and the tyre-wake
+  interaction, W2a stays. Every whole-car number carries the tyre bias as a stated limit
+  (gate report, "Tyre bias").
