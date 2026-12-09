@@ -3371,3 +3371,108 @@ D-104 tyre position".
     0.7 mm and passes.
   - The nominal car still builds with no nudge, so h05l's geometry is unchanged by the fix.
 - 11.6 min on 4 workers each pass. 88 tests pass.
+
+### Whole-car result: run h05l, the legal baseline (revision D + D-103 + D-104). **Fails the band: CLA 0.86 m²** (measured, 2026-12-09)
+
+| Check | Band | h05d_wfix (interim) | **h05l (measured)** | Expected (pre-run) | Result |
+|---|---|---|---|---|---|
+| Whole-car downforce | | +1165 N (SE 28) | **+1291 N** (SE 21; batch means 1327, 1252, 1256, 1327) | +1000 to +1400 N | as expected |
+| CLA | 1.0–6.0 m² | 0.78 | **0.86 m²** | 0.67–0.93 | **fails the band**, as expected |
+| CDA | 0.5–2.0 m² | 1.14 | **1.15 m²** (1720 N) | 1.10–1.18 | passes |
+| CLA/CDA | 1–5 | 0.68 | **0.75** | 0.6–0.85 | **fails the band**, as expected |
+| Front share of downforce | | 103 % | **105 % (1351 N front, −61 N rear)** | 90–105 % | as expected; the rear axle carries lift |
+| Front wing (region) | | +1590 N | **+1667 N** | +1350 to +1750 N | as expected |
+| Underfloor (region) | | +1020 N | **+1039 N** | +920 to +1100 N | as expected |
+| Rear wing (region) | | +543 N | **+605 N** | +500 to +600 N | just over |
+| Upper body (region) | | −1248 N | **−1224 N** | −1150 to −1300 N | as expected |
+| Wheels (region) | | −740 N | **−797 N** | −700 to −800 N | as expected |
+| Tunnel flow, x = 0.45 m | | 7.371 m³/s | **6.944 m³/s** (h05d 7.933) | 7.0–7.6 m³/s | just under |
+| Wake edge behind the front tyre, x = 0.45 m | | 0.415–0.425 m | **0.395 m** at all three heights | 0.39–0.43 m | as expected (same fixed Y bins; the tyre is 22.5 mm further inboard) |
+| Rear-wing inflow, Cp0 | | 0.453 | **0.496** (h05d 0.573) | 0.42–0.50 | as expected |
+| Cells / mesh / solve / memory | | 2.18 M / 5.6 / 129 min / 3.46 GB | 2.18 M / 5.5 / 124 min (2.98 s per iteration) / 3.17 GB | +0–3 % / 5–7 / 120–135 / < 4 GB | as expected |
+
+**Tyre bias, stated beside the measured number (inference, method written before h05d_wfix):**
+- The tyres carry −795 N by part. If 30–45 % of that lift is model error, the true downforce is higher by
+  about 240–360 N: about 1530–1650 N, CLA 1.02–1.10. That would sit just inside the band's floor.
+- About 290 N of the tyres' 971 N of drag is likely model error, so the true CDA would be about 0.96.
+- The floor number is probably understated (L-07; direction only).
+- **None of this is used for a gate or the band.** The measured car fails the band.
+
+**Acceptance: met.** The mesh gate passes: 10 highly skewed faces, max non-orthogonality 65.0. All 2500
+iterations ran, and SE 21 N is under 30 N. This is the reference car from here on.
+
+**By part** (`cfd/parts_breakdown.py`, averaged fields; each case rebuilt with its own geometry flags):
+
+| Part | h05d | h05d_wfix | **h05l** | h05l up-facing / down-facing |
+|---|---|---|---|---|
+| Front wing | +880 | +1473 | **+1548** (main plane +1276, flap +271) | +636 / +913 |
+| Floor (donor floor) | +1047 | +1124 | **+1152** | +552 / +602 |
+| Tunnel walls and roof (cut) | +179 | +161 | +166 | |
+| Rear wing, endplates, pylon | +689 | +553 | **+616** | +114 / +501 |
+| Beam wing | +60 | +62 | +56 | |
+| Front / rear suspension | −9 / −115 | −75 / −147 | −75 / −144 | |
+| Sidepods | −623 | −683 | −707 | |
+| Nose and survival cell | −382 | −453 | −430 | |
+| Airbox and engine cover | −113 | −108 | −110 | |
+| Mirrors, helmet, halo, drums, cuts | +33 | −3 | +12 | |
+| Tyres | −705 | −739 | **−795** | drag 971 |
+| **Total** | **+943** | **+1165** | **+1291** | drag 1720 |
+
+- **Against h05d_wfix (+126 N):**
+  - the legal wing makes 75 N more by part;
+  - the rear wing gains 63 N (inflow Cp0 0.453 → 0.496 and a slimmer pylon);
+  - the floor gains 28 N;
+  - the tyres lose 56 N (moved inboard);
+  - the sidepods lose 24 N.
+- The wing split, main plane against flap, is found by the nearest of the two lofted elements to each face.
+  The by-part total is unchanged.
+
+Floor by X (`parts_breakdown --by-x`, the floor part's faces, N; the rear axle is at x = 3.6 m):
+
+| x (m) | 0.5–1.0 | 1.0–1.5 | 1.5–2.0 | 2.0–2.5 | 2.5–3.0 | 3.0–3.5 | 3.5–4.0 | Front half (x < 1.8) | Rear half |
+|---|---|---|---|---|---|---|---|---|---|
+| h05d | 32 | 197 | 230 | 194 | 193 | 216 | −2 | 366 | 679 |
+| h05d_wfix | 16 | 223 | 256 | 228 | 219 | 204 | −8 | 390 | 734 |
+| **h05l** | 61 | 286 | 266 | 213 | 187 | 170 | **−18** | **508** | **644** |
+
+Rear planes (`cfd/rear_planes.py`, new): total-pressure deficit, ∫(1 − Cp0) dA over cells with Cp0 < 0.98,
+half car, in m². The picture is [figures/body/h05l_rear_planes.png](figures/body/h05l_rear_planes.png).
+
+| Plane | h05d | h05d_wfix | h05l | Where the deficit sits in the rear wing's band (Z 0.80–0.95 m), by Y 0–0.1 / 0.1–0.2 / 0.2–0.3 / 0.3–0.48 (h05l) |
+|---|---|---|---|---|
+| x = 2.2 m (behind the airbox inlet, cockpit, halo) | 0.113 | 0.136 | 0.136 | 0 / 0.0047 / 0.0095 / 0.0093 |
+| x = 2.8 m (engine cover) | 0.157 | 0.191 | 0.186 | 0.0107 / 0.0126 / 0.0093 / 0.0095 |
+| x = 3.3 m (engine cover tail) | 0.160 | 0.192 | 0.189 | 0.0117 / 0.0139 / 0.0067 / 0.0093 |
+| x = 3.69 m (50 mm ahead of the rear wing) | 0.195 | 0.232 | 0.231 | 0.0119 / 0.0117 / 0.0077 / 0.0085 |
+
+- **The centre of the wing's window, Y 0–0.2 m, is fed by the airbox and engine cover (measured).** At
+  x = 2.2 m the band has no deficit inboard of Y 0.1, where the body still fills it. By x = 2.8 m, behind the
+  airbox top and down the engine cover, it holds 0.023 m², which is most of what reaches the wing there.
+  Cp0 in the window's centre is 0.28–0.33, against 0.55–0.69 at Y 0.2–0.48.
+- **The outer part of the window, Y 0.2–0.48 m, already carries its deficit at x = 2.2 m.** That comes from
+  the cockpit, halo, helmet, mirrors and sidepod shoulders.
+- **The front wing's load adds to the deficit upstream of the engine cover** (+21 % at x = 2.2 m from h05d
+  to h05l, at Y 0.2–0.75). The window's Cp0 fell from 0.573 to 0.496 as the wing went from 880 to 1548 N.
+- Coarse mesh, 25 mm cells away from the body: the deficits are good to their first figure.
+
+### Ranked list for the rear (Vishnu, 2026-12-08), from h05l
+
+Ranked by how much each is expected to move the balance towards the rear without losing total downforce.
+Effects are inference unless marked. The rear axle now carries −61 N. The target of about 40 % front is
+claimed (lessons A10).
+
+| Rank | Item | Regulation | Measured now (h05l) | Expected effect (inference) | Confidence | To measure |
+|---|---|---|---|---|---|---|
+| 1 | **The floor's rear half: the diffuser and its exit** | Art. 3.5.1 (Floor Body in RV-FLOOR-BODY; e–h section and curvature rules), 3.5.2 fences and 3.5.3 floor edge wing (none on the donor floor), with 3.10.3 the beam wing above the exit | Rear half 644 N, down 35 N on h05d while the front half rose 142 N. **The last 0.5 m before the exit (x 3.5–4.0) carries −18 N.** The beam wing makes 56 N. Tunnel flow at x = 0.45 m is 12 % under h05d's. | If the last 0.5 m carried what x 3.0–3.5 does (170 N), **+150 to +250 N, nearly all on the rear axle**, with little drag. Total and balance both improve. | low to medium: why the exit carries nothing is not yet measured (separation or too little expansion) | a centreline and an exit plane on h05l's kept solution (no solver), then one whole-car run per change (about 2.2 h, $0) |
+| 2 | **A lower nominal front flap** | Art. 3.9.1 and RV-FW-PROFILES (A1-24.1); range 12–22° (D-102) | Wing 1548 N: main plane 1276 N, flap 271 N. Measured slopes per N of wing load: h05d → h05d_wfix, front axle +1.18 N, rear axle −0.80 N, car +0.37 N; h05d_nofw → h05d, +1.16, −0.37, +0.79. | At 12°, the wing loses an estimated 300–700 N by part. Total about **1000–1180 N (−110 to −290 N)**, **front share about 50–85 %**, rear axle +240 to +560 N. At 17°, about half that. **The surest balance fix, but it costs total downforce.** | medium on direction; low on size (no run anywhere at a flap other than 22°) | one whole-car run at the chosen flap (about 2.2 h, $0) |
+| 3 | **The air reaching the rear wing** (airbox and engine cover wake) | Art. 3.7.3 (Engine Cover in RV-RBW-EC), 3.7.4 (shape: tangent continuity; convex ≥ 75 mm, concave ≥ 50 mm outboard of Y 25), the roll structure and airbox inlet (part of RV-RBW-EC); on the wing itself, 3.10.1 (RV-RW-PROFILES; 3.10.1 d allows a Gurney up to 20 mm, not modelled) | Window Cp0 0.496; **the centre (Y 0–0.2) 0.28–0.33**, fed by the airbox and engine cover. Rear wing 616 N, 73 N under h05d's at Cp0 0.573. | If the centre third rose to about 0.55, the window mean would gain about 0.1 and **the rear wing about +100 to +130 N** (scaling with dynamic pressure), on the rear axle. The engine-cover rules allow only gradual shapes, and the halo and helmet are fixed. | low: no shape has been tried; the gain scales with how far the wake can be thinned | a reshaped engine cover needs new geometry and one run. A rear-wing Gurney (Art. 3.10.1 d) or a higher rear flap (dataset range 20–50°, D-23) acts on the wing directly. |
+
+- **Why the floor comes first:** it is the only item expected to raise total downforce and move the balance
+  rearward at once, and it sits at the rear axle. The flap is the surest balance fix but subtracts.
+- **Combined (inference):** a lower flap plus a working diffuser exit would put the car near 1100–1400 N at
+  50–70 % front. The two act through each other: less wing wash means more tunnel flow (h05d against
+  h05d_wfix and h05l).
+- **For Vishnu's flap decision:**
+  - the slope numbers above are measured;
+  - the wing's loss at a lower flap is not;
+  - one run at the chosen flap would measure it.

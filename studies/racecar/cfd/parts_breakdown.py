@@ -73,6 +73,10 @@ def parts():
     return out
 
 
+BY_X = False
+GEOMETRY_FLAGS = ("fw391", "d104", "d104_track")
+
+
 def main(cases):
     import json
     q = 0.5 * RHO * U_INF**2
@@ -80,9 +84,14 @@ def main(cases):
     for case in cases:
         # the case's own shape revision (summary.json), else the current one
         sj = Path(case) / "summary.json"
-        rev = json.loads(sj.read_text()).get("shape_revision") if sj.exists() else None
-        _dims.SHAPE_REVISION = rev or _dims.SHAPE_REVISION
-        if _dims.SHAPE_REVISION not in built:
+        meta = json.loads(sj.read_text()) if sj.exists() else {}
+        _dims.SHAPE_REVISION = meta.get("shape_revision") or _dims.SHAPE_REVISION
+        # and its geometry flags (D-103, D-104); cases written before they existed had all three off
+        flags = meta.get("geometry_flags", {k: False for k in GEOMETRY_FLAGS}) if sj.exists() else {}
+        for k, v in flags.items():
+            _dims.DIMS[k] = (v, _dims.DIMS[k][1])
+        key = (_dims.SHAPE_REVISION, tuple(_dims.dim(k) for k in GEOMETRY_FLAGS))
+        if key not in built:
             P = parts()
             names = list(P)
             pts, lab = [], []
@@ -90,8 +99,8 @@ def main(cases):
                 s = sample(P[k])
                 pts.append(s)
                 lab.append(np.full(len(s), i))
-            built[_dims.SHAPE_REVISION] = (names, cKDTree(np.vstack(pts)), np.concatenate(lab))
-        names, tree, lab = built[_dims.SHAPE_REVISION]
+            built[key] = (names, cKDTree(np.vstack(pts)), np.concatenate(lab))
+        names, tree, lab = built[key]
         d = dict(np.load(Path(case) / "surface.npz"))
         mean = "pMean" in d and "wallShearStressMean" in d
         if mean:   # averaged fields (--avg): use them
@@ -108,7 +117,7 @@ def main(cases):
         tyre = ((np.abs(x) < 0.37) | (np.abs(x - 3.6) < 0.37)) & (y > 0.53) & (z < 0.73) & (dist > 0.004)
         L[tyre] = "tyres"
         nz = -av[:, 2] / np.linalg.norm(av, axis=1)
-        print(f"== {case}  revision {_dims.SHAPE_REVISION}, {'mean fields' if mean else 'last iteration'} "
+        print(f"== {case}  revision {_dims.SHAPE_REVISION} {dict(zip(GEOMETRY_FLAGS, key[1]))}, {'mean fields' if mean else 'last iteration'} "
               f"(full car, N; downforce positive; CLA = N / {q:.0f} Pa)")
         print(f"{'part':32s} {'downforce':>9s} {'up-facing':>9s} {'down-facing':>11s} {'side':>7s} {'drag':>7s} {'faces':>7s} {'far>3cm':>7s}")
         rows = []
@@ -120,7 +129,16 @@ def main(cases):
         for r in rows:
             print(f"{r[0]:32s} {r[1]:9.0f} {r[2]:9.0f} {r[3]:11.0f} {r[4]:7.0f} {r[5]:7.0f} {r[6]:7d} {r[7]:7d}")
         print(f"{'total':32s} {-f[:, 2].sum():9.0f} {'':9s} {'':11s} {'':7s} {f[:, 0].sum():7.0f}")
+        if BY_X:   # --by-x: the floor's downforce (all its faces, and the down-facing ones) in 0.5 m bins of X
+            m = L == "floor"
+            print("floor by X (m): downforce all faces / down-facing faces, N")
+            for lo in np.arange(-0.5, 4.5, 0.5):
+                k = m & (x >= lo) & (x < lo + 0.5)
+                print(f"  x {lo:4.1f} to {lo + 0.5:3.1f}  {-f[k, 2].sum():7.0f}  {-f[k & (nz < -0.3), 2].sum():7.0f}")
+            for nm, k in (("front half, x < 1.8", m & (x < 1.8)), ("rear half, x >= 1.8", m & (x >= 1.8))):
+                print(f"  {nm:20s}  {-f[k, 2].sum():7.0f}  {-f[k & (nz < -0.3), 2].sum():7.0f}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    BY_X = "--by-x" in sys.argv
+    main([a for a in sys.argv[1:] if a != "--by-x"])
