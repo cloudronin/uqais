@@ -1,6 +1,6 @@
 """Domain check for work package E: how far is a car's surface from the 339 training cars?
 
-    python studies/drivaerml/domain_check.py car.stl --reference REF.npz
+    python studies/drivaerml/domain_check.py car.stl [--reference REF.npz] [--analysis analysis.json]
 
 The score is the dataset authors' isolation score (splits/compute_chamfer_splits.py at the pinned
 dataset revision), measured against the 339 training cars only:
@@ -19,12 +19,20 @@ domain_check_analysis.py on the 145 held-out cars); without it the bound is "not
 
 The reference file (REF.npz) holds the 339 training clouds and the scores of all 484 public cars
 against them. It is built by build_domain_reference.py and is derived from DrivAerML (CC BY-SA 4.0).
+With no --reference (and no UQAIS_DRIVAERML_REF), it is downloaded on first use from the uqais data
+release drivaerml-domaincheck-ref-v1 into the cache (UQAIS_CACHE_DIR, default ~/.cache/uqais), and
+refused unless its SHA-256 matches REF_SHA256. A local path you give is used as given; the output
+says whether it matches the release.
 Needs numpy and scipy only. Reads binary and ASCII STL.
 """
 import argparse
+import hashlib
 import json
 import math
+import os
+import pathlib
 import sys
+import urllib.request
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -32,6 +40,11 @@ from scipy.spatial import cKDTree
 SAMPLES = 10_000
 SEED = 42
 K = 10
+REF_TAG = "drivaerml-domaincheck-ref-v1"
+REF_FILE = "domain_reference.npz"
+REF_URL = f"https://github.com/cloudronin/uqais/releases/download/{REF_TAG}/{REF_FILE}"
+REF_SHA256 = "745dde02deecd6be898c7cac42b56ff12c0570652789a03777aeb8ada5601ec2"
+REF_ENV = "UQAIS_DRIVAERML_REF"
 LABEL_IN = "inside the measured range"
 LABEL_BEYOND = "beyond the measured range, inside the tested range"
 LABEL_NA = "not assessed"
@@ -107,6 +120,50 @@ def zone(score, in_max, tested_max):
     return LABEL_IN if score <= in_max else LABEL_BEYOND if score <= tested_max else LABEL_NA
 
 
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def cache_dir():
+    return pathlib.Path(os.environ.get("UQAIS_CACHE_DIR") or pathlib.Path.home() / ".cache" / "uqais")
+
+
+def fetch_reference(url=REF_URL, sha256=REF_SHA256, cache=None):
+    """The release file, from the cache or downloaded once. Refused (and deleted) on a hash mismatch."""
+    dest = pathlib.Path(cache or cache_dir()) / REF_TAG / REF_FILE
+    if dest.exists():
+        if sha256_file(dest) == sha256:
+            return dest
+        dest.unlink()  # a bad cached copy is never used; fetch it again
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(dest.name + ".part")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "uqais-domain-check"}),
+                                    timeout=120) as r, open(part, "wb") as f:
+            for b in iter(lambda: r.read(1 << 20), b""):
+                f.write(b)
+        got = sha256_file(part)
+        if got != sha256:
+            raise ValueError(f"refused {url}: SHA-256 {got} is not the expected {sha256}")
+        part.replace(dest)
+    finally:
+        if part.exists():
+            part.unlink()
+    return dest
+
+
+def resolve_reference(path=None):
+    """(path, how it was found). A path given here or in UQAIS_DRIVAERML_REF is used as given."""
+    given = path or os.environ.get(REF_ENV)
+    if given:
+        return pathlib.Path(given), "local file"
+    return fetch_reference(), f"release {REF_TAG}, SHA-256 checked"
+
+
 def load_reference(path):
     z = np.load(path, allow_pickle=False)
     meta = json.loads(str(z["meta"]))
@@ -115,7 +172,9 @@ def load_reference(path):
     return meta, clouds, sets
 
 
-def check(stl_path, reference, seed=SEED, analysis=None):
+def check(stl_path, reference=None, seed=SEED, analysis=None):
+    reference, source = resolve_reference(reference)
+    ref_sha = sha256_file(reference)
     meta, clouds, sets = load_reference(reference)
     cloud = sample_surface(read_stl(stl_path), meta["samples"], seed) / np.float32(meta["scale"])
     trees = [cKDTree(c) for c in clouds]
@@ -139,14 +198,17 @@ def check(stl_path, reference, seed=SEED, analysis=None):
         "zone": {"value": zone(s, in_max, tested_max), "inside_up_to": round(in_max, 6),
                  "tested_up_to": round(tested_max, 6), "status": "measured"},
         "drag_error_bound": bound,
-        "reference": {"dataset": meta["dataset"], "revision": meta["revision"], "license": meta["license"]},
+        "reference": {"dataset": meta["dataset"], "revision": meta["revision"], "license": meta["license"],
+                      "file": str(reference), "source": source, "sha256": ref_sha,
+                      "matches_release": ref_sha == REF_SHA256},
     }
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("stl")
-    ap.add_argument("--reference", required=True, help="reference .npz from build_domain_reference.py")
+    ap.add_argument("--reference", help=f"local reference .npz (or set {REF_ENV}); default: download the "
+                                        f"release {REF_TAG} once and check its SHA-256")
     ap.add_argument("--seed", type=int, default=SEED, help="sampling seed; the authors used 42 + run number")
     ap.add_argument("--analysis", help="analysis.json from domain_check_analysis.py, for a drag-error bound")
     args = ap.parse_args()

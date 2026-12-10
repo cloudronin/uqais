@@ -94,6 +94,46 @@ class MathTest(unittest.TestCase):
         self.assertEqual(out["train"], {"cars": 4, "share_at_or_below": 0.5})
 
 
+class ReferenceDownloadTest(unittest.TestCase):
+    """Download on first use with a SHA-256 check. Uses local file:// URLs, so no network."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+        self.src = self.dir / "src.npz"
+        self.src.write_bytes(b"made-up reference bytes")
+        self.url = self.src.as_uri()
+        self.good = dc.sha256_file(self.src)
+        self.cache = self.dir / "cache"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_matching_file_is_fetched_once_and_then_read_from_the_cache(self):
+        got = dc.fetch_reference(self.url, self.good, self.cache)
+        self.assertEqual(got.read_bytes(), self.src.read_bytes())
+        self.src.unlink()  # the second call must not need the source
+        self.assertEqual(dc.fetch_reference(self.url, self.good, self.cache), got)
+
+    def test_a_wrong_hash_is_refused_and_nothing_is_left_behind(self):
+        with self.assertRaisesRegex(ValueError, "refused"):
+            dc.fetch_reference(self.url, "0" * 64, self.cache)
+        self.assertEqual([p for p in self.cache.rglob("*") if p.is_file()], [])
+
+    def test_a_bad_cached_copy_is_replaced_not_used(self):
+        dest = self.cache / dc.REF_TAG / dc.REF_FILE
+        dest.parent.mkdir(parents=True)
+        dest.write_bytes(b"tampered")
+        self.assertEqual(dc.fetch_reference(self.url, self.good, self.cache).read_bytes(), self.src.read_bytes())
+
+    def test_a_local_path_wins_over_the_download(self):
+        self.assertEqual(dc.resolve_reference(str(self.src)), (self.src, "local file"))
+
+    def test_the_release_hash_is_pinned(self):
+        self.assertRegex(dc.REF_SHA256, "^[0-9a-f]{64}$")
+        self.assertIn("/releases/download/drivaerml-domaincheck-ref-v1/", dc.REF_URL)
+
+
 CACHE = os.environ.get("UQAIS_DRIVAERML_CACHE")
 
 

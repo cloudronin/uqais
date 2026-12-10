@@ -45,7 +45,12 @@ relative error 0; `domain-check-results/reproduction.txt`). The six-car unit tes
 | Local cache: 484 sampled clouds + 484 x 484 distance matrix | 57 MB + 0.9 MB | measured |
 | Reference file a user needs (339 training clouds + scores), `domain_reference.npz` | 38.0 MB | measured |
 
-How to ship the reference file is Vishnu's call. It is built (38.0 MB) and not committed.
+Shipped as a GitHub release asset, Vishnu's choice (2026-12-10), under the data tag
+`drivaerml-domaincheck-ref-v1`, made by Vishnu. SHA-256
+`745dde02deecd6be898c7cac42b56ff12c0570652789a03777aeb8ada5601ec2`, pinned as `REF_SHA256` in
+`domain_check.py`. The code downloads it on first use into `~/.cache/uqais` (or `UQAIS_CACHE_DIR`)
+and refuses it on a hash mismatch. A local file can be given with `--reference` or
+`UQAIS_DRIVAERML_REF`. The .npz is not in git. The release carries LICENSE-DATA.md and SHA256SUMS.
 
 License: DrivAerML is CC BY-SA 4.0 (Ashton et al. 2024, arXiv 2408.11969). The sampled clouds and
 the copied published scores are derived from it. Anything we ship from them must carry the same
