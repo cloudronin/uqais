@@ -11,9 +11,11 @@ dataset revision), measured against the 339 training cars only:
 - score = mean of the 10 smallest distances. A training car leaves itself out.
 
 The output gives the score, where it falls against the training, in-range and out-of-range cars,
-and a label. The label is "inside the measured range" only when a threshold is set and the score is
-at or below it. The threshold is an open item: it waits for the E full run's 145-car result
-(error against score). Until then every car is "not assessed".
+and a zone (step 4 of the framework, fixed in domain-check-prereg.md before any held-out result):
+"inside the measured range" up to the highest in-range car's score; "beyond the measured range,
+inside the tested range" up to the most isolated held-out car; "not assessed" past that. The zone
+edges come from the scores alone. A drag-error bound is attached only with --analysis (the output of
+domain_check_analysis.py on the 145 held-out cars); without it the bound is "not assessed".
 
 The reference file (REF.npz) holds the 339 training clouds and the scores of all 484 public cars
 against them. It is built by build_domain_reference.py and is derived from DrivAerML (CC BY-SA 4.0).
@@ -30,8 +32,9 @@ from scipy.spatial import cKDTree
 SAMPLES = 10_000
 SEED = 42
 K = 10
-THRESHOLD = None  # open item: set only from the E full run's error-against-score data
-LABEL_IN, LABEL_NA = "inside the measured range", "not assessed"
+LABEL_IN = "inside the measured range"
+LABEL_BEYOND = "beyond the measured range, inside the tested range"
+LABEL_NA = "not assessed"
 
 
 def read_stl(path):
@@ -99,12 +102,9 @@ def place(score, ref_scores):
             for name, s in ref_scores.items()}
 
 
-def label(score, threshold=THRESHOLD):
-    if threshold is None:
-        return LABEL_NA, "no threshold yet: it waits for the E full run's 145-car result"
-    if score <= threshold:
-        return LABEL_IN, f"score {score:.6f} is at or below the threshold {threshold:.6f}"
-    return LABEL_NA, f"score {score:.6f} is above the threshold {threshold:.6f}"
+def zone(score, in_max, tested_max):
+    """Zone from the scores alone: in_max = highest in-range score, tested_max = most isolated held-out car."""
+    return LABEL_IN if score <= in_max else LABEL_BEYOND if score <= tested_max else LABEL_NA
 
 
 def load_reference(path):
@@ -115,19 +115,30 @@ def load_reference(path):
     return meta, clouds, sets
 
 
-def check(stl_path, reference, seed=SEED):
+def check(stl_path, reference, seed=SEED, analysis=None):
     meta, clouds, sets = load_reference(reference)
     cloud = sample_surface(read_stl(stl_path), meta["samples"], seed) / np.float32(meta["scale"])
     trees = [cKDTree(c) for c in clouds]
     s = score_cloud(cloud, clouds, trees, meta["k"])
-    name, why = label(s)
+    in_max = float(np.max(sets["in_range"]))
+    tested_max = float(max(np.max(sets["in_range"]), np.max(sets["out_of_range"])))
+    if analysis:
+        sys.path.insert(0, __file__.rsplit("/", 1)[0])
+        import domain_check_analysis as dca
+        with open(analysis) as f:
+            bound = dca.bound_for(s, json.load(f))
+    else:
+        bound = {"bound_counts": None, "status": "not assessed",
+                 "why": "no analysis of the 145 held-out cars given (--analysis)"}
     return {
         "score": {"value": round(s, 6), "status": "measured",
                   "measure": "mean symmetric Chamfer RMS distance to the 10 nearest of the 339 training cars"},
         "placement": {"value": place(s, sets), "status": "measured",
                       "note": "share of each set's cars whose own score (training cars leave themselves out) "
                               "is at or below this one"},
-        "label": {"value": name, "why": why, "status": "measured" if name == LABEL_IN else "not assessed"},
+        "zone": {"value": zone(s, in_max, tested_max), "inside_up_to": round(in_max, 6),
+                 "tested_up_to": round(tested_max, 6), "status": "measured"},
+        "drag_error_bound": bound,
         "reference": {"dataset": meta["dataset"], "revision": meta["revision"], "license": meta["license"]},
     }
 
@@ -137,8 +148,9 @@ def main():
     ap.add_argument("stl")
     ap.add_argument("--reference", required=True, help="reference .npz from build_domain_reference.py")
     ap.add_argument("--seed", type=int, default=SEED, help="sampling seed; the authors used 42 + run number")
+    ap.add_argument("--analysis", help="analysis.json from domain_check_analysis.py, for a drag-error bound")
     args = ap.parse_args()
-    print(json.dumps(check(args.stl, args.reference, args.seed), indent=1))
+    print(json.dumps(check(args.stl, args.reference, args.seed, args.analysis), indent=1))
     return 0
 
 

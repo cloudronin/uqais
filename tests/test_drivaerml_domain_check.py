@@ -83,11 +83,11 @@ class MathTest(unittest.TestCase):
         self.assertAlmostEqual(dc.score_cloud(base, refs, k=1), 0.0)
         self.assertAlmostEqual(dc.score_cloud(base, refs, k=1, skip=0), 0.01, places=6)
 
-    def test_without_a_threshold_every_car_is_not_assessed(self):
-        self.assertIsNone(dc.THRESHOLD)
-        self.assertEqual(dc.label(0.0)[0], dc.LABEL_NA)
-        self.assertEqual(dc.label(0.007, 0.008)[0], dc.LABEL_IN)
-        self.assertEqual(dc.label(0.009, 0.008)[0], dc.LABEL_NA)
+    def test_zones_come_from_the_scores_alone(self):
+        self.assertEqual(dc.zone(0.0082, 0.0083, 0.0114), dc.LABEL_IN)
+        self.assertEqual(dc.zone(0.0083, 0.0083, 0.0114), dc.LABEL_IN)
+        self.assertEqual(dc.zone(0.0100, 0.0083, 0.0114), dc.LABEL_BEYOND)
+        self.assertEqual(dc.zone(0.0115, 0.0083, 0.0114), dc.LABEL_NA)
 
     def test_placement_counts_cars_at_or_below(self):
         out = dc.place(0.5, {"train": [0.1, 0.5, 0.9, 1.0]})

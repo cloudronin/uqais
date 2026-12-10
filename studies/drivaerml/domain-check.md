@@ -1,7 +1,13 @@
 # Domain check: is a new car's surface close to the training cars?
 
+This is step 4 of the framework for E: extrapolation with stated bounds. The method, the zones and
+the definition of a large drag error were fixed before any held-out result existed:
+`domain-check-prereg.md` (2026-12-10).
+
 Code: `domain_check.py` (score one STL), `build_domain_reference.py` (make the reference data and
-reproduce the authors' scores). Tests: `tests/test_drivaerml_domain_check.py`.
+reproduce the authors' scores), `domain_check_analysis.py` (the 145-car analysis: plot, bounds per
+set, trend with margin, how the check fails). Tests: `tests/test_drivaerml_domain_check.py`,
+`tests/test_drivaerml_domain_check_analysis.py`.
 
 ## What it reports
 
@@ -13,14 +19,19 @@ reproduce the authors' scores). Tests: `tests/test_drivaerml_domain_check.py`.
    483 other public cars; we measure against the 339 training cars only. Status: measured, per car.
 2. **Placement.** The share of training, in-range (48) and out-of-range (97) cars whose own score
    is at or below this one. A training car leaves itself out. Status: measured.
-3. **Label.** "inside the measured range" or "not assessed". Status of the threshold: **open**.
+3. **Zone.** "inside the measured range" (score at or below the highest in-range car's),
+   "beyond the measured range, inside the tested range" (up to the most isolated held-out car), or
+   "not assessed" (past it). The edges come from the scores alone. Status: measured.
+4. **Drag-error bound**, with `--analysis`: inside, the in-range order-statistic bound (measured,
+   with coverage and confidence); beyond, the trend's jackknife+ upper line, or the out-of-range
+   bound if the trend is flat (estimate, never in a decision line); past the tested edge, none.
 
-## Open item: the threshold
+## Open item: the 145-car analysis
 
-`THRESHOLD = None` in `domain_check.py`. Until it is set, every car is "not assessed".
-It is set only after the E full run scores the 145 held-out cars, from their error plotted
-against this score. If the score does not predict error, we say so plainly and leave the label at
-"not assessed" for every car. No threshold is picked before that data is in.
+Waits for `results/predictions.jsonl` from the E full run. Then:
+`python studies/drivaerml/domain_check_analysis.py --predictions .../predictions.jsonl --out DIR`
+(add `--reference DIR/domain_reference.npz` for the training-only score once it is built).
+If the trend is flat, the report says so plainly.
 
 ## Reproduction against the authors' published scores
 
