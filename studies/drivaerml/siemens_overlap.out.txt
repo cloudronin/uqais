@@ -1,0 +1,8 @@
+NVIDIA lists: train 436, validation 48
+dataset authors' geometry split: train 339, val 48, test 97
+NVIDIA validation 48 vs our in-range 48 (geometry_val): 6 shared
+NVIDIA validation 48 in geometry_test: 12; in geometry_train: 30
+our in-range 48 that are in NVIDIA's 436 training cars: 42
+NVIDIA validation cars that our full run scored: 18
+  our mean abs drag error on them: 2.151%  median 1.936%
+  runs: run_112 run_115 run_129 run_159 run_271 run_345 run_367 run_382 run_409 run_419 run_429 run_431 run_439 run_460 run_468 run_469 run_489 run_495

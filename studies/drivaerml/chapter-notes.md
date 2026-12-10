@@ -60,7 +60,12 @@ Source: [`fullrun-results/results.md`](fullrun-results/results.md). Every copied
 - **The model under-predicts drag on average in every set.** (measured)
 - **run_393 is the most isolated car** (score 0.0114, against at most 0.0093 for every other car) **and the worst prediction.** (measured)
 - **Surface fields, 48 in-range cars:** relative L2 error, mean over cars, is pressure 0.0805 and wall shear 0.1303, unweighted. Area-weighted: 0.0675 and 0.0947. (measured)
-- **Published number to compare with:** DoMINO, 1.64% mean relative drag error on the same 48 cars (Siemens, arXiv 2611.24843, Table 9). (claimed) Whether its metric matches ours has not been checked yet.
+- **Siemens, arXiv 2611.24843, Table 9: DoMINO 0.0164 (1.64%)** mean relative drag error. That is the "source error, ZS" column, read from the paper's PDF (claimed). **It is not on our 48 cars.**
+  - **Their cars:** the paper scores NVIDIA's released DoMINO checkpoint (PhysicsNeMo-CFD 0.0.3a0) on "the 48 of the official validation split". It pairs them with "the 436 simulations of the official training split" (Appendix F). That 436 / 48 split is NVIDIA's list in PhysicsNeMo-CFD. Our in-range cars are the dataset authors' `geometry_val`, from a 339 / 48 / 97 split.
+  - **Overlap (measured, [`siemens_overlap.out.txt`](siemens_overlap.out.txt)):** only **6 of the 48 cars are shared**. Of NVIDIA's 48, 30 are in our training set and 12 in our out-of-range set.
+  - **Their checkpoint saw most of our in-range cars:** 42 of our 48 are in NVIDIA's 436 training cars.
+  - **So 1.50% and 1.64% are not results on the same cars,** and must not be shown as if they were. They also differ in model (our training run vs NVIDIA's checkpoint) and possibly in metric. The paper says "mean relative drag error" without saying absolute or signed, or which reference drag.
+  - **NVIDIA's 48 cars that our run held out:** 18. Our mean absolute error on them is 2.15% (measured). Do not set that beside 1.64% either: it is 18 cars, not 48, mostly out of range for our model.
 - **OpenAI's 0.95%:** the split and metric could not be determined from what is published. (claimed)
 - **Cost:** $131.23 for all of work package E (full run $129.86, pilot $1.37), by Vast's charge list. 37.4 h running and 69.1 h paused, in 99 pauses. (measured)
 

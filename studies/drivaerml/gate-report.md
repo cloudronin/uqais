@@ -436,7 +436,12 @@ Two operator-side issues, which did not touch the run:
 - other speeds and crosswind.
 
 **Published numbers to compare with (claimed):**
-- **Siemens, arXiv 2611.24843, Table 9: DoMINO 1.64%** mean relative drag error on the same 48 cars. Not re-derived. Its metric definition still needs checking against ours before the two are set side by side.
+- **Siemens, arXiv 2611.24843, Table 9: DoMINO 0.0164 (1.64%)** mean relative drag error. That is the "source error, ZS" column, read from the paper's PDF (claimed). **It is not on our 48 cars.**
+  - **Their cars:** the paper scores NVIDIA's released DoMINO checkpoint (PhysicsNeMo-CFD 0.0.3a0) on "the 48 of the official validation split". It pairs them with "the 436 simulations of the official training split" (Appendix F). That 436 / 48 split is NVIDIA's list in PhysicsNeMo-CFD. Our in-range cars are the dataset authors' `geometry_val`, from a 339 / 48 / 97 split.
+  - **Overlap (measured, [`siemens_overlap.out.txt`](siemens_overlap.out.txt)):** only **6 of the 48 cars are shared**. Of NVIDIA's 48, 30 are in our training set and 12 in our out-of-range set.
+  - **Their checkpoint saw most of our in-range cars:** 42 of our 48 are in NVIDIA's 436 training cars.
+  - **So 1.50% and 1.64% are not results on the same cars,** and must not be shown as if they were. They also differ in model (our training run vs NVIDIA's checkpoint) and possibly in metric. The paper says "mean relative drag error" without saying absolute or signed, or which reference drag.
+  - **NVIDIA's 48 cars that our run held out:** 18. Our mean absolute error on them is 2.15% (measured). Do not set that beside 1.64% either: it is 18 cars, not 48, mostly out of range for our model.
 - **OpenAI: 0.95%.** On which cars and by which metric could not be determined from what is published.
 
 ## What in the spec was wrong or underspecified

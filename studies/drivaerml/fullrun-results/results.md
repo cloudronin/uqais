@@ -36,9 +36,12 @@ The files beside this one are made by `studies/drivaerml/fullrun_results.py`, fr
   0.0093).
 
 ### Published figures to compare with (claimed)
-- **DoMINO on the same 48 cars: 1.64% mean relative drag error.** Siemens, arXiv 2611.24843, Table 9. Not
-  re-derived here. Check the paper's exact definition (absolute or signed, which reference area) before putting
-  1.50% beside it.
+- **Siemens, arXiv 2611.24843, Table 9: DoMINO 0.0164 (1.64%)** mean relative drag error. That is the "source error, ZS" column, read from the paper's PDF (claimed). **It is not on our 48 cars.**
+  - **Their cars:** the paper scores NVIDIA's released DoMINO checkpoint (PhysicsNeMo-CFD 0.0.3a0) on "the 48 of the official validation split". It pairs them with "the 436 simulations of the official training split" (Appendix F). That 436 / 48 split is NVIDIA's list in PhysicsNeMo-CFD. Our in-range cars are the dataset authors' `geometry_val`, from a 339 / 48 / 97 split.
+  - **Overlap (measured, [`siemens_overlap.out.txt`](../siemens_overlap.out.txt)):** only **6 of the 48 cars are shared**. Of NVIDIA's 48, 30 are in our training set and 12 in our out-of-range set.
+  - **Their checkpoint saw most of our in-range cars:** 42 of our 48 are in NVIDIA's 436 training cars.
+  - **So 1.50% and 1.64% are not results on the same cars,** and must not be shown as if they were. They also differ in model (our training run vs NVIDIA's checkpoint) and possibly in metric. The paper says "mean relative drag error" without saying absolute or signed, or which reference drag.
+  - **NVIDIA's 48 cars that our run held out:** 18. Our mean absolute error on them is 2.15% (measured). Do not set that beside 1.64% either: it is 18 cars, not 48, mostly out of range for our model.
 - **OpenAI: 0.95%.** Which cars, which split and which metric could not be determined from what is published. It
   is not comparable as it stands.
 
@@ -52,7 +55,7 @@ three components. The table gives the mean over the 48 cars, with the median and
 | Wall shear, 3 components | 0.1303 (median 0.1274; worst run_220, 0.1722) | 0.0947 (median 0.0916) |
 | Wall shear, x only (drag direction) | 0.1137 (median 0.1109) | 0.0740 (median 0.0720) |
 
-Whether the Siemens paper's L2 numbers use the same weighting has not been checked. Compare like with like only.
+The Siemens paper's pressure and wall-shear L2 numbers are on NVIDIA's 48 cars, not ours (only 6 shared), so they are not compared here.
 
 ### Per-car table and figure
 - `per_car.csv`: every held-out car, sorted by isolation score. Columns: run, set, outside_parameter_box,
