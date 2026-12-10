@@ -25,13 +25,19 @@ HERE = pathlib.Path(__file__).resolve().parent
 LARGE_COUNTS = 10.0
 ALPHA = 0.05
 BOOT, BOOT_SEED = 2000, 0
-SET_Q = {"in_range": 0.90, "out_of_range": 0.95, "subgroup": 0.90, "all": 0.95}
+# Coverage stated next to the 99%-confidence figure. The subgroup has none: with 22 cars its real
+# strength is 81.11% coverage at 99% confidence, and that is the only figure given for it.
+SET_Q = {"in_range": 0.90, "out_of_range": 0.95, "subgroup": None, "all": 0.95}
+# Sensitivity: the most isolated car by the authors' score sits far past the rest, so the trend is
+# also fitted without it (Vishnu, 2026-12-10, before the data). The all-car trend stays primary.
+DROP = "run_393"
 IN, BEYOND, NA = "inside the measured range", "beyond the measured range, inside the tested range", "not assessed"
 
 
 def order_stat(n, q, conf=0.99):
     """Bound = the set's largest value. Chance it covers >= q of the population; coverage at conf."""
-    return {"n": n, "coverage": q, "confidence": 1 - q ** n, "coverage_at_99": (1 - conf) ** (1 / n),
+    return {"n": n, "coverage": q, "confidence": None if q is None else 1 - q ** n,
+            "coverage_at_99": (1 - conf) ** (1 / n),
             "one_new_car": n / (n + 1)}
 
 
@@ -106,19 +112,9 @@ def analyze(rows, score, split, score_name):
         o.update({"bound_counts": max(e), "median_counts": float(np.median(e)), "large": sum(v > LARGE_COUNTS for v in e),
                   "status": "measured" if name == "in_range" else "measured on these cars; estimate for a new car"})
         out["bounds"][name] = o
-    lo, hi = slope_ci(x, y)
-    a, b = fit(x, y)
-    rho, p = stats.spearmanr(x, y)
-    flat = lo <= 0 <= hi
-    grid = np.linspace(x.min(), tested_max, 50)
-    jl, jh = jackknife_plus(x, y, grid)
-    out["trend"] = {"intercept": float(a), "slope_counts_per_unit_score": float(b), "slope_ci95": [lo, hi],
-                    "flat": bool(flat), "spearman_rho": float(rho), "spearman_p": float(p),
-                    "grid": grid.tolist(), "upper": jh.tolist(), "lower": jl.tolist(), "alpha": ALPHA,
-                    "status": "estimate",
-                    "reading": "the score does not predict error in this data; use the zone's "
-                               "order-statistic bound" if flat else "the score predicts error; the upper "
-                               "line is a new car's bound at its own score (estimate)"}
+    out["trend"] = trend(x, y)
+    keep = np.array([r != DROP for r in sets["all"] if r in err])
+    out["trend_without_" + DROP[4:]] = trend(x[keep], y[keep]) if (~keep).any() else None
     out["check_failures"] = {name: failures([score[r] for r in runs if r in err], [err[r] for r in runs if r in err],
                                             in_max) for name, runs in sets.items() if name != "in_range"}
     out["check_failures"]["status"] = "measured"
@@ -126,6 +122,21 @@ def analyze(rows, score, split, score_name):
         [r for r in sets["in_range"] if score[r] > in_max] + [r for r in sets["out_of_range"] if score[r] <= in_max],
         key=lambda r: int(r[4:]))
     return out, x, y, sets, err
+
+
+def trend(x, y):
+    lo, hi = slope_ci(x, y)
+    a, b = fit(x, y)
+    rho, p = stats.spearmanr(x, y)
+    flat = lo <= 0 <= hi
+    grid = np.linspace(x.min(), x.max(), 50)
+    jl, jh = jackknife_plus(x, y, grid)
+    return {"cars": int(len(x)), "intercept": float(a), "slope_counts_per_unit_score": float(b),
+            "slope_ci95": [lo, hi], "flat": bool(flat), "spearman_rho": float(rho), "spearman_p": float(p),
+            "grid": grid.tolist(), "upper": jh.tolist(), "lower": jl.tolist(), "alpha": ALPHA, "status": "estimate",
+            "reading": "the score does not predict error in this data; use the zone's order-statistic bound"
+                       if flat else "the score predicts error; the upper line is a new car's bound at its own "
+                       "score (estimate)"}
 
 
 def bound_for(s, result):
@@ -159,15 +170,24 @@ def report(o):
              "beyond that, not assessed.")
     L.append("Bound per set: the largest absolute error in the set (order statistics, no distribution assumed).")
     for name, b in o["bounds"].items():
+        strength = (f"covers {b['coverage_at_99']:.2%} at 99% confidence" if b["coverage"] is None else
+                    f"covers {b['coverage']:.0%} at {b['confidence']:.2%} confidence "
+                    f"({b['coverage_at_99']:.2%} at 99%)")
         L.append(f"  {name:13s} n={b['n']:3d}  bound {b['bound_counts']:6.1f} counts  median {b['median_counts']:5.1f}  "
-                 f"large {b['large']:3d}  covers {b['coverage']:.0%} at {b['confidence']:.2%} confidence "
-                 f"({b['coverage_at_99']:.2%} at 99%)  [{b['status']}]")
-    t = o["trend"]
-    L.append(f"Trend (estimate): |error| = {t['intercept']:.2f} + {t['slope_counts_per_unit_score']:.1f} x score; "
-             f"slope 95% bootstrap interval [{t['slope_ci95'][0]:.1f}, {t['slope_ci95'][1]:.1f}]; "
-             f"Spearman rho {t['spearman_rho']:.3f} (p {t['spearman_p']:.3g}).")
-    L.append(f"  {'FLAT' if t['flat'] else 'NOT FLAT'}: {t['reading']}.")
-    L.append(f"  Jackknife+ upper margin at the tested edge: {t['upper'][-1]:.1f} counts (estimate).")
+                 f"large {b['large']:3d}  {strength}  [{b['status']}]")
+    t0, t1 = o["trend"], o.get("trend_without_" + DROP[4:])
+    for title, t in ((f"all {t0['cars']} cars (primary)", t0), (f"without {DROP}", t1)):
+        if t is None:
+            L.append(f"Trend, {title}: {DROP} not in the predictions.")
+            continue
+        L.append(f"Trend, {title} (estimate): |error| = {t['intercept']:.2f} + {t['slope_counts_per_unit_score']:.1f}"
+                 f" x score; slope 95% bootstrap interval [{t['slope_ci95'][0]:.1f}, {t['slope_ci95'][1]:.1f}]; "
+                 f"Spearman rho {t['spearman_rho']:.3f} (p {t['spearman_p']:.3g}).")
+        L.append(f"  {'FLAT' if t['flat'] else 'NOT FLAT'}: {t['reading']}.")
+        L.append(f"  Jackknife+ upper margin at its most isolated car ({t['grid'][-1]:.6f}): "
+                 f"{t['upper'][-1]:.1f} counts (estimate).")
+    if t1 is not None and t0["flat"] != t1["flat"]:
+        L.append(f"  The two fits disagree on flat: the trend's shape rests on {DROP} alone.")
     L.append("How the check fails (measured):")
     for name, f in o["check_failures"].items():
         if isinstance(f, dict):
@@ -194,7 +214,10 @@ def plot(path, o, sets, score, err):
     ax.scatter([score[r] for r in sub], [err[r] for r in sub], s=60, facecolors="none", edgecolors="k",
                label=f"outside parameter box ({len(sub)})")
     t = o["trend"]
-    ax.plot(t["grid"], t["upper"], "k--", lw=1, label="jackknife+ upper (estimate)")
+    ax.plot(t["grid"], t["upper"], "k--", lw=1, label="jackknife+ upper, all cars (estimate)")
+    t1 = o.get("trend_without_" + DROP[4:])
+    if t1:
+        ax.plot(t1["grid"], t1["upper"], "k:", lw=1, label=f"jackknife+ upper, without {DROP} (estimate)")
     ax.axhline(o["large_counts"], color="grey", lw=0.8, ls=":", label=f"large: {o['large_counts']:.0f} counts")
     ax.axvline(o["zones"]["inside_up_to"], color="grey", lw=0.8)
     ax.axvline(o["zones"]["tested_up_to"], color="grey", lw=0.8)

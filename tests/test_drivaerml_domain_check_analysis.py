@@ -38,6 +38,14 @@ class OrderStatisticTest(unittest.TestCase):
         self.assertGreater(hits, 0.985)
 
 
+    def test_the_subgroup_is_stated_at_81_percent_at_99_with_no_rounded_up_figure(self):
+        rows, score = fake(slope=0)
+        o, *_ = dca.analyze(rows, score, SPLIT, "made up")
+        line = next(x for x in dca.report(o).splitlines() if x.strip().startswith("subgroup"))
+        self.assertIn("covers 81.11% at 99% confidence", line)
+        self.assertNotIn("90%", line)
+
+
 class TrendTest(unittest.TestCase):
     def test_jackknife_plus_upper_line_covers_new_cars(self):
         rng = np.random.default_rng(1)
@@ -56,6 +64,32 @@ class TrendTest(unittest.TestCase):
         self.assertTrue(lo <= 0 <= hi)
         lo, hi = dca.slope_ci(x, 10 * x + rng.normal(0, 1, 145))
         self.assertGreater(lo, 0)
+
+
+    def test_the_trend_is_also_fitted_without_run_393_and_a_disagreement_is_said(self):
+        rows, score = fake(slope=4000, seed=5)
+        o, *_ = dca.analyze(rows, score, SPLIT, "made up")
+        t0, t1 = o["trend"], o["trend_without_393"]
+        self.assertEqual((t0["cars"], t1["cars"]), (145, 144))
+        self.assertLess(t1["grid"][-1], t0["grid"][-1] + 1e-12)
+        text = dca.report(o)
+        self.assertIn("Trend, all 145 cars (primary)", text)
+        self.assertIn("Trend, without run_393", text)
+        self.assertNotIn("rests on run_393 alone", text)
+        t1["flat"] = not t0["flat"]
+        self.assertIn("rests on run_393 alone", dca.report(o))
+
+    def test_one_far_car_alone_does_not_make_the_trend_rise(self):
+        # Made up: no trend in 144 cars, one far car with a huge error. The bootstrap drops that car
+        # from about a third of the resamples, so the slope interval reaches zero: reported flat.
+        rows, score = fake(slope=0, seed=5)
+        score["run_393"] = 0.0114
+        for r in rows:
+            if r["run"] == "run_393":
+                r["error_counts"] = 200.0
+        o, *_ = dca.analyze(rows, score, SPLIT, "made up")
+        self.assertTrue(o["trend"]["flat"])
+        self.assertTrue(o["trend_without_393"]["flat"])
 
 
 class CheckFailureTest(unittest.TestCase):

@@ -96,3 +96,19 @@ score). With the training-only score the two can differ; any car that changes si
 `domain_check_analysis.py` writes the plot (error against score, both sets marked, the 10-count
 line, the zone edges, the trend and its margin) and a text report. Every number carries one label:
 measured, claimed, estimate, or not assessed.
+
+## Addendum, 2026-12-10, still before any held-out result
+
+Asked by Vishnu after the plan above was committed. `results/predictions.jsonl` still did not exist
+on this Mac and had not been read. Nothing above is removed; these are added.
+
+1. **Trend with and without run 393.** By the authors' score, run 393 (0.01142) sits far past every
+   other held-out car (the next is near 0.0093), so the top end of the trend rests on that one car.
+   The trend in section 5, with its jackknife+ margin and flat rule, is fitted twice: on all 145 cars
+   (primary, used for a new car's bound) and on the 144 without run 393. Both are reported. If the
+   two disagree on "flat", the report says the trend's shape rests on run 393 alone.
+   A note on the flat rule, from made-up data only: the bootstrap leaves one given car out of about a
+   third of its resamples (0.366 for 145 cars), so a slope made by one far car alone tends to be
+   called flat. That is the intended reading.
+2. **The 22-car subgroup at its real strength.** Its bound is stated as **81.11% coverage at 99%
+   confidence**, and only that. The 90% / 90.15% pair in the section 4 table is not used for it.
