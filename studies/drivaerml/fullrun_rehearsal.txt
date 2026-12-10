@@ -245,3 +245,24 @@ FULLRUN [2026-12-09T22:35:52Z] FULLRUN DONE
 checkpoint_fixed: checkpoint	DoMINO.0.5.mdlus epoch_index	5 epochs_completed	6 epochs_planned	6 label	complete sha256	9d3a8c962013b0e76dbf17904991f5f59856bcef1cb9456b66a27fedb95d3ea7 fixed_at	2026-12-09T22:35:41Z seed	42 
 === loss lines in the progress log (must be 0):
 0
+
+=== TEST I (2026-12-10): chunk size changed mid-inference (approved by Vishnu: smaller chunks after bumps kept killing 12-car chunks)
+Stub inference, the real 145 held-out names. 12-car chunks; bump after c00 and c01 are done; a stray
+predictions file from an unmarked chunk (c02) is planted; operator writes state/chunk_cars = 5; restart;
+bump after c5s03; restart to the end. Script: chunk_rehearsal.sh (scratchpad). Output:
+=== part 1: 12-car chunks, bump after c01 is done
+infer_c00.done infer_c00.log infer_c01.done infer_c01.log infer_c02.log infer_c03.log 
+(also a stray file from a chunk that finished but was never marked: c02)
+=== part 2: operator writes chunk_cars = 5; restart; bump after c5s03 is done
+FULLRUN [2026-12-10T13:46:01Z] inference: 145 cars; 24 kept from chunks done at another size; the rest in 25 chunks of up to 5 on 2 GPUs; integration control alongside on the CPU
+=== part 3: restart again, to the end
+exit 0
+FULLRUN [2026-12-10T13:46:05Z] inference: 145 cars; 24 kept from chunks done at another size; the rest in 25 chunks of up to 5 on 2 GPUs; integration control alongside on the CPU
+FULLRUN [2026-12-10T13:46:05Z] inference c5s24: 1 cars in 0 s on GPU 0
+FULLRUN [2026-12-10T13:46:06Z] inference: 145 prediction rows
+FULLRUN [2026-12-10T13:46:06Z] FULLRUN DONE
+=== checks
+rows 145 distinct 145 held 145
+each held car exactly once: True
+stray car present: False
+chunks run in all: 27

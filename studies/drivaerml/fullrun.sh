@@ -113,6 +113,7 @@ export PYTHON="$PY"
 if [ "$LOCAL" = "1" ]; then
   printf 'run_18\nrun_415\n' > "$WORK/ids_train.txt"; printf 'run_415\n' > "$WORK/ids_monitor.txt"
   printf 'run_415\n' > "$WORK/ids_held.txt"; printf 'run_415\n' > "$WORK/ids_repeat.txt"
+  [ -n "${FULLRUN_HELD:-}" ] && cp "$FULLRUN_HELD" "$WORK/ids_held.txt"   # rehearsal of the chunking only
   cp "$WORK/ids_train.txt" "$WORK/ids_all.txt"
 else
   jget train > "$WORK/ids_train.txt"; jget monitoring > "$WORK/ids_monitor.txt"
@@ -233,12 +234,12 @@ if ! isdone fix; then
 fi
 FIXED="$MODELS/$(awk -F'\t' '$1 == "checkpoint" {print $2}' "$STATE/checkpoint_fixed.txt")"
 
-# 8. Inference on the held-out cars (chunks of 12, one chunk per GPU at a time), with the
+# 8. Inference on the held-out cars (chunks of 12, or the size in state/chunk_cars; one chunk per GPU at a time), with the
 #    integration control on the CPU alongside, then the repeat control (3 runs on 5 cars).
 predict() {  # predict <gpu> <ids> <work> <out> [extra]
   local gpu="$1" ids="$2" w="$3" out="$4"; shift 4
   if [ "$LOCAL" = "1" ] && [ "${FULLRUN_REAL_PREDICT:-0}" != "1" ]; then  # rehearsal stub: no 16-minute CPU inference
-    sleep 2; while read -r r; do echo "{\"run\": \"$r\", \"stub\": true}"; done < "$ids" > "$out"; return 0
+    sleep "${FULLRUN_STUB_SLEEP:-2}"; while read -r r; do echo "{\"run\": \"$r\", \"stub\": true}"; done < "$ids" > "$out"; return 0
   fi
   CUDA_VISIBLE_DEVICES="$gpu" "$PY" "$HERE/predict.py" --domino-src "$D" --train-output "$WORK/outputs/train" \
     --checkpoint "$FIXED" --data "$RAW" --ids "$ids" --work "$w" --out "$out" --seed "$SEED" \
@@ -256,11 +257,29 @@ worker() {  # worker <gpu> <chunk files...>
   done
 }
 if ! isdone infer; then
-  mkdir -p "$WORK/chunks"; rm -f "$WORK/chunks/"*.txt
-  split -l 12 -d -a 2 "$WORK/ids_held.txt" "$WORK/chunks/c"; for f in "$WORK/chunks/c"??; do mv "$f" "$f.txt"; done
-  chunks=("$WORK/chunks/"c*.txt); even=(); odd=()
+  # Chunk size: 12 cars, unless the operator wrote another in state/chunk_cars (added 2026-12-10,
+  # approved by Vishnu, after bumps kept killing 12-car chunks before they finished; chunking cannot
+  # change a prediction, the pilot scored the same car twice to the same file). Chunks done at any
+  # earlier size are kept: their cars are left out, and the rest are split at the new size. Names
+  # carry the size (c00 at 12, c5s00 at 5), so a done marker never stands for other cars.
+  size=$(tr -dc '0-9' < "$STATE/chunk_cars" 2>/dev/null); size="${size:-12}"; [ "$size" -ge 1 ] || size=12
+  pre=c; [ "$size" -ne 12 ] && pre="c${size}s"
+  mkdir -p "$WORK/chunks"; rm -f "$WORK/chunks/"*.txt "$WORK/chunks/"c*
+  : > "$WORK/chunks_kept.txt"
+  for m in "$STATE"/infer_c*.done; do
+    [ -e "$m" ] || continue; k=$(basename "$m" .done); k="${k#infer_}"
+    [[ "$k" =~ ^${pre}[0-9][0-9]$ ]] && continue   # a chunk at this size: its own marker skips it
+    grep -o '"run": "[^"]*"' "$RES/predictions_$k.jsonl" | cut -d'"' -f4 >> "$WORK/chunks_kept.txt"
+  done
+  grep -vxF -f "$WORK/chunks_kept.txt" "$WORK/ids_held.txt" > "$WORK/ids_to_chunk.txt" || true
+  if [ -s "$WORK/ids_to_chunk.txt" ]; then
+    split -l "$size" -d -a 2 "$WORK/ids_to_chunk.txt" "$WORK/chunks/$pre"
+    for f in "$WORK/chunks/$pre"??; do mv "$f" "$f.txt"; done
+  fi
+  chunks=(); for f in "$WORK/chunks/$pre"??.txt; do [ -e "$f" ] && chunks+=("$f"); done
+  even=(); odd=()
   for i in "${!chunks[@]}"; do if [ $((i % 2)) -eq 0 ]; then even+=("${chunks[$i]}"); else odd+=("${chunks[$i]}"); fi; done
-  log "inference: $n_held cars in ${#chunks[@]} chunks on 2 GPUs; integration control alongside on the CPU"
+  log "inference: $n_held cars; $(wc -l < "$WORK/chunks_kept.txt" | tr -d ' ') kept from chunks done at another size; the rest in ${#chunks[@]} chunks of up to $size on 2 GPUs; integration control alongside on the CPU"
   if ! isdone integration; then
     ( "$PY" "$HERE/integrate.py" "$RAW" "$WORK/ids_held.txt" --out "$RES/integration_control.jsonl" \
         > "$STATE/integration.log" 2>&1 && mark integration || log "integration control failed (see state/integration.log)" ) &
@@ -274,7 +293,11 @@ if ! isdone infer; then
     [ "$attempt" -eq 2 ] && fail "inference failed twice"
   done
   [ -n "${ipid:-}" ] && wait "$ipid"
-  cat "$RES"/predictions_c*.jsonl > "$RES/predictions.jsonl"
+  : > "$RES/predictions.jsonl"   # only chunks marked done; every held-out car exactly once
+  for m in "$STATE"/infer_c*.done; do k=$(basename "$m" .done); cat "$RES/predictions_${k#infer_}.jsonl" >> "$RES/predictions.jsonl"; done
+  got=$(grep -o '"run": "[^"]*"' "$RES/predictions.jsonl" | sort | uniq | wc -l | tr -d ' ')
+  [ "$got" -eq "$n_held" ] && [ "$(wc -l < "$RES/predictions.jsonl" | tr -d ' ')" -eq "$n_held" ] \
+    || fail "predictions: $(wc -l < "$RES/predictions.jsonl" | tr -d ' ') rows, $got distinct cars, expected $n_held each"
   log "inference: $(wc -l < "$RES/predictions.jsonl" | tr -d ' ') prediction rows"
   mark infer
 fi
