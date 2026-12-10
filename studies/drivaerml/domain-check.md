@@ -26,30 +26,26 @@ set, trend with margin, how the check fails). Tests: `tests/test_drivaerml_domai
    with coverage and confidence); beyond, the trend's jackknife+ upper line, or the out-of-range
    bound if the trend is flat (estimate, never in a decision line); past the tested edge, none.
 
-## Open item: the 145-car analysis
+## The 145-car analysis
 
-Waits for `results/predictions.jsonl` from the E full run. Then:
+Done 2026-12-10, results in `domain-check-results/README.md`. To rerun:
 `python studies/drivaerml/domain_check_analysis.py --predictions .../predictions.jsonl --out DIR`
-(add `--reference DIR/domain_reference.npz` for the training-only score once it is built).
-If the trend is flat, the report says so plainly.
+(add `--reference DIR/domain_reference.npz` for the training-only score).
 
 ## Reproduction against the authors' published scores
 
-Status: **not assessed yet.** It needs all 484 cars sampled, because a car's 10 nearest cars can be
-any of them, and the scale is the median over all 484. The test recomputes six published scores
-(run 1, runs 18 and 415, the highest in-range car run 343, the lowest out-of-range car run 311,
-and the most isolated car run 393) to a relative error under 1e-4. The two border cars sit 7e-4
-apart, so 1e-4 is tight enough to keep them in order.
+Status: **measured, 2026-12-10.** All 484 cars, every published column, bit for bit (largest
+relative error 0; `domain-check-results/reproduction.txt`). The six-car unit test passes.
 
 ## Reference data: size and license
 
 | what | size | status |
 |---|---|---|
 | STL download to build it (484 cars, one at a time, deleted after sampling) | 68.9 GB | measured (e0_checks.out.txt) |
-| Local cache: 484 sampled clouds + 484 x 484 distance matrix | about 59 MB | claimed (484 x 10,000 x 3 float32 + 0.9 MB) |
-| Reference file a user needs (339 training clouds + scores) | about 41 MB | claimed (339 x 10,000 x 3 float32) |
+| Local cache: 484 sampled clouds + 484 x 484 distance matrix | 57 MB + 0.9 MB | measured |
+| Reference file a user needs (339 training clouds + scores), `domain_reference.npz` | 38.0 MB | measured |
 
-How to ship the reference file is Vishnu's call, after it is built and its real size is measured.
+How to ship the reference file is Vishnu's call. It is built (38.0 MB) and not committed.
 
 License: DrivAerML is CC BY-SA 4.0 (Ashton et al. 2024, arXiv 2408.11969). The sampled clouds and
 the copied published scores are derived from it. Anything we ship from them must carry the same

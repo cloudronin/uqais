@@ -20,6 +20,7 @@ same license. Needs numpy and scipy; curl for fetch.
 import argparse
 import csv
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -52,9 +53,15 @@ def public_runs(s):
     return sorted(int(r[4:]) for r in s["train"] + s["in_range"] + s["out_of_range"])
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+def get(url, tries=6):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except (OSError, http.client.HTTPException):
+            if i == tries - 1:
+                raise
+            time.sleep(10 * 2 ** i)
 
 
 def authors_scores():

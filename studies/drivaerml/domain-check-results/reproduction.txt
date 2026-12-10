@@ -1,0 +1,12 @@
+Reproduction of splits/chamfer_metrics.csv (sha256 6e5b859d246f...) over 484 cars
+scale (median bbox diagonal of 484 cars): 5.283338
+medoid: ours run_294, authors run_294
+  nearest_neighbor_chamfer   relative error: max 0.00e+00, median 0.00e+00, cars over 1e-4: 0
+  mean_10_nn_chamfer         relative error: max 0.00e+00, median 0.00e+00, cars over 1e-4: 0
+  mean_all_chamfer           relative error: max 0.00e+00, median 0.00e+00, cars over 1e-4: 0
+  medoid_chamfer             relative error: max 0.00e+00, median 0.00e+00, cars over 1e-4: 0
+  ood_score                  relative error: max 0.00e+00, median 0.00e+00, cars over 1e-4: 0
+train-only score, train        (339 cars): min 0.007404  median 0.008007  max 0.008702
+train-only score, in_range     ( 48 cars): min 0.007458  median 0.007946  max 0.008684
+train-only score, out_of_range ( 97 cars): min 0.008309  median 0.008715  max 0.013371
+wrote domain_reference.npz: 38.0 MB

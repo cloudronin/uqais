@@ -1,0 +1,19 @@
+Step 4, work package E: drag error against isolation score (training-only score: 10 nearest of the 339 training cars)
+Large error: more than 10 drag counts (fixed 2026-12-10, before the data).
+Zones (measured): inside up to 0.008684; tested up to 0.013371; beyond that, not assessed.
+Bound per set: the largest absolute error in the set (order statistics, no distribution assumed).
+  in_range      n= 48  bound   15.5 counts  median   3.6  large   2  covers 90% at 99.36% confidence (90.85% at 99%)  [measured]
+  out_of_range  n= 97  bound   39.5 counts  median   4.9  large  21  covers 95% at 99.31% confidence (95.36% at 99%)  [measured on these cars; estimate for a new car]
+  subgroup      n= 22  bound   39.5 counts  median   6.4  large   5  covers 81.11% at 99% confidence  [measured on these cars; estimate for a new car]
+  all           n=145  bound   39.5 counts  median   4.5  large  23  covers 95% at 99.94% confidence (96.87% at 99%)  [measured on these cars; estimate for a new car]
+Trend, all 145 cars (primary) (estimate): |error| = -23.85 + 3463.9 x score; slope 95% bootstrap interval [427.9, 5235.8]; Spearman rho 0.151 (p 0.0695).
+  NOT FLAT: the score predicts error; the upper line is a new car's bound at its own score (estimate).
+  Jackknife+ upper margin at its most isolated car (0.013371): 34.8 counts (estimate).
+Trend, without run_393 (estimate): |error| = -6.85 + 1462.8 x score; slope 95% bootstrap interval [168.0, 2910.7]; Spearman rho 0.133 (p 0.111).
+  NOT FLAT: the score predicts error; the upper line is a new car's bound at its own score (estimate).
+  Jackknife+ upper margin at its most isolated car (0.010140): 18.7 counts (estimate).
+How the check fails (measured):
+  out_of_range  cars  97  placed inside  43  misses (inside, large error)  11  false flags (outside, not large)  44
+  subgroup      cars  22  placed inside   9  misses (inside, large error)   2  false flags (outside, not large)  10
+  all           cars 145  placed inside  91  misses (inside, large error)  13  false flags (outside, not large)  44
+  cars whose side differs from their set: 43: run_5, run_29, run_39, run_43, run_45, run_49, run_78, run_102, run_112, run_120, run_125, run_142, run_152, run_189, run_193, run_226, run_228, run_231, run_246, run_276, run_277, run_281, run_297, run_299, run_311, run_347, run_369, run_373, run_395, run_406, run_409, run_412, run_420, run_425, run_430, run_433, run_445, run_447, run_455, run_463, run_466, run_477, run_489
