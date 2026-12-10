@@ -94,25 +94,25 @@ The charge list covers the full-run instance from 2026-12-06 to 2026-12-10, thro
 
 | Item | Amount | Vast's line |
 |---|---|---|
-| GPU | $105.25 | 36.293 h at $2.900/h |
-| Disk | $23.30 | 106.268 h at $0.219/h |
+| GPU | $105.44 | 36.358 h at $2.900/h |
+| Disk | $23.32 | 106.332 h at $0.219/h |
 | Download | $1.04 | 403.2 GB at $0.003/GB |
 | Upload | $0.07 | 17.3 GB at $0.004/GB |
-| **Full run** | **$129.66** | |
+| **Full run** | **$129.86** | |
 | Pilot (three instances) | $1.37 | |
-| **Work package E total** | **$131.03** | against the $175 cap |
+| **Work package E total** | **$131.23** | against the $175 cap |
 
 - **Paused time:** the 69.06 paused hours billed disk only, about **$15.12** (69.06 h × $0.219/h, an estimate
-  from measured hours). That is inside the disk line above. The other $8.18 of disk was billed while running.
+  from measured hours). That is inside the disk line above. The other $8.20 of disk was billed while running.
 - **The guard read high:** the budget guard's credit-based figure reached $141.80 just before the destroy. Vast's
   charges are lower. The guard counts conservatively, from credit drops and its own rate, and this table uses
   Vast's charges.
-- **Charges may still post:** if more appear after the 10-minute check, this table gets updated.
+- **Billing stopped (measured):** the 10-minute check after the destroy saw the credit fall $0.24, as the instance's last minutes posted. It was flat after that ($68.8187 at 19:02Z and 19:03Z), with no instances or volumes left on the account. This table is the charge list pulled after that.
 
 ### Time (measured, from the guard's 2-minute polls and the host log)
 - **Wall clock, launch to scored:** 2026-12-06 08:23Z (first poll) to FULLRUN DONE at 2026-12-10 16:33Z:
   **104.2 h**. The surface-error step finished at 18:46Z, after one more bump.
-- **Running:** 37.4 h by the guard's polls; Vast billed 36.3 GPU-hours. Of that:
+- **Running:** 37.4 h by the guard's polls; Vast billed 36.4 GPU-hours. Of that:
   - setup: environment 1 min, download of 484 cars' surface files (396 GB) 13 min, prep 9 min;
   - training: 500 epochs at a median of about 165 s each;
   - scoring: 29 chunks, mean 418 s per 5 cars, two at a time.
@@ -128,7 +128,7 @@ The charge list covers the full-run instance from 2026-12-06 to 2026-12-10, thro
   switch to 5-car chunks (see below). After the switch, 2 chunks were cut short once and rerun.
 
 ### Cost per epoch
-- **All-in: $0.26 per epoch** ($129.66 / 500), including setup, scoring, pauses and redone work (measured spend
+- **All-in: $0.26 per epoch** ($129.86 / 500), including setup, scoring, pauses and redone work (measured spend
   over a planned count).
 - **GPU time per epoch with no waste: about $0.13** (165 s at $2.90/h). An estimate from the measured epoch time.
 - Pauses and redone epochs about doubled the cost per useful epoch.

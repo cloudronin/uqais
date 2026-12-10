@@ -62,7 +62,7 @@ Source: [`fullrun-results/results.md`](fullrun-results/results.md). Every copied
 - **Surface fields, 48 in-range cars:** relative L2 error, mean over cars, is pressure 0.0805 and wall shear 0.1303, unweighted. Area-weighted: 0.0675 and 0.0947. (measured)
 - **Published number to compare with:** DoMINO, 1.64% mean relative drag error on the same 48 cars (Siemens, arXiv 2611.24843, Table 9). (claimed) Whether its metric matches ours has not been checked yet.
 - **OpenAI's 0.95%:** the split and metric could not be determined from what is published. (claimed)
-- **Cost:** $131.03 for all of work package E (full run $129.66, pilot $1.37), by Vast's charge list. 37.4 h running and 69.1 h paused, in 99 pauses. (measured)
+- **Cost:** $131.23 for all of work package E (full run $129.86, pilot $1.37), by Vast's charge list. 37.4 h running and 69.1 h paused, in 99 pauses. (measured)
 
 ## Fixed report lines (from the spec)
 

@@ -2,7 +2,7 @@
 
 Checked 2026-12-05 (Pacific). Spend: $0. Nothing was rented. The gates used only small tables (about 300 KB) and file listings. The dry run the same day downloaded two cars (1.43 GB) to this laptop; see "Dry run" below.
 
-**Update 2026-12-10: the full run is done.** All 500 epochs, labeled "complete". On the 48 in-range cars the mean drag error is 1.50%; on the 97 out-of-range cars it is 2.28% (measured). Work package E spent $131.03 in all, by Vast's charge list (measured). See "Full run: result" below and [`fullrun-results/results.md`](fullrun-results/results.md).
+**Update 2026-12-10: the full run is done.** All 500 epochs, labeled "complete". On the 48 in-range cars the mean drag error is 1.50%; on the 97 out-of-range cars it is 2.28% (measured). Work package E spent $131.23 in all, by Vast's charge list (measured). See "Full run: result" below and [`fullrun-results/results.md`](fullrun-results/results.md).
 
 **Bottom line (2026-12-05).** NVIDIA's checkpoint cannot be tied to a named list of training cars, so path 1 is blocked and path 2 (train DoMINO ourselves) is the default. Path 2 is priced at about $80 to $86 for one clean run. A $100 cap covers one clean run and no rerun. The $0 dry run has now passed: every script ran end to end on CPU, and the integration control matched the dataset's drag to under 0.0001 counts. Recommendation: conditional go on path 2. Details below.
 
@@ -401,9 +401,9 @@ Area-weighted: 0.0675 and 0.0947. The step ran after the run's bump at 16:38Z, o
 - **Repeat control:** 3 runs on 5 held-out cars gave byte-identical files and Cd, and the same files as the scored run.
 
 **Cost (measured, Vast's charge list):**
-- Full run $129.66: GPU $105.25 (36.29 h), disk $23.30 (106.27 h), download $1.04, upload $0.07.
+- Full run $129.86: GPU $105.44 (36.36 h), disk $23.32 (106.33 h), download $1.04, upload $0.07.
 - Pilot $1.37.
-- **E total: $131.03, under the $175 cap.**
+- **E total: $131.23, under the $175 cap.**
 
 The guard's own credit-based figure read higher ($141.80) and is not the spend of record.
 

@@ -9,19 +9,19 @@
    "detail": "17.3 GB Uploaded at $0.004/GB"
   },
   "disk": {
-   "amount": 23.304,
-   "detail": "106.268 hours at $0.219/hour"
+   "amount": 23.318,
+   "detail": "106.332 hours at $0.219/hour"
   },
   "gpu": {
-   "amount": 105.25,
-   "detail": "36.293 hours at $2.900/hour"
+   "amount": 105.437,
+   "detail": "36.358 hours at $2.900/hour"
   }
  },
  "charges_period": [
   "2026-12-06T00:00:00+00:00",
   "2026-12-10T00:00:00+00:00"
  ],
- "charges_total": 129.657,
+ "charges_total": 129.858,
  "checkpoint": {
   "checkpoint": "DoMINO.0.499.mdlus",
   "epoch_index": "499",
