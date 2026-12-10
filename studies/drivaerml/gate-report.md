@@ -2,7 +2,9 @@
 
 Checked 2026-12-05 (Pacific). Spend: $0. Nothing was rented. The gates used only small tables (about 300 KB) and file listings. The dry run the same day downloaded two cars (1.43 GB) to this laptop; see "Dry run" below.
 
-**Bottom line.** NVIDIA's checkpoint cannot be tied to a named list of training cars, so path 1 is blocked and path 2 (train DoMINO ourselves) is the default. Path 2 is priced at about $80 to $86 for one clean run. A $100 cap covers one clean run and no rerun. The $0 dry run has now passed: every script ran end to end on CPU, and the integration control matched the dataset's drag to under 0.0001 counts. Recommendation: conditional go on path 2. Details below.
+**Update 2026-12-10: the full run is done.** All 500 epochs, labeled "complete". On the 48 in-range cars the mean drag error is 1.50%; on the 97 out-of-range cars it is 2.28% (measured). Work package E spent $131.03 in all, by Vast's charge list (measured). See "Full run: result" below and [`fullrun-results/results.md`](fullrun-results/results.md).
+
+**Bottom line (2026-12-05).** NVIDIA's checkpoint cannot be tied to a named list of training cars, so path 1 is blocked and path 2 (train DoMINO ourselves) is the default. Path 2 is priced at about $80 to $86 for one clean run. A $100 cap covers one clean run and no rerun. The $0 dry run has now passed: every script ran end to end on CPU, and the integration control matched the dataset's drag to under 0.0001 counts. Recommendation: conditional go on path 2. Details below.
 
 Labels, as everywhere in uqais:
 
@@ -371,6 +373,72 @@ Not rehearsed at $0: the 2-GPU launch (the laptop cannot open the local sockets 
 
 **Retrain-to-retrain variation: not assessed.** One training run cannot measure it, and the pilot showed training does not repeat exactly on the GPU (two runs with the same seed differed after 3 epochs).
 
+## Full run: result (2026-12-10)
+
+Everything below is from the copy of the run. Every copied file was checked by SHA-256 against the host before the instance was destroyed (846 + 160 files; see `~/uqais-e-fullrun/before_destroy.md` on Vishnu's machine). Full tables, figures and the per-car file: [`fullrun-results/`](fullrun-results/results.md).
+
+**The scored checkpoint (measured):**
+- `DoMINO.0.499.mdlus`, epoch 500 of 500, label **complete**.
+- SHA-256 `fd47db7af6eea7ce54d62ac63fd2e2fd737e11b35b37cdc11d28f79f389466c4`.
+- Fixed at 2026-12-10T10:21:24Z, before any held-out car was scored. All 145 prediction rows carry this hash.
+
+**Drag error (measured).** The quantity is Cd at constant reference area against `force_mom_constref`. Mean and median are of absolute error; bias is the signed mean.
+
+| Set | Cars | Mean | Median | Worst | Bias | Mean, counts |
+|---|---|---|---|---|---|---|
+| In range | 48 | 1.50% | 1.24% | run_423, −5.81% | −0.47% | 4.11 |
+| Out of range | 97 | 2.28% | 1.79% | run_393, −11.37% | −1.28% | 6.78 |
+| Outside the parameter box | 22 | 2.65% | 2.16% | run_393, −11.37% | −1.06% | 8.02 |
+
+**Surface fields, 48 in-range cars (measured).** Relative L2 error, unweighted, mean over cars:
+- surface pressure 0.0805;
+- wall shear 0.1303.
+
+Area-weighted: 0.0675 and 0.0947. The step ran after the run's bump at 16:38Z, once the host came back at 18:37Z. It read only the 5-car chunk folders, whose files are the ones the drag scores used.
+
+**Controls (measured):**
+- **Integration control, all 145 held-out cars:** our integration of the dataset's own fields gives the reported Cd to within 0.0001 counts.
+- **Repeat control:** 3 runs on 5 held-out cars gave byte-identical files and Cd, and the same files as the scored run.
+
+**Cost (measured, Vast's charge list):**
+- Full run $129.66: GPU $105.25 (36.29 h), disk $23.30 (106.27 h), download $1.04, upload $0.07.
+- Pilot $1.37.
+- **E total: $131.03, under the $175 cap.**
+
+The guard's own credit-based figure read higher ($141.80) and is not the spend of record.
+
+**Time (measured):**
+- 104.2 h from launch to scored.
+- 37.4 h running, 69.1 h paused, in 99 pauses. The longest was 11.0 h.
+- 132 finished epochs were run again after bumps.
+
+**Changes made during the run.** Each was approved by Vishnu before it went live. The scoring rule never changed, and neither the money stop nor the time limit ever ended training.
+1. 2026-12-06 10:11Z: guard fix. A paused instance is charged at its disk rate.
+2. 2026-12-06 13:44Z: a save every 5 epochs instead of 10.
+3. 2026-12-07 ~00:25Z: stop line $108 → $115.
+4. 2026-12-07 ~12:20Z: $115 → $120, plus a money stop for training at guard spend $106.60.
+5. 2026-12-08 ~20:25Z: hard cap $120 → $150.
+6. 2026-12-08 ~20:35Z: train to all 500 epochs. Money stop moved to $136.60. Host time limit set to 36 h.
+7. 2026-12-09 23:03Z: a save every epoch.
+8. 2026-12-10 ~02:28Z: hard cap $150 → $175. Money stop off (it never fired). Time limit 40 h.
+9. 2026-12-10 ~13:50Z: scoring in 5-car chunks instead of 12, after four 12-car tries were each bumped before
+   any chunk finished. Commit 08e187b, with a $0 rehearsal (Test I).
+10. 2026-12-10 ~17:50Z: after a bump during the surface step, wait up to 48 h. The host came back at 18:37Z.
+
+Two operator-side issues, which did not touch the run:
+- a 1.5 h gap in copies on Dec 7, fixed with an SSH keepalive;
+- a corrected time-slack figure on Dec 7.
+
+**Not assessed:**
+- the dataset's own CFD mesh error;
+- CFD against a wind tunnel, beyond the authors' baseline-car claim;
+- **retrain-to-retrain variation**: one training run cannot measure it, and the pilot showed training does not repeat exactly on the GPU;
+- other speeds and crosswind.
+
+**Published numbers to compare with (claimed):**
+- **Siemens, arXiv 2611.24843, Table 9: DoMINO 1.64%** mean relative drag error on the same 48 cars. Not re-derived. Its metric definition still needs checking against ours before the two are set side by side.
+- **OpenAI: 0.95%.** On which cars and by which metric could not be determined from what is published.
+
 ## What in the spec was wrong or underspecified
 
 Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
@@ -392,6 +460,7 @@ Each of these is fixed in `docs/preprint-readiness-spec.md` in the same PR.
 - [`vast_offers.txt`](vast_offers.txt): the offers and rates the pricing used, with the query.
 - Dry run scripts: [`fetch.sh`](fetch.sh), [`integrate.py`](integrate.py), [`prepare.py`](prepare.py), [`stats.py`](stats.py), [`prepare.sh`](prepare.sh), [`train.sh`](train.sh), [`predict.py`](predict.py), [`budget_guard.py`](budget_guard.py) (with [`guard_scenario.json`](guard_scenario.json)), [`cpu_shim.py`](cpu_shim.py). Car list: [`dryrun_ids.txt`](dryrun_ids.txt).
 - Full run: [`fullrun_launch.sh`](fullrun_launch.sh), [`fullrun.sh`](fullrun.sh), [`fullrun_ssh.sh`](fullrun_ssh.sh); $0 rehearsals [`fullrun_rehearsal.txt`](fullrun_rehearsal.txt).
+- Full-run results: [`fullrun-results/results.md`](fullrun-results/results.md), built by [`fullrun_results.py`](fullrun_results.py); per-car [`per_car.csv`](fullrun-results/per_car.csv); raw rows in [`fullrun-results/data/`](fullrun-results/data); surface error by [`surface_error.py`](surface_error.py).
 - GPU cost pilot results: [`pilot_results_gpu.txt`](pilot_results_gpu.txt). New price: [`price_full_run.py`](price_full_run.py), output [`price_full_run.out.txt`](price_full_run.out.txt).
 - Cost pilot scripts (run on the GPU 2026-12-06): [`pilot_launch.sh`](pilot_launch.sh), [`pilot.sh`](pilot.sh), [`pilot_env.sh`](pilot_env.sh), [`pilot_measure.py`](pilot_measure.py), [`seeded.py`](seeded.py). Split: [`freeze_split.py`](freeze_split.py), [`split.json`](split.json).
 - Dry run outputs: [`dryrun_fetch_manifest.tsv`](dryrun_fetch_manifest.tsv), [`integration_control_dryrun.jsonl`](integration_control_dryrun.jsonl), [`dryrun_prepare_manifest.tsv`](dryrun_prepare_manifest.tsv), [`predictions_dryrun.jsonl`](predictions_dryrun.jsonl), [`budget_guard_dryrun.out.txt`](budget_guard_dryrun.out.txt).

@@ -1,0 +1,41 @@
+{
+ "cars": 48,
+ "metric": ", over all surface cells:\n  rel_l2 = sqrt(sum (pred - true)^2) / sqrt(sum true^2)\n- unweighted: every cell counts the same (the common form in surrogate-model papers);\n- area-weighted: each cell's squared term is multiplied by its area.\nWall shear is the 3-component vector: the sums run over all cells and all three components. The x\ncomponent (the drag direction) is also reported alone. The set's mean and median over cars are in the summary.",
+ "pressure_rel_l2": {
+  "max": 0.1117336170071413,
+  "max_run": "run_343",
+  "mean": 0.08048625258532875,
+  "median": 0.07742911577371542
+ },
+ "pressure_rel_l2_area_weighted": {
+  "max": 0.09310197388646328,
+  "max_run": "run_343",
+  "mean": 0.06754960001912509,
+  "median": 0.06575095222411584
+ },
+ "set": "in_range",
+ "wall_shear_rel_l2": {
+  "max": 0.1722205287718798,
+  "max_run": "run_220",
+  "mean": 0.13030345316660996,
+  "median": 0.12736755112940795
+ },
+ "wall_shear_rel_l2_area_weighted": {
+  "max": 0.12916547319546945,
+  "max_run": "run_343",
+  "mean": 0.09469960144078164,
+  "median": 0.0915894710235128
+ },
+ "wall_shear_x_rel_l2": {
+  "max": 0.1596602248995623,
+  "max_run": "run_220",
+  "mean": 0.11372665354250037,
+  "median": 0.11092380039404506
+ },
+ "wall_shear_x_rel_l2_area_weighted": {
+  "max": 0.09668728904142422,
+  "max_run": "run_343",
+  "mean": 0.07396904690027782,
+  "median": 0.07198729940179946
+ }
+}

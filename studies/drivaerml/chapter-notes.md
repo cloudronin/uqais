@@ -1,6 +1,6 @@
 # Chapter 13 notes: the car (DrivAerML and DoMINO)
 
-Status: started 2026-12-05, at the end of gate E0; integration control and CPU dry run added the same day. No GPU run yet, so there are no model results, demo folders or report extracts. Facts only, no chapter prose. Each fact carries its label: measured, claimed, or not assessed.
+Status: started 2026-12-05, at the end of gate E0. Integration control and CPU dry run added the same day. **Full-run results added 2026-12-10** (see "Results of the full run"). No demo folders or signed report extracts yet. Facts only, no chapter prose. Each fact carries its label: measured, claimed, estimate, or not assessed.
 
 **Two things the chapter must say plainly:**
 
@@ -46,8 +46,23 @@ Decision owner, subject, environment and consequence are still to be written whe
 
 ## Controls
 
-- Integration control, on 2 cars so far (run_18 and run_415, dry run 2026-12-05): integrating the dataset's own mean surface fields with our code gives the reported constant-area Cd to within 0.00002 counts (0.24383172 vs 0.24383170; 0.22358739 vs 0.22358740). Lift matches to 5 decimals. Our cell areas match the dataset's own to 6 × 10⁻⁸ relative. (measured, `integration_control_dryrun.jsonl`) So the reported Cd is exactly the integral of the published surface fields, under our sign conventions. Any gap in the final report is model error, not bookkeeping. To be re-run on every held-out car.
-- Repeat control: inference three times on five held-out cars. Not assessed yet (needs the trained model). In the dry run, two CPU runs on one car gave byte-identical predictions (measured). In the GPU pilot, two runs on one car on the H200 also gave a byte-identical file (measured).
+- Integration control, on 2 cars so far (run_18 and run_415, dry run 2026-12-05): integrating the dataset's own mean surface fields with our code gives the reported constant-area Cd to within 0.00002 counts (0.24383172 vs 0.24383170; 0.22358739 vs 0.22358740). Lift matches to 5 decimals. Our cell areas match the dataset's own to 6 × 10⁻⁸ relative. (measured, `integration_control_dryrun.jsonl`) So the reported Cd is exactly the integral of the published surface fields, under our sign conventions. Any gap in the final report is model error, not bookkeeping. Re-run on all 145 held-out cars in the full run (2026-12-10): reported Cd matched to within 0.0001 counts on every car. (measured)
+- Repeat control: inference three times on five held-out cars (run_142, run_337, run_396, run_420, run_442), full run 2026-12-10. Byte-identical files and Cd in all three runs, and the same files as the scored run. (measured) In the dry run, two CPU runs on one car gave byte-identical predictions (measured). In the GPU pilot, two runs on one car on the H200 also gave a byte-identical file (measured).
+
+## Results of the full run (2026-12-10)
+
+Source: [`fullrun-results/results.md`](fullrun-results/results.md). Every copied file was checked by SHA-256 against the host before it was destroyed.
+
+- **Checkpoint:** `DoMINO.0.499.mdlus`, epoch 500 of 500, label "complete". SHA-256 `fd47db7a…389466c4`. Fixed 2026-12-10T10:21:24Z, before any scoring. (measured)
+- **Drag error, in range (48 cars):** mean 1.50%, median 1.24%, worst run_423 at −5.81%, bias −0.47%. In counts: mean 4.11, worst 15.47. (measured)
+- **Drag error, out of range (97 cars):** mean 2.28%, median 1.79%, worst run_393 at −11.37%, bias −1.28%. In counts: mean 6.78, worst 39.47. (measured)
+- **The 22 cars outside the parameter box:** mean 2.65%, median 2.16%, worst run_393. (measured)
+- **The model under-predicts drag on average in every set.** (measured)
+- **run_393 is the most isolated car** (score 0.0114, against at most 0.0093 for every other car) **and the worst prediction.** (measured)
+- **Surface fields, 48 in-range cars:** relative L2 error, mean over cars, is pressure 0.0805 and wall shear 0.1303, unweighted. Area-weighted: 0.0675 and 0.0947. (measured)
+- **Published number to compare with:** DoMINO, 1.64% mean relative drag error on the same 48 cars (Siemens, arXiv 2611.24843, Table 9). (claimed) Whether its metric matches ours has not been checked yet.
+- **OpenAI's 0.95%:** the split and metric could not be determined from what is published. (claimed)
+- **Cost:** $131.03 for all of work package E (full run $129.66, pilot $1.37), by Vast's charge list. 37.4 h running and 69.1 h paused, in 99 pauses. (measured)
 
 ## Fixed report lines (from the spec)
 
@@ -57,6 +72,9 @@ Decision owner, subject, environment and consequence are still to be written whe
   - On the change in drag between two configurations, CFD meets the UN ECE 154 (WLTP) acceptance threshold: |Δ(CdA) CFD − Δ(CdA) experiment| ≤ 0.015 m², with a value of 0.013 m².
 
 ## Limits, so far
+
+- **Not assessed:** the dataset's own CFD mesh error; CFD against a wind tunnel, beyond the authors' baseline-car claim; **retrain-to-retrain variation** (one training run cannot measure it, and the pilot showed training does not repeat exactly on the GPU); other speeds and crosswind.
+- The "validation" loss in the training log is on 10 monitoring cars drawn from the training set. It is not a held-out measure.
 
 - The out-of-range set is mostly a mild extrapolation in shape. Report the 22-car subgroup on its own line.
 - DoMINO gives no predictive distribution, so u-pooling (the NACA chapter's second metric) does not apply.
