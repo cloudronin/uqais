@@ -1,0 +1,19 @@
+Step 4, work package E: drag error against isolation score (authors' ood_score: 10 nearest of all 483 other public cars)
+Large error: more than 10 drag counts (fixed 2026-12-10, before the data).
+Zones (measured): inside up to 0.008292; tested up to 0.011422; beyond that, not assessed.
+Bound per set: the largest absolute error in the set (order statistics, no distribution assumed).
+  in_range      n= 48  bound   15.5 counts  median   3.6  large   2  covers 90% at 99.36% confidence (90.85% at 99%)  [measured]
+  out_of_range  n= 97  bound   39.5 counts  median   4.9  large  21  covers 95% at 99.31% confidence (95.36% at 99%)  [measured on these cars; estimate for a new car]
+  subgroup      n= 22  bound   39.5 counts  median   6.4  large   5  covers 81.11% at 99% confidence  [measured on these cars; estimate for a new car]
+  all           n=145  bound   39.5 counts  median   4.5  large  23  covers 95% at 99.94% confidence (96.87% at 99%)  [measured on these cars; estimate for a new car]
+Trend, all 145 cars (primary) (estimate): |error| = -39.05 + 5377.2 x score; slope 95% bootstrap interval [1325.5, 8026.1]; Spearman rho 0.198 (p 0.0168).
+  NOT FLAT: the score predicts error; the upper line is a new car's bound at its own score (estimate).
+  Jackknife+ upper margin at its most isolated car (0.011422): 34.1 counts (estimate).
+Trend, without run_393 (estimate): |error| = -17.29 + 2752.8 x score; slope 95% bootstrap interval [871.6, 4757.6]; Spearman rho 0.181 (p 0.0295).
+  NOT FLAT: the score predicts error; the upper line is a new car's bound at its own score (estimate).
+  Jackknife+ upper margin at its most isolated car (0.009302): 19.3 counts (estimate).
+How the check fails (measured):
+  out_of_range  cars  97  placed inside   0  misses (inside, large error)   0  false flags (outside, not large)  76
+  subgroup      cars  22  placed inside   0  misses (inside, large error)   0  false flags (outside, not large)  17
+  all           cars 145  placed inside  48  misses (inside, large error)   2  false flags (outside, not large)  76
+  cars whose side differs from their set: 0
