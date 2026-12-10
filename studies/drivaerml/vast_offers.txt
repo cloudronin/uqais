@@ -1,0 +1,145 @@
+Vast.ai public offer list, queried 2026-12-06 04:29 UTC (2026-12-05 20:29 Pacific).
+Endpoint: GET https://console.vast.ai/api/v0/bundles/?q=<json>  (no account, no key)
+
+Spec filter query (both on-demand and bid):
+  {"gpu_name":{"in":["H100 SXM","H100 NVL","H200"]},"verified":{"eq":true},"rentable":{"eq":true},"reliability2":{"gte":0.99},"disk_space":{"gte":1000},"inet_down":{"gte":1000},"duration":{"gte":604800},"num_gpus":{"in":[1,2]},"type":"<on-demand|bid>"}
+
+Wider query: same GPU families plus A100, B200, RTX PRO 6000; reliability >= 0.98, disk >= 700 GB, down >= 500 Mbps, any host type.
+Columns in the wider list: disk(700GB) $/h = 700 x storage_cost / 730; 380GB in $ = 380 x inet_down_cost.
+storage_cost is $ per GB per month; inet_down_cost is $ per GB.
+
+queried 2026-12-06T04:29+00:00
+
+== on-demand: 5 offers (verified, reliability>=0.99, disk>=1TB, down>=1Gbps, max duration>=7d)
+  1x H100 SXM, cheapest 6: (price/h, dph_total, storage $/GB/month, down $/GB, up $/GB, location, hosting_type, reliability, down Mbps, disk GB, max days, cuda)
+    (3.4073777777777776, 3.4073777777777776, 0.664, 0.037760416666666664, 0.037760416666666664, 'Czechia, CZ', 1, 0.9978, 8965, 1421, 237.1, 13.3)
+  2x H100 SXM, cheapest 6: (price/h, dph_total, storage $/GB/month, down $/GB, up $/GB, location, hosting_type, reliability, down Mbps, disk GB, max days, cuda)
+    (8.938044444444445, 8.938044444444445, 0.664, 0.037760416666666664, 0.037760416666666664, 'Czechia, CZ', 1, 0.9949, 8436, 2672, 358.8, 13.3)
+    (9.333777777777778, 9.333777777777778, 0.04000000000000001, 1.3020833333333333e-06, 1.3020833333333333e-06, 'United States, US', 0, 0.9992, 12094, 1276, 129.0, 13.0)
+  fields with 'cost': ['avail_vol_dph', 'discounted_dph_total', 'dlperf_per_dphtotal', 'dph_base', 'dph_total', 'dph_total_adj', 'flops_per_dphtotal', 'inet_down_cost', 'inet_up_cost', 'internet_down_cost_per_tb', 'internet_up_cost_per_tb', 'is_bid', 'min_bid', 'storage_cost', 'storage_total_cost', 'time_remaining_isbid', 'vram_costperhour']
+
+== bid: 4 offers (verified, reliability>=0.99, disk>=1TB, down>=1Gbps, max duration>=7d)
+  1x H100 SXM, cheapest 6: (price/h, dph_total, storage $/GB/month, down $/GB, up $/GB, location, hosting_type, reliability, down Mbps, disk GB, max days, cuda)
+    (0.6533333, 0.6607110777777778, 0.664, 0.037760416666666664, 0.037760416666666664, 'Czechia, CZ', 1, 0.9978, 8965, 1421, 237.1, 13.3)
+  2x H100 SXM, cheapest 6: (price/h, dph_total, storage $/GB/month, down $/GB, up $/GB, location, hosting_type, reliability, down Mbps, disk GB, max days, cuda)
+    (1.3333333333333333, 1.340711111111111, 0.664, 0.037760416666666664, 0.037760416666666664, 'Czechia, CZ', 1, 0.9949, 8436, 2672, 358.8, 13.3)
+  fields with 'cost': ['avail_vol_dph', 'discounted_dph_total', 'dlperf_per_dphtotal', 'dph_base', 'dph_total', 'dph_total_adj', 'flops_per_dphtotal', 'inet_down_cost', 'inet_up_cost', 'internet_down_cost_per_tb', 'internet_up_cost_per_tb', 'is_bid', 'min_bid', 'storage_cost', 'storage_total_cost', 'time_remaining_isbid', 'vram_costperhour']
+
+== wider market (reliability>=0.98, disk>=700GB, down>=500Mbps, any host type, verified or not)
+-- bid: 64 offers
+   1x A100 SXM4        gpu $/h  0.213 | disk(700GB) $/h 0.256 | 380GB in $  1.32 | New York, US other unverified rel 0.988 down 925Mbps maxdays 301
+   1x A100 SXM4        gpu $/h  0.333 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Sweden, SE other verified rel 0.998 down 8040Mbps maxdays 30
+   1x A100 SXM4        gpu $/h  0.933 | disk(700GB) $/h 0.230 | 380GB in $ 14.84 | Czechia, CZ dc verified rel 0.997 down 874Mbps maxdays 117
+   2x A100 SXM4        gpu $/h  0.427 | disk(700GB) $/h 0.256 | 380GB in $  1.32 | New York, US other unverified rel 0.988 down 925Mbps maxdays 301
+   2x A100 SXM4        gpu $/h  0.667 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Sweden, SE other verified rel 0.998 down 8040Mbps maxdays 30
+   2x A100 SXM4        gpu $/h  0.533 | disk(700GB) $/h 0.661 | 380GB in $  5.07 | North Carolina, US other verified rel 0.996 down 4291Mbps maxdays 30
+   4x A100 SXM4        gpu $/h  1.333 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Sweden, SE other verified rel 0.998 down 8040Mbps maxdays 30
+   4x A100 SXM4        gpu $/h  1.600 | disk(700GB) $/h 0.651 | 380GB in $  5.07 | North Carolina, US other verified rel 0.998 down 3497Mbps maxdays 30
+   4x A100 SXM4        gpu $/h  2.667 | disk(700GB) $/h 0.447 | 380GB in $  5.94 | Mississippi, US other verified rel 0.994 down 2006Mbps maxdays 25
+   8x A100 SXM4        gpu $/h  4.267 | disk(700GB) $/h 0.128 | 380GB in $  0.05 | Quebec, CA other verified rel 0.994 down 872Mbps maxdays 24
+   8x A100 SXM4        gpu $/h  5.333 | disk(700GB) $/h 0.447 | 380GB in $  5.94 | Mississippi, US other verified rel 0.994 down 2006Mbps maxdays 25
+   1x B200             gpu $/h  4.375 | disk(700GB) $/h 0.240 | 380GB in $  0.93 | Texas, US other verified rel 0.99 down 8934Mbps maxdays 14
+   1x B200             gpu $/h  5.000 | disk(700GB) $/h 0.599 | 380GB in $  0.00 | Virginia, US other verified rel 0.998 down 23771Mbps maxdays 123
+   1x B200             gpu $/h  5.938 | disk(700GB) $/h 0.180 | 380GB in $  0.93 | Oregon, US other verified rel 0.995 down 21183Mbps maxdays 30
+   1x H100 PCIE        gpu $/h  0.667 | disk(700GB) $/h 0.542 | 380GB in $ 15.20 | South Africa, ZA other verified rel 0.992 down 1650Mbps maxdays 29
+   1x H100 SXM         gpu $/h  0.667 | disk(700GB) $/h 0.637 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.995 down 8436Mbps maxdays 359
+   2x H100 SXM         gpu $/h  1.333 | disk(700GB) $/h 0.637 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.995 down 8436Mbps maxdays 359
+   1x H200             gpu $/h  1.316 | disk(700GB) $/h 0.189 | 380GB in $  0.98 | Canada, CA other verified rel 0.995 down 26560Mbps maxdays 63
+   1x H200             gpu $/h  2.875 | disk(700GB) $/h 0.096 | 380GB in $  0.56 | Georgia, US other verified rel 0.993 down 16053Mbps maxdays 125
+   2x H200             gpu $/h  2.632 | disk(700GB) $/h 0.189 | 380GB in $  0.98 | Canada, CA other verified rel 0.995 down 26560Mbps maxdays 63
+   4x H200             gpu $/h  5.263 | disk(700GB) $/h 0.189 | 380GB in $  0.98 | Canada, CA other verified rel 0.995 down 26560Mbps maxdays 63
+   1x H200 NVL         gpu $/h  1.200 | disk(700GB) $/h 0.626 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.995 down 8743Mbps maxdays 237
+   1x H200 NVL         gpu $/h  3.667 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | New Mexico, US other verified rel 0.995 down 8074Mbps maxdays 22
+   1x H200 NVL         gpu $/h  3.776 | disk(700GB) $/h 0.192 | 380GB in $  1.01 | New York, US other verified rel 0.997 down 935Mbps maxdays 177
+   2x H200 NVL         gpu $/h  2.400 | disk(700GB) $/h 0.626 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.995 down 8743Mbps maxdays 237
+   2x H200 NVL         gpu $/h  4.000 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Germany, DE other verified rel 0.992 down 6233Mbps maxdays 21
+   4x H200 NVL         gpu $/h  5.333 | disk(700GB) $/h 0.626 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.996 down 8787Mbps maxdays 237
+   1x RTX PRO 6000 S   gpu $/h  0.467 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.996 down 1017Mbps maxdays 56
+   1x RTX PRO 6000 S   gpu $/h  0.625 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.988 down 1302Mbps maxdays 56
+   1x RTX PRO 6000 S   gpu $/h  0.733 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | United States, US other verified rel 0.999 down 7208Mbps maxdays 180
+   2x RTX PRO 6000 S   gpu $/h  0.933 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.996 down 1017Mbps maxdays 56
+   2x RTX PRO 6000 S   gpu $/h  1.067 | disk(700GB) $/h 0.320 | 380GB in $  0.00 | Poland, PL other unverified rel 0.98 down 927Mbps maxdays 30
+   2x RTX PRO 6000 S   gpu $/h  1.200 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.988 down 1302Mbps maxdays 56
+   4x RTX PRO 6000 S   gpu $/h  1.867 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.996 down 1017Mbps maxdays 56
+   4x RTX PRO 6000 S   gpu $/h  2.133 | disk(700GB) $/h 0.320 | 380GB in $  0.00 | Poland, PL other unverified rel 0.98 down 927Mbps maxdays 30
+   4x RTX PRO 6000 S   gpu $/h  2.667 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.996 down 992Mbps maxdays 56
+   8x RTX PRO 6000 S   gpu $/h  5.280 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.988 down 1302Mbps maxdays 56
+   1x RTX PRO 6000 WS  gpu $/h  0.561 | disk(700GB) $/h 0.192 | 380GB in $  0.10 | South Korea, KR other unverified rel 0.983 down 745Mbps maxdays 180
+   1x RTX PRO 6000 WS  gpu $/h  1.133 | disk(700GB) $/h 0.128 | 380GB in $  0.51 | North Dakota, US other unverified rel 0.994 down 847Mbps maxdays 348
+   1x RTX PRO 6000 WS  gpu $/h  1.200 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Alberta, CA other verified rel 0.994 down 2235Mbps maxdays 20
+   2x RTX PRO 6000 WS  gpu $/h  1.733 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Virginia, US other verified rel 0.984 down 826Mbps maxdays 23
+   2x RTX PRO 6000 WS  gpu $/h  2.373 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | California, US other unverified rel 0.994 down 1165Mbps maxdays 26
+   2x RTX PRO 6000 WS  gpu $/h  4.035 | disk(700GB) $/h 0.384 | 380GB in $  8.91 | Italy, IT other verified rel 0.998 down 6973Mbps maxdays 734
+   4x RTX PRO 6000 WS  gpu $/h  1.867 | disk(700GB) $/h 0.320 | 380GB in $  2.53 | Texas, US other verified rel 0.988 down 9006Mbps maxdays 10
+   4x RTX PRO 6000 WS  gpu $/h  3.200 | disk(700GB) $/h 0.089 | 380GB in $  1.98 | British Columbia, CA other unverified rel 0.995 down 2807Mbps maxdays 46
+-- on-demand: 64 offers
+   1x A100 SXM4        gpu $/h  0.430 | disk(700GB) $/h 0.256 | 380GB in $  1.32 | New York, US other unverified rel 0.988 down 925Mbps maxdays 301
+   1x A100 SXM4        gpu $/h  0.949 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Sweden, SE other verified rel 0.998 down 8040Mbps maxdays 30
+   1x A100 SXM4        gpu $/h  1.069 | disk(700GB) $/h 0.192 | 380GB in $  9.90 | Czechia, CZ dc verified rel 0.997 down 938Mbps maxdays 25
+   2x A100 SXM4        gpu $/h  0.856 | disk(700GB) $/h 0.256 | 380GB in $  1.32 | New York, US other unverified rel 0.988 down 925Mbps maxdays 301
+   2x A100 SXM4        gpu $/h  1.469 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Slovenia, SI dc unverified rel 0.998 down 4474Mbps maxdays 84
+   2x A100 SXM4        gpu $/h  1.896 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Sweden, SE other verified rel 0.998 down 8040Mbps maxdays 30
+   4x A100 SXM4        gpu $/h  2.936 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Slovenia, SI dc unverified rel 0.998 down 4474Mbps maxdays 84
+   4x A100 SXM4        gpu $/h  3.789 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Sweden, SE other verified rel 0.998 down 8040Mbps maxdays 30
+   4x A100 SXM4        gpu $/h  6.679 | disk(700GB) $/h 0.661 | 380GB in $  5.07 | North Carolina, US other verified rel 0.996 down 4291Mbps maxdays 30
+   8x A100 SXM4        gpu $/h  5.335 | disk(700GB) $/h 0.128 | 380GB in $  0.05 | Quebec, CA other verified rel 0.994 down 872Mbps maxdays 24
+   8x A100 SXM4        gpu $/h  5.869 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Slovenia, SI dc unverified rel 0.998 down 4474Mbps maxdays 84
+   8x A100 SXM4        gpu $/h 12.805 | disk(700GB) $/h 0.447 | 380GB in $  5.94 | Mississippi, US other verified rel 0.994 down 1726Mbps maxdays 115
+   1x B200             gpu $/h  7.502 | disk(700GB) $/h 0.180 | 380GB in $  0.93 | Oregon, US other verified rel 0.995 down 21183Mbps maxdays 30
+   1x B200             gpu $/h  8.277 | disk(700GB) $/h 0.180 | 380GB in $  0.00 | Virginia, US other unverified rel 0.999 down 19895Mbps maxdays 145
+   1x B200             gpu $/h 11.885 | disk(700GB) $/h 0.899 | 380GB in $ 13.92 | United States, US dc verified rel 0.998 down 48120Mbps maxdays 85
+   2x B200             gpu $/h 15.002 | disk(700GB) $/h 0.180 | 380GB in $  0.93 | Oregon, US other verified rel 0.995 down 21183Mbps maxdays 30
+   2x B200             gpu $/h 23.760 | disk(700GB) $/h 0.899 | 380GB in $ 13.92 | United States, US dc verified rel 0.998 down 48120Mbps maxdays 85
+   4x B200             gpu $/h 32.510 | disk(700GB) $/h 0.899 | 380GB in $ 13.92 | United States, US dc verified rel 0.999 down 8417Mbps maxdays 57
+   4x B200             gpu $/h 40.002 | disk(700GB) $/h 0.180 | 380GB in $  0.93 | Illinois, US other verified rel 0.996 down 11679Mbps maxdays 14
+   1x H100 PCIE        gpu $/h  2.347 | disk(700GB) $/h 0.542 | 380GB in $ 15.20 | South Africa, ZA other verified rel 0.992 down 1650Mbps maxdays 29
+   1x H100 SXM         gpu $/h  3.418 | disk(700GB) $/h 0.652 | 380GB in $ 14.84 | Czechia, CZ dc verified rel 0.993 down 8362Mbps maxdays 299
+   2x H100 SXM         gpu $/h  9.334 | disk(700GB) $/h 0.038 | 380GB in $  0.00 | United States, US other verified rel 0.999 down 12094Mbps maxdays 129
+   2x H100 SXM         gpu $/h  8.805 | disk(700GB) $/h 0.637 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.995 down 8436Mbps maxdays 359
+   1x H200             gpu $/h  4.805 | disk(700GB) $/h 0.189 | 380GB in $  0.98 | Canada, CA other verified rel 0.995 down 26560Mbps maxdays 63
+   2x H200             gpu $/h  9.607 | disk(700GB) $/h 0.189 | 380GB in $  0.98 | Canada, CA other verified rel 0.995 down 26560Mbps maxdays 63
+   4x H200             gpu $/h 19.213 | disk(700GB) $/h 0.189 | 380GB in $  0.98 | Canada, CA other verified rel 0.995 down 26560Mbps maxdays 63
+   8x H200             gpu $/h 42.116 | disk(700GB) $/h 0.946 | 380GB in $  7.32 | Italy, IT other unverified rel 1.0 down 8327Mbps maxdays 30
+   1x H200 NVL         gpu $/h  4.003 | disk(700GB) $/h 0.256 | 380GB in $  0.99 | New Mexico, US other verified rel 0.996 down 7882Mbps maxdays 22
+   1x H200 NVL         gpu $/h  4.669 | disk(700GB) $/h 0.626 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.995 down 8743Mbps maxdays 237
+   2x H200 NVL         gpu $/h  8.002 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | France, FR other verified rel 0.997 down 6681Mbps maxdays 31
+   2x H200 NVL         gpu $/h  8.421 | disk(700GB) $/h 0.626 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.996 down 8787Mbps maxdays 237
+   4x H200 NVL         gpu $/h 17.016 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | United Kingdom, GB other verified rel 0.981 down 939Mbps maxdays 25
+   4x H200 NVL         gpu $/h 16.834 | disk(700GB) $/h 0.626 | 380GB in $ 14.35 | Czechia, CZ dc verified rel 0.996 down 8787Mbps maxdays 237
+   4x H200 NVL         gpu $/h 19.736 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | South Korea, KR other unverified rel 0.995 down 948Mbps maxdays 24
+   8x H200 NVL         gpu $/h 39.469 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | South Korea, KR other unverified rel 0.995 down 948Mbps maxdays 24
+   1x RTX PRO 6000 S   gpu $/h  1.469 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.99 down 1247Mbps maxdays 56
+   1x RTX PRO 6000 S   gpu $/h  1.602 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.996 down 1017Mbps maxdays 56
+   1x RTX PRO 6000 S   gpu $/h  1.670 | disk(700GB) $/h 0.256 | 380GB in $  1.01 | Texas, US other verified rel 0.996 down 4572Mbps maxdays 90
+   2x RTX PRO 6000 S   gpu $/h  2.669 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.988 down 1302Mbps maxdays 56
+   2x RTX PRO 6000 S   gpu $/h  3.005 | disk(700GB) $/h 0.192 | 380GB in $  1.01 | New York, US other verified rel 0.996 down 865Mbps maxdays 207
+   2x RTX PRO 6000 S   gpu $/h  3.202 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.996 down 1017Mbps maxdays 56
+   4x RTX PRO 6000 S   gpu $/h  5.336 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.988 down 1302Mbps maxdays 56
+   4x RTX PRO 6000 S   gpu $/h  6.008 | disk(700GB) $/h 0.192 | 380GB in $  1.01 | New York, US other verified rel 0.996 down 865Mbps maxdays 207
+   4x RTX PRO 6000 S   gpu $/h  6.402 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.996 down 1017Mbps maxdays 56
+   8x RTX PRO 6000 S   gpu $/h 10.669 | disk(700GB) $/h 0.192 | 380GB in $  0.49 | Japan, JP other unverified rel 0.988 down 1302Mbps maxdays 56
+   8x RTX PRO 6000 S   gpu $/h 13.869 | disk(700GB) $/h 0.192 | 380GB in $  1.01 | Texas, US dc verified rel 0.996 down 994Mbps maxdays 8
+   8x RTX PRO 6000 S   gpu $/h 13.870 | disk(700GB) $/h 0.256 | 380GB in $  0.02 | California, US other verified rel 0.994 down 868Mbps maxdays 28
+   1x RTX PRO 6000 WS  gpu $/h  1.282 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Nebraska, US other unverified rel 0.988 down 2342Mbps maxdays 12
+   1x RTX PRO 6000 WS  gpu $/h  1.364 | disk(700GB) $/h 0.384 | 380GB in $  2.47 | Germany, DE other unverified rel 0.991 down 937Mbps maxdays 26
+   1x RTX PRO 6000 WS  gpu $/h  1.736 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | Spain, ES other verified rel 0.997 down 924Mbps maxdays 115
+   2x RTX PRO 6000 WS  gpu $/h  3.202 | disk(700GB) $/h 0.192 | 380GB in $  0.99 | California, US other unverified rel 0.994 down 1165Mbps maxdays 26
+   2x RTX PRO 6000 WS  gpu $/h  3.870 | disk(700GB) $/h 0.320 | 380GB in $  2.53 | Texas, US other verified rel 0.988 down 9006Mbps maxdays 10
+   2x RTX PRO 6000 WS  gpu $/h  4.270 | disk(700GB) $/h 0.256 | 380GB in $  9.90 | Hungary, HU dc verified rel 0.994 down 7833Mbps maxdays 207
+   4x RTX PRO 6000 WS  gpu $/h  5.601 | disk(700GB) $/h 0.089 | 380GB in $  1.98 | British Columbia, CA other unverified rel 0.995 down 2807Mbps maxdays 46
+   4x RTX PRO 6000 WS  gpu $/h  8.536 | disk(700GB) $/h 0.256 | 380GB in $  9.90 | Hungary, HU dc verified rel 0.994 down 7833Mbps maxdays 207
+   4x RTX PRO 6000 WS  gpu $/h  8.910 | disk(700GB) $/h 0.320 | 380GB in $  0.00 | British Columbia, CA other verified rel 0.997 down 4911Mbps maxdays 26
+   8x RTX PRO 6000 WS  gpu $/h 11.201 | disk(700GB) $/h 0.089 | 380GB in $  1.98 | British Columbia, CA other unverified rel 0.995 down 2807Mbps maxdays 46
+   8x RTX PRO 6000 WS  gpu $/h 18.137 | disk(700GB) $/h 0.320 | 380GB in $ 12.37 | Indiana, US other verified rel 0.996 down 691Mbps maxdays 50
+
+== Re-check of the chosen host, 2026-12-06 05:44 UTC (public bundles API, no key) ==
+Query: {"gpu_name":{"in":["H200"]},"num_gpus":{"eq":2},"geolocation":{"in":["CA"]},"verified":{"eq":true},"type":"<bid|on-demand>"}
+bid:       offer 59380229, machine 156634, host 539016, 2x H200, min bid $2.632/h, storage $0.19737/GB/month,
+           download $0.002570/GB, upload $0.003855/GB, disk free 1665 GB, reliability 0.9949, down 31323 Mbps,
+           hosting_type 0 (not datacenter), max rental 32 days, CUDA 13.2, rentable
+on-demand: offer 59380238, same machine, $9.213/h, not rentable at the time
+
+Re-check 2026-12-06 06:02 UTC (public bundles API, machine_id=156634, rentable, bid):
+  59380237  1x H200  min_bid 1.3158  Canada, CA
+  59380234  2x H200  min_bid 2.6316  Canada, CA   <- the approved 2-GPU offer (its id changed from 59380229)
+  59380231  4x H200  min_bid 5.516   Canada, CA

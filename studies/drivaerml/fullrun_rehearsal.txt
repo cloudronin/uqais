@@ -1,0 +1,268 @@
+$0 rehearsals of fullrun.sh on a laptop CPU (2 cars, tiny settings, FULLRUN_LOCAL=1), 2026-12-06.
+Inference is a stub in the rehearsal (CPU inference takes 16 minutes a car); the integration control
+ran for real. No loss line appears in any progress log (grep -c loss: 0 for all three).
+
+=== Test 1: a bump. 6 epochs, a save every 2. Everything was killed (kill -9 on fullrun.sh, train.sh
+and train.py) 8 s after the save at epoch index 3, inside epoch index 4; then fullrun.sh was started again.
+REHEARSAL: killing everything at 07:37:37; saves on disk: DoMINO.0.1.mdlus DoMINO.0.3.mdlus 
+REHEARSAL: nothing left running
+REHEARSAL: restarting
+REHEARSAL: second start exited with 0
+FULLRUN [2026-12-06T07:35:19Z] start 1; commit 6123013; running so far 0 s
+FULLRUN [2026-12-06T07:35:19Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-06T07:35:19Z] download skipped in the rehearsal
+FULLRUN [2026-12-06T07:35:19Z] step fetch done
+FULLRUN [2026-12-06T07:35:19Z] prep: 2 cars
+FULLRUN [2026-12-06T07:35:27Z] prep: 2 cars in 8 s
+FULLRUN [2026-12-06T07:35:27Z] step prep done
+FULLRUN [2026-12-06T07:35:37Z] step stats done
+FULLRUN [2026-12-06T07:35:37Z] training: resuming after no save yet
+FULLRUN [2026-12-06T07:36:07Z] epoch 0 of 6 (0-based) took 17.567 s; last save: 
+FULLRUN [2026-12-06T07:36:37Z] epoch 1 of 6 (0-based) took 17.366 s; last save: 
+FULLRUN [2026-12-06T07:37:07Z] epoch 2 of 6 (0-based) took 17.460 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-06T07:37:22Z] epoch 3 of 6 (0-based) took 17.371 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-06T07:37:39Z] start 2; commit 6123013; running so far 120 s
+FULLRUN [2026-12-06T07:37:39Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-06T07:37:41Z] training: resuming after DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:37:56Z] epoch 3 of 6 (0-based) took 17.371 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:38:11Z] epoch 4 of 6 (0-based) took 17.450 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:38:41Z] epoch 5 of 6 (0-based) took 17.305 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:38:56Z] step train done
+FULLRUN [2026-12-06T07:38:56Z] checkpoint fixed: DoMINO.0.5.mdlus, 6 of 6 epochs, complete, SHA-256 552678a6ac40cddc012b209472814b94f672d111217809c0db9fd5453220aeee
+FULLRUN [2026-12-06T07:38:56Z] step fix done
+FULLRUN [2026-12-06T07:38:56Z] inference: 1 cars in 1 chunks on 2 GPUs; integration control alongside on the CPU
+FULLRUN [2026-12-06T07:38:58Z] inference c00: 1 cars in 2 s on GPU 0
+FULLRUN [2026-12-06T07:38:58Z] step infer_c00 done
+FULLRUN [2026-12-06T07:39:00Z] step integration done
+FULLRUN [2026-12-06T07:39:00Z] inference: 1 prediction rows
+FULLRUN [2026-12-06T07:39:00Z] step infer done
+FULLRUN [2026-12-06T07:39:00Z] repeat control: 3 runs on 1 cars
+FULLRUN [2026-12-06T07:39:02Z] step repeat_r1 done
+FULLRUN [2026-12-06T07:39:04Z] step repeat_r2 done
+FULLRUN [2026-12-06T07:39:06Z] step repeat_r3 done
+FULLRUN [2026-12-06T07:39:06Z] step repeat done
+FULLRUN [2026-12-06T07:39:06Z] results: 13 files in fullrun-rehearsal/copied/results; running time 180 s
+FULLRUN [2026-12-06T07:39:06Z] step done done
+FULLRUN [2026-12-06T07:39:06Z] FULLRUN DONE
+Epoch lines in DoMINO's training log, in order (each epoch once; the killed epoch 4 was redone from the save):
+Device cpu, Epoch 0 took;Device cpu, Epoch 1 took;Device cpu, Epoch 2 took;Device cpu, Epoch 3 took;Device cpu, Epoch 4 took;Device cpu, Epoch 5 took;
+
+=== Tests 2 and 3
+=== TEST 2: budget stop (training stops at 120 s of running time; 6 epochs planned)
+exit 0
+FULLRUN [2026-12-06T07:39:46Z] plan: 6 epochs, a save every 2, seed 42; training stops at 119 s of running time
+FULLRUN [2026-12-06T07:40:01Z] training: resuming after no save yet
+FULLRUN [2026-12-06T07:40:31Z] epoch 0 of 6 (0-based) took 17.666 s; last save: 
+FULLRUN [2026-12-06T07:41:01Z] epoch 1 of 6 (0-based) took 17.587 s; last save: 
+FULLRUN [2026-12-06T07:41:31Z] epoch 2 of 6 (0-based) took 17.633 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-06T07:41:46Z] epoch 3 of 6 (0-based) took 17.495 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-06T07:41:46Z] budget: running time 120 s reached 119 s; stopping training
+FULLRUN [2026-12-06T07:42:16Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 19f1357a8567ff7fb504fbcf58f10a5cdf41aa7070f5e81bc1d1c7e017767
+FULLRUN [2026-12-06T07:42:27Z] results: 13 files in fullrun-budget/copied/results; running time 150 s
+checkpoint	DoMINO.0.1.mdlus
+epoch_index	1
+epochs_completed	2
+epochs_planned	6
+label	stopped by budget
+sha256	19f1357a8567ff7fb504fbcf58f10a5cdf41aa7070f5e81bc1d1c7e017767714
+fixed_at	2026-12-06T07:42:16Z
+seed	42
+DoMINO.0.1.mdlus 
+=== TEST 3: a broken save is set aside, training resumes from the good one before it
+exit 0
+FULLRUN [2026-12-06T07:35:19Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-06T07:35:37Z] training: resuming after no save yet
+FULLRUN [2026-12-06T07:36:07Z] epoch 0 of 6 (0-based) took 17.567 s; last save: 
+FULLRUN [2026-12-06T07:36:37Z] epoch 1 of 6 (0-based) took 17.366 s; last save: 
+FULLRUN [2026-12-06T07:37:07Z] epoch 2 of 6 (0-based) took 17.460 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-06T07:37:22Z] epoch 3 of 6 (0-based) took 17.371 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-06T07:37:39Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-06T07:37:41Z] training: resuming after DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:37:56Z] epoch 3 of 6 (0-based) took 17.371 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:38:11Z] epoch 4 of 6 (0-based) took 17.450 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:38:41Z] epoch 5 of 6 (0-based) took 17.305 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-06T07:38:56Z] checkpoint fixed: DoMINO.0.5.mdlus, 6 of 6 epochs, complete, SHA-256 552678a6ac40cddc012b209472814b94f672d111217809c0db9fd5453220aeee
+FULLRUN [2026-12-06T07:42:30Z] start 3; commit 6123013; running so far 180 s
+FULLRUN [2026-12-06T07:42:31Z] plan: 10 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-06T07:42:32Z] set aside a broken save from epoch index 7
+FULLRUN [2026-12-06T07:42:33Z] training: resuming after DoMINO.0.5.mdlus
+FULLRUN [2026-12-06T07:43:03Z] epoch 6 of 10 (0-based) took 17.595 s; last save: DoMINO.0.5.mdlus
+FULLRUN [2026-12-06T07:43:33Z] epoch 7 of 10 (0-based) took 17.373 s; last save: DoMINO.0.5.mdlus
+FULLRUN [2026-12-06T07:44:03Z] epoch 8 of 10 (0-based) took 17.571 s; last save: DoMINO.0.7.mdlus
+FULLRUN [2026-12-06T07:44:18Z] epoch 9 of 10 (0-based) took 17.597 s; last save: DoMINO.0.7.mdlus
+FULLRUN [2026-12-06T07:44:49Z] checkpoint fixed: DoMINO.0.9.mdlus, 10 of 10 epochs, complete, SHA-256 afd41c1b2b6847bd7e5dc0d11b543f1bdcee4d0c2d5a04a27a4d904568957786
+FULLRUN [2026-12-06T07:44:59Z] results: 13 files in fullrun-broken/copied/results; running time 301 s
+DoMINO.0.7.mdlus
+checkpoint.0.7.pt
+checkpoint	DoMINO.0.9.mdlus
+epoch_index	9
+epochs_completed	10
+epochs_planned	10
+label	complete
+Device cpu, Epoch 0 took;Device cpu, Epoch 1 took;Device cpu, Epoch 2 took;Device cpu, Epoch 3 took;Device cpu, Epoch 4 took;Device cpu, Epoch 5 took;Device cpu, Epoch 6 took;Device cpu, Epoch 7 took;Device cpu, Epoch 8 took;Device cpu, Epoch 9 took;
+
+(Test 3 re-used test 1's folder, so its log begins with test 1's lines; 'start 3' is the new start.)
+
+=== Money stop (added 2026-12-07, approved by Vishnu: stop line $120 with a money stop). $0 rehearsal,
+same laptop setup. The real 'fullrun_ssh.sh moneystop' subcommand was run through a fake ssh that runs the
+remote command against the local state folder. Test A: written mid-training. Test B: written while
+down after a bump, then restarted. Test C: running-time stop still works. Test D: no stop, complete.
+(The ending 'rehearsal exit 1' is grep -c finding no loss line, as required.)
+=== TEST A: money stop written mid-training, after the save at epoch index 1
+host has state/money_stop: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+host has state/money_stop: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+exit 0
+FULLRUN [2026-12-07T12:23:39Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:23:39Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:23:39Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:23:57Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:24:27Z] epoch 0 of 6 (0-based) took 17.768 s; last save: 
+FULLRUN [2026-12-07T12:24:57Z] epoch 1 of 6 (0-based) took 19.613 s; last save: 
+OPERATOR [2026-12-07T12:25:06Z] money stop written: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+FULLRUN [2026-12-07T12:25:12Z] budget: money stop from the operator (spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped); stopping training
+FULLRUN [2026-12-07T12:25:42Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 ee741120a470ebf1d217a9a365a2cacd171869f947207adb80e8b35d47a52725
+FULLRUN [2026-12-07T12:25:54Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 epochs_planned	6 label	stopped by budget sha256	ee741120a470ebf1d217a9a365a2cacd171869f947207adb80e8b35d47a52725 fixed_at	2026-12-07T12:25:42Z seed	42 
+saves: DoMINO.0.1.mdlus 
+money_stop file: spend $106.61 = trigger $106.60 (test A); quotes and ticks dropped
+after training: training already done; nothing to stop
+=== TEST B: a bump after the save at epoch index 1, money stop written while down, then restart
+/private/tmp/claude-501/s/002333811900/scratchpad/money_rehearsal.sh: line 28: 64085 Killed: 9               WORK=$W bash $R/studies/drivaerml/fullrun.sh > $W/run1.out 2>&1
+bumped: nothing left running
+host has state/money_stop: spend trigger reached while paused (test B)
+exit 0
+FULLRUN [2026-12-07T12:25:54Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:25:54Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:25:54Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:26:11Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:26:41Z] epoch 0 of 6 (0-based) took 18.326 s; last save: 
+FULLRUN [2026-12-07T12:27:11Z] epoch 1 of 6 (0-based) took 17.711 s; last save: 
+OPERATOR [2026-12-07T12:27:21Z] money stop written: spend trigger reached while paused (test B)
+FULLRUN [2026-12-07T12:27:21Z] start 2; commit 60ad690; running so far 60 s
+FULLRUN [2026-12-07T12:27:21Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:27:21Z] money stop: training also stops if state/money_stop appears (it is there now)
+FULLRUN [2026-12-07T12:27:23Z] training: resuming after DoMINO.0.1.mdlus
+FULLRUN [2026-12-07T12:27:23Z] budget: money stop from the operator (spend trigger reached while paused (test B)); training not started again
+FULLRUN [2026-12-07T12:27:23Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 554aeb692822200bf6982a30c3562471252d80b43e282014620d970fd40a4c13
+FULLRUN [2026-12-07T12:27:33Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 epochs_planned	6 label	stopped by budget sha256	554aeb692822200bf6982a30c3562471252d80b43e282014620d970fd40a4c13 fixed_at	2026-12-07T12:27:23Z seed	42 
+saves: DoMINO.0.1.mdlus 
+=== TEST C: no money stop, running-time stop still works (120 s)
+exit 0
+FULLRUN [2026-12-07T12:27:33Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:27:34Z] plan: 6 epochs, a save every 2, seed 42; training stops at 119 s of running time
+FULLRUN [2026-12-07T12:27:34Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:27:49Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:28:19Z] epoch 0 of 6 (0-based) took 18.148 s; last save: 
+FULLRUN [2026-12-07T12:28:50Z] epoch 1 of 6 (0-based) took 17.753 s; last save: 
+FULLRUN [2026-12-07T12:29:20Z] epoch 2 of 6 (0-based) took 17.935 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-07T12:29:35Z] budget: running time 120 s reached 119 s; stopping training
+FULLRUN [2026-12-07T12:30:05Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 e14405fc88971ffcffa326c009ac98c93efba1d55a5ac182d2426851cdac2ad5
+FULLRUN [2026-12-07T12:30:16Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 epochs_planned	6 label	stopped by budget sha256	e14405fc88971ffcffa326c009ac98c93efba1d55a5ac182d2426851cdac2ad5 fixed_at	2026-12-07T12:30:05Z seed	42 
+saves: DoMINO.0.1.mdlus 
+=== TEST D: no stop at all, all 6 epochs, labeled complete
+exit 0
+FULLRUN [2026-12-07T12:30:16Z] start 1; commit 60ad690; running so far 0 s
+FULLRUN [2026-12-07T12:30:16Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-07T12:30:16Z] money stop: training also stops if state/money_stop appears
+FULLRUN [2026-12-07T12:30:33Z] training: resuming after no save yet
+FULLRUN [2026-12-07T12:31:03Z] epoch 0 of 6 (0-based) took 18.773 s; last save: 
+FULLRUN [2026-12-07T12:31:33Z] epoch 1 of 6 (0-based) took 18.372 s; last save: 
+FULLRUN [2026-12-07T12:32:03Z] epoch 2 of 6 (0-based) took 18.033 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-07T12:32:33Z] epoch 3 of 6 (0-based) took 18.176 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-07T12:32:48Z] epoch 4 of 6 (0-based) took 18.009 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-07T12:33:18Z] epoch 5 of 6 (0-based) took 17.780 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-07T12:33:49Z] checkpoint fixed: DoMINO.0.5.mdlus, 6 of 6 epochs, complete, SHA-256 2ff5d468e3b367a6c9a261cff168807a453e2ca94f61e9f699572eb76afc725e
+FULLRUN [2026-12-07T12:34:00Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.5.mdlus epoch_index	5 epochs_completed	6 epochs_planned	6 label	complete sha256	2ff5d468e3b367a6c9a261cff168807a453e2ca94f61e9f699572eb76afc725e fixed_at	2026-12-07T12:33:49Z seed	42 
+saves: DoMINO.0.1.mdlus DoMINO.0.3.mdlus DoMINO.0.5.mdlus 
+=== loss lines in the progress logs (must be 0):
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyA/state/events.log:0
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyB/state/events.log:0
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyC/state/events.log:0
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-moneyD/state/events.log:0
+
+=== 2026-12-08: running-time override (state/stop_running_h), $0 rehearsal (tests F, G; laptop CPU, 2 cars)
+=== TEST F: launch limit 120 s, operator raises it to 1 h before the start: no budget stop, all 6 epochs, complete
+host has state/stop_running_h: 1 h
+bad input: hours must be a number
+exit 0
+OPERATOR [2026-12-08T20:26:52Z] running-time limit set to 1 h (state/stop_running_h)
+FULLRUN [2026-12-08T20:26:53Z] start 1; commit 8edbe6a; running so far 0 s
+FULLRUN [2026-12-08T20:26:53Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600 s of running time (operator override in state/stop_running_h)
+FULLRUN [2026-12-08T20:27:11Z] training: resuming after no save yet
+FULLRUN [2026-12-08T20:27:41Z] epoch 0 of 6 (0-based) took 18.950 s; last save: 
+FULLRUN [2026-12-08T20:28:11Z] epoch 1 of 6 (0-based) took 17.895 s; last save: 
+FULLRUN [2026-12-08T20:28:41Z] epoch 2 of 6 (0-based) took 18.311 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-08T20:29:11Z] epoch 3 of 6 (0-based) took 18.055 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-08T20:29:26Z] epoch 4 of 6 (0-based) took 17.953 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-08T20:29:56Z] epoch 5 of 6 (0-based) took 17.855 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-08T20:30:26Z] checkpoint fixed: DoMINO.0.5.mdlus, 6 of 6 epochs, complete, SHA-256 76935a2d7f59297bf05a1b9ca989aa11b26bdbc1eb21d0a32f9a502d07fc77dc
+FULLRUN [2026-12-08T20:30:37Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.5.mdlus epoch_index	5 epochs_completed	6 epochs_planned	6 label	complete sha256	76935a2d7f59297bf05a1b9ca989aa11b26bdbc1eb21d0a32f9a502d07fc77dc fixed_at	2026-12-08T20:30:26Z seed	42 
+=== TEST G: launch limit huge, operator lowers it to 120 s mid-training: stops, stopped by budget
+host has state/stop_running_h: 0.0333 h
+exit 0
+FULLRUN [2026-12-08T20:30:37Z] start 1; commit 8edbe6a; running so far 0 s
+FULLRUN [2026-12-08T20:30:37Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-08T20:30:53Z] training: resuming after no save yet
+FULLRUN [2026-12-08T20:31:23Z] epoch 0 of 6 (0-based) took 18.893 s; last save: 
+FULLRUN [2026-12-08T20:31:53Z] epoch 1 of 6 (0-based) took 18.236 s; last save: 
+OPERATOR [2026-12-08T20:31:58Z] running-time limit set to 0.0333 h (state/stop_running_h)
+FULLRUN [2026-12-08T20:32:24Z] epoch 2 of 6 (0-based) took 18.609 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-08T20:32:39Z] budget: running time 120 s reached 119 s; stopping training
+FULLRUN [2026-12-08T20:33:09Z] checkpoint fixed: DoMINO.0.1.mdlus, 2 of 6 epochs, stopped by budget, SHA-256 1ef22e54f3e9c03c7478823c7ad02f367681e72c7f0aa72d81f7963d7060860a
+FULLRUN [2026-12-08T20:33:20Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.1.mdlus epoch_index	1 epochs_completed	2 epochs_planned	6 label	stopped by budget sha256	1ef22e54f3e9c03c7478823c7ad02f367681e72c7f0aa72d81f7963d7060860a fixed_at	2026-12-08T20:33:09Z seed	42 
+=== loss lines in the progress logs (must be 0):
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-limitF/state/events.log:0
+/private/tmp/claude-501/s/002333811900/scratchpad/fullrun-limitG/state/events.log:0
+(the script's last exit code is grep's: 1 means no loss lines found, as required)
+
+=== 2026-12-09: $0 rehearsal of a save every epoch (approved by Vishnu during the run). Laptop CPU, 2 cars, 6 epochs.
+Script: start with a save every 2, kill mid-epoch after the first save (a bump), restart with a save every 1.
+=== the committed split.json gives the host a save every: 1
+=== TEST H part 1: save every 2; kill the run mid-epoch after the first save (a bump)
+saves after the bump: DoMINO.0.1.mdlus 
+=== TEST H part 2: restart with a save every 1; must resume after epoch index 1 and save every epoch to the end
+exit 0
+saves at the end: DoMINO.0.1.mdlus DoMINO.0.2.mdlus DoMINO.0.3.mdlus DoMINO.0.4.mdlus DoMINO.0.5.mdlus 
+FULLRUN [2026-12-09T22:31:39Z] start 1; commit 7b18531; running so far 0 s
+FULLRUN [2026-12-09T22:31:39Z] plan: 6 epochs, a save every 2, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-09T22:31:58Z] training: resuming after no save yet
+FULLRUN [2026-12-09T22:32:28Z] epoch 0 of 6 (0-based) took 18.977 s; last save: 
+FULLRUN [2026-12-09T22:32:58Z] epoch 1 of 6 (0-based) took 17.950 s; last save: 
+FULLRUN [2026-12-09T22:33:24Z] start 2; commit 7b18531; running so far 90 s
+FULLRUN [2026-12-09T22:33:24Z] plan: 6 epochs, a save every 1, seed 42; training stops at 3600000000000 s of running time
+FULLRUN [2026-12-09T22:33:26Z] training: resuming after DoMINO.0.1.mdlus
+FULLRUN [2026-12-09T22:33:56Z] epoch 2 of 6 (0-based) took 18.449 s; last save: DoMINO.0.1.mdlus
+FULLRUN [2026-12-09T22:34:26Z] epoch 3 of 6 (0-based) took 18.684 s; last save: DoMINO.0.2.mdlus
+FULLRUN [2026-12-09T22:34:56Z] epoch 4 of 6 (0-based) took 18.214 s; last save: DoMINO.0.3.mdlus
+FULLRUN [2026-12-09T22:35:26Z] epoch 5 of 6 (0-based) took 18.288 s; last save: DoMINO.0.5.mdlus
+FULLRUN [2026-12-09T22:35:41Z] checkpoint fixed: DoMINO.0.5.mdlus, 6 of 6 epochs, complete, SHA-256 9d3a8c962013b0e76dbf17904991f5f59856bcef1cb9456b66a27fedb95d3ea7
+FULLRUN [2026-12-09T22:35:52Z] FULLRUN DONE
+checkpoint_fixed: checkpoint	DoMINO.0.5.mdlus epoch_index	5 epochs_completed	6 epochs_planned	6 label	complete sha256	9d3a8c962013b0e76dbf17904991f5f59856bcef1cb9456b66a27fedb95d3ea7 fixed_at	2026-12-09T22:35:41Z seed	42 
+=== loss lines in the progress log (must be 0):
+0
+
+=== TEST I (2026-12-10): chunk size changed mid-inference (approved by Vishnu: smaller chunks after bumps kept killing 12-car chunks)
+Stub inference, the real 145 held-out names. 12-car chunks; bump after c00 and c01 are done; a stray
+predictions file from an unmarked chunk (c02) is planted; operator writes state/chunk_cars = 5; restart;
+bump after c5s03; restart to the end. Script: chunk_rehearsal.sh (scratchpad). Output:
+=== part 1: 12-car chunks, bump after c01 is done
+infer_c00.done infer_c00.log infer_c01.done infer_c01.log infer_c02.log infer_c03.log 
+(also a stray file from a chunk that finished but was never marked: c02)
+=== part 2: operator writes chunk_cars = 5; restart; bump after c5s03 is done
+FULLRUN [2026-12-10T13:46:01Z] inference: 145 cars; 24 kept from chunks done at another size; the rest in 25 chunks of up to 5 on 2 GPUs; integration control alongside on the CPU
+=== part 3: restart again, to the end
+exit 0
+FULLRUN [2026-12-10T13:46:05Z] inference: 145 cars; 24 kept from chunks done at another size; the rest in 25 chunks of up to 5 on 2 GPUs; integration control alongside on the CPU
+FULLRUN [2026-12-10T13:46:05Z] inference c5s24: 1 cars in 0 s on GPU 0
+FULLRUN [2026-12-10T13:46:06Z] inference: 145 prediction rows
+FULLRUN [2026-12-10T13:46:06Z] FULLRUN DONE
+=== checks
+rows 145 distinct 145 held 145
+each held car exactly once: True
+stray car present: False
+chunks run in all: 27

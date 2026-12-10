@@ -1,0 +1,14 @@
+[t= 0.00 h] INFO    spend $0.00 of $100.00; rate $2.700/h; status loading
+[t= 0.50 h] INFO    spend $1.35 of $100.00; rate $2.700/h; status running
+[t=10.00 h] INFO    spend $27.00 of $100.00; rate $2.700/h; status running
+[t=10.20 h] INFO    spend $27.54 of $100.00; rate $0.220/h; status stopped
+[t=10.20 h] ALERT   instance paused (status stopped); disk still bills
+[t=11.00 h] INFO    spend $27.72 of $100.00; rate $0.220/h; status stopped
+[t=12.30 h] INFO    spend $28.00 of $100.00; rate $0.220/h; status stopped
+[t=12.30 h] ALERT   paused 2.1 h. Your call: raise the bid within the cap, or destroy and restart on another host from the copied checkpoint
+[t=12.50 h] INFO    spend $28.05 of $100.00; rate $2.700/h; status running
+[t=12.50 h] ALERT   instance running again after 2.3 h paused
+[t=30.00 h] INFO    spend $75.30 of $100.00; rate $2.700/h; status running
+[t=39.00 h] INFO    spend $99.60 of $100.00; rate $2.700/h; status running
+[t=39.00 h] DESTROY spend $99.60 + margin $0.45 reaches the $100.00 cap
+           (dry run: would DELETE the instance here; nothing was called)

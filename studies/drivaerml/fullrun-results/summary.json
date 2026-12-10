@@ -1,0 +1,188 @@
+{
+ "charges": {
+  "bwd": {
+   "amount": 1.036,
+   "detail": "403.2 GB Downloaded at $0.003/GB"
+  },
+  "bwu": {
+   "amount": 0.067,
+   "detail": "17.3 GB Uploaded at $0.004/GB"
+  },
+  "disk": {
+   "amount": 23.318,
+   "detail": "106.332 hours at $0.219/hour"
+  },
+  "gpu": {
+   "amount": 105.437,
+   "detail": "36.358 hours at $2.900/hour"
+  }
+ },
+ "charges_period": [
+  "2026-12-06T00:00:00+00:00",
+  "2026-12-10T00:00:00+00:00"
+ ],
+ "charges_total": 129.858,
+ "checkpoint": {
+  "checkpoint": "DoMINO.0.499.mdlus",
+  "epoch_index": "499",
+  "epochs_completed": "500",
+  "epochs_planned": "500",
+  "fixed_at": "2026-12-10T10:21:24Z",
+  "label": "complete",
+  "seed": "42",
+  "sha256": "fd47db7af6eea7ce54d62ac63fd2e2fd737e11b35b37cdc11d28f79f389466c4"
+ },
+ "drag": {
+  "in_range": {
+   "bias_counts": -1.2302083333333333,
+   "bias_pct": -0.46584375,
+   "cars": 48,
+   "mean_abs_counts": 4.112833333333334,
+   "mean_abs_pct": 1.49605625,
+   "median_abs_counts": 3.5895,
+   "median_abs_pct": 1.2395,
+   "worst_counts": -15.47,
+   "worst_pct": -5.8067,
+   "worst_run": "run_423"
+  },
+  "out_of_range": {
+   "bias_counts": -4.0175773195876285,
+   "bias_pct": -1.281082474226804,
+   "cars": 97,
+   "mean_abs_counts": 6.779659793814433,
+   "mean_abs_pct": 2.279053608247423,
+   "median_abs_counts": 4.863,
+   "median_abs_pct": 1.7912,
+   "worst_counts": -39.467,
+   "worst_pct": -11.3706,
+   "worst_run": "run_393"
+  },
+  "outside_parameter_box": {
+   "bias_counts": -3.5207272727272727,
+   "bias_pct": -1.057790909090909,
+   "cars": 22,
+   "mean_abs_counts": 8.01590909090909,
+   "mean_abs_pct": 2.6483909090909092,
+   "median_abs_counts": 6.4135,
+   "median_abs_pct": 2.1594499999999996,
+   "worst_counts": -39.467,
+   "worst_pct": -11.3706,
+   "worst_run": "run_393"
+  }
+ },
+ "epochs": {
+  "first_finished": "2026-12-06T08:52:44.461130+00:00",
+  "last_finished": "2026-12-10T10:20:27.411838+00:00",
+  "recorded": 500,
+  "records": 632,
+  "rerun_after_finishing": 132
+ },
+ "host_running_s_at_done": 129858,
+ "host_starts": 128,
+ "integration_control": {
+  "cars": 145,
+  "max_abs_gap_counts_constref": 0.0,
+  "max_abs_gap_counts_in_predictions": 0.0001,
+  "max_rel_area_diff_vs_dataset": 5.960157878787175e-08
+ },
+ "pilot_total": 1.3739999999999999,
+ "repeat_control": {
+  "run_142": {
+   "cd": [
+    0.22849761454694797,
+    0.22849761454694797,
+    0.22849761454694797
+   ],
+   "same_as_scored": true,
+   "same_file": true
+  },
+  "run_337": {
+   "cd": [
+    0.2675484902663664,
+    0.2675484902663664,
+    0.2675484902663664
+   ],
+   "same_as_scored": true,
+   "same_file": true
+  },
+  "run_396": {
+   "cd": [
+    0.3001328968633969,
+    0.3001328968633969,
+    0.3001328968633969
+   ],
+   "same_as_scored": true,
+   "same_file": true
+  },
+  "run_420": {
+   "cd": [
+    0.3029716895524011,
+    0.3029716895524011,
+    0.3029716895524011
+   ],
+   "same_as_scored": true,
+   "same_file": true
+  },
+  "run_442": {
+   "cd": [
+    0.3082154228745282,
+    0.3082154228745282,
+    0.3082154228745282
+   ],
+   "same_as_scored": true,
+   "same_file": true
+  }
+ },
+ "surface": {
+  "cars": 48,
+  "metric": ", over all surface cells:\n  rel_l2 = sqrt(sum (pred - true)^2) / sqrt(sum true^2)\n- unweighted: every cell counts the same (the common form in surrogate-model papers);\n- area-weighted: each cell's squared term is multiplied by its area.\nWall shear is the 3-component vector: the sums run over all cells and all three components. The x\ncomponent (the drag direction) is also reported alone. The set's mean and median over cars are in the summary.",
+  "pressure_rel_l2": {
+   "max": 0.1117336170071413,
+   "max_run": "run_343",
+   "mean": 0.08048625258532875,
+   "median": 0.07742911577371542
+  },
+  "pressure_rel_l2_area_weighted": {
+   "max": 0.09310197388646328,
+   "max_run": "run_343",
+   "mean": 0.06754960001912509,
+   "median": 0.06575095222411584
+  },
+  "set": "in_range",
+  "wall_shear_rel_l2": {
+   "max": 0.1722205287718798,
+   "max_run": "run_220",
+   "mean": 0.13030345316660996,
+   "median": 0.12736755112940795
+  },
+  "wall_shear_rel_l2_area_weighted": {
+   "max": 0.12916547319546945,
+   "max_run": "run_343",
+   "mean": 0.09469960144078164,
+   "median": 0.0915894710235128
+  },
+  "wall_shear_x_rel_l2": {
+   "max": 0.1596602248995623,
+   "max_run": "run_220",
+   "mean": 0.11372665354250037,
+   "median": 0.11092380039404506
+  },
+  "wall_shear_x_rel_l2_area_weighted": {
+   "max": 0.09668728904142422,
+   "max_run": "run_343",
+   "mean": 0.07396904690027782,
+   "median": 0.07198729940179946
+  }
+ },
+ "time": {
+  "first_poll": "2026-12-06T08:23:36+00:00",
+  "last_poll": "2026-12-10T18:52:17+00:00",
+  "longest_pause_from": "2026-12-07T23:50:42+00:00",
+  "longest_pause_h": 11.009166666666667,
+  "longest_pause_to": "2026-12-08T10:51:15+00:00",
+  "paused_h": 69.06305555555555,
+  "pauses": 99,
+  "running_h": 37.38111111111111,
+  "unpolled_gaps_h": 0.0
+ }
+}
