@@ -1,0 +1,34 @@
+Guard candidates for E (pre-run: guard-candidates-prerun.md). Large: > 10 counts.
+Thresholds picked on the selection half (72 cars), judged on the test half (73 cars). All measured.
+
+guard                                      caught missed false al. rho test  rho 145  vs current
+current: Chamfer, training-only              8/16      8    28/57      0.07     0.15  baseline
+1: |predicted Cd - training median|          6/16     10    19/57      0.21     0.14  +3/-5 cars, McNemar p 0.86, not clearly better
+2: |z| of Backlight_Angle                    3/16     13    16/57      0.04     0.10  +2/-7 cars, McNemar p 0.98, not clearly better
+3: 16-parameter distance                    12/16      4    25/57      0.06     0.28  +6/-2 cars, McNemar p 0.14, not clearly better
+4: rear-only Chamfer, training-only         13/16      3    41/57      0.06     0.03  +5/-0 cars, McNemar p 0.03, not clearly better
+
+Candidate 1, description on all 145 (measured): signed error against drag
+  vs reference Cd: slope -0.058 counts per count (95% [-0.093, -0.023]), Spearman -0.23 (p 0.0056)
+  vs predicted Cd: slope -0.010 counts per count (95% [-0.048, +0.028]), Spearman -0.03 (p 0.68)
+
+Candidate 2, description on all 145 (measured): Spearman of |error| with each parameter
+  Front_Overhang         -0.21  p 0.012  Holm p 0.200
+  Vehicle_Pitch          +0.15  p 0.079  Holm p 1.000
+  Greenhouse_Tapering    +0.14  p 0.085  Holm p 1.000
+  Rearend_tapering       -0.13  p 0.118  Holm p 1.000
+  Vehicle_Width          +0.13  p 0.133  Holm p 1.000
+  Hood_Angle             -0.12  p 0.168  Holm p 1.000
+  Approach_Angle         +0.10  p 0.222  Holm p 1.000
+  Rear_Overhang          -0.09  p 0.271  Holm p 1.000
+  Vehicle_Ride_Height    +0.08  p 0.331  Holm p 1.000
+  Decklid_Height         +0.08  p 0.355  Holm p 1.000
+  Windscreen_Angle       +0.06  p 0.466  Holm p 1.000
+  Backlight_Angle        +0.05  p 0.515  Holm p 1.000
+  Front_Planview         -0.05  p 0.578  Holm p 1.000
+  Vehicle_Height         -0.04  p 0.626  Holm p 1.000
+  Vehicle_Length         -0.03  p 0.705  Holm p 1.000
+  Rear_Diffusor_Angle    -0.00  p 0.979  Holm p 1.000
+  guard parameter, picked on the selection half: Backlight_Angle
+
+Stop rule: no candidate is clearly better than the current score. Stop.
