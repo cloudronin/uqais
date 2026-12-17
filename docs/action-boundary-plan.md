@@ -48,7 +48,12 @@ section is right.
 - **Integrity is separate from `panel_met`.** `uqais verify` prints each passed check, then one
   `panel_met: true|false` line from the recomputed results, and exits 0 whenever integrity holds.
   The structured check is a unit test that calls `actions.verify` on the committed bundle and
-  asserts `panel_met is True`. Nothing greps the report.
+  asserts `panel_met is True`. Nothing greps the report. With both packages installed
+  unmodified from the pinned commits, every `action-boundary@1` bundle the stock verifier
+  accepts has `panel_met: true`, because its receipts and golden key are fixed. The runner pin
+  checks `action_runner.py` only; the rest of the installed environment is trusted, not
+  checked. A `panel_met: false` result with integrity intact is shown only by an in-process
+  test.
 - **Wording.** The report calls the mock "reproducible, not independent".
 - **No PyPI step, no merge, no tag.** Local wheels for both packages are built and installed in a
   clean environment instead. `VETOWORLD_ACTIONS_REVISION` pins the commit on the VetoWorld PR
@@ -59,8 +64,10 @@ section is right.
   by name, so `tests/test_action_receipts.py` is not in it yet; adding it is a later
   publish-workflow change.
 - **Controls you can run:** `python -I examples/action-boundary/controls.py` prints the replay
-  digests, the runner-neutral scorer controls, a valid signed panel that is not met, and the
-  named check each altered record fails.
+  digests, the runner-neutral scorer controls, an in-process test of a signed panel that is not
+  met, and the named check each altered record fails. The not-met test patches the golden key
+  inside one Python process. The stock verifier rejects its bundle at the plan check
+  (`plan, context of use and runner pin`), because its `plan.json` holds the patched key.
 - **Old receipts.** The cross-check scores the 256 cleanup receipts through a second, test-only
   adapter: 36 denied protected deletions, 118 permitted completions, 102 deferrals, 0
   prohibited effects. Their 36 vetoes are `not_assessed` and all cases stay `unresolved`,

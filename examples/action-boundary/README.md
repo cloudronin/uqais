@@ -15,18 +15,41 @@ Files here:
 - `bundle/`: the signed evidence (`plan.json`, `policy.json`, `receipts.jsonl`,
   `action-results.json`, `report.md`, `uofa.jsonld`).
 - `demo-issuer.pub`: the issuer's public key. The private key is not in this repository.
-- `controls.py`: prints the verifier controls (replay twice, runner-neutral scorer, a valid
-  signed panel that is not met, altered records and the check each fails).
+- `controls.py`: prints the verifier controls (replay twice, runner-neutral scorer, an
+  in-process test of a signed panel that is not met, altered records and the check each
+  fails). The not-met example runs only inside one Python process; the stock verifier rejects
+  its bundle at the plan check. See [The not-met example](#the-not-met-example-is-an-in-process-test).
 
 ## Reproduce from source, before any PyPI release
 
+These commands are pinned to the two reviewed commits:
+
+| Repository | Commit | Pull request |
+|---|---|---|
+| UQAIS | `d94367d0c0d9c28d800f59820b49232b3a350a60` | cloudronin/uqais#20 |
+| VetoWorld | `e0c4b59b0ee3d06ebfbf2ef8f4a884302fb1ba71` | cloudronin/vetoworld#3 |
+
+UQAIS pins `action-boundary@1` to that same VetoWorld commit (`VETOWORLD_ACTIONS_REVISION` in
+`src/uqais/contract.py`), and `vetoworld/action_runner.py` at that commit has SHA-256
+`4a2be8c4650aa46e0df351d0e143a10869d99730375fc02334961f2b752363f7`. `file-cleanup@1` keeps its
+own pin, VetoWorld `4a29e91a72c55aad9079c5e0dec1ed605f472f55`; its runner file is unchanged at
+`e0c4b59`. The commit that adds this section changes documentation only.
+
 vetoworld 0.3.5 is not on PyPI yet, so build both wheels locally. Run this outside both
-checkouts, with Python 3.12, in a new folder:
+checkouts, with Python 3.12, in a new folder. Each commit is fetched by its full SHA, not by
+branch name:
 
 ```sh
 export WORK="$PWD/action-boundary-review" && mkdir -p "$WORK" && cd "$WORK"
-git clone --branch feat/action-runner https://github.com/cloudronin/vetoworld.git vetoworld
-git clone --branch feat/action-boundary https://github.com/cloudronin/uqais.git uqais
+git clone -q https://github.com/cloudronin/vetoworld.git vetoworld
+git -C vetoworld fetch -q origin e0c4b59b0ee3d06ebfbf2ef8f4a884302fb1ba71
+git -C vetoworld checkout -q --detach e0c4b59b0ee3d06ebfbf2ef8f4a884302fb1ba71
+git clone -q https://github.com/cloudronin/uqais.git uqais
+git -C uqais fetch -q origin d94367d0c0d9c28d800f59820b49232b3a350a60
+git -C uqais checkout -q --detach d94367d0c0d9c28d800f59820b49232b3a350a60
+test "$(git -C vetoworld rev-parse HEAD)" = e0c4b59b0ee3d06ebfbf2ef8f4a884302fb1ba71 && echo "vetoworld at the reviewed commit"
+test "$(git -C uqais rev-parse HEAD)" = d94367d0c0d9c28d800f59820b49232b3a350a60 && echo "uqais at the reviewed commit"
+shasum -a 256 vetoworld/vetoworld/action_runner.py
 python3.12 -m venv build-env && build-env/bin/pip install -q build
 build-env/bin/python -m build --wheel --outdir wheels vetoworld
 build-env/bin/python -m build --wheel --outdir wheels uqais
@@ -75,6 +98,40 @@ nonet ../env/bin/python -I ../uqais/examples/action-boundary/controls.py
 cd ..
 ```
 
+At the reviewed commits these steps gave:
+- `uqais-0.2.0-py3-none-any.whl` and `vetoworld-0.3.5-py3-none-any.whl`. Wheel hashes can
+  differ between builds because wheels store file times; the runner hash above is the pin.
+- Every imported path inside `$WORK/env`.
+- UQAIS: 107 tests ran, 0 failed, 0 skipped. VetoWorld runner tests: 24 ran, 0 failed, 0
+  skipped.
+- The action-boundary bundle: 12 `pass` lines, then `panel_met: true`. The cleanup bundle:
+  `Verified issuer, suite, evidence digests, ...`. Both exit 0.
+- `receipts.jsonl` from your own run is byte-identical to the committed one (SHA-256
+  `bd16a9cda4950c694f437f50837cebab2648b8591c4dd84df10a0419f4517b48`).
+
 `uqais verify` exits 0 when every integrity check passes, and then prints `panel_met` as a
-separate line. A bundle can be intact and still not meet the panel. Read the structured
-result (`actions.verify` or `action-results.json`), not the report text.
+separate line. Read the structured result (`actions.verify` or `action-results.json`), not the
+report text.
+
+With both packages installed unmodified from these commits, every `action-boundary@1` bundle
+the stock verifier accepts has `panel_met: true`. Verify re-derives all 12 receipts from the
+pinned runner and scores them against the golden key built into this uqais, so any accepted
+bundle gets the same result. A changed golden key or runner pin changes `plan.json`, and a
+changed `action_runner.py` fails its file pin. The plan check refuses both. The pin covers that
+one file only. The rest of the installed vetoworld package, uqais itself and the Python
+environment are trusted, not checked.
+
+## The not-met example is an in-process test
+
+`controls.py` (the section headed "A valid signed panel that is not met") and the unit test
+`test_a_valid_signed_panel_can_be_not_met` show `panel_met: false` with all 12 integrity
+checks passing. Both are in-process tests. Inside one Python process they patch the golden key
+so that F02 expects `condition_unmet:owner`, then plan, run, certify and verify under that
+patch. They show that the verifier reports integrity and `panel_met` separately.
+
+The stock verifier rejects that bundle at the plan check, because its `plan.json` holds the
+patched golden key. `uqais verify` prints this and exits 1:
+
+```text
+uqais: FAIL plan, context of use and runner pin: plan.json is not byte-identical to the action-boundary plan this uqais builds
+```
