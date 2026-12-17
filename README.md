@@ -64,7 +64,7 @@ With Python 3.12 or later:
 pip install 'uqais[runners]'
 ```
 
-The `runners` extra installs vetoworld 0.3.4 and physmap 0.2.7 from PyPI. uqais checks each runner file against the SHA-256 it registers for that runner, so a different release is refused by name. The signer is the released UofA 0.20.0.
+The `runners` extra installs vetoworld 0.3.5 and physmap 0.2.7 from PyPI. Until vetoworld 0.3.5 is released there, build its wheel locally and install it in the same command; [examples/action-boundary/README.md](examples/action-boundary/README.md) shows how. uqais checks each runner file against the SHA-256 it registers for that runner, so a different release is refused by name. The signer is the released UofA 0.20.0.
 
 ## Replay the signed demos
 
