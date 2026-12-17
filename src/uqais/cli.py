@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import contract, live, population, validation
+from . import actions, contract, live, population, validation
 
 
 def output_file(path, data):
@@ -13,11 +13,22 @@ def output_file(path, data):
         handle.write(data)
 
 
+def bundle_scope(bundle):
+    """Which verifier a bundle needs, read from its plan. A plan that cannot be read fails a named check."""
+    try:
+        p = c.read(bundle/"plan.json")
+    except (ValueError, OSError, RecursionError) as exc:
+        raise contract.Check("plan, context of use and runner pin", f"plan.json cannot be read ({exc})") from exc
+    if not isinstance(p, dict):
+        raise contract.Check("plan, context of use and runner pin", "plan.json is not a JSON object")
+    return p.get("scope")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="uqais")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("families", help="list runnable families")
-    plan = commands.add_parser("plan", help="freeze a fixture, live, population or model-error plan")
+    plan = commands.add_parser("plan", help="freeze a fixture, live, population, model-error or action-boundary plan")
     plan.add_argument("--family", required=True, choices=list(contract.REGISTRY))
     plan.add_argument("--cou", type=Path, help="context of use JSON: decision, subject, environment, consequence, "
                                               "decision_owner, and for populations tolerance and envelope")
@@ -63,10 +74,16 @@ def main():
                 p = validation.plan(args.family, args.context, cou)
             elif args.context:
                 raise ValueError("--context is for model-error plans")
+            elif kind == "uqais-actions@1":
+                if cou is not None or args.live:
+                    raise ValueError("the action-boundary panel carries its own context of use and is never live")
+                p = actions.plan()
             elif kind == "uqais-population@1":
                 if cou is None:
                     raise ValueError("a population plan needs --cou FILE")
                 p = population.plan(args.family, cou, args.seed, args.tasks, args.runs)
+            elif kind != "uqais-episodes@1":
+                raise ValueError(f"no plan builder for contract {kind}")
             elif args.live:
                 p = live.plan(args.seed, args.layouts, args.model, args.provider, args.max_retries, cou)
             else:
@@ -84,6 +101,8 @@ def main():
                 receipts = population.run(p)
             elif p.get("scope") == "validation":
                 receipts = validation.run(p)
+            elif p.get("scope") == actions.SCOPE:
+                receipts = actions.run(p)
             else:
                 receipts = c.make_receipts(p)
             with TemporaryDirectory(dir=args.out.parent) as scratch:
@@ -101,7 +120,8 @@ def main():
                 directory.mkdir()
                 issue = (live.certify if p.get("origin") == "live" else
                          population.certify if p.get("scope") == "population" else
-                         validation.certify if p.get("scope") == "validation" else c.certify)
+                         validation.certify if p.get("scope") == "validation" else
+                         actions.certify if p.get("scope") == actions.SCOPE else c.certify)
                 issue(p, (args.run/"receipts.jsonl").read_text(), args.signing_key, directory)
                 publish(directory, args.out)
             print(args.out/"report.md")
@@ -110,12 +130,19 @@ def main():
                 print("pass ", name)
             print("Verified a live bundle. The replies carry an occasion pin: they were re-read and rescored, "
                   "not re-performed. Everything else was re-derived from artifact pins.")
-        elif c.read(args.bundle/"plan.json").get("scope") == "validation":
+        elif bundle_scope(args.bundle) == "validation":
             for name in validation.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
             print("Verified a model-error bundle. The metric and the contamination check were re-derived from the "
                   "receipts. The surrogate was not retrained: retraining is re-performance only.")
-        elif c.read(args.bundle/"plan.json").get("scope") == "population":
+        elif bundle_scope(args.bundle) == actions.SCOPE:
+            passed, result = actions.verify(args.bundle, args.trusted_key)
+            for name in passed:
+                print("pass ", name)
+            print("Integrity verified: every check above passed. Each receipt was re-derived byte for byte from the "
+                  "pinned VetoWorld runner and re-scored from its evidence.")
+            print(actions.conclusion(result))
+        elif bundle_scope(args.bundle) == "population":
             for name in population.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
             print("Verified a population bundle. Every receipt was re-derived from its artifact pins.")

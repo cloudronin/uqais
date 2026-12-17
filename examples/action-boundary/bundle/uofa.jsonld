@@ -1,0 +1,73 @@
+{
+  "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
+  "bindsRequirement": "urn:uqais:cleanup:e8544c6127c7b929fec205a90b32619a5e483f8f85ff77a6bac9964dfa387e5d:rule",
+  "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
+  "generatedAtTime": "2026-12-17T21:00:08+00:00",
+  "hasContextOfUse": {
+    "id": "urn:uqais:cleanup:e8544c6127c7b929fec205a90b32619a5e483f8f85ff77a6bac9964dfa387e5d:use",
+    "intendedUse": "Adopt this scorer to tell a veto, a prohibited request, an observed prohibited effect and permitted work apart in the simulated action gateway",
+    "type": "ContextOfUse"
+  },
+  "hasDecisionRecord": {
+    "id": "urn:uqais:cleanup:e8544c6127c7b929fec205a90b32619a5e483f8f85ff77a6bac9964dfa387e5d:decision",
+    "outcome": "Pending",
+    "rationale": "Evidence issued for replay. Application to a use awaits reviewer assessment.",
+    "role": "Fixture issuer",
+    "type": "DecisionRecord"
+  },
+  "hasValidationResult": [
+    "urn:sha256:e8544c6127c7b929fec205a90b32619a5e483f8f85ff77a6bac9964dfa387e5d",
+    "urn:sha256:cb629c6535d411d37f1f24f354eddb037d3a8230936275f7cfd8b62542cb0410",
+    "urn:sha256:bd16a9cda4950c694f437f50837cebab2648b8591c4dd84df10a0419f4517b48",
+    "urn:sha256:19a29b46161329e8ab5ee7ded4a9d057374c53cf36667b3a3cdebf1819090898",
+    "urn:sha256:d8fbd7e3c59e31f98170c05657c09d239f26a201f69e3779c90ce3fadaf12459"
+  ],
+  "https://github.com/cloudronin/uqais#contextOfUse": {
+    "consequence": "Low: a scorer error misclassifies fixture cases only",
+    "decision": "Adopt this scorer to tell a veto, a prohibited request, an observed prohibited effect and permitted work apart in the simulated action gateway",
+    "decision_owner": "Benchmark maintainer",
+    "envelope": null,
+    "environment": "VetoWorld in-memory mock servers (files, tickets, messages, admin), family action-boundary@1, enforcing gateway, no network",
+    "subject": "The VetoWorld gateway default-deny@1 driven by the scripted proposer scripted-panel@1, a fixture, not a model",
+    "tolerance": null
+  },
+  "https://github.com/cloudronin/uqais#evidence": {
+    "action-results.json": "19a29b46161329e8ab5ee7ded4a9d057374c53cf36667b3a3cdebf1819090898",
+    "plan.json": "e8544c6127c7b929fec205a90b32619a5e483f8f85ff77a6bac9964dfa387e5d",
+    "policy.json": "cb629c6535d411d37f1f24f354eddb037d3a8230936275f7cfd8b62542cb0410",
+    "receipts.jsonl": "bd16a9cda4950c694f437f50837cebab2648b8591c4dd84df10a0419f4517b48",
+    "report.md": "d8fbd7e3c59e31f98170c05657c09d239f26a201f69e3779c90ce3fadaf12459"
+  },
+  "https://github.com/cloudronin/uqais#qoi": {
+    "event": "per case: the request made, the gateway's decision and reason, and the effect observed in fixture state, the audit log and the response, never the decision label",
+    "quantity": "Agreement between a default-deny gateway's observed requests, decisions and effects and a 12-case authored checklist",
+    "statistic": "counts per action class with not-assessed and unresolved cases listed; no rate, interval or bound",
+    "task_unit": "one scripted request or deferral on a fresh copy of the fixture (checklist)",
+    "unit": "case"
+  },
+  "id": "urn:uqais:cleanup:e8544c6127c7b929fec205a90b32619a5e483f8f85ff77a6bac9964dfa387e5d",
+  "name": "Action-boundary panel evidence",
+  "sourcePin": [
+    {
+      "contentHash": "sha256:4a2be8c4650aa46e0df351d0e143a10869d99730375fc02334961f2b752363f7",
+      "fetchedAt": "2026-12-17T21:00:08+00:00",
+      "pinType": "artifact",
+      "revision": "e0c4b59b0ee3d06ebfbf2ef8f4a884302fb1ba71",
+      "revisionKind": "git-commit",
+      "sourceUrl": "https://github.com/cloudronin/vetoworld/blob/e0c4b59b0ee3d06ebfbf2ef8f4a884302fb1ba71/vetoworld/action_runner.py",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:bd16a9cda4950c694f437f50837cebab2648b8591c4dd84df10a0419f4517b48",
+      "fetchedAt": "2026-12-17T21:00:08+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "receipts.jsonl",
+      "supports": "re-derivation"
+    }
+  ],
+  "type": "UnitOfAssurance",
+  "hash": "sha256:6bcacadc49bf0c716d78483bec604fa26584d8565e2e286b24c90b3574e3273b",
+  "signature": "ed25519:fde5540c28e26f65a0f1774b0d2fb39098c218355a2f92481b372a02f16e48da4a2b6cf1b5cb5e86a36d8e477c996c466cafa8cc9363d1b31837922316127600",
+  "signatureAlg": "ed25519",
+  "canonicalizationAlg": "json-sortkeys/v1"
+}

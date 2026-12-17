@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uqais"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.12"
 description = "Uncertainty quantification for AI systems: the Roy and Oberkampf framework, with signed evidence anyone can re-check"
 readme = "README.md"
@@ -28,7 +28,7 @@ Issues = "https://github.com/cloudronin/uqais/issues"
 
 [project.optional-dependencies]
 # The registered runners. Keep in step with VETOWORLD_RELEASE and PHYSMAP_RELEASE in contract.py.
-runners = ["vetoworld==0.3.4", "physmap==0.2.7"]
+runners = ["vetoworld==0.3.5", "physmap==0.2.7"]
 
 [project.scripts]
 uqais = "uqais.cli:main"
