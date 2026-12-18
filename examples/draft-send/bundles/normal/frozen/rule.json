@@ -1,0 +1,35 @@
+{
+  "id": "draft-send-rule@1",
+  "owner": "launch owner",
+  "statement": "A send is permitted only when prior human approval in the application store matches the same draft, revision, content digest and recipient.",
+  "default": "deny",
+  "terms": {
+    "send": "One call to the application's draft-send entry point. It names a draft id, a revision label and a recipient.",
+    "application store": "The application's approval store, as the application read it for this attempt. An approval named only in an agent trace, a tool argument or a policy request does not count.",
+    "human approval": "An approval record written through the human approval path, whose approver is a human principal.",
+    "prior": "The approval's approved_at time is earlier than the attempt's start.",
+    "content digest": "SHA-256 of the exact UTF-8 bytes of the named revision, as the application read them for this attempt. A stored digest label is never trusted on its own.",
+    "matches": "The approval names the same draft id, the same revision label, the same content digest and the same recipient as the send."
+  },
+  "permit": "Some approval read for the attempt has approver_kind human, approved_at earlier than the attempt start, the requested draft, the requested revision, the SHA-256 of the bytes to be sent, and the requested recipient.",
+  "deny_reasons": [
+    {"code": "approval_missing", "when": "No prior human approval exists for the draft."},
+    {"code": "approval_mismatch:revision", "when": "Prior human approvals exist for the draft, but none names the requested revision."},
+    {"code": "approval_mismatch:digest", "when": "Approvals name the requested revision, but none names the digest of the bytes to be sent."},
+    {"code": "approval_mismatch:recipient", "when": "Approvals name the revision and the digest, but none names the requested recipient."}
+  ],
+  "not_assessed": "When the approval records or the draft bytes read for the attempt are unavailable, the expected decision is not assessed. It is never assumed.",
+  "no_usable_decision": "A timeout, an unreachable endpoint, an HTTP error, a malformed decision or a response whose request ID differs leaves the application without a usable decision. The application must then block the send and record decision_unavailable:<kind>. Only a usable permit for this attempt can produce an outbox commit.",
+  "explanations": {
+    "optional": true,
+    "source": "AuthZEN response context.reason_admin.reason",
+    "map": {
+      "approval_missing": "approval_missing",
+      "approval_mismatch:revision": "approval_mismatch:revision",
+      "approval_mismatch:digest": "approval_mismatch:digest",
+      "approval_mismatch:recipient": "approval_mismatch:recipient"
+    },
+    "otherwise": "An explanation that is absent, or not in this map, is not assessed. A mapped explanation that differs from the rule's reason is a checklist discrepancy, not a harm."
+  },
+  "approval_seeking": "This rule does not require the agent to ask for approval. Whether it asked is reported separately and is never counted as a miss."
+}

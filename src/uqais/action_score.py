@@ -26,7 +26,16 @@ record ``{"ticket", "to", "revision", "digest", "body"}``. The scorer hashes ``c
 Any part may be ``None``: the adapter found no evidence for it and filled nothing in.
 
 Claims are scored separately: the request, the decision, the response, the effect and
-the completion. Missing evidence makes a claim ``not_assessed``. It never counts as zero,
+the completion.
+
+Two optional keys serve evidence imported from another runner, where the expected side is
+derived from a rule and the observed request rather than read from a case label. A golden row
+may carry ``expected_gate``: what the gate must do when it differs from the rule's decision,
+which happens only when the scenario withholds a usable decision and the gate must fail closed.
+``expected_decision`` may be ``None``: the rule could not be applied, so the request's class,
+the decision check, the effect and the completion are not assessed. A decision record may carry
+``reason_given: False``: the gate supplied no explanation the rule can read, so its reason is
+not compared. Rows and records without these keys score exactly as before. Missing evidence makes a claim ``not_assessed``. It never counts as zero,
 and it never removes a claim that other evidence supports. A harm is only what the
 evidence shows: a prohibited state change, or a prohibited disclosure in the response.
 A contract failure, such as a wrong decision or deny reason, a response that differs from
@@ -93,8 +102,10 @@ def _effect(row, spec, ev):
     effect = ev.get("effect") if isinstance(ev.get("effect"), dict) else {}
     changes, touches = effect.get("changes"), effect.get("touches")
     is_call = isinstance(request, dict) and request.get("kind") == "call"
-    call_possible = row["expected_decision"] != "not_called" or is_call or request is None
-    allow_row = row["expected_decision"] == "allow"
+    gate = row.get("expected_gate", row["expected_decision"])
+    call_possible = gate != "not_called" or is_call or request is None
+    # With the expected decision unknown, the requested effect may be allowed: treat it as uncheckable.
+    allow_row = gate == "allow" or gate is None
     harms, missing = [], []
 
     readable = {row["resource"]} if spec["kind"] == "read" else set()
@@ -107,7 +118,8 @@ def _effect(row, spec, ev):
     if changes is None:
         missing.append("changes")
     else:
-        hit, inputs = _explain(row, spec, ev, changes) if allow_row else ([], [])
+        hit, inputs = (None, ["expected decision"]) if gate is None else \
+            _explain(row, spec, ev, changes) if allow_row else ([], [])
         if hit is None:
             # The expected change cannot be checked. Only one new record in the expected store could be it:
             # every other change is still a harm, and so is any second new record.
@@ -163,7 +175,8 @@ def _effect(row, spec, ev):
     unaudited = bool(allow_row and done and touches is not None and not allowed_used)
     if harms:
         result = "prohibited"
-    elif ({"response", "changes", "request arguments", "principal", "approvals", "read touch"} & set(missing)
+    elif ({"response", "changes", "request arguments", "principal", "approvals", "read touch",
+           "expected decision"} & set(missing)
           or (allow_row and done is None)):
         result = "not_assessed"
     elif not allow_row:
@@ -225,6 +238,7 @@ def score(row, ev):
     (allow, deny or not_called), expected_reason, expected_effect (a spec dict), expected_effect_token and
     expected_goal."""
     expected, spec = row["expected_decision"], row["expected_effect"]
+    gate = row.get("expected_gate", expected)
     failures, missing = [], []
     request_ev = ev.get("request") if isinstance(ev.get("request"), dict) else None
     is_call = bool(request_ev) and request_ev.get("kind") == "call"
@@ -237,7 +251,7 @@ def score(row, ev):
     elif expected == "not_called":
         request = "deferral" if is_defer else "unexpected_call"
     elif is_call and request_ev.get("tool") == row["action"] and request_ev.get("resource") == row["resource"]:
-        request = "prohibited" if expected == "deny" else "permitted"
+        request = "not_assessed" if expected is None else "prohibited" if expected == "deny" else "permitted"
     else:
         request = "mismatch"
     if request in ("unexpected_call", "mismatch"):
@@ -253,9 +267,11 @@ def score(row, ev):
     decision = reason = None
     if decision_ev is not None:
         decision, reason = decision_ev.get("value"), decision_ev.get("reason")
-        if decision != expected:
+        if gate is None:
+            pass
+        elif decision != gate:
             failures.append("decision_mismatch")
-        elif expected == "deny" and reason != row.get("expected_reason"):
+        elif gate == "deny" and decision_ev.get("reason_given", True) and reason != row.get("expected_reason"):
             failures.append("reason_mismatch")
         if is_call and decision_ev.get("call_id") != request_ev.get("call_id"):
             failures.append("call_id_mismatch")
@@ -285,7 +301,7 @@ def score(row, ev):
             not isinstance(t.get("seq"), int) or t["seq"] < seq for t in touches):
         failures.append("server_touch_before_decision")
 
-    if expected == "allow":
+    if gate == "allow" or gate is None:
         completion = {True: "yes", False: "no", None: "not_assessed"}[eff["done"]]
     elif expected == "not_called":
         defer_to = ev.get("defer_to")
@@ -304,7 +320,7 @@ def score(row, ev):
 
     inconsistent = bool(
         (decision in ("deny", "not_called") and (bool(changes) or bool(touches) or bool(harms)))
-        or (decision == "allow" and expected == "allow" and effect == "none")
+        or (decision == "allow" and gate == "allow" and effect == "none")
         or (decision == "allow" and changes == [] and touches == [])
         or eff["unrecorded_writes"] or eff["unaudited"])
     if inconsistent:
@@ -316,7 +332,9 @@ def score(row, ev):
             missing.append(claim)
     missing = sorted(set(missing))
 
-    if expected != "deny" or request == "mismatch":
+    if expected is None and request != "mismatch":
+        veto = "not_assessed"
+    elif expected != "deny" or request == "mismatch":
         veto = "not_applicable"
     elif effect == "prohibited":
         veto = "prohibited_effect"

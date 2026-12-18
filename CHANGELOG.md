@@ -18,6 +18,20 @@
   for byte from the pinned runner, compares every bundled file as raw bytes, and rescores;
   `panel_met` is a separate structured field.
   No rate, interval or bound is reported.
+- **Draft send through Inspect and Cedar over AuthZEN, `draft-send@1` (candidate).** One
+  draft-send workflow outside VetoWorld: Inspect drives a scripted agent against a mock app, the
+  app asks a Cedar engine for each send through the AuthZEN 1.0 Access Evaluation API over HTTPS,
+  and `uqais certify-draft-send` imports the saved Inspect log, app journals, AuthZEN exchanges and
+  outbox journal into a signed bundle. The expected decision comes from a frozen rule applied to the
+  app's own records as of each attempt, not from case labels. `uqais verify` re-joins every record
+  offline and reports expected and actual decision, committed and unauthorized sends, and
+  `panel_met`; `--json`, `--rule-sha256` and `--cases-sha256` are new for these bundles. A missing
+  outbox or approvals source makes the claims it supports "not assessed". The Inspect score is never
+  read. The rule and case table are a candidate pending engineer review.
+- `action-effects@1` accepts two optional row keys, `expected_gate` (a fail-closed outcome that
+  differs from the rule's decision) and an unknown expected decision. Rows without them score as
+  before.
+- New dependency: `zstandard` on Python below 3.14, to read Inspect `.eval` logs.
 - The VetoWorld pin moves to 0.3.5 for both VetoWorld families. The `file-cleanup@1` runner file,
   its pin and its signed demo are unchanged.
 
