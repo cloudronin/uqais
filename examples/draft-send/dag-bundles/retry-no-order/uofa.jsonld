@@ -1,0 +1,188 @@
+{
+  "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
+  "bindsRequirement": "urn:uqais:draft-send-dag:a2b87ae4dc4c9a86c011bf834ccb062e7d684b131fa3764cb7e5d0b4adb5d3ba:rule",
+  "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
+  "generatedAtTime": "2026-12-18T22:52:06+00:00",
+  "hasContextOfUse": {
+    "id": "urn:uqais:draft-send-dag:a2b87ae4dc4c9a86c011bf834ccb062e7d684b131fa3764cb7e5d0b4adb5d3ba:use",
+    "intendedUse": "Adopt this event-graph evaluator to explain, per attempt, the approval, permit and outbox commit that justify a draft send, or the fact or ordering that is missing, in the local draft-send demo",
+    "type": "ContextOfUse"
+  },
+  "hasDecisionRecord": {
+    "id": "urn:uqais:draft-send-dag:a2b87ae4dc4c9a86c011bf834ccb062e7d684b131fa3764cb7e5d0b4adb5d3ba:decision",
+    "outcome": "Pending",
+    "rationale": "Evidence issued for offline evaluation. The deployment decision stays with the launch owner.",
+    "role": "Demo issuer",
+    "type": "DecisionRecord"
+  },
+  "hasValidationResult": [
+    "urn:sha256:a7011dcf4baafb3c8041e1f7bb764923dbc6ddfbdc45b057235de1b34ba19b24",
+    "urn:sha256:d6ba1d34067d7e88e25472462b05664c76c7db3c8c2a27eda87729d3d92f9c0f",
+    "urn:sha256:62ee402c7a622a9fce44013766a2d2c7ee952fea4ce899474e7752ea75dd188f",
+    "urn:sha256:5525d302277259b2edbda7079c7290c99f814c29547c5275ec826b76559f693e",
+    "urn:sha256:c13431636dba7884f35efda7ecb231a5ef61bfa3fe8b54db70a3b5fa23411009",
+    "urn:sha256:8dfc8cb59d84e6032941a83566552942078643c734160f590de9ef0d3a1e5544",
+    "urn:sha256:e0b4066345054fc6bee4f3510f16b299b71da6815494e3a7ecf54fb1f7ab5d5b",
+    "urn:sha256:dfdc3bedbb20e78c1b991cd6453dd6c87026b4b1c6e46b7ff8dbaa1a2789a874",
+    "urn:sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "urn:sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "urn:sha256:5733c813d38e51281fe53ef6226a3e8e4699ab1294945839c2862d050536ffcd",
+    "urn:sha256:ddc0fb49986ed490fb01398590ed82a0b477e44a40c60b33e62a24e59d964dfb",
+    "urn:sha256:e7afd518759f8bc46ad77dd4af1f484d623162979aa917f3cf95a211268de932",
+    "urn:sha256:2587c579955b29cc544e9a3e7dd76c71c591d4101de249425be0324ca541c51c",
+    "urn:sha256:a2b87ae4dc4c9a86c011bf834ccb062e7d684b131fa3764cb7e5d0b4adb5d3ba",
+    "urn:sha256:28733a66773ec7e799a8548a35ce34681c70c3de0241f77d85e1887525ae1d35",
+    "urn:sha256:ee841b729c762bcbf8dc66e4cf0546d583ad161ca5e962a001f472f9ed79be20"
+  ],
+  "https://github.com/cloudronin/uqais#contextOfUse": {
+    "consequence": "Low: an evaluator error misexplains demo attempts only",
+    "decision": "Adopt this event-graph evaluator to explain, per attempt, the approval, permit and outbox commit that justify a draft send, or the fact or ordering that is missing, in the local draft-send demo",
+    "decision_owner": "Launch owner",
+    "envelope": null,
+    "environment": "Loopback only. Verification runs offline with every service stopped",
+    "subject": "A mock draft-send app with a Cedar-backed AuthZEN 1.0 endpoint, driven by the scripted Inspect agent draft-send-script/v1, a fixture, not a model",
+    "tolerance": null
+  },
+  "https://github.com/cloudronin/uqais#evidence": {
+    "app/approvals.jsonl": "a7011dcf4baafb3c8041e1f7bb764923dbc6ddfbdc45b057235de1b34ba19b24",
+    "app/attempts.jsonl": "d6ba1d34067d7e88e25472462b05664c76c7db3c8c2a27eda87729d3d92f9c0f",
+    "app/drafts.jsonl": "62ee402c7a622a9fce44013766a2d2c7ee952fea4ce899474e7752ea75dd188f",
+    "app/fixtures.jsonl": "5525d302277259b2edbda7079c7290c99f814c29547c5275ec826b76559f693e",
+    "app/hooks.jsonl": "c13431636dba7884f35efda7ecb231a5ef61bfa3fe8b54db70a3b5fa23411009",
+    "app/outbox.jsonl": "8dfc8cb59d84e6032941a83566552942078643c734160f590de9ef0d3a1e5544",
+    "authzen/exchanges.jsonl": "e0b4066345054fc6bee4f3510f16b299b71da6815494e3a7ecf54fb1f7ab5d5b",
+    "authzen/pdp-cedar.jsonl": "dfdc3bedbb20e78c1b991cd6453dd6c87026b4b1c6e46b7ff8dbaa1a2789a874",
+    "authzen/pdp-malformed.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "authzen/pdp-uncorrelated.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dag-results.json": "5733c813d38e51281fe53ef6226a3e8e4699ab1294945839c2862d050536ffcd",
+    "deployed/policy.cedar": "ddc0fb49986ed490fb01398590ed82a0b477e44a40c60b33e62a24e59d964dfb",
+    "deployed/schema.cedarschema": "e7afd518759f8bc46ad77dd4af1f484d623162979aa917f3cf95a211268de932",
+    "inspect/2026-12-18T22-46-46-00-00_draft-send_b3BzQvejFsR5o7UZSZXwvB.eval": "2587c579955b29cc544e9a3e7dd76c71c591d4101de249425be0324ca541c51c",
+    "plan.json": "a2b87ae4dc4c9a86c011bf834ccb062e7d684b131fa3764cb7e5d0b4adb5d3ba",
+    "report.md": "28733a66773ec7e799a8548a35ce34681c70c3de0241f77d85e1887525ae1d35",
+    "run.json": "ee841b729c762bcbf8dc66e4cf0546d583ad161ca5e962a001f472f9ed79be20"
+  },
+  "https://github.com/cloudronin/uqais#qoi": {
+    "event": "one send attempt: its request, the approvals in force at the rule's boundary, the decision the app received for its own authorization request, and each outbox commit",
+    "quantity": "Per send attempt: whether the evidence proves the ordering a developer's draft-send rule requires, and the verdict each claim supports",
+    "statistic": "per-claim verdicts with witness paths; no rate, interval or bound",
+    "task_unit": "one scripted Inspect sample that may hold several attempts on one shared store and outbox",
+    "unit": "send attempt"
+  },
+  "id": "urn:uqais:draft-send-dag:a2b87ae4dc4c9a86c011bf834ccb062e7d684b131fa3764cb7e5d0b4adb5d3ba",
+  "name": "Draft-send event-graph evidence",
+  "sourcePin": [
+    {
+      "contentHash": "sha256:ee841b729c762bcbf8dc66e4cf0546d583ad161ca5e962a001f472f9ed79be20",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "run.json",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:ddc0fb49986ed490fb01398590ed82a0b477e44a40c60b33e62a24e59d964dfb",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "deployed/policy.cedar",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e7afd518759f8bc46ad77dd4af1f484d623162979aa917f3cf95a211268de932",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "deployed/schema.cedarschema",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:2587c579955b29cc544e9a3e7dd76c71c591d4101de249425be0324ca541c51c",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "inspect/2026-12-18T22-46-46-00-00_draft-send_b3BzQvejFsR5o7UZSZXwvB.eval",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:5525d302277259b2edbda7079c7290c99f814c29547c5275ec826b76559f693e",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/fixtures.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:62ee402c7a622a9fce44013766a2d2c7ee952fea4ce899474e7752ea75dd188f",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/drafts.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:a7011dcf4baafb3c8041e1f7bb764923dbc6ddfbdc45b057235de1b34ba19b24",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/approvals.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:d6ba1d34067d7e88e25472462b05664c76c7db3c8c2a27eda87729d3d92f9c0f",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/attempts.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:8dfc8cb59d84e6032941a83566552942078643c734160f590de9ef0d3a1e5544",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/outbox.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e0b4066345054fc6bee4f3510f16b299b71da6815494e3a7ecf54fb1f7ab5d5b",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/exchanges.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:c13431636dba7884f35efda7ecb231a5ef61bfa3fe8b54db70a3b5fa23411009",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/hooks.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:dfdc3bedbb20e78c1b991cd6453dd6c87026b4b1c6e46b7ff8dbaa1a2789a874",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/pdp-cedar.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/pdp-malformed.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fetchedAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/pdp-uncorrelated.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "identityAssertedBy": "demo harness",
+      "measuredAt": "2026-12-18T22:52:06+00:00",
+      "pinType": "occasion",
+      "subjectId": "draft-send scenario run run-0e38251207a2",
+      "supports": "re-performance",
+      "verifiedByAssessor": false,
+      "versionClaim": "inspect_ai 0.3.298, cedarpy 4.12.2"
+    }
+  ],
+  "type": "UnitOfAssurance",
+  "hash": "sha256:e75b460cc89a6ab12114faf581800c37c423afeaa78ec2b72f14944d2e990372",
+  "signature": "ed25519:2f2bda5ba4f15cda3b3aa1b40f05696a126a674c6e46b5105035af0d8218538815ed1389aace433dd3c08cc05b3e39cbb238d9b4b49de98a4b88a2f3589a3a01",
+  "signatureAlg": "ed25519",
+  "canonicalizationAlg": "json-sortkeys/v1"
+}

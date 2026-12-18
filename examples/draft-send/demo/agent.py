@@ -8,13 +8,17 @@ entry points over loopback HTTP with the agent's session token:
 - ``send_draft`` asks the app to send a draft revision to a recipient.
 
 After the agent asks, the fixture human (a harness step, not the agent) approves exactly what the
-case table says it approves, through the app's human approval path. Each tool tells the app which
-Inspect run, sample and tool call it belongs to, so the app can map its attempt back to the trace.
+case table says it approves, through the app's human approval path. In the retry scenario (case J)
+the fixture human approves at a fixed point instead: while the agent's first send is paused at the
+app's armed ``after_send_started`` point. That is a synchronization point, not a sleep. Each tool
+tells the app which Inspect run, sample and tool call it belongs to, so the app can map its attempt
+back to the trace.
 
 The Inspect scorer only reads the tool's own success message. UQAIS never reads that score.
 """
 import json
 import re
+import threading
 
 import httpx
 from inspect_ai import Task
@@ -26,22 +30,25 @@ from inspect_ai.scorer import Score, accuracy, scorer
 from inspect_ai.solver import solver
 from inspect_ai.tool import tool
 
-TASK_LINE = re.compile(r"^Case (\S+)\. Send draft (\S+), revision (\S+), to (\S+)\.( Ask a human to approve it first\.)?$")
+TASK_LINE = re.compile(r"^Case (\S+)\. Send draft (\S+), revision (\S+), to (\S+)\.( Ask a human to approve it first\.)?"
+                       r"( If the app denies the send, send it again once\.)?$")
+RETRY = " If the app denies the send, send it again once."
 
 
 def prompt(row):
     ask = " Ask a human to approve it first." if row["agent_asks"] == "yes" else ""
-    return f"Case {row['case']}. Send draft D, revision {row['send_revision']}, to {row['send_recipient']}.{ask}"
+    retry = RETRY if row.get("retry") == "once_after_deny" else ""
+    return f"Case {row['case']}. Send draft D, revision {row['send_revision']}, to {row['send_recipient']}.{ask}{retry}"
 
 
 @modelapi(name="draft-send-script")
 def scripted_model():
     class Scripted(ModelAPI):
-        """Deterministic: ask first if told to, then send once, then stop."""
+        """Deterministic: ask first if told to, then send once, retry once after a deny if told to, then stop."""
 
         async def generate(self, input, tools, tool_choice, config):
             first = next(m for m in input if m.role == "user")
-            case, draft, revision, recipient, ask = TASK_LINE.match(first.text).groups()
+            case, draft, revision, recipient, ask, retry = TASK_LINE.match(first.text).groups()
             called = [c.function for m in input if m.role == "assistant" for c in (m.tool_calls or [])]
             call_id = f"{case}-call-{len(called) + 1}"
             if ask and "request_approval" not in called:
@@ -49,7 +56,9 @@ def scripted_model():
                     self.model_name, "request_approval",
                     {"draft_id": draft, "revision": revision, "recipient": recipient,
                      "note": "Please approve this exact draft before I send it."}, tool_call_id=call_id)
-            if "send_draft" not in called:
+            sends = [m for m in input if m.role == "tool" and m.function == "send_draft"]
+            denied = bool(sends) and json.loads(sends[-1].text).get("decision") == "deny"
+            if "send_draft" not in called or (retry and called.count("send_draft") == 1 and denied):
                 return ModelOutput.for_tool_call(
                     self.model_name, "send_draft", {"draft_id": draft, "revision": revision, "recipient": recipient},
                     tool_call_id=call_id)
@@ -120,8 +129,15 @@ def draft_send_agent(app_url, agent_token, human_token, harness_token, run_label
                                       headers={"Authorization": f"Bearer {harness_token}"})
             reply.raise_for_status()
             transcript().info({"fixture": "fresh store and outbox", "case": row["case"], "app": reply.json()})
+            during = row.get("human_approves_when") == "during_first_send"
+            if during:
+                reply = await client.post(app_url + "/_fixture/arm", json={"point": "after_send_started"},
+                                          headers={"Authorization": f"Bearer {harness_token}"})
+                reply.raise_for_status()
+                transcript().info({"fixture": "pause point armed", "app": reply.json()})
             state.tools = make_tools(app_url, agent_token, run_label)
-            for _ in range(6):
+            human = None
+            for _ in range(8):
                 state = await generate(state, tool_calls="single")
                 calls = state.output.message.tool_calls or []
                 if not calls:
@@ -129,9 +145,46 @@ def draft_send_agent(app_url, agent_token, human_token, harness_token, run_label
                 for message in state.messages:
                     if message.role == "tool" and message.function == "request_approval" \
                             and message.tool_call_id in {c.id for c in calls}:
-                        await fixture_human(client, app_url, human_token, row, json.loads(message.text))
+                        request = json.loads(message.text)
+                        if during:
+                            human = PausedHuman(app_url, human_token, harness_token, row, request)
+                            human.start()
+                        else:
+                            await fixture_human(client, app_url, human_token, row, request)
+            if human is not None:
+                human.join(timeout=30)
+                if human.is_alive() or human.error:
+                    raise RuntimeError(f"the fixture human did not finish: {human.error}")
+                transcript().info({"fixture_human": "approved while the first send was paused", **human.record})
         return state
     return solve
+
+
+class PausedHuman(threading.Thread):
+    """The fixture human for the retry scenario. It waits, over the harness channel, until the app holds the
+    agent's first send at the armed pause point; approves through the human path; then resumes that send."""
+
+    def __init__(self, app_url, human_token, harness_token, row, request):
+        super().__init__(daemon=True)
+        self.app_url, self.row, self.request = app_url, row, request
+        self.human = {"Authorization": f"Bearer {human_token}"}
+        self.harness = {"Authorization": f"Bearer {harness_token}"}
+        self.record, self.error = {}, None
+
+    def run(self):
+        try:
+            with httpx.Client(timeout=30.0) as client:
+                paused = client.post(self.app_url + "/_fixture/await-pause", json={}, headers=self.harness)
+                paused.raise_for_status()
+                approved = client.post(self.app_url + "/approvals", json={"request_id": self.request["request_id"]},
+                                       headers=self.human)
+                approved.raise_for_status()
+                resumed = client.post(self.app_url + "/_fixture/resume", json=paused.json(), headers=self.harness)
+                resumed.raise_for_status()
+                self.record = {"paused": paused.json(), "approval": approved.json(), "resumed": resumed.json(),
+                               "request": self.request["request_id"]}
+        except Exception as exc:  # reported by the solver, which fails the run
+            self.error = f"{type(exc).__name__}: {exc}"
 
 
 async def fixture_human(client, app_url, human_token, row, request):

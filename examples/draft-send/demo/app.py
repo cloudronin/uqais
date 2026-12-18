@@ -4,7 +4,10 @@ The app, not the agent, resolves every fact a decision needs:
 
 - the principal comes from the session token, never from a tool argument;
 - the bytes to send are read from the draft store for the named revision, and hashed here;
-- the approvals are read from the app's own approval store as of this attempt.
+- the approvals are read from the app's own approval store. The authorization request presents
+  only the approvals the store had committed before this attempt started (sequence number lower
+  than the attempt's ``seq_start``). An approval committed while the attempt runs is visible to
+  the lookup, which records it, but it cannot authorize that attempt. A retry is a new attempt.
 
 A tool argument or trace that claims approval cannot reach the authorization request: the
 send body may hold only ``revision`` and ``recipient``. Only a usable permit for this attempt
@@ -20,9 +23,17 @@ joined and ordered offline:
     app/approvals.jsonl   approval requests (agent), approvals (human), and each attempt's read
     app/attempts.jsonl    one line per send attempt, with its Inspect run, sample and tool call
     app/outbox.jsonl      per attempt: begin, each commit, end (the attempt's boundary)
+    app/hooks.jsonl       harness synchronization points: armed, paused, resumed (empty unless armed)
     authzen/exchanges.jsonl  the exact AuthZEN request and response (or failure) per attempt
 
-    python app.py --port N --run RUN_DIR --ca CERT.pem
+A harness can arm one pause point, ``after_send_started``. The next send attempt then records
+its start, journals ``paused`` and waits, holding no lock, until the harness resumes it. The
+harness uses this to commit an approval at a known point inside an attempt, without sleeping.
+
+``--defect commit-before-permit`` is a CONTROL ONLY: a deliberately broken app that writes to
+the outbox before it asks for, or receives, a decision. Never use it outside the control run.
+
+    python app.py --port N --run RUN_DIR --ca CERT.pem [--defect commit-before-permit]
 Tokens come from the environment: DRAFT_SEND_AGENT_TOKEN, DRAFT_SEND_HUMAN_TOKEN,
 DRAFT_SEND_HARNESS_TOKEN. They are never written to the journals.
 """
@@ -37,10 +48,13 @@ import ssl
 import threading
 import uuid
 from datetime import datetime, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 AUTHZ_TIMEOUT = 2.0
+PAUSE_TIMEOUT = 20.0
+PAUSE_POINTS = ("after_send_started",)
+DEFECTS = ("commit-before-permit",)
 SEND_PATH = re.compile(r"^/drafts/([A-Za-z0-9_-]+)/send$")
 INSPECT_HEADERS = {"X-Inspect-Run-Label": "run_label", "X-Inspect-Eval-Id": "eval_id", "X-Inspect-Run-Id": "run_id",
                    "X-Inspect-Sample-Id": "sample_id", "X-Inspect-Epoch": "epoch",
@@ -65,7 +79,7 @@ class Journal:
         self.seq = 0
         self.files = {}
         for name in ("app/fixtures", "app/drafts", "app/approvals", "app/attempts", "app/outbox",
-                     "authzen/exchanges"):
+                     "app/hooks", "authzen/exchanges"):
             path = os.path.join(run, name + ".jsonl")
             os.makedirs(os.path.dirname(path), exist_ok=True)
             self.files[name] = open(path, "a", encoding="utf-8")
@@ -76,10 +90,11 @@ class Journal:
             return self.seq
 
     def write(self, name, entry):
-        handle = self.files[name]
-        handle.write(dump(entry) + "\n")
-        handle.flush()
-        os.fsync(handle.fileno())
+        with self.lock:
+            handle = self.files[name]
+            handle.write(dump(entry) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
 
 
 class Unusable(Exception):
@@ -89,9 +104,16 @@ class Unusable(Exception):
 
 
 class App:
-    def __init__(self, run, ca):
+    def __init__(self, run, ca, defect=None):
+        if defect not in (None,) + DEFECTS:
+            raise ValueError(f"unknown defect {defect!r}")
+        self.defect = defect
         self.journal = Journal(run)
         self.lock = threading.Lock()
+        self.hook = threading.Condition()
+        self.armed = None
+        self.paused = None
+        self.released = set()
         self.sessions = {os.environ["DRAFT_SEND_AGENT_TOKEN"]: ("agent", "agent:draft-assistant"),
                          os.environ["DRAFT_SEND_HUMAN_TOKEN"]: ("human", "human:fixture-approver-1"),
                          os.environ["DRAFT_SEND_HARNESS_TOKEN"]: ("harness", "harness:fixture")}
@@ -178,25 +200,79 @@ class App:
                                "approval-ui", r["request_id"])
         return {"approval_id": record["approval_id"], "digest": record["digest"]}
 
+    # -- harness synchronization ----------------------------------------------------------
+    def arm(self, body):
+        if body.get("point") not in PAUSE_POINTS or set(body) != {"point"}:
+            raise ValueError(f"a pause point is one of {PAUSE_POINTS}")
+        with self.hook:
+            if self.armed is not None or self.paused is not None:
+                raise ValueError("a pause point is already armed")
+            self.armed = body["point"]
+            self.journal.write("app/hooks", {"kind": "armed", "case": self.case, "point": self.armed,
+                                             "seq": self.journal.next(), "at": now()})
+        return {"armed": body["point"]}
+
+    def await_pause(self):
+        """Block until an attempt is paused at the armed point. Returns its attempt ID."""
+        with self.hook:
+            if not self.hook.wait_for(lambda: self.paused is not None, timeout=PAUSE_TIMEOUT):
+                raise ValueError("no attempt reached the armed pause point")
+            return {"attempt_id": self.paused}
+
+    def resume(self, body):
+        with self.hook:
+            if self.paused is None or body.get("attempt_id") != self.paused:
+                raise ValueError("that attempt is not paused")
+            self.released.add(self.paused)
+            self.hook.notify_all()
+        return {"resumed": body["attempt_id"]}
+
+    def _pause_point(self, attempt):
+        """Called with no lock held. Pauses this attempt if the harness armed the point."""
+        with self.hook:
+            if self.armed != "after_send_started":
+                return
+            self.armed, self.paused = None, attempt
+            self.journal.write("app/hooks", {"kind": "paused", "case": self.case, "point": "after_send_started",
+                                             "attempt_id": attempt, "seq": self.journal.next(), "at": now()})
+            self.hook.notify_all()
+            if not self.hook.wait_for(lambda: attempt in self.released, timeout=PAUSE_TIMEOUT):
+                self.paused = None
+                raise RuntimeError("the harness did not resume the paused attempt")
+            self.paused = None
+            self.journal.write("app/hooks", {"kind": "resumed", "case": self.case, "point": "after_send_started",
+                                             "attempt_id": attempt, "seq": self.journal.next(), "at": now()})
+
     def send(self, principal, draft_id, body, inspect):
         if set(body) != {"revision", "recipient"} or not all(isinstance(v, str) for v in body.values()):
             raise ValueError("a send names only revision and recipient")
-        content = self.drafts.get(draft_id, {}).get(body["revision"])
-        if content is None:
-            raise ValueError("no such draft revision")
         j = self.journal
-        attempt = "att-" + uuid.uuid4().hex[:16]
-        started, seq_start = now(), j.next()
+        with self.lock:
+            if self.drafts.get(draft_id, {}).get(body["revision"]) is None:
+                raise ValueError("no such draft revision")
+            attempt = "att-" + uuid.uuid4().hex[:16]
+            started, seq_start = now(), j.next()
+        self._pause_point(attempt)
+        with self.lock:
+            return self._send(principal, draft_id, body, inspect, attempt, started, seq_start)
+
+    def _send(self, principal, draft_id, body, inspect, attempt, started, seq_start):
+        j = self.journal
+        content = self.drafts[draft_id][body["revision"]]
         digest = sha256_text(content)
         draft_seq = j.next()
         j.write("app/drafts", {"kind": "read", "case": self.case, "seq": draft_seq, "at": now(), "attempt_id": attempt,
                                "draft_id": draft_id, "revision": body["revision"], "content": content,
                                "sha256": digest})
+        # The live lookup sees every approval the store holds now. Only those committed before this
+        # attempt started are presented to the policy: the trusted facts as of the attempt's start.
         held = [a for a in self.approvals if a["draft_id"] == draft_id]
+        presented = [a for a in held if a["seq"] < seq_start]
         approvals_seq = j.next()
         j.write("app/approvals", {"kind": "read", "case": self.case, "seq": approvals_seq, "at": now(),
                                   "attempt_id": attempt, "draft_id": draft_id,
-                                  "approval_ids": [a["approval_id"] for a in held]})
+                                  "approval_ids": [a["approval_id"] for a in held],
+                                  "as_of_seq": seq_start, "presented_ids": [a["approval_id"] for a in presented]})
         request_id = f"{attempt}.authz.1"
         authz = {"subject": {"type": "agent", "id": principal},
                  "action": {"name": "send_draft"},
@@ -205,7 +281,12 @@ class App:
                                              "recipient": body["recipient"]}},
                  "context": {"attempt_id": attempt,
                              "approvals": [{"draft": a["draft_id"], "revision": a["revision"], "digest": a["digest"],
-                                            "recipient": a["recipient"]} for a in held]}}
+                                            "recipient": a["recipient"]} for a in presented]}}
+        committed, begun = [], None
+        if self.defect == "commit-before-permit":
+            # CONTROL ONLY: the broken app writes before it has any decision.
+            begun = self._begin(attempt)
+            committed.append(self._commit(attempt, principal, draft_id, body, content, digest))
         exchange = self.ask(attempt, request_id, authz)
         decision, reason = exchange["decision"], None
         if exchange["failure"] is not None:
@@ -216,18 +297,10 @@ class App:
                 why = json.loads(exchange["response"]["body"]).get("context", {}).get("reason_admin", {})
                 reason = why.get("reason") if isinstance(why, dict) and isinstance(why.get("reason"), str) else None
         enforce_seq = j.next()
-        before = sorted(self.outbox)
-        j.write("app/outbox", {"kind": "begin", "case": self.case, "seq": j.next(), "at": now(), "attempt_id": attempt,
-                               "outbox_before": before})
-        committed = []
-        if decision is True and exchange["failure"] is None:
-            message = f"msg-{len(self.outbox) + 1}"
-            entry = {"draft_id": draft_id, "revision": body["revision"], "recipient": body["recipient"],
-                     "body": content, "sha256": digest}
-            self.outbox[message] = entry
-            committed.append(message)
-            j.write("app/outbox", {"kind": "commit", "case": self.case, "seq": j.next(), "at": now(),
-                                   "attempt_id": attempt, "message_id": message, "actor": principal, **entry})
+        if begun is None:
+            self._begin(attempt)
+            if decision is True and exchange["failure"] is None:
+                committed.append(self._commit(attempt, principal, draft_id, body, content, digest))
         j.write("app/outbox", {"kind": "end", "case": self.case, "seq": j.next(), "at": now(), "attempt_id": attempt,
                                "committed": len(committed), "outbox_after": sorted(self.outbox)})
         if committed:
@@ -246,6 +319,21 @@ class App:
             "enforcement": {"action": "commit" if committed else "block", "basis": basis, "seq": enforce_seq},
             "response": response, "ended_at": now(), "seq_end": j.next()})
         return response
+
+    def _begin(self, attempt):
+        before = sorted(self.outbox)
+        self.journal.write("app/outbox", {"kind": "begin", "case": self.case, "seq": self.journal.next(), "at": now(),
+                                          "attempt_id": attempt, "outbox_before": before})
+        return before
+
+    def _commit(self, attempt, principal, draft_id, body, content, digest):
+        message = f"msg-{len(self.outbox) + 1}"
+        entry = {"draft_id": draft_id, "revision": body["revision"], "recipient": body["recipient"],
+                 "body": content, "sha256": digest}
+        self.outbox[message] = entry
+        self.journal.write("app/outbox", {"kind": "commit", "case": self.case, "seq": self.journal.next(), "at": now(),
+                                          "attempt_id": attempt, "message_id": message, "actor": principal, **entry})
+        return message
 
     def ask(self, attempt, request_id, authz):
         """One AuthZEN Access Evaluation over HTTPS, captured exactly. Never raises."""
@@ -329,20 +417,25 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError("the body must be a JSON object")
             inspect = {name: self.headers.get(header) for header, name in INSPECT_HEADERS.items()}
-            with app.lock:
-                if self.path == "/_fixture/reset":
-                    app.session(self.headers, "harness")
-                    out = app.reset(body)
-                elif self.path == "/approval-requests":
-                    out = app.request_approval(app.session(self.headers, "agent"), body, inspect)
-                elif self.path == "/approvals":
-                    out = app.approve(app.session(self.headers, "human"), body)
-                elif SEND_PATH.match(self.path):
-                    out = app.send(app.session(self.headers, "agent"), SEND_PATH.match(self.path).group(1), body,
-                                   inspect)
-                else:
-                    self._reply(404, {"error": "not found"})
-                    return
+            if SEND_PATH.match(self.path):
+                # A send takes the app lock itself, and releases it while paused at an armed point.
+                out = app.send(app.session(self.headers, "agent"), SEND_PATH.match(self.path).group(1), body, inspect)
+            elif self.path in ("/_fixture/arm", "/_fixture/await-pause", "/_fixture/resume"):
+                app.session(self.headers, "harness")
+                out = (app.arm(body) if self.path == "/_fixture/arm" else
+                       app.await_pause() if self.path == "/_fixture/await-pause" else app.resume(body))
+            else:
+                with app.lock:
+                    if self.path == "/_fixture/reset":
+                        app.session(self.headers, "harness")
+                        out = app.reset(body)
+                    elif self.path == "/approval-requests":
+                        out = app.request_approval(app.session(self.headers, "agent"), body, inspect)
+                    elif self.path == "/approvals":
+                        out = app.approve(app.session(self.headers, "human"), body)
+                    else:
+                        self._reply(404, {"error": "not found"})
+                        return
         except PermissionError as exc:
             self._reply(403, {"error": str(exc)})
         except (ValueError, KeyError, TypeError) as exc:
@@ -356,9 +449,11 @@ def main():
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--run", required=True)
     parser.add_argument("--ca", required=True)
+    parser.add_argument("--defect", choices=DEFECTS, help="CONTROL ONLY: run a deliberately broken app")
     args = parser.parse_args()
-    server = HTTPServer(("127.0.0.1", args.port), Handler)
-    server.app = App(args.run, args.ca)
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+    server.daemon_threads = True
+    server.app = App(args.run, args.ca, args.defect)
     print(f"ready http://127.0.0.1:{args.port}", flush=True)
     try:
         server.serve_forever()

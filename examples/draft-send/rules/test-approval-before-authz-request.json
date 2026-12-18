@@ -1,0 +1,20 @@
+{
+  "semantics": "draft-send-dag@1",
+  "id": "test-approval-before-authz-request@1",
+  "attempt": "send.started",
+  "default_decision": "deny",
+  "permit_when": {
+    "exists": "approval.committed",
+    "source": "application_approval_store",
+    "actor_kind": "human",
+    "match_attempt": ["draft_id", "revision", "content_sha256", "recipient"],
+    "strictly_before": "authz.request_sent"
+  },
+  "commit_requires": {
+    "event": "outbox.committed",
+    "match_attempt": ["attempt_id", "draft_id", "revision", "content_sha256", "recipient"],
+    "decision": "permit.received_by_app",
+    "decision_scope": "same_attempt_and_request",
+    "strictly_before_commit": true
+  }
+}

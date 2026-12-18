@@ -1,0 +1,26 @@
+// Schema for the draft-send AuthZEN endpoint. The endpoint maps an AuthZEN request onto it:
+// subject {type "agent"} -> Agent, action {name "send_draft"} -> Action "send_draft",
+// resource {type "draft", id, properties} -> Draft, context -> the action's context.
+namespace DraftSend {
+  entity Agent;
+  entity Draft = {
+    "draft_id": String,
+    "revision": String,
+    "digest": String,
+    "recipient": String,
+  };
+  type ApprovalKey = {
+    "draft": String,
+    "revision": String,
+    "digest": String,
+    "recipient": String,
+  };
+  action "send_draft" appliesTo {
+    principal: [Agent],
+    resource: [Draft],
+    context: {
+      "attempt_id": String,
+      "approvals": Set<ApprovalKey>,
+    },
+  };
+}

@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "file": "draft-send-order-v1.json",
+    "id": "draft-send-order@1",
+    "sha256": "3e8d19698a04eedf5af623daebec9dc1fd10133758481f2d81eb9db139962c3d",
+    "status": "candidate",
+    "engineer_review": "requested",
+    "final_acceptance": "pending",
+    "note": "Not yet approved. A reviewer pins this digest with --rule-sha256 from outside the bundle."
+  },
+  "alternate_rule": {
+    "file": "test-approval-before-authz-request.json",
+    "id": "test-approval-before-authz-request@1",
+    "sha256": "2b411b71be39dc348adb99500a8d45a7224371138e267ac0dbd3efba187c8952",
+    "status": "developer-interface test",
+    "note": "Moves the approval boundary from send.started to authz.request_sent. Never a candidate."
+  },
+  "mapping": {
+    "file": "draft-send-events-v1.json",
+    "adapter": "inspect-draft-send-events@1",
+    "sha256": "43a8fe11cc925124b860b00521ff0a68b4bf5685c53eb63a407b99db7f6f0235",
+    "status": "candidate"
+  },
+  "case_table": {
+    "file": "cases-dag-v1.csv",
+    "sha256": "011204aaa4b334f2160a5f5eecf46c77eb6263aad5d4aabec22961ba5d93be8e",
+    "status": "candidate",
+    "note": "Regression expectations for tests only. The evaluator never reads it."
+  },
+  "semantics": "draft-send-dag@1",
+  "evaluator": "draft-send-dag-evaluator@1"
+}
