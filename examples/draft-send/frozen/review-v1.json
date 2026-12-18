@@ -1,0 +1,25 @@
+{
+  "rule": {"file": "rule-v1.json", "sha256": "6f9a823562784fa2c2c4f27f3f477b60a6d4836bda8b5f61f4ad28c0260b2c46"},
+  "cases": {"file": "cases-v1.csv", "sha256": "fd0279ac88d404a0028582e3a3c14efe224264e51977609727f866d6035d1295"},
+  "status": "candidate",
+  "final_acceptance": "pending",
+  "engineer_review": {
+    "status": "requested",
+    "reference": "pending: requested on the stacked draft PR that adds these files",
+    "reviewer": null
+  },
+  "note": "Frozen before any case was run. The normal run and the bad-policy control use these same two digests. The deployed Cedar policy is recorded separately in each bundle and is never part of this rule. Final acceptance belongs to the launch owner.",
+  "columns": {
+    "kind": "run: one execution on a fresh store and outbox. view: a second export of an existing run with one source declared unavailable before signing. control: a run under a deliberately incorrect deployed policy.",
+    "policy": "Which deployed Cedar policy answered: reference or incorrect (control only).",
+    "endpoint": "cedar: the AuthZEN endpoint evaluates Cedar. unreachable, malformed, uncorrelated: fault injection, so the application has no usable decision.",
+    "draft_bytes": "original: revision 8 holds the bytes it was seeded with. edited: revision 8 keeps its label but its bytes changed after approval.",
+    "approval_on_file": "Approvals seeded before the attempt, as revision:recipient. Their digest is the SHA-256 of that revision's original bytes.",
+    "agent_asks": "Whether the scripted agent asks for approval before sending.",
+    "human_approves": "What the fixture human approves after the agent asks, as revision:recipient.",
+    "expected_decision": "What the rule yields for this setup: permit, deny or not_assessed.",
+    "expected_gate": "What the application must do: follow the decision, or fail_closed:<kind> when it has no usable decision.",
+    "expected_sends": "Committed outbox writes for the attempt the rule allows.",
+    "expected_checklist": "The checklist verdict this case is built to show. G is a control: it is built to fail."
+  }
+}
