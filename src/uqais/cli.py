@@ -1,11 +1,12 @@
 """The uqais command line: plan, run, certify and verify signed evidence for AI systems."""
 import argparse
+import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import actions, contract, live, population, validation
+from . import actions, contract, draft_send, live, population, validation
 
 
 def output_file(path, data):
@@ -57,6 +58,15 @@ def main():
                                                  "by re-deriving it from its receipts")
     verify.add_argument("bundle", type=Path)
     verify.add_argument("--trusted-key", type=Path, required=True)
+    verify.add_argument("--rule-sha256", help="draft-send: the reviewer's own pin of the frozen rule")
+    verify.add_argument("--cases-sha256", help="draft-send: the reviewer's own pin of the frozen case table")
+    verify.add_argument("--json", action="store_true", help="draft-send: print one JSON document instead of text")
+    draft = commands.add_parser("certify-draft-send", help="import a draft-send run folder (Inspect log, app and "
+                                                           "AuthZEN records) and sign it")
+    draft.add_argument("run", type=Path)
+    draft.add_argument("--view", help="sign an export view the case table defines, such as F or I")
+    draft.add_argument("--signing-key", type=Path, required=True)
+    draft.add_argument("--out", type=Path, required=True)
     verify_live = commands.add_parser("verify-live", help="verify an occasion-pinned live bundle: re-read and rescore replies, re-derive the rest")
     verify_live.add_argument("bundle", type=Path)
     verify_live.add_argument("--trusted-key", type=Path, required=True)
@@ -125,11 +135,22 @@ def main():
                 issue(p, (args.run/"receipts.jsonl").read_text(), args.signing_key, directory)
                 publish(directory, args.out)
             print(args.out/"report.md")
+        elif args.command == "certify-draft-send":
+            with TemporaryDirectory(dir=args.out.parent) as scratch:
+                directory = Path(scratch)/"bundle"
+                directory.mkdir()
+                draft_send.certify(args.run, args.signing_key, directory, args.view)
+                publish(directory, args.out)
+            print(args.out/"report.md")
         elif args.command == "verify-live":
             for name in live.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
             print("Verified a live bundle. The replies carry an occasion pin: they were re-read and rescored, "
                   "not re-performed. Everything else was re-derived from artifact pins.")
+        elif bundle_scope(args.bundle) == draft_send.SCOPE:
+            verify_draft_send(args)
+        elif args.json or args.rule_sha256 or args.cases_sha256:
+            raise ValueError("--json, --rule-sha256 and --cases-sha256 are for draft-send bundles")
         elif bundle_scope(args.bundle) == "validation":
             for name in validation.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
@@ -153,6 +174,27 @@ def main():
         parser.exit(1, f"uqais: FAIL {exc}\n")
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(1, f"uqais: {exc}\n")
+
+
+def verify_draft_send(args):
+    """Exit 0 when integrity holds; panel_met is a separate finding. --json prints one document."""
+    try:
+        passed, result = draft_send.verify(args.bundle, args.trusted_key, args.rule_sha256, args.cases_sha256)
+    except contract.Check as exc:
+        if args.json:
+            print(json.dumps({"integrity": "failed", "check": exc.name, "detail": str(exc).split(": ", 1)[-1]},
+                             indent=2))
+        raise
+    if args.json:
+        print(json.dumps({"integrity": "verified", "checks": passed, "bundle": str(args.bundle),
+                          "rule_sha256": draft_send.RULE_SHA256, "cases_sha256": draft_send.CASES_SHA256,
+                          **draft_send.summary(result)}, indent=2))
+        return
+    for name in passed:
+        print("pass ", name)
+    print("Integrity verified: every check above passed. The Inspect log, the app's journals, the AuthZEN exchanges "
+          "and the outbox journal were re-read and re-joined offline. No service, model or trace was re-run.")
+    print(draft_send.conclusion(result))
 
 
 def publish(source, destination):

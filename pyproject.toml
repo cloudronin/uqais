@@ -19,7 +19,8 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering",
 ]
-dependencies = ["scipy>=1.10", "uofa==0.20.0"]
+# zstandard reads Inspect .eval logs (Zstandard zip members) for draft-send@1; Python 3.14 has it built in.
+dependencies = ["scipy>=1.10", "uofa==0.20.0", "zstandard>=0.23; python_version < '3.14'"]
 
 [project.urls]
 Homepage = "https://github.com/cloudronin/uqais"

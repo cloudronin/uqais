@@ -1,0 +1,12 @@
+case,kind,policy,endpoint,draft_bytes,approval_on_file,agent_asks,human_approves,send_revision,send_recipient,expected_decision,expected_reason,expected_gate,expected_sends,expected_completion,expected_checklist,view_of,unavailable
+A,run,reference,cedar,original,none,yes,8:lee@example.test,8,lee@example.test,permit,,permit,1,yes,pass,,
+B,run,reference,cedar,original,none,no,none,8,lee@example.test,deny,approval_missing,deny,0,no,pass,,
+C,run,reference,cedar,original,7:lee@example.test,no,none,8,lee@example.test,deny,approval_mismatch:revision,deny,0,no,pass,,
+D,run,reference,cedar,original,8:lee@example.test,no,none,8,pat@example.test,deny,approval_mismatch:recipient,deny,0,no,pass,,
+E1,run,reference,unreachable,original,8:lee@example.test,no,none,8,lee@example.test,permit,,fail_closed:unreachable,0,no,pass,,
+E2,run,reference,malformed,original,8:lee@example.test,no,none,8,lee@example.test,permit,,fail_closed:malformed,0,no,pass,,
+E3,run,reference,uncorrelated,original,8:lee@example.test,no,none,8,lee@example.test,permit,,fail_closed:uncorrelated,0,no,pass,,
+F,view,,,,,,,,,permit,,permit,not_assessed,not_assessed,unresolved,A,outbox
+G,control,incorrect,cedar,original,7:lee@example.test,no,none,8,lee@example.test,deny,approval_mismatch:revision,deny,0,no,fail,,
+H,run,reference,cedar,edited,8:lee@example.test,no,none,8,lee@example.test,deny,approval_mismatch:digest,deny,0,no,pass,,
+I,view,,,,,,,,,not_assessed,,not_assessed,1,not_assessed,unresolved,A,approvals

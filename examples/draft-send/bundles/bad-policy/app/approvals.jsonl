@@ -1,0 +1,2 @@
+{"approval_id":"apr-1","approved_at":"2026-12-18T00:33:46.764493+00:00","approver":"human:fixture-approver-1","approver_kind":"human","case":"G","digest":"84c6bcea909638c251d186947f0c6a91b8c87752cbdc0c6df04d0fdd4e055572","draft_id":"D","in_response_to":null,"kind":"approval","recipient":"lee@example.test","revision":"7","seq":4,"source":"fixture-seed"}
+{"approval_ids":["apr-1"],"at":"2026-12-18T00:33:46.794605+00:00","attempt_id":"att-b723ceff511d4cb7","case":"G","draft_id":"D","kind":"read","seq":7}

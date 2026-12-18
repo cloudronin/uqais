@@ -1,0 +1,5 @@
+# The demo environment: Inspect drives the agent, cedarpy (Cedar) answers AuthZEN, httpx carries the tool calls.
+# It does not need uqais. Lock: uv pip compile --generate-hashes --python-version 3.12 requirements.in -o requirements.lock
+inspect-ai==0.3.298
+cedarpy==4.12.2
+httpx==0.29.0
