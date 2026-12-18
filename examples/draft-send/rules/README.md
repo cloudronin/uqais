@@ -11,8 +11,8 @@ Status: **candidate**. Engineer review is requested. Final acceptance is pending
 |---|---|---|
 | `draft-send-order-v1.json` | The candidate rule, `draft-send-order@1` | `3e8d1969…62c3d` |
 | `test-approval-before-authz-request.json` | A developer-interface test rule. Never a candidate. | `2b411b71…c8952` |
-| `draft-send-events-v1.json` | The adapter's mapping from native records to events. Equal to `uqais.draft_send_dag.MAPPING`. | `43a8fe11…f0235` |
-| `cases-dag-v1.csv` | Regression expectations, A–K and the views. Only the tests read it. | `review-v1.json` |
+| `draft-send-events-v1.json` | The adapter's mapping from native records to events. Equal to `uqais.draft_send_dag.MAPPING`. | file `4fd72641…8c106`; canonical form `43a8fe11…f0235`, the digest every result names |
+| `cases-dag-v1.csv` | Regression expectations, A–K and the views. Only the tests read it. | `011204aa…be8e` |
 | `review-v1.json` | Review status and the digests above, in full | — |
 
 ## The rule

@@ -19,6 +19,8 @@
     "file": "draft-send-events-v1.json",
     "adapter": "inspect-draft-send-events@1",
     "sha256": "43a8fe11cc925124b860b00521ff0a68b4bf5685c53eb63a407b99db7f6f0235",
+    "sha256_of": "the canonical JSON form, as uqais.draft_send_dag.mapping_sha256() computes it",
+    "file_sha256": "4fd726410eaa3978fc71e41436246b20e9a310f45191bf356274b5550c98c106",
     "status": "candidate"
   },
   "case_table": {

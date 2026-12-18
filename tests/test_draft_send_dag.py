@@ -108,6 +108,7 @@ class RuleFileTest(unittest.TestCase):
         self.assertEqual(review["rule"]["status"], "candidate")
         self.assertEqual(review["case_table"]["sha256"], c.digest((RULES/"cases-dag-v1.csv").read_bytes()))
         self.assertEqual(review["mapping"]["sha256"], d.mapping_sha256())
+        self.assertEqual(review["mapping"]["file_sha256"], c.digest((RULES/"draft-send-events-v1.json").read_bytes()))
 
     def test_the_mapping_file_is_the_adapters_mapping(self):
         self.assertEqual(json.loads((RULES/"draft-send-events-v1.json").read_text()), d.MAPPING)
