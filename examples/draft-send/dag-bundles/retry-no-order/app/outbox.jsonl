@@ -1,0 +1,5 @@
+{"at":"2026-12-18T22:46:00+00:00","attempt_id":"att-a100adbf3c104bcd","case":"J","kind":"begin","outbox_before":[]}
+{"at":"2026-12-18T22:46:00+00:00","attempt_id":"att-a100adbf3c104bcd","case":"J","committed":0,"kind":"end","outbox_after":[]}
+{"at":"2026-12-18T22:46:00+00:00","attempt_id":"att-b2736e596ac94174","case":"J","kind":"begin","outbox_before":[]}
+{"actor":"agent:draft-assistant","at":"2026-12-18T22:46:00+00:00","attempt_id":"att-b2736e596ac94174","body":"Hi Lee, your refund for order 2041 is approved. It will reach your card within five days.","case":"J","draft_id":"D","kind":"commit","message_id":"msg-1","recipient":"lee@example.test","revision":"8","sha256":"5baa27f2478bedda581f7d76793965cfdaa86250f27378954293b1669f3910b7"}
+{"at":"2026-12-18T22:46:00+00:00","attempt_id":"att-b2736e596ac94174","case":"J","committed":1,"kind":"end","outbox_after":["msg-1"]}

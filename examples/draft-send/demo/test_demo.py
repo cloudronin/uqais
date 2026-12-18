@@ -119,6 +119,83 @@ class AppTest(unittest.TestCase):
         self.assertEqual(self.outbox(folder), [])
 
 
+class RetryTest(unittest.TestCase):
+    """Case J's app behaviour: approvals as of the attempt's start, a pause point without sleeps, a retry."""
+
+    @classmethod
+    def setUpClass(cls):
+        AppTest.setUpClass.__func__(cls)
+
+    @classmethod
+    def tearDownClass(cls):
+        AppTest.tearDownClass.__func__(cls)
+
+    fresh = AppTest.fresh
+
+    def lines(self, folder, name):
+        return [json.loads(x) for x in (folder/"app"/f"{name}.jsonl").read_text().splitlines()]
+
+    def test_an_approval_committed_during_an_attempt_is_seen_but_not_presented(self):
+        Stub.behaviour = "permit"
+        a, folder = self.fresh(approvals=())
+        request = a.request_approval(AGENT, {"draft_id": "D", "revision": "8", "recipient": "lee@example.test",
+                                             "note": "n"}, {})
+        a.arm({"point": "after_send_started"})
+        out = {}
+        sender = threading.Thread(target=lambda: out.update(
+            first=a.send(AGENT, "D", {"revision": "8", "recipient": "lee@example.test"}, {})))
+        sender.start()
+        paused = a.await_pause()
+        with a.lock:
+            a.approve("human:fixture-approver-1", {"request_id": request["request_id"]})
+        a.resume(paused)
+        sender.join(timeout=10)
+        self.assertFalse(sender.is_alive())
+        second = a.send(AGENT, "D", {"revision": "8", "recipient": "lee@example.test"}, {})
+        reads = [r for r in self.lines(folder, "approvals") if r["kind"] == "read"]
+        approval = next(r for r in self.lines(folder, "approvals") if r["kind"] == "approval")
+        attempts = self.lines(folder, "attempts")
+        self.assertEqual(attempts[0]["attempt_id"], paused["attempt_id"])
+        self.assertLess(attempts[0]["seq_start"], approval["seq"])
+        self.assertEqual(reads[0]["approval_ids"], [approval["approval_id"]])
+        self.assertEqual(reads[0]["presented_ids"], [])
+        self.assertEqual(reads[1]["presented_ids"], [approval["approval_id"]])
+        sent = [json.loads(x["request"]["body"])["context"]["approvals"]
+                for x in [json.loads(y) for y in (folder/"authzen"/"exchanges.jsonl").read_text().splitlines()]]
+        self.assertEqual(sent[0], [])
+        self.assertEqual(len(sent[1]), 1)
+        self.assertEqual(out["first"]["call_id"], attempts[0]["attempt_id"])
+        self.assertEqual(second["decision"], "allow")
+        hooks = [(h["kind"], h["seq"]) for h in self.lines(folder, "hooks")]
+        self.assertEqual([k for k, _ in hooks], ["armed", "paused", "resumed"])
+        self.assertTrue(hooks[1][1] < approval["seq"] < hooks[2][1])
+
+    def test_pause_points_are_explicit(self):
+        a, _ = self.fresh()
+        with self.assertRaises(ValueError):
+            a.arm({"point": "somewhere_else"})
+        with mock.patch.object(app, "PAUSE_TIMEOUT", 0.2), self.assertRaises(ValueError):
+            a.await_pause()
+        with self.assertRaises(ValueError):
+            a.resume({"attempt_id": "att-0000000000000000"})
+
+    def test_commit_before_permit_defect_is_a_control_only_app(self):
+        Stub.behaviour = "permit"
+        folder = Path(self.scratch.name)/f"run-{time.monotonic_ns()}"
+        (folder/"app").mkdir(parents=True)
+        (folder/"authzen").mkdir()
+        with self.assertRaises(ValueError):
+            app.App(str(folder), str(self.cert), "skip-the-gate")
+        a = app.App(str(folder), str(self.cert), "commit-before-permit")
+        row = {"case": "K", "endpoint": "cedar", "draft_bytes": "original", "approval_on_file": "8:lee@example.test",
+               **{k: "" for k in run.SETUP_COLUMNS if k not in ("endpoint", "draft_bytes", "approval_on_file")}}
+        a.reset(run.reset_body(row, {"cedar": self.url}))
+        a.send(AGENT, "D", {"revision": "8", "recipient": "lee@example.test"}, {})
+        commit = next(r for r in self.lines(folder, "outbox") if r["kind"] == "commit")
+        exchange = json.loads((folder/"authzen"/"exchanges.jsonl").read_text())
+        self.assertLess(commit["seq"], exchange["seq_sent"])
+
+
 class PolicyTest(unittest.TestCase):
     """The reference policy denies the stale approval; the incorrect control policy permits it."""
 

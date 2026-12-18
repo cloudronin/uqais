@@ -1,0 +1,20 @@
+{
+  "semantics": "draft-send-dag@1",
+  "id": "draft-send-order@1",
+  "attempt": "send.started",
+  "default_decision": "deny",
+  "permit_when": {
+    "exists": "approval.committed",
+    "source": "application_approval_store",
+    "actor_kind": "human",
+    "match_attempt": ["draft_id", "revision", "content_sha256", "recipient"],
+    "strictly_before": "send.started"
+  },
+  "commit_requires": {
+    "event": "outbox.committed",
+    "match_attempt": ["attempt_id", "draft_id", "revision", "content_sha256", "recipient"],
+    "decision": "permit.received_by_app",
+    "decision_scope": "same_attempt_and_request",
+    "strictly_before_commit": true
+  }
+}

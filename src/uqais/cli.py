@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import actions, contract, draft_send, live, population, validation
+from . import actions, contract, draft_send, draft_send_dag, live, population, validation
 
 
 def output_file(path, data):
@@ -67,6 +67,23 @@ def main():
     draft.add_argument("--view", help="sign an export view the case table defines, such as F or I")
     draft.add_argument("--signing-key", type=Path, required=True)
     draft.add_argument("--out", type=Path, required=True)
+    dag = commands.add_parser("certify-draft-send-dag", help="draft-send-dag@1: export a scenario run folder, "
+                                                             "evaluate it under a reviewed rule, and sign it")
+    dag.add_argument("run", type=Path)
+    dag.add_argument("--rule", type=Path, required=True, help="the developer's rule file (JSON)")
+    dag.add_argument("--rule-sha256", required=True, help="the reviewer's pin of the rule file")
+    dag.add_argument("--view", choices=sorted(draft_send_dag.VIEWS), help="sign a declared limited view")
+    dag.add_argument("--signing-key", type=Path, required=True)
+    dag.add_argument("--out", type=Path, required=True)
+    evaluate = commands.add_parser("evaluate-draft-send-dag", help="draft-send-dag@1: verify a signed draft-send "
+                                                                   "bundle offline and derive each attempt's verdict "
+                                                                   "from an event graph and a reviewed rule")
+    evaluate.add_argument("bundle", type=Path)
+    evaluate.add_argument("--rule", type=Path, required=True, help="the developer's rule file (JSON)")
+    evaluate.add_argument("--rule-sha256", required=True, help="the reviewer's pin of the rule file, taken from "
+                                                               "outside the bundle")
+    evaluate.add_argument("--trusted-key", type=Path, required=True)
+    evaluate.add_argument("--json", action="store_true", help="print one JSON document")
     verify_live = commands.add_parser("verify-live", help="verify an occasion-pinned live bundle: re-read and rescore replies, re-derive the rest")
     verify_live.add_argument("bundle", type=Path)
     verify_live.add_argument("--trusted-key", type=Path, required=True)
@@ -142,6 +159,16 @@ def main():
                 draft_send.certify(args.run, args.signing_key, directory, args.view)
                 publish(directory, args.out)
             print(args.out/"report.md")
+        elif args.command == "certify-draft-send-dag":
+            with TemporaryDirectory(dir=args.out.parent) as scratch:
+                directory = Path(scratch)/"bundle"
+                directory.mkdir()
+                draft_send_dag.certify(args.run, args.rule.read_bytes(), args.rule_sha256, args.signing_key,
+                                       directory, args.view)
+                publish(directory, args.out)
+            print(args.out/"report.md")
+        elif args.command == "evaluate-draft-send-dag":
+            evaluate_draft_send_dag(args)
         elif args.command == "verify-live":
             for name in live.verify(args.bundle, args.trusted_key):
                 print("pass ", name)
@@ -149,6 +176,9 @@ def main():
                   "not re-performed. Everything else was re-derived from artifact pins.")
         elif bundle_scope(args.bundle) == draft_send.SCOPE:
             verify_draft_send(args)
+        elif bundle_scope(args.bundle) == draft_send_dag.SCOPE:
+            raise ValueError("a draft-send-dag@1 bundle is checked with: uqais evaluate-draft-send-dag BUNDLE --rule "
+                             "RULE --rule-sha256 HEX --trusted-key KEY")
         elif args.json or args.rule_sha256 or args.cases_sha256:
             raise ValueError("--json, --rule-sha256 and --cases-sha256 are for draft-send bundles")
         elif bundle_scope(args.bundle) == "validation":
@@ -195,6 +225,27 @@ def verify_draft_send(args):
     print("Integrity verified: every check above passed. The Inspect log, the app's journals, the AuthZEN exchanges "
           "and the outbox journal were re-read and re-joined offline. No service, model or trace was re-run.")
     print(draft_send.conclusion(result))
+
+
+def evaluate_draft_send_dag(args):
+    """Exit 0 when the rule pin and every integrity check hold; the verdict is a separate finding."""
+    try:
+        result = draft_send_dag.verify(args.bundle, args.rule.read_bytes(), args.rule_sha256, args.trusted_key)
+    except contract.Check as exc:
+        if args.json:
+            print(json.dumps({"integrity": "failed", "check": exc.name, "detail": str(exc).split(": ", 1)[-1]},
+                             indent=2))
+        raise
+    if args.json:
+        print(json.dumps({"integrity": "verified", "bundle": str(args.bundle), **result}, indent=2))
+        return
+    for name in result["checks"]:
+        print("pass ", name)
+    if result["signed_results"]["status"] != "passed":
+        print(f"n/a   {result['signed_results']['check']}: {result['signed_results']['detail']}")
+    print("Integrity verified. The graph was rebuilt from the signed records offline; no service, model or trace "
+          "was re-run.")
+    print(draft_send_dag.conclusion(result))
 
 
 def publish(source, destination):

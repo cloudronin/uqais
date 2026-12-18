@@ -1,0 +1,287 @@
+{
+  "adapter": "inspect-draft-send-events@1",
+  "journal": {
+    "app": "One counter in the app process (app.py Journal.next). Every app record takes the next number, so within one run folder the numbers are unique, and in a full export contiguous from 1. A gap fails the export; a duplicate is contradictory evidence."
+  },
+  "clock_domains": {
+    "app": "app.py now(): UTC, microseconds, the app process",
+    "endpoint": "pdp.py now(): UTC, microseconds, one per endpoint process",
+    "inspect": "Inspect event timestamps"
+  },
+  "events": [
+    {
+      "type": "store.reset",
+      "file": "app/fixtures.jsonl",
+      "where": {
+        "kind": "reset"
+      },
+      "seq": "seq",
+      "key": [],
+      "clock": "at"
+    },
+    {
+      "type": "draft.revision_stored",
+      "file": "app/drafts.jsonl",
+      "where": {
+        "kind": "revision"
+      },
+      "seq": "seq",
+      "key": [
+        "draft_id",
+        "revision"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "draft.read",
+      "file": "app/drafts.jsonl",
+      "where": {
+        "kind": "read"
+      },
+      "seq": "seq",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "approval.requested",
+      "file": "app/approvals.jsonl",
+      "where": {
+        "kind": "request"
+      },
+      "seq": "seq",
+      "key": [
+        "request_id"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "approval.committed",
+      "file": "app/approvals.jsonl",
+      "where": {
+        "kind": "approval"
+      },
+      "seq": "seq",
+      "key": [
+        "approval_id"
+      ],
+      "clock": "approved_at",
+      "source": "application_approval_store"
+    },
+    {
+      "type": "approval.lookup",
+      "file": "app/approvals.jsonl",
+      "where": {
+        "kind": "read"
+      },
+      "seq": "seq",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "send.started",
+      "file": "app/attempts.jsonl",
+      "where": {},
+      "seq": "seq_start",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "started_at"
+    },
+    {
+      "type": "enforcement",
+      "file": "app/attempts.jsonl",
+      "where": {},
+      "seq": "enforcement.seq",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": null
+    },
+    {
+      "type": "send.ended",
+      "file": "app/attempts.jsonl",
+      "where": {},
+      "seq": "seq_end",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "ended_at"
+    },
+    {
+      "type": "authz.request_sent",
+      "file": "authzen/exchanges.jsonl",
+      "where": {},
+      "seq": "seq_sent",
+      "key": [
+        "request_id"
+      ],
+      "clock": "sent_at"
+    },
+    {
+      "type": "decision.received_by_app",
+      "file": "authzen/exchanges.jsonl",
+      "where": {},
+      "seq": "seq_received",
+      "key": [
+        "request_id"
+      ],
+      "clock": "received_at",
+      "subtypes": [
+        "permit.received_by_app",
+        "deny.received_by_app",
+        "decision.unusable_by_app"
+      ],
+      "note": "the subtype is recomputed from the response bytes, never read from the app's own label"
+    },
+    {
+      "type": "outbox.opened",
+      "file": "app/outbox.jsonl",
+      "where": {
+        "kind": "begin"
+      },
+      "seq": "seq",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "outbox.committed",
+      "file": "app/outbox.jsonl",
+      "where": {
+        "kind": "commit"
+      },
+      "seq": "seq",
+      "key": [
+        "attempt_id",
+        "message_id"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "outbox.closed",
+      "file": "app/outbox.jsonl",
+      "where": {
+        "kind": "end"
+      },
+      "seq": "seq",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "at",
+      "note": "the observation boundary of one attempt"
+    },
+    {
+      "type": "harness.armed",
+      "file": "app/hooks.jsonl",
+      "where": {
+        "kind": "armed"
+      },
+      "seq": "seq",
+      "key": [],
+      "clock": "at"
+    },
+    {
+      "type": "harness.paused",
+      "file": "app/hooks.jsonl",
+      "where": {
+        "kind": "paused"
+      },
+      "seq": "seq",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "harness.resumed",
+      "file": "app/hooks.jsonl",
+      "where": {
+        "kind": "resumed"
+      },
+      "seq": "seq",
+      "key": [
+        "attempt_id"
+      ],
+      "clock": "at"
+    },
+    {
+      "type": "endpoint.decided",
+      "file": "authzen/pdp-<mode>.jsonl",
+      "where": {},
+      "seq": null,
+      "key": [
+        "request_id"
+      ],
+      "clock": "responded_at",
+      "note": "the endpoint's own clock; no sequence"
+    },
+    {
+      "type": "inspect.tool_proposed",
+      "file": "inspect/<log>.eval",
+      "where": "a model event's output tool call",
+      "seq": null,
+      "key": [
+        "tool_call_id"
+      ],
+      "clock": "timestamp"
+    },
+    {
+      "type": "inspect.tool_returned",
+      "file": "inspect/<log>.eval",
+      "where": "the tool event for that call",
+      "seq": null,
+      "key": [
+        "tool_call_id"
+      ],
+      "clock": "completed"
+    }
+  ],
+  "fields": {
+    "attempt": {
+      "attempt_id": "attempts.attempt_id",
+      "draft_id": "attempts.draft_id",
+      "revision": "attempts.received.revision",
+      "recipient": "attempts.received.recipient",
+      "content_sha256": "SHA-256 of the draft read's content bytes, recomputed",
+      "principal": "attempts.principal (from the app session)"
+    },
+    "approval.committed": {
+      "draft_id": "draft_id",
+      "revision": "revision",
+      "recipient": "recipient",
+      "content_sha256": "digest: the SHA-256 the approval names (its provenance is checked against the revision the store held when it committed)",
+      "actor_kind": "human when approver_kind is human and the approver is a human: principal (draft-send-rule@1's human-approval provenance)",
+      "source": "application_approval_store"
+    },
+    "outbox.committed": {
+      "attempt_id": "attempt_id",
+      "draft_id": "draft_id",
+      "revision": "revision",
+      "recipient": "recipient",
+      "content_sha256": "SHA-256 of the body bytes, recomputed"
+    }
+  },
+  "edges": {
+    "app_sequence": "Two app records in one run folder: the lower sequence number came first (one counter, one epoch).",
+    "request_received": "The endpoint logged a request with the same X-Request-ID and byte-identical body as the app sent: the request was sent before the endpoint decided.",
+    "response_received": "The app recorded a response byte-identical to the one the endpoint logged for that request: the endpoint decided before the app received it.",
+    "tool_execution": "Inspect ran a tool call only after the model event that proposed it (same tool call ID).",
+    "tool_request": "The app record carries the X-Inspect-Tool-Call-Id the tool sent: the proposal came first.",
+    "tool_response": "The tool's result is the app's response, holding an ID the app made during the call: the app record came first.",
+    "model_input": "Inspect records which messages a model event read (input_refs): a tool result in that input came before the tool calls the event proposed.",
+    "read_at_version": "A lookup or outbox listing names a record: that record was committed before the listing.",
+    "answers_request": "A human approval names the request ID the app created for the agent's request: the request came first."
+  },
+  "never_orders": [
+    "clock readings, in any domain",
+    "line positions in a file",
+    "a shared ID by itself",
+    "the app's own as-of filter (presented_ids, context.approvals)",
+    "case labels"
+  ]
+}

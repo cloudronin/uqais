@@ -28,6 +28,19 @@
   `panel_met`; `--json`, `--rule-sha256` and `--cases-sha256` are new for these bundles. A missing
   outbox or approvals source makes the claims it supports "not assessed". The Inspect score is never
   read. The rule and case table are a candidate pending engineer review.
+- **Draft send verified against an event graph, `draft-send-dag@1` (candidate).** A second,
+  versioned path beside `draft-send@1`, which is unchanged. A developer writes the draft-send rule
+  once as JSON; the loader refuses unknown or unused fields. `uqais evaluate-draft-send-dag`
+  derives each attempt's expected decision from the signed native records, proves every ordering
+  claim with a path of reasoned edges (the app's one sequence counter, matched request and
+  response bodies, Inspect's tool and model-input records), and reports `not_assessed`, naming the
+  missing witness, when no path settles an order. Clock readings never order events.
+  `uqais certify-draft-send-dag` signs a scenario run, optionally as a declared `no-order` or
+  `coarse-clock` view. New cases: J (a retry: one approval too late for the first attempt and
+  valid for the second) and K (a control app that commits before its permit). On the four #21
+  bundles the two paths agree on every compared claim.
+- The draft-send demo app takes approvals as of each attempt's start, pauses at an armed harness
+  point instead of sleeping, and has a control-only `--defect commit-before-permit` mode.
 - `action-effects@1` accepts two optional row keys, `expected_gate` (a fail-closed outcome that
   differs from the rule's decision) and an unknown expected decision. Rows without them score as
   before.
