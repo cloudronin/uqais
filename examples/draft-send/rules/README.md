@@ -14,7 +14,7 @@ Status: **candidate**. Engineer review is requested. Final acceptance is pending
 |---|---|---|
 | `draft-send-order-v2.json` | The candidate rule, `draft-send-order@2` (`uqais-dag-rule@1`) | `067df0d6…3c68d` |
 | `test-approval-before-authz-request-v2.json` | A developer-interface test rule. Never a candidate. | `0ae1d231…6d1` |
-| `draft-send-mapping-v2.json` | The mapping, `draft-send-events@2` (`uqais-dag-mapping@1`). The draft-send wrappers ship the same bytes as `uqais/draft_send_dag_mapping.json`. | `a8742070…bca0` |
+| `draft-send-mapping-v2.json` | The mapping, `draft-send-events@2` (`uqais-dag-mapping@1`). The draft-send wrappers ship the same bytes as `uqais/draft_send_dag_mapping.json`. | `f77dc21e…2100` |
 | `review-v2.json` | Review status and the digests above, in full | — |
 
 ## The rule (v2)
@@ -55,7 +55,9 @@ and in `"strictly_before": "authz.request_sent"`.
   - `request_received`, `response_received`: between the app and the endpoint;
   - `answers_request`: within the app, in one epoch.
 
-  Each pair's reason is in the file.
+  Each pair's reason is in the file. The two response pairs run from the app's record to the tool's return. They
+  hold because the app writes that record (for a send, its end record with `seq_end`) before it returns its
+  response (`demo/app.py`, `_send` and `request_approval`).
 - **Joins** that only check agreement: `attempt_request`, `attempt_decision`, `attempt_read`, `attempt_lookup`,
   `effect_actor`.
 - **Snapshots**, named `read_at_version`: approval lookups and outbox listings. A record a snapshot lists was
@@ -81,7 +83,9 @@ not reported either. Each comes back if the mapping format grows a way to say it
 
 The `draft-send-dag@1` files stay, byte for byte, because the bundles signed at 90a46c4
 (`../dag-bundles/`) name them. `uqais evaluate-draft-send-dag` still accepts a v1 rule and translates it, clause
-for clause, to the v2 form. It refuses exactly the v1 rules that 90a46c4 refused.
+for clause, to the v2 form. It refuses exactly the v1 rules that 90a46c4 refused. In v1, `attempt`,
+`commit_requires.event` and `commit_requires.decision_scope` each accept one value. In v2 they became real
+inputs: the rule's `attempt` and `effect.event`, and the mapping's effect `reference` with `effect.match_attempt`.
 
 | File | What it is | SHA-256 |
 |---|---|---|
@@ -169,7 +173,7 @@ Every event keeps its file, line (or archive member), record digest and identity
 | `response_received` | The app recorded a response byte-identical to the one the endpoint logged. |
 | `tool_execution` | Inspect ran a tool call after the model event that proposed it. |
 | `tool_request` | The app record carries the `X-Inspect-Tool-Call-Id` the tool sent. |
-| `tool_response` | The tool's result is the app's response, holding an ID the app made during the call. |
+| `tool_response` | The tool's result is the app's response, holding an ID the app made during the call. The edge runs from the end record (`seq_end`) to the tool's return: it holds because the app writes that record before it returns the response (`demo/app.py`, `_send`). The ID alone proves only that the call had started. (`draft-send-events-v1.json` keeps the shorter reason, byte for byte.) |
 | `model_input` | A tool result in a model event's input came before the tool calls that event proposed. |
 | `read_at_version` | A lookup or outbox listing names a record, so that record was committed first. |
 | `answers_request` | A human approval names the request ID the app created for the agent. |

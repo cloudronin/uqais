@@ -24,8 +24,11 @@ from .contract import Check
 SCOPE = "draft-send-dag"
 OLD_SEMANTICS = "draft-send-dag@1"
 MAPPING_PATH = Path(__file__).with_name("draft_send_dag_mapping.json")
-MAPPING_SHA256 = "a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0"
-VIEWS = {"no-order": "declared unavailable before signing: every app sequence number is withheld from this export"}
+MAPPING_SHA256 = "f77dc21e8d3d6a2e9b4e09a251aafb618d65448a97e052f5f910a1a6ec542100"
+VIEWS = {"no-order": ("withheld before signing: no app, exchange or endpoint record carries an app sequence number, and "
+                      "their clock readings are cut to the minute. Kept byte for byte: the Inspect log, including any "
+                      "harness info events in it that quote app sequence numbers or narrate the run; the mapping reads "
+                      "no info events, and no clock reading orders anything")}
 SOURCES = {"outbox": "outbox", "approvals": "approvals"}
 SEQ_FIELDS = ("seq", "seq_start", "seq_end", "draft_read_seq", "approvals_read_seq", "as_of_seq", "seq_sent",
               "seq_received")
@@ -110,7 +113,7 @@ def _rule(data, pinned, mapping):
     if not isinstance(pinned, str) or not re.fullmatch(r"[0-9a-f]{64}", pinned or ""):
         raise Check(dag.RULE_FILE, "--rule-sha256 must be the reviewer's 64-hex pin of the rule file")
     if dag.sha(data) != pinned:
-        raise Check(dag.RULE_FILE, f"the rule file's SHA-256 is {dag.sha(data)}, not the reviewed {pinned}")
+        raise Check(dag.RULE_FILE, f"the rule file's SHA-256 is {dag.sha(data)}, not the pinned {pinned}")
     try:
         return load_rule(data, mapping)
     except ValueError as exc:
@@ -160,7 +163,7 @@ def _coarse(value):
 
 
 def export_line(value):
-    """One app or exchange record without the app's sequence numbers, clock readings cut to the minute."""
+    """One app, exchange or endpoint record without the app's sequence numbers, clock readings cut to the minute."""
     out = {k: _coarse(v) if k in CLOCK_FIELDS else v for k, v in value.items() if k not in SEQ_FIELDS}
     if isinstance(out.get("enforcement"), dict):
         out["enforcement"] = {k: v for k, v in out["enforcement"].items() if k != "seq"}
@@ -185,7 +188,7 @@ def certify(run_folder, rule_bytes, rule_sha256, key, out, view=None):
                 target = export/name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 data = (run_folder/name).read_bytes()
-                if name.endswith(".jsonl") and name.startswith(("app/", "authzen/exchanges")):
+                if name.endswith(".jsonl") and name.startswith(("app/", "authzen/")):
                     rows = [actions.strict_json(line) for line in data.decode("utf-8").splitlines()]
                     data = "".join(c.dump(export_line(r)) + "\n" for r in rows).encode("utf-8")
                 target.write_bytes(data)

@@ -21,7 +21,7 @@
     "file": "draft-send-mapping-v2.json",
     "id": "draft-send-events@2",
     "format": "uqais-dag-mapping@1",
-    "sha256": "a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0",
+    "sha256": "f77dc21e8d3d6a2e9b4e09a251aafb618d65448a97e052f5f910a1a6ec542100",
     "sha256_of": "the file's bytes",
     "status": "candidate",
     "note": "Also packaged as uqais/draft_send_dag_mapping.json for the draft-send wrappers; the bytes are identical. A reviewer pins this digest with --mapping-sha256."

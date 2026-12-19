@@ -124,7 +124,7 @@ settles an order, the claim that needs it is `not_assessed` and names what is mi
 ```sh
 uqais dag verify examples/draft-send/generic-bundles/retry \
   --rule-sha256 067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d \
-  --mapping-sha256 a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0 \
+  --mapping-sha256 f77dc21e8d3d6a2e9b4e09a251aafb618d65448a97e052f5f910a1a6ec542100 \
   --trusted-key examples/draft-send/dag-issuer.pub --json
 ```
 

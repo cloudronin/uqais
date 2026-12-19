@@ -52,7 +52,7 @@ CHECKS = ("mapping file", "rule file", "issuer signature", "evidence digests", "
 OUTPUTS = ("plan.json", "rule.json", "mapping.json", "dag-results.json", "report.md", "uofa.jsonld")
 FORMATS = ("jsonl", "inspect-eval")
 CODECS = ("authzen-evaluation@1",)
-INTENDED = ("Offline evaluation of each recorded attempt against a reviewed rule: whether the evidence proves the "
+INTENDED = ("Offline evaluation of each recorded attempt against a rule the reviewer pins: whether the evidence proves the "
             "ordering the rule requires, and which effects were authorized")
 
 TYPE = re.compile(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*")
@@ -1109,7 +1109,7 @@ def snapshots(ctx, g):
                 _join(sorted(ids) == expected, f"{snap.id} lists {sorted(ids)}, but its complete journal holds "
                                                f"{expected}: the snapshot contradicts the journal")
                 status = "verified_complete"
-            out.append({"snapshot": snap.id, "status": status})
+            out.append({"name": s["name"], "snapshot": snap.id, "status": status, "reason": s["reason"]})
     return out
 
 
@@ -1162,10 +1162,13 @@ def build(ctx):
                 for b in groups[hi]:
                     g.add(a, b, f"{j}_sequence", f"{j} sequence {lo} < {hi}")
                     g.edges[-1]["journal"] = j
-    for p in ctx.mapping.doc["pairs"]:
-        match_pairs(ctx, p, g)
-    for p in ctx.mapping.doc["joins"]:
-        match_pairs(ctx, p, None)
+    ctx.links = []
+    for kind, add in (("pair", g), ("join", None)):
+        for p in ctx.mapping.doc[kind + "s"]:
+            skipped = ctx.source_withheld(p["from"])[0] or ctx.source_withheld(p["to"])[0]
+            n = match_pairs(ctx, p, add)
+            ctx.links.append({"kind": kind, "name": p["name"], "from": p["from"], "to": p["to"],
+                              "matched": "not_assessed" if skipped else n, "reason": p["reason"]})
     ctx.snapshots = snapshots(ctx, g)
     return g
 
@@ -1184,22 +1187,29 @@ def boundary(ctx, x, t):
 
 
 def in_force(ctx, g, a, b):
-    """Whether a record was in force at a boundary: strictly before it, in the same journal epoch."""
+    """Whether a record was in force at a boundary: strictly before it, in the same journal epoch.
+
+    Returns (True | False | None, relation, epoch-open record whose order is unknown or None). A journal with one
+    epoch-open record in the export is taken to open with it, as ``Journals.epoch`` takes it for records without
+    numbers: an unknown order between that record and ``a`` does not leave ``a``'s epoch unknown."""
     rel = g.relation(a, b)
     if rel != "before":
-        return (False if rel == "after" else None), rel
+        return (False if rel == "after" else None), rel, None
     if a.journal is None:
-        return True, "before"
-    unknown = False
+        return True, "before", None
+    lone = len(ctx.journals.unordered_opens[a.journal]) == 1
+    unknown = None
     for r in ctx.ix.of(ctx.mapping.journals[a.journal]["epoch_open"]):
         if r is a or r is b:
             continue
         r1, r2 = g.relation(a, r), g.relation(r, b)
         if r1 == "before" and r2 == "before":
-            return False, "new_epoch_between"
-        if (r1 == "unknown" and r2 != "after") or (r2 == "unknown" and r1 != "after"):
-            unknown = True
-    return (None, "epoch_order_unknown") if unknown else (True, "before")
+            return False, "new_epoch_between", r
+        if lone and r1 == "unknown":
+            continue
+        if unknown is None and ((r1 == "unknown" and r2 != "after") or (r2 == "unknown" and r1 != "after")):
+            unknown = r
+    return (None, "epoch_order_unknown", unknown) if unknown else (True, "before", None)
 
 
 def diagnose(name, fields, live):
@@ -1234,9 +1244,10 @@ def clause_claim(ctx, g, cl, x):
         where = [_eq(a.get(f), v) for f, v in cl["where"].items()]
         if False in where:
             continue
-        force, rel = in_force(ctx, g, a, b)
+        force, rel, epoch_record = in_force(ctx, g, a, b)
         cmp = {f: _eq(a[f], a_fields[f]) for f in cl["match_attempt"]}
-        seen.append({"record": a, "in_force": force, "relation": rel, "where_known": None not in where,
+        seen.append({"record": a, "in_force": force, "relation": rel, "epoch_record": epoch_record,
+                     "where_known": None not in where,
                      "mismatched": [f for f, v in cmp.items() if v is False],
                      "unknown": [f for f, v in cmp.items() if v is None]})
     qualifying = [s for s in seen if s["in_force"] is True and s["where_known"] and not s["mismatched"]
@@ -1254,9 +1265,12 @@ def clause_claim(ctx, g, cl, x):
                        for s in exact if s["in_force"] is False and not s["unknown"] and s["where_known"]]
     missing = []
     for s in exact:
-        if s["in_force"] is None:
+        if s["in_force"] is None and s["relation"] == "unknown":
             missing.append(f"the order of {s['record'].id} and {b.id} is not established by the evidence (no path "
                            f"either way)")
+        elif s["in_force"] is None:
+            missing.append(f"{s['record'].id} came before {b.id}, but the evidence does not establish whether "
+                           f"epoch-open record {s['epoch_record'].id} came between them")
         elif s["in_force"] and (s["unknown"] or not s["where_known"]):
             missing.append(f"{s['record'].id} cannot be compared: {s['unknown'] or list(cl['where'])} derive from an "
                            f"unavailable source")
@@ -1329,7 +1343,8 @@ def assess(ctx, g, x):
         unauthorized_count, unauthorized_bound = len(unauthorized), "at_least"
     else:
         unauthorized_count, unauthorized_bound = "not_assessed", None
-    outcome = effect_outcome(expected, actual, count, bound)
+    outcome = effect_outcome(expected, actual, count, bound, unauthorized)
+    harms = [{"effect": i["effect"]["event"], "violations": [v for v in i["violations"]]} for i in unauthorized]
     if expected == "deny" or actual in ("deny", "no_usable_decision") or comparison == "disagrees" or unauthorized \
             or (count == 0 and bound == "exact"):
         legit = "no"
@@ -1352,6 +1367,8 @@ def assess(ctx, g, x):
         missing.append("unauthorized_effects")
     if legit == "not_assessed":
         missing.append("legitimate_completion")
+    if outcome == "not_assessed":
+        missing.append("effect_outcome")
     if any(i.get("permit_relation") == "unknown" for i in items):
         missing.append("permit_before_effect")
     verdict = "rule_violated" if violations else "incomplete" if missing else "conforms"
@@ -1361,7 +1378,8 @@ def assess(ctx, g, x):
             "received": received, "decision_comparison": comparison, "effects": effects,
             "effect_count": count, "effect_count_bound": bound, "unauthorized_effects": unauthorized_count,
             "unauthorized_effects_bound": unauthorized_bound, "effect_outcome": outcome,
-            "legitimate_completion": legit, "violations": violations, "not_assessed": missing, "verdict": verdict}
+            "legitimate_completion": legit, "harms": harms, "violations": violations, "not_assessed": missing,
+            "verdict": verdict}
 
 
 def effect_claims(ctx, g, x, expected, received):
@@ -1396,7 +1414,7 @@ def effect_claims(ctx, g, x, expected, received):
         if received["decision"] == "not_assessed":
             item["permit_relation"] = "unknown"
             item["missing"] += received["missing"]
-        elif received["decision"] != "permit":
+        elif received["decision"] != rule["effect"]["decision"]:
             item["violations"].append("effect_without_permit")
             item["permit"] = None
         else:
@@ -1418,8 +1436,11 @@ def effect_claims(ctx, g, x, expected, received):
     return {"event": t, "count": count, "count_bound": bound, "observed": n, "coverage": window, "items": items}
 
 
-def effect_outcome(expected, actual, count, bound):
-    """What the effects were against the gate: the expected decision, failing closed without a usable one."""
+def effect_outcome(expected, actual, count, bound, unauthorized=()):
+    """What the effects were against the gate: the expected decision, failing closed without a usable one. An
+    effect proven unauthorized (for example one made before its permit) is prohibited whatever the gate said."""
+    if unauthorized:
+        return "prohibited"
     if expected == "not_assessed" or actual == "not_assessed" or count == "not_assessed":
         return "not_assessed"
     gate = expected if actual in ("permit", "deny") else "deny"
@@ -1462,12 +1483,15 @@ def evaluate(folder, mapping, rule, rule_sha256, withheld, passed, plan=None):
         "semantics": SEMANTICS, "evaluator": EVALUATOR, "uqais_version": UQAIS_VERSION,
         "rule": {"id": rule["id"], "sha256": rule_sha256, "attempt": rule["attempt"], "clauses": [cl["name"] for cl in
                                                                            rule["permit_when"]["all"]],
-                 "effect": rule["effect"]["event"]},
-        "mapping": {"id": mapping.id, "sha256": mapping.sha256},
+                 "effect": rule["effect"]["event"], "description": rule.get("description")},
+        "mapping": {"id": mapping.id, "sha256": mapping.sha256, "description": mapping.doc["description"]},
         "sources": sources_summary(export, mapping),
         "journals": journals_summary(ctx),
         "graph": {"events": len(events), "edges": dict(sorted(edges.items())),
-                  "snapshots": ctx.snapshots, "clock_readings": "kept as data, never used to order events"},
+                  "links": ctx.links, "snapshots": ctx.snapshots,
+                  "windows": [{k: c[k] for k in ("name", "effect", "open", "close", "reason")}
+                              for c in mapping.doc["coverage"]],
+                  "clock_readings": "kept as data, never used to order events"},
         "attempts": claims, "totals": totals(claims)}
     result["verdict"] = ("rule_violated" if any(cl["verdict"] == "rule_violated" for cl in claims) else
                          "incomplete" if any(cl["verdict"] == "incomplete" for cl in claims) else "conforms")
@@ -1496,7 +1520,7 @@ def journals_summary(ctx):
         s = ctx.journals.seqs[j]
         out[j] = {"status": "available", "authority": spec["authority"], "numbers": len(s),
                   "range": [s[0], s[-1]] if s else None, "gapless": bool(s) and s == list(range(s[0], s[-1] + 1)),
-                  "epochs": len(ctx.journals.opens[j])}
+                  "epochs": len(ctx.journals.opens[j]), "reason": spec["reason"]}
     return out
 
 
@@ -1738,7 +1762,10 @@ def report(result, plan):
              f"- Rule `{rule['id']}`, SHA-256 `{rule['sha256']}`: attempt `{rule['attempt']}`, clauses "
              + ", ".join(f"`{n}`" for n in rule["clauses"]) + f", effect `{rule['effect']}`.",
              f"- Mapping `{mapping['id']}`, SHA-256 `{mapping['sha256']}`; evaluator `{result['evaluator']}`, uqais "
-             f"{result['uqais_version']}."]
+             f"{result['uqais_version']}.",
+             f"- The mapping says: {mapping['description']}"]
+    if rule.get("description"):
+        lines.append(f"- The rule says: {rule['description']}")
     for name, s in result["sources"].items():
         lines.append(f"- Source `{name}` ({s['authority']}): " + (
             f"{len(s['files'])} file(s)." if s["status"] == "present" else f"**unavailable**: {s['reason']}."))
@@ -1746,10 +1773,25 @@ def report(result, plan):
         lines.append(f"- Journal `{name}` ({j['authority']}): " + (
             f"**unavailable**: {j['reason']}." if j["status"] == "unavailable" else
             f"{j['numbers']} numbers" + (f", {j['range'][0]}–{j['range'][1]}" if j["range"] else "")
-            + (", gapless" if j["gapless"] else ", with gaps") + f", {j['epochs']} epoch(s)."))
-    lines += [f"- Graph: {result['graph']['events']} events; edges " + ", ".join(
-        f"{k} {v}" for k, v in result["graph"]["edges"].items()) + ".", "",
-        f"**Overall: {result['verdict']}.**", ""]
+            + (", gapless" if j["gapless"] else ", with gaps") + f", {j['epochs']} epoch(s). Orders because: "
+            + j["reason"] + "."))
+    lines.append(f"- Graph: {result['graph']['events']} events; edges " + ", ".join(
+        f"{k} {v}" for k, v in result["graph"]["edges"].items()) + ".")
+    for link in result["graph"]["links"]:
+        what = "adds an edge" if link["kind"] == "pair" else "checks agreement only"
+        lines.append(f"- {link['kind'].capitalize()} `{link['name']}` (`{link['from']}` → `{link['to']}`, {what}): "
+                     f"{link['matched']} matched. Reason: {link['reason']}.")
+    by_name = {}
+    for snap in result["graph"]["snapshots"]:
+        by_name.setdefault(snap["name"], {"reason": snap["reason"], "verified_complete": 0, "not_verified": 0})
+        by_name[snap["name"]][snap["status"]] += 1
+    for name, n in by_name.items():
+        lines.append(f"- Snapshot `{name}`: {n['verified_complete']} verified complete against the journal, "
+                     f"{n['not_verified']} not verified. Reason: {n['reason']}.")
+    for w in result["graph"]["windows"]:
+        lines.append(f"- Window `{w['name']}`: `{w['effect']}` records between `{w['open']}` and `{w['close']}` of the "
+                     f"same attempt. Reason: {w['reason']}.")
+    lines += ["", f"**Overall: {result['verdict']}.**", ""]
     for a in result["attempts"]:
         lines += [f"## Attempt `{a['attempt_id']}`", "", f"- Attempt record: {_ref(a['attempt'])}."]
         for cl in a["clauses"]:
@@ -1790,6 +1832,8 @@ def report(result, plan):
                              + (f"; missing {'; '.join(item['missing'])}" if item["missing"] else "") + ".")
         for m in e["coverage"].get("missing", []):
             lines.append(f"  - Coverage missing: {m}.")
+        for h in a["harms"]:
+            lines.append(f"- Harm: `{h['effect']}` ({', '.join(h['violations'])}).")
         lines += [f"- Verdict: **{a['verdict']}**" + (f" ({', '.join(a['violations'])})" if a["violations"] else "")
                   + (f"; not assessed: {', '.join(a['not_assessed'])}" if a["not_assessed"] else "") + ".", ""]
     lines += ["## What this does not show", "",

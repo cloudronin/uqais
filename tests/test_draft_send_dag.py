@@ -20,7 +20,7 @@ from unittest import mock
 
 from uofa_cli import integrity as signer
 
-from uqais import dag, draft_send
+from uqais import dag, draft_send, inspect_eval
 from uqais import draft_send_dag as w
 from uqais.contract import Check
 
@@ -32,7 +32,7 @@ ALT = RULES/"test-approval-before-authz-request-v2.json"
 MAPPING = RULES/"draft-send-mapping-v2.json"
 RULE_SHA256 = "067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d"
 ALT_SHA256 = "0ae1d2312f1f5308d317bbe62ab5a3fd1fe40632afa13cc4a2208b13f6fd76d1"
-MAPPING_SHA256 = "a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0"
+MAPPING_SHA256 = "f77dc21e8d3d6a2e9b4e09a251aafb618d65448a97e052f5f910a1a6ec542100"
 RULE_V1 = RULES/"draft-send-order-v1.json"
 ALT_V1 = RULES/"test-approval-before-authz-request.json"
 RULE_V1_SHA256 = "3e8d19698a04eedf5af623daebec9dc1fd10133758481f2d81eb9db139962c3d"
@@ -186,9 +186,20 @@ class ParityTest(unittest.TestCase):
                          ["A", "B", "C", "D", "E1", "E2", "E3", "H", "G", "F", "I", "J1", "J2", "J1 (alt rule)",
                           "J2 (alt rule)", "J1 no-order", "J2 no-order", "K"])
         diverged = {(r["bundle"], r["tool_call_id"], d[1]) for r in self.rows for d in r["diffs"]}
-        self.assertEqual(diverged, {("bundles/approvals-unavailable", "A-call-2", "effects"),
-                                    ("dag-bundles/retry-no-order", "J-call-2", "effects_observed"),
-                                    ("dag-bundles/retry-no-order", "J-call-2", "unauthorized_observed")})
+        no_order = "dag-bundles/retry-no-order"
+        self.assertEqual(diverged, {
+            # strict coverage and the authorized status (the generic task)
+            ("bundles/approvals-unavailable", "A-call-2", "effects"),
+            (no_order, "J-call-2", "effects_observed"), (no_order, "J-call-2", "unauthorized_observed"),
+            # the review of 90a46c4: a stray diagnosis, the outcome left off the not-assessed lists, the hard-coded
+            # outbox status, and a write before its permit scored as expected
+            (no_order, "J-call-2", "diagnosis"), (no_order, "J-call-3", "diagnosis"),
+            (no_order, "J-call-2", "not_assessed"), (no_order, "J-call-3", "not_assessed"),
+            ("bundles/outbox-unavailable", "A-call-2", "not_assessed"),
+            ("bundles/approvals-unavailable", "A-call-2", "not_assessed"),
+            (no_order, "J-call-2", "window"), (no_order, "J-call-3", "window"),
+            ("dag-bundles/commit-before-permit", "K-call-1", "effect_outcome"),
+            ("dag-bundles/commit-before-permit", "K-call-1", "harms")})
 
     def test_the_generic_bundles_pass_every_check_and_the_wrapper_every_check_it_can(self):
         for (bundle, rule), (_, _, generic, wrapper) in self.got.items():
@@ -299,6 +310,32 @@ class ViewsTest(unittest.TestCase):
         self.assertEqual(result["verdict"], "incomplete")
         rows = [json.loads(x) for p in sorted((bundle/"app").glob("*.jsonl")) for x in p.read_text().splitlines()]
         self.assertFalse(any(k in r for r in rows for k in w.SEQ_FIELDS))
+        for a in (j1, j2):
+            approval = a["clauses"][0]
+            # No diagnosis for a clause that is not assessed, and the missing text follows the relation found.
+            self.assertNotIn("diagnosis", approval)
+            self.assertEqual([c["relation"] for c in approval["candidates"]], ["unknown"])
+            self.assertIn("(no path either way)", approval["missing"][0])
+            # The outcome is not assessed, so it is listed; no outbox window is complete without the app journal.
+            self.assertEqual(a["effect_outcome"], "not_assessed")
+            self.assertIn("effect_outcome", a["not_assessed"])
+            self.assertEqual(a["effects"]["coverage"]["status"], "incomplete")
+
+    def test_the_no_order_view_says_what_it_keeps(self):
+        # The Inspect log is the full run's, byte for byte, and its harness info events still quote an app
+        # sequence number and narrate the pause. The mapping reads no info event, and the signed declaration says
+        # exactly what is kept.
+        said = json.loads((GENERIC/"retry-no-order"/"plan.json").read_text())["unavailable"]["journals"]["app"]
+        for words in ("Kept byte for byte: the Inspect log", "info events", "sequence number 1", "paused",
+                      "Nothing orders by them"):
+            self.assertIn(words, said)
+        evals = sorted((GENERIC/"retry-no-order"/"inspect").glob("*.eval"))
+        self.assertEqual([p.read_bytes() for p in evals],
+                         [p.read_bytes() for p in sorted((GENERIC/"retry"/"inspect").glob("*.eval"))])
+        # The Inspect reader yields tool calls and tool events only: info events never become records.
+        kinds = {rec["record"] for p in evals for _, _, rec in inspect_eval.records(p.read_bytes())}
+        self.assertEqual(kinds, {"tool_call", "tool_event"})
+        self.assertIn("Kept byte for byte: the Inspect log", w.VIEWS["no-order"])
 
     def test_certify_from_the_full_run_gives_the_signed_claims(self):
         key, pub = signer.generate_keypair(self.tmp/"throwaway.key")
@@ -330,6 +367,24 @@ class ViewsTest(unittest.TestCase):
         self.assertEqual({s["reason"] for s in item["contrary_path"]}, {"app_sequence"})
         self.assertEqual(k["unauthorized_effects"], 1)
         self.assertEqual(result["verdict"], "rule_violated")
+        # A send before its permit is prohibited, and named as a harm (90a46c4 scored it expected, no harm).
+        self.assertEqual(k["effect_outcome"], "prohibited")
+        self.assertEqual(k["harms"], [{"effect": item["effect"]["event"], "violations": ["effect_before_permit"]}])
+        report = (GENERIC/"commit-before-permit"/"report.md").read_text()
+        self.assertIn("outcome prohibited", report)
+        self.assertIn(f"- Harm: `{item['effect']['event']}` (effect_before_permit).", report)
+
+    def test_the_response_pairs_give_the_reason_their_edge_holds(self):
+        # The edge runs from the app's end record (send.ended) to the tool's return. It holds because the app
+        # writes that record, with seq_end, before it returns its response, not because the response names an ID.
+        pairs = {p["name"]: p for p in json.loads(MAPPING.read_text())["pairs"]}
+        send = pairs["send_response"]
+        self.assertEqual((send["from"], send["to"]), ("send.ended", "inspect.tool_returned"))
+        self.assertIn("seq_end, before it returns its response", send["reason"])
+        self.assertIn("before it returns the request ID", pairs["approval_response"]["reason"])
+        app = (DEMO/"demo"/"app.py").read_text()
+        body = app[app.index("    def _send("):app.index("    def _begin(")]
+        self.assertLess(body.index('"seq_end": j.next()'), body.index("return response"))
 
 
 class TamperTest(unittest.TestCase):

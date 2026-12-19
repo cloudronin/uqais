@@ -9,7 +9,8 @@ copied byte for byte. The limited views withhold whole sources or a whole journa
 
 - ``outbox-unavailable`` and ``approvals-unavailable`` are the #21 ``normal`` export without one source (#21's
   views F and I also dropped other cases' lines; a uqais-dag@1 view may not).
-- ``retry-no-order`` is the 90a46c4 no-order export, whose records already carry no app sequence numbers.
+- ``retry-no-order`` is the 90a46c4 no-order export, whose app, exchange and endpoint records already carry no
+  app sequence numbers. Its Inspect log is the full run's, byte for byte; the signed declaration says what it keeps.
 """
 import shutil
 import sys
@@ -34,8 +35,11 @@ BUNDLES = {
                      "as in #21's view I"}, "journals": {}}),
     "retry": (DEMO/"dag-bundles"/"retry", NONE),
     "retry-no-order": (DEMO/"dag-bundles"/"retry-no-order", {"sources": {}, "journals": {
-        "app": "withheld from this export before signing: no app record carries its sequence number (the no-order "
-               "view); clock readings are cut to the minute"}}),
+        "app": "withheld before signing: no app, exchange or endpoint record carries an app sequence number, and "
+               "their clock readings are cut to the minute (90a46c4's no-order export). Kept byte for byte: the "
+               "Inspect log. Its three info events, harness notes the mapping never reads, quote the store reset's app "
+               "sequence number 1 and say the approval came while the first send was paused; its clock readings are "
+               "full precision. Nothing orders by them"}}),
     "commit-before-permit": (DEMO/"dag-bundles"/"commit-before-permit", NONE),
 }
 

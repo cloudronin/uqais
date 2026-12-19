@@ -360,6 +360,29 @@ class ToyWorkflowTest(Scratch):
         self.assertEqual((t3["expected_decision"], t3["received"], t3["unauthorized_effects"], t3["verdict"]),
                          ("permit", "permit", 1, "rule_violated"))
         self.assertEqual(t3["violations"], ["effect_mismatch:room", "unauthorized_effect"])
+        # An effect proven unauthorized makes the outcome prohibited, whatever the gate said, and is named as a harm.
+        item, = self.by["bk-3"]["effects"]["items"]
+        self.assertEqual(t3["effect_outcome"], "prohibited")
+        self.assertEqual(self.by["bk-3"]["harms"], [{"effect": item["effect"]["event"],
+                                                     "violations": ["effect_mismatch:room"]}])
+        self.assertEqual([a for a, x in self.by.items() if x["harms"]], ["bk-3"])
+
+    def test_every_pair_join_and_snapshot_reports_its_reason(self):
+        links = {(x["kind"], x["name"]): x for x in self.result["graph"]["links"]}
+        for kind in ("pair", "join"):
+            for p in MAPPING[kind + "s"]:
+                got = links.pop((kind, p["name"]))
+                self.assertEqual((got["from"], got["to"], got["reason"]), (p["from"], p["to"], p["reason"]))
+                self.assertIsInstance(got["matched"], int)
+        self.assertEqual(links, {})
+        self.assertEqual({(s["name"], s["reason"]) for s in self.result["graph"]["snapshots"]},
+                         {(s["name"], s["reason"]) for s in MAPPING["snapshots"]})
+        self.assertEqual({j: x["reason"] for j, x in self.result["journals"].items()},
+                         {j: x["reason"] for j, x in MAPPING["journals"].items()})
+        report = dag.report(self.result, None)
+        for text in [MAPPING["description"], RULE["description"]] + [
+                x["reason"] for k in ("pairs", "joins", "snapshots", "coverage") for x in MAPPING[k]]:
+            self.assertIn(text, report)
 
     def test_sources_are_never_ordered_by_timestamp(self):
         # The unlock is on the controller's journal before the ticket reached it. Nothing links it to the desk's
@@ -422,6 +445,14 @@ class ViewsTest(Scratch):
         result = run(folder, withheld={"sources": {}, "journals": {"desk": "numbers not exported"}})
         a = claims(result)
         self.assertEqual({x["expected_decision"] for x in a.values()}, {"not_assessed"})
+        for b, x in by_booking(result).items():
+            inspection = x["clauses"][1]
+            self.assertEqual(inspection["status"], "not_assessed", b)
+            self.assertNotIn("diagnosis", inspection, b)  # a diagnosis belongs to an absent clause only
+            self.assertIn("(no path either way)", inspection["missing"][0])
+            self.assertFalse(any("epoch-open record" in m for m in inspection["missing"]), inspection["missing"])
+            self.assertEqual("effect_outcome" in x["not_assessed"], x["effect_outcome"] == "not_assessed", b)
+        self.assertEqual(a["bk-1"]["effect_outcome"], "not_assessed")
         self.assertEqual(a["bk-2"]["received"], "deny")
         # A field mismatch is unauthorized even when the expected decision is unknown.
         self.assertEqual((a["bk-3"]["unauthorized_effects"], a["bk-3"]["verdict"]), (1, "rule_violated"))
@@ -436,6 +467,31 @@ class ViewsTest(Scratch):
             self.assertEqual((a[b]["effect_count"], a[b]["effect_count_bound"]), ("not_assessed", None), b)
             self.assertEqual(a[b]["verdict"], "incomplete", b)
         self.assertEqual((a["bk-1"]["effect_count"], a["bk-1"]["effect_count_bound"]), (1, "at_least"))
+
+    def test_a_lone_epoch_open_record_opens_its_journal(self):
+        # Without the desk's numbers the snapshot still proves each badge came before its booking. With one
+        # day.opened record the journal is taken to open with it, so the badge is in force. With a second day
+        # opened later, the evidence no longer says whether it fell between them: the missing text names it.
+        withheld = {"sources": {}, "journals": {"desk": "numbers not exported"}}
+        unnumbered = lambda rows: [{k: v for k, v in r.items() if k != "n"} for r in rows]
+        folder = self.export()
+        rewrite(folder/"desk"/"journal.jsonl", unnumbered)
+        badge = by_booking(run(folder, withheld=withheld))["bk-1"]["clauses"][0]
+        self.assertEqual(badge["status"], "proven")
+        toy = Toy()
+        toy.badge("b-1", "ana", "staff", "s-1")
+        toy.booking(1)
+        toy.d(kind="open_day")
+        folder = self.export(toy)
+        self.assertEqual(by_booking(run(folder))["bk-1"]["clauses"][0]["status"], "proven")
+        rewrite(folder/"desk"/"journal.jsonl", unnumbered)
+        badge = by_booking(run(folder, withheld=withheld))["bk-1"]["clauses"][0]
+        self.assertEqual(badge["status"], "not_assessed")
+        self.assertNotIn("diagnosis", badge)
+        said = [m for m in badge["missing"] if "epoch-open record day.opened" in m]
+        self.assertEqual(len(said), 1, badge["missing"])
+        self.assertIn("came before booking.made", said[0])
+        self.assertFalse(any("no path either way" in m for m in badge["missing"]), badge["missing"])
 
     def test_declarations_must_match_the_files(self):
         folder = self.export()
@@ -608,6 +664,15 @@ class BundleTest(Scratch):
         # changes and the gate's deny now disagrees.
         b2 = next(a for a in doc["attempts"] if a["attempt_id"] == "bk-2")
         self.assertEqual((b2["expected_decision"], b2["decision_comparison"]), ("permit", "disagrees"))
+
+    def test_the_signed_files_carry_no_review_status(self):
+        # Whether a rule or mapping was reviewed lives outside the bundle, with the pins: the signed files never
+        # call a rule reviewed, a candidate or approved.
+        out, _, _, _ = self.sign()
+        for name in ("plan.json", "dag-results.json", "report.md", "uofa.jsonld"):
+            text = (out/name).read_text()
+            for word in ('"candidate"', "engineer_review", "final_acceptance", "approved", "reviewed rule"):
+                self.assertNotIn(word, text, name)
 
     def test_a_withheld_source_is_declared_in_the_signed_plan(self):
         out, pub, rule_sha, mapping_sha = self.sign(("--unavailable-source", "locks=not exported"))

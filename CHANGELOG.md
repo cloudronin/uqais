@@ -30,7 +30,8 @@
   read. The rule and case table are a candidate pending engineer review.
 - **Draft send verified against an event graph, `draft-send-dag@1` (candidate).** A second,
   versioned path beside `draft-send@1`, which is unchanged. A developer writes the draft-send rule
-  once as JSON; the loader refuses unknown or unused fields. `uqais evaluate-draft-send-dag`
+  once as JSON; the loader refuses unknown fields, and `attempt`, `commit_requires.event` and
+  `commit_requires.decision_scope` each accept one value. `uqais evaluate-draft-send-dag`
   derives each attempt's expected decision from the signed native records, proves every ordering
   claim with a path of reasoned edges (the app's one sequence counter, matched request and
   response bodies, Inspect's tool and model-input records), and reports `not_assessed`, naming the
@@ -40,8 +41,9 @@
   valid for the second) and K (a control app that commits before its permit). On the four #21
   bundles the two paths agree on every compared claim.
 - **A generic event-graph verifier, `uqais dag` (`uqais-dag@1`).** It loads any workflow from a developer's
-  rule file (`uqais-dag-rule@1`) and mapping file (`uqais-dag-mapping@1`). Both are versioned, and unknown or
-  unused fields are refused at load time.
+  rule file (`uqais-dag-rule@1`) and mapping file (`uqais-dag-mapping@1`). Both are versioned, unknown fields
+  are refused at load time, and every field is read. Two rule fields accept one value each: `default` (`deny`)
+  and `effect.decision` (`permit`).
   - The mapping names each source's authority, files, event types, identity fields, field paths and ordering
     journal. It also names the matched pairs that order events across sources (each with a reason), joins,
     snapshots, coverage windows, and the decision and effect references. Digests are recomputed from bytes.
@@ -49,14 +51,22 @@
     digests are pinned from outside the bundle, the signed file set is checked exactly, and exit codes stay
     separate from verdicts.
   - Absence and zero-effect claims need a complete journal or coverage window, proven from the sequence numbers.
+  - An effect proven unauthorized (for example, made before its permit) makes the outcome `prohibited` and is
+    listed in `harms`. A clause that is not assessed has no diagnosis. `effect_outcome` is listed with the other
+    claims that are not assessed. The signed files carry no review status.
   - The interface is documented in `docs/dag-interface.md`.
 - **Draft send runs on the generic path.** It is now a rule file and a mapping file (`examples/draft-send/rules/*-v2.json`).
   - `uqais.draft_send_dag` is a thin wrapper. `evaluate-draft-send-dag` still reads the #21 and
     `draft-send-dag@1` bundles, and `certify-draft-send-dag` signs `uqais-dag@1` bundles.
-  - Every per-claim result for A–I, J, K and the no-order view equals 90a46c4's, with two listed exceptions.
-    The no-order J1's zero sends are now `not_assessed`, because no complete outbox window can be proven
-    without the app journal. View I's outbox item is `not_assessed` rather than `satisfied`, because the
-    expected decision is unknown.
+  - Every per-claim result for A–I, J, K and the no-order view equals 90a46c4's, except where
+    `examples/draft-send/parity/parity.py` lists a reason. Two come from the generic task: the no-order J1's zero
+    sends are now `not_assessed`, because no complete outbox window can be proven without the app journal; and
+    view I's outbox item is `not_assessed` rather than `satisfied`, because the expected decision is unknown.
+    The rest fix flaws a review found in 90a46c4: K's send before its permit is now `prohibited` with one harm
+    (90a46c4 said `expected`); the no-order view loses its stray `approval_missing` diagnosis and its hard-coded
+    "assessed" outbox status; and F, I and the no-order view list the outcome as not assessed.
+  - The mapping's response pairs now give the reason their edge holds: the app writes its record before it
+    returns its response.
   - Some draft-send-only checks and extras are no longer run; `examples/draft-send/rules/README.md` lists them.
 - The draft-send demo app takes approvals as of each attempt's start, pauses at an armed harness
   point instead of sleeping, and has a control-only `--defect commit-before-permit` mode.

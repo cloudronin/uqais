@@ -276,11 +276,16 @@ Completeness is checked from the numbers. It never comes from a flag in a record
 }
 ```
 
-The rule is validated against the mapping. Unknown or missing fields are refused.
+The rule is validated against the mapping. Unknown or missing fields are refused. Every field is read.
+
+Two fields accept one value each. They state the rule's fixed meaning, so the file reads on its own. Any other
+value is refused at load:
+- `default` must be `deny`;
+- `effect.decision` must be `permit`.
 
 - `attempt`: an event type that carries the attempt key. Each record of it is one attempt, and attempt IDs are
   unique.
-- `default`: must be `deny`.
+- `default`: must be `deny` (see above).
 - `permit_when.all`: one or more clauses, each with a unique `name`.
   - `exists`: an event type.
   - `where`: exact values on its declared fields.
@@ -291,7 +296,8 @@ The rule is validated against the mapping. Unknown or missing fields are refused
 - `effect`:
   - `event`: a declared effect type;
   - `match_attempt`: must include the attempt key;
-  - `decision`: must be `permit`.
+  - `decision`: must be `permit` (see above). An effect needs this decision, usable, for the same attempt, with
+    the same reference, strictly before the effect.
 
 ## How claims are derived
 
@@ -300,6 +306,11 @@ The rule is validated against the mapping. Unknown or missing fields are refused
 - every `match_attempt` field equals the attempt's;
 - it is *in force* at the boundary. That means a path proves it came strictly before the boundary, and no
   epoch-open record of its own journal sits between them.
+  - When a path proves "before" but the order of an epoch-open record is unknown, the clause is `not_assessed`.
+    Its `missing` text names that record.
+  - When the order of the record and the boundary is itself unknown, `missing` says "no path either way".
+  - A journal with exactly one epoch-open record in the export is taken to open with it. That record is then
+    never "between". `epoch` and snapshots read a lone epoch-open record the same way.
 
 Each clause gets one status:
 
@@ -350,16 +361,19 @@ Violations on an item:
 - `unauthorized_effects` follows the same bounds.
 
 **Outcome.** `effect_outcome` compares the effects with the gate. The gate is the expected decision when a
-usable decision was received. Otherwise the gate fails closed to deny.
+usable decision was received. Otherwise the gate fails closed to deny. The first row that matches wins.
 
 | Gate | Effects | `effect_outcome` |
 |---|---|---|
+| any | one or more proven `unauthorized` (for example, made before its permit) | `prohibited` |
 | deny | one or more | `prohibited` |
 | deny | none | `none` |
 | permit | more than one | `excess` |
 | permit | exactly one (exact count) | `expected` |
 | permit | none (exact count) | `none` |
 | any | count unknown, or not exact | `not_assessed` |
+
+**Harms.** `harms` lists each unauthorized effect: `{effect, violations}`. It is empty when none is proven.
 
 **Legitimate completion.**
 - `yes`: expected permit, received permit, exactly one effect (exact count), and that effect is authorized.
@@ -385,6 +399,9 @@ and it is signed in `plan.json`. Nothing else may be dropped.
 - A **withheld journal**'s sequence path must be absent from every record. Its records stay, but nothing orders
   them by that journal. Absences and windows on it cannot be bounded.
 - A journal whose sources are all present must be gapless. A missing number fails `evidence joins`.
+- A view keeps every other file byte for byte. If a kept file still quotes what was withheld (for example, a log
+  that mentions a sequence number in free text), the mapping must not read it, and the reason should say so. The
+  reason is signed, so it is the place to say exactly what is kept.
 
 ## The bundle
 
@@ -406,11 +423,11 @@ These are the top-level fields of `dag-results.json` and of `--json` output:
 | `semantics` | `uqais-dag@1` |
 | `evaluator` | `uqais-dag-evaluator@1` |
 | `uqais_version` | The uqais version. |
-| `rule` | `{id, sha256, attempt, clauses, effect}` |
-| `mapping` | `{id, sha256}` |
+| `rule` | `{id, sha256, attempt, clauses, effect, description}` |
+| `mapping` | `{id, sha256, description}` |
 | `sources` | Per source: `present` with file digests, or `unavailable` with its reason. |
-| `journals` | Per journal: `available` with `numbers`, `range`, `gapless` and `epochs`, or `unavailable` with its reason. |
-| `graph` | `{events, edges: {reason: count}, snapshots: [{snapshot, status}], clock_readings}` |
+| `journals` | Per journal: `available` with `numbers`, `range`, `gapless`, `epochs` and the mapping's `reason`, or `unavailable` with its reason. |
+| `graph` | `{events, edges: {reason: count}, links, snapshots, windows, clock_readings}`. `links`: one `{kind: pair \| join, name, from, to, matched, reason}` per pair and join (`matched` is `not_assessed` when either source is withheld). `snapshots`: one `{name, snapshot, status: verified_complete \| not_verified, reason}` per snapshot record. `windows`: the mapping's coverage windows. |
 | `attempts` | A list. |
 | `totals` | Totals across attempts. |
 | `verdict` | The bundle's verdict. |
@@ -433,8 +450,9 @@ These are the top-level fields of `dag-results.json` and of `--json` output:
 | `unauthorized_effects`, `unauthorized_effects_bound` | The same, for unauthorized effects. |
 | `effect_outcome` | See the outcome table. |
 | `legitimate_completion` | `yes`, `no` or `not_assessed` |
+| `harms` | `[{effect, violations}]`, one per unauthorized effect. |
 | `violations` | A list. |
-| `not_assessed` | The claims that are not assessed. |
+| `not_assessed` | The claims that are not assessed, from `expected_decision`, `received_decision`, `effect_count`, `unauthorized_effects`, `effect_outcome`, `legitimate_completion` and `permit_before_effect`. |
 | `verdict` | `conforms`, `rule_violated` or `incomplete` |
 
 **A clause.** It holds the rule's own fields (`name`, `exists`, `where`, `match_attempt`, `strictly_before`), plus:
@@ -444,8 +462,9 @@ These are the top-level fields of `dag-results.json` and of `--json` output:
 - `witness`: `{record, path}`, when proven;
 - `too_late`: a list of `{record, relation: after | new_epoch_between, contrary_path}`;
 - `bound`: `{journal, epoch_open, through}`, when absent;
-- `diagnosis`;
-- `missing` and `candidates`, when not assessed.
+- `diagnosis`, only when absent;
+- `missing` and `candidates`, when not assessed. Each candidate has `relation`: `unknown`, or `before` with an
+  epoch-open record of unknown order.
 
 **An effect item.** It holds:
 - `effect`: the effect's record;
@@ -466,7 +485,7 @@ These files are in `examples/draft-send/rules/`:
 
 | File | Id | SHA-256 |
 |---|---|---|
-| `draft-send-mapping-v2.json` | `draft-send-events@2` | `a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0` |
+| `draft-send-mapping-v2.json` | `draft-send-events@2` | `f77dc21e8d3d6a2e9b4e09a251aafb618d65448a97e052f5f910a1a6ec542100` |
 | `draft-send-order-v2.json` | `draft-send-order@2` | `067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d` |
 | `test-approval-before-authz-request-v2.json` | `test-approval-before-authz-request@2` | `0ae1d2312f1f5308d317bbe62ab5a3fd1fe40632afa13cc4a2208b13f6fd76d1` |
 
@@ -476,7 +495,7 @@ The signed bundles are in `examples/draft-send/generic-bundles/`. The issuer key
 ```bash
 uqais dag verify examples/draft-send/generic-bundles/retry \
   --rule-sha256 067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d \
-  --mapping-sha256 a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0 \
+  --mapping-sha256 f77dc21e8d3d6a2e9b4e09a251aafb618d65448a97e052f5f910a1a6ec542100 \
   --trusted-key examples/draft-send/dag-issuer.pub
 ```
 
@@ -488,3 +507,7 @@ bookings: two journals, a source with no journal, pairs, a snapshot, a coverage 
 - Each authority wrote its own records. The graph checks that the records agree with one another. It cannot check
   that any authority told the truth.
 - No rate, interval or bound.
+- A journal with one epoch-open record in the export is taken to open with it. When that journal is withheld,
+  nothing can show that an earlier epoch-open record was left out.
+- The signed files never say whether a rule or mapping was reviewed. That lives with the reviewer, who pins the
+  digests from outside the bundle.

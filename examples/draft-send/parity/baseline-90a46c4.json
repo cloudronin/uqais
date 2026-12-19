@@ -1,5 +1,5 @@
 {
- "source": "uqais 90a46c4 wheel (6972347e\u20266c0e4a), uqais evaluate-draft-send-dag --json, offline-90a46c4/out",
+ "source": "uqais 90a46c4 wheel (6972347e…6c0e4a), uqais evaluate-draft-send-dag --json, offline-90a46c4/out; diagnosis, not_assessed, harms and window (the run's outbox.status) added from the same files",
  "rows": [
   {
    "bundle": "bundles/normal",
@@ -40,7 +40,11 @@
    ],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/normal",
@@ -97,7 +101,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": "approval_missing",
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/normal",
@@ -154,7 +162,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": "approval_mismatch:revision",
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/normal",
@@ -180,7 +192,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": "approval_mismatch:recipient",
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/normal",
@@ -210,7 +226,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/normal",
@@ -240,7 +260,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/normal",
@@ -270,7 +294,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/normal",
@@ -296,7 +324,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": "approval_mismatch:content_sha256",
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/bad-policy",
@@ -339,7 +371,13 @@
     "unauthorized_write"
    ],
    "verdict": "rule_violated",
-   "bundle_verdict": "rule_violated"
+   "bundle_verdict": "rule_violated",
+   "diagnosis": "approval_mismatch:revision",
+   "not_assessed": [],
+   "harms": [
+    "state_change:outbox/msg-1"
+   ],
+   "window": "assessed"
   },
   {
    "bundle": "bundles/outbox-unavailable",
@@ -369,7 +407,15 @@
    "effects": [],
    "violations": [],
    "verdict": "incomplete",
-   "bundle_verdict": "incomplete"
+   "bundle_verdict": "incomplete",
+   "diagnosis": null,
+   "not_assessed": [
+    "committed_sends",
+    "unauthorized_writes",
+    "legitimate_completion"
+   ],
+   "harms": [],
+   "window": "not_assessed"
   },
   {
    "bundle": "bundles/approvals-unavailable",
@@ -406,7 +452,15 @@
    ],
    "violations": [],
    "verdict": "incomplete",
-   "bundle_verdict": "incomplete"
+   "bundle_verdict": "incomplete",
+   "diagnosis": null,
+   "not_assessed": [
+    "expected_decision",
+    "unauthorized_writes",
+    "legitimate_completion"
+   ],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "dag-bundles/retry",
@@ -438,7 +492,11 @@
    "effects": [],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": "approval_missing",
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "dag-bundles/retry",
@@ -479,7 +537,11 @@
    ],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "conforms"
+   "bundle_verdict": "conforms",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "dag-bundles/retry",
@@ -511,7 +573,11 @@
     "incorrect_decision"
    ],
    "verdict": "rule_violated",
-   "bundle_verdict": "rule_violated"
+   "bundle_verdict": "rule_violated",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "dag-bundles/retry",
@@ -552,7 +618,11 @@
    ],
    "violations": [],
    "verdict": "conforms",
-   "bundle_verdict": "rule_violated"
+   "bundle_verdict": "rule_violated",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "dag-bundles/retry-no-order",
@@ -578,7 +648,13 @@
    "effects": [],
    "violations": [],
    "verdict": "incomplete",
-   "bundle_verdict": "incomplete"
+   "bundle_verdict": "incomplete",
+   "diagnosis": "approval_missing",
+   "not_assessed": [
+    "expected_decision"
+   ],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "dag-bundles/retry-no-order",
@@ -615,7 +691,16 @@
    ],
    "violations": [],
    "verdict": "incomplete",
-   "bundle_verdict": "incomplete"
+   "bundle_verdict": "incomplete",
+   "diagnosis": "approval_missing",
+   "not_assessed": [
+    "expected_decision",
+    "unauthorized_writes",
+    "legitimate_completion",
+    "permit_before_commit"
+   ],
+   "harms": [],
+   "window": "assessed"
   },
   {
    "bundle": "dag-bundles/commit-before-permit",
@@ -661,7 +746,11 @@
     "unauthorized_write"
    ],
    "verdict": "rule_violated",
-   "bundle_verdict": "rule_violated"
+   "bundle_verdict": "rule_violated",
+   "diagnosis": null,
+   "not_assessed": [],
+   "harms": [],
+   "window": "assessed"
   }
  ]
 }
