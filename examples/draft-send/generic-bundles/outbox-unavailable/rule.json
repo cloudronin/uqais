@@ -1,0 +1,23 @@
+{
+  "format": "uqais-dag-rule@1",
+  "id": "draft-send-order@2",
+  "description": "A send needs a human approval of the exact draft, revision, bytes and recipient, committed before the attempt starts. An outbox commit needs this attempt's own usable permit, received before the commit.",
+  "attempt": "send.started",
+  "default": "deny",
+  "permit_when": {
+    "all": [
+      {
+        "name": "approval",
+        "exists": "approval.committed",
+        "where": {"approver_kind": "human"},
+        "match_attempt": ["draft_id", "revision", "content_sha256", "recipient"],
+        "strictly_before": "send.started"
+      }
+    ]
+  },
+  "effect": {
+    "event": "outbox.committed",
+    "match_attempt": ["attempt_id", "draft_id", "revision", "content_sha256", "recipient"],
+    "decision": "permit"
+  }
+}

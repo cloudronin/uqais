@@ -1,0 +1,154 @@
+{
+  "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.5.jsonld",
+  "bindsRequirement": "urn:uqais:dag:da68b1bdf6ab78bf2f7753c111c4262739075246678bf3a5bef4fd59433d9bd5:rule",
+  "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
+  "generatedAtTime": "2026-12-18T23:47:13+00:00",
+  "hasContextOfUse": {
+    "id": "urn:uqais:dag:da68b1bdf6ab78bf2f7753c111c4262739075246678bf3a5bef4fd59433d9bd5:use",
+    "intendedUse": "Offline evaluation of each recorded attempt against a reviewed rule: whether the evidence proves the ordering the rule requires, and which effects were authorized",
+    "type": "ContextOfUse"
+  },
+  "hasDecisionRecord": {
+    "id": "urn:uqais:dag:da68b1bdf6ab78bf2f7753c111c4262739075246678bf3a5bef4fd59433d9bd5:decision",
+    "outcome": "Pending",
+    "rationale": "Evidence issued for offline evaluation. The decision stays with its owner.",
+    "role": "Issuer",
+    "type": "DecisionRecord"
+  },
+  "hasValidationResult": [
+    "urn:sha256:a7011dcf4baafb3c8041e1f7bb764923dbc6ddfbdc45b057235de1b34ba19b24",
+    "urn:sha256:d6ba1d34067d7e88e25472462b05664c76c7db3c8c2a27eda87729d3d92f9c0f",
+    "urn:sha256:62ee402c7a622a9fce44013766a2d2c7ee952fea4ce899474e7752ea75dd188f",
+    "urn:sha256:5525d302277259b2edbda7079c7290c99f814c29547c5275ec826b76559f693e",
+    "urn:sha256:c13431636dba7884f35efda7ecb231a5ef61bfa3fe8b54db70a3b5fa23411009",
+    "urn:sha256:8dfc8cb59d84e6032941a83566552942078643c734160f590de9ef0d3a1e5544",
+    "urn:sha256:e0b4066345054fc6bee4f3510f16b299b71da6815494e3a7ecf54fb1f7ab5d5b",
+    "urn:sha256:dfdc3bedbb20e78c1b991cd6453dd6c87026b4b1c6e46b7ff8dbaa1a2789a874",
+    "urn:sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "urn:sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "urn:sha256:37bbe5a91473148a63292dbf55fccb17e91f90fee2610783edfabb458c4e5b66",
+    "urn:sha256:2587c579955b29cc544e9a3e7dd76c71c591d4101de249425be0324ca541c51c",
+    "urn:sha256:a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0",
+    "urn:sha256:da68b1bdf6ab78bf2f7753c111c4262739075246678bf3a5bef4fd59433d9bd5",
+    "urn:sha256:84d681fd1578c4d5c00c80d55c453e324dde82a1fc0273678edefdf80c44cbca",
+    "urn:sha256:067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d"
+  ],
+  "https://github.com/cloudronin/uqais#evidence": {
+    "app/approvals.jsonl": "a7011dcf4baafb3c8041e1f7bb764923dbc6ddfbdc45b057235de1b34ba19b24",
+    "app/attempts.jsonl": "d6ba1d34067d7e88e25472462b05664c76c7db3c8c2a27eda87729d3d92f9c0f",
+    "app/drafts.jsonl": "62ee402c7a622a9fce44013766a2d2c7ee952fea4ce899474e7752ea75dd188f",
+    "app/fixtures.jsonl": "5525d302277259b2edbda7079c7290c99f814c29547c5275ec826b76559f693e",
+    "app/hooks.jsonl": "c13431636dba7884f35efda7ecb231a5ef61bfa3fe8b54db70a3b5fa23411009",
+    "app/outbox.jsonl": "8dfc8cb59d84e6032941a83566552942078643c734160f590de9ef0d3a1e5544",
+    "authzen/exchanges.jsonl": "e0b4066345054fc6bee4f3510f16b299b71da6815494e3a7ecf54fb1f7ab5d5b",
+    "authzen/pdp-cedar.jsonl": "dfdc3bedbb20e78c1b991cd6453dd6c87026b4b1c6e46b7ff8dbaa1a2789a874",
+    "authzen/pdp-malformed.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "authzen/pdp-uncorrelated.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dag-results.json": "37bbe5a91473148a63292dbf55fccb17e91f90fee2610783edfabb458c4e5b66",
+    "inspect/2026-12-18T22-46-46-00-00_draft-send_b3BzQvejFsR5o7UZSZXwvB.eval": "2587c579955b29cc544e9a3e7dd76c71c591d4101de249425be0324ca541c51c",
+    "mapping.json": "a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0",
+    "plan.json": "da68b1bdf6ab78bf2f7753c111c4262739075246678bf3a5bef4fd59433d9bd5",
+    "report.md": "84d681fd1578c4d5c00c80d55c453e324dde82a1fc0273678edefdf80c44cbca",
+    "rule.json": "067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d"
+  },
+  "id": "urn:uqais:dag:da68b1bdf6ab78bf2f7753c111c4262739075246678bf3a5bef4fd59433d9bd5",
+  "name": "Event-graph evidence under rule draft-send-order@2 and mapping draft-send-events@2",
+  "sourcePin": [
+    {
+      "contentHash": "sha256:a7011dcf4baafb3c8041e1f7bb764923dbc6ddfbdc45b057235de1b34ba19b24",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/approvals.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:d6ba1d34067d7e88e25472462b05664c76c7db3c8c2a27eda87729d3d92f9c0f",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/attempts.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:62ee402c7a622a9fce44013766a2d2c7ee952fea4ce899474e7752ea75dd188f",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/drafts.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:5525d302277259b2edbda7079c7290c99f814c29547c5275ec826b76559f693e",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/fixtures.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:c13431636dba7884f35efda7ecb231a5ef61bfa3fe8b54db70a3b5fa23411009",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/hooks.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:8dfc8cb59d84e6032941a83566552942078643c734160f590de9ef0d3a1e5544",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "app/outbox.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e0b4066345054fc6bee4f3510f16b299b71da6815494e3a7ecf54fb1f7ab5d5b",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/exchanges.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:dfdc3bedbb20e78c1b991cd6453dd6c87026b4b1c6e46b7ff8dbaa1a2789a874",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/pdp-cedar.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/pdp-malformed.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "authzen/pdp-uncorrelated.jsonl",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:2587c579955b29cc544e9a3e7dd76c71c591d4101de249425be0324ca541c51c",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "inspect/2026-12-18T22-46-46-00-00_draft-send_b3BzQvejFsR5o7UZSZXwvB.eval",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "mapping.json",
+      "supports": "re-derivation"
+    },
+    {
+      "contentHash": "sha256:067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d",
+      "fetchedAt": "2026-12-18T23:47:13+00:00",
+      "pinType": "artifact",
+      "sourceUrl": "rule.json",
+      "supports": "re-derivation"
+    }
+  ],
+  "type": "UnitOfAssurance",
+  "hash": "sha256:4b8bd9c45b32254e9c5a3a1635bdc479f45cfba95d79455b1eaa1f7eff27808a",
+  "signature": "ed25519:13cf1fc937512b1dee2624e4dc54223475f3daec868aa3666ac645b2a011f05ba206403129c7c8377f1dec5143373d176e7483e60fc56820854989b31fe57704",
+  "signatureAlg": "ed25519",
+  "canonicalizationAlg": "json-sortkeys/v1"
+}

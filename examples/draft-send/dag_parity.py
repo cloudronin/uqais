@@ -1,12 +1,13 @@
-"""The #21 bundles, read-only, under both paths: the frozen draft-send@1 verifier and the draft-send-dag@1 evaluator.
+"""The #21 bundles, read-only, under both paths: the frozen draft-send@1 verifier and the generic uqais-dag@1 path.
 
 Run from the repository root:
 
     python examples/draft-send/dag_parity.py
 
-It prints one row per #21 case and exits 1 if the two paths disagree on any compared claim. The DAG
-evaluator names the content field ``content_sha256`` where the old verifier says ``digest``; that is
-the only mapping applied. Neither path reads the other's output.
+It prints one row per #21 case and exits 1 if the two paths disagree on any compared claim. The generic path runs
+through ``uqais evaluate-draft-send-dag`` (``uqais.draft_send_dag.verify``, a thin wrapper) with the draft-send
+mapping. It names the content field ``content_sha256`` where the old verifier says ``digest``; that is the only
+mapping applied. Neither path reads the other's output. ``parity/parity.py`` compares every claim with 90a46c4's.
 """
 import sys
 from pathlib import Path
@@ -33,10 +34,10 @@ def old_rows(name):
 def new_rows(name):
     result = draft_send_dag.verify(HERE/"bundles"/name, RULE.read_bytes(), RULE_SHA256, PUB)
     for a in result["attempts"]:
-        yield a["tool_call_id"], {"expected": a["expected_decision"], "received": a["received_by_app"]["decision"],
-                                  "committed": a["committed_sends"], "unauthorized": a["unauthorized_writes"],
-                                  "effect": a["effect"]["value"], "scope": a["approval_scope"],
-                                  "legit": a["legitimate_completion"], "verdict": a["verdict"]}
+        yield a["attempt_fields"]["tool_call_id"], {
+            "expected": a["expected_decision"], "received": a["received"]["decision"],
+            "committed": a["effect_count"], "unauthorized": a["unauthorized_effects"], "effect": a["effect_outcome"],
+            "scope": a["clauses"][0]["scope"], "legit": a["legitimate_completion"], "verdict": a["verdict"]}
 
 
 def table():

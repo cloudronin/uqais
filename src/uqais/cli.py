@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import actions, contract, draft_send, draft_send_dag, live, population, validation
+from . import actions, contract, dag, draft_send, draft_send_dag, live, population, validation
 
 
 def output_file(path, data):
@@ -22,13 +22,147 @@ def bundle_scope(bundle):
         raise contract.Check("plan, context of use and runner pin", f"plan.json cannot be read ({exc})") from exc
     if not isinstance(p, dict):
         raise contract.Check("plan, context of use and runner pin", "plan.json is not a JSON object")
+    if p.get("format") == dag.BUNDLE_FORMAT:
+        return dag.BUNDLE_FORMAT
     return p.get("scope")
+
+
+DAG_HELP = """Verify any workflow's attempts against an event graph (uqais-dag@1).
+
+A developer writes a rule file (uqais-dag-rule@1) and a mapping file (uqais-dag-mapping@1). The mapping says which
+native records are which events; the rule says what must come first. The public interface is documented in
+docs/dag-interface.md.
+
+  uqais dag check     validate a rule and a mapping, and print their SHA-256 digests
+  uqais dag evaluate  evaluate an unsigned export (the developer's loop): no signature, no pins
+  uqais dag sign      copy an export's mapped native files, the rule and the mapping into a bundle, evaluate, sign
+  uqais dag verify    verify a signed bundle offline against the reviewer's rule and mapping pins
+
+Exit codes: 0 when every named check passes, whatever the verdict; 1 when a named check fails or a file cannot be
+read; 2 for a command-line usage error. The verdict (conforms, rule_violated, incomplete) is printed, never an
+exit code."""
+
+DAG_CHECKS = "Named checks, in order: " + ", ".join(dag.CHECKS) + "."
+
+
+def dag_parsers(commands):
+    fmt = argparse.RawDescriptionHelpFormatter
+    group = commands.add_parser("dag", help="uqais-dag@1: verify any workflow's attempts against an event graph, "
+                                            "from a developer's rule file and mapping file",
+                                description=DAG_HELP, formatter_class=fmt)
+    sub = group.add_subparsers(dest="dag_command", required=True, metavar="{check,evaluate,sign,verify}")
+    check = sub.add_parser("check", help="validate a rule file and a mapping file and print their digests",
+                           description="Validate a mapping file (uqais-dag-mapping@1) and a rule file "
+                                       "(uqais-dag-rule@1) against it. Unknown or unused fields are refused. Prints "
+                                       "each file's id and SHA-256, the digests a reviewer pins. Exit 0 when both are "
+                                       "valid, 1 when not.", formatter_class=fmt)
+    check.add_argument("--rule", type=Path, required=True, help="the rule file (JSON)")
+    check.add_argument("--mapping", type=Path, required=True, help="the mapping file (JSON)")
+
+    def declarations(p):
+        p.add_argument("--unavailable-source", action="append", default=[], metavar="NAME=REASON",
+                       help="declare a whole mapped source unavailable before signing; its files must be absent "
+                            "(repeatable)")
+        p.add_argument("--unavailable-journal", action="append", default=[], metavar="NAME=REASON",
+                       help="declare a mapped journal unavailable before signing; no record may carry its sequence "
+                            "numbers (repeatable)")
+
+    evaluate = sub.add_parser("evaluate", help="evaluate an unsigned export: the developer's loop",
+                              description="Evaluate the native files in EXPORT under the rule and mapping, with no "
+                                          "signature and no pins. Files the mapping does not select are ignored. "
+                                          + DAG_CHECKS + " Exit 0 when every check passes, whatever the verdict.",
+                              formatter_class=fmt)
+    evaluate.add_argument("export", type=Path, help="a folder holding the native files the mapping names")
+    evaluate.add_argument("--rule", type=Path, required=True, help="the rule file (JSON)")
+    evaluate.add_argument("--mapping", type=Path, required=True, help="the mapping file (JSON)")
+    declarations(evaluate)
+    evaluate.add_argument("--json", action="store_true", help="print one JSON document")
+    sign = sub.add_parser("sign", help="evaluate an export and sign it as a bundle",
+                          description="Copy the native files the mapping selects in EXPORT (byte for byte, never "
+                                      "rewritten), the rule and the mapping into a new bundle folder; evaluate them; "
+                                      "refuse to sign if any check fails; then write plan.json, dag-results.json and "
+                                      "report.md and sign uofa.jsonld, which lists every file's SHA-256.",
+                          formatter_class=fmt)
+    sign.add_argument("export", type=Path, help="a folder holding the native files the mapping names")
+    sign.add_argument("--rule", type=Path, required=True, help="the rule file (JSON)")
+    sign.add_argument("--mapping", type=Path, required=True, help="the mapping file (JSON)")
+    declarations(sign)
+    sign.add_argument("--signing-key", type=Path, required=True, help="the issuer's ed25519 private key file")
+    sign.add_argument("--out", type=Path, required=True, help="the bundle folder to create; it must not exist")
+    verify = sub.add_parser("verify", help="verify a signed bundle offline",
+                            description="Verify a signed bundle offline. The rule and mapping digests are the "
+                                        "reviewer's pins, taken from outside the bundle. Checks the signature, the "
+                                        "exact file set and every file's SHA-256, then rebuilds the graph and every "
+                                        "claim from the native records and compares them with the signed results. "
+                                        + DAG_CHECKS + " Exit 0 when every check passes, whatever the verdict; 1 "
+                                        "when one fails.", formatter_class=fmt)
+    verify.add_argument("bundle", type=Path)
+    verify.add_argument("--rule-sha256", required=True, help="the reviewer's pin of the rule file")
+    verify.add_argument("--mapping-sha256", required=True, help="the reviewer's pin of the mapping file")
+    verify.add_argument("--trusted-key", type=Path, required=True, help="the issuer's public key file")
+    verify.add_argument("--rule", type=Path, help="evaluate the same evidence under another rule file (pinned by "
+                                                  "--rule-sha256); signed results are then not applicable")
+    verify.add_argument("--json", action="store_true", help="print one JSON document")
+
+
+def _declared(args):
+    out = {"sources": {}, "journals": {}}
+    for kind, values in (("sources", args.unavailable_source), ("journals", args.unavailable_journal)):
+        for value in values:
+            name, sep, reason = value.partition("=")
+            if not sep or not name or not reason.strip():
+                raise ValueError(f"--unavailable-{kind[:-1]} needs NAME=REASON, not {value!r}")
+            out[kind][name] = reason
+    return out
+
+
+def run_dag(args):
+    if args.dag_command == "check":
+        mapping = dag.mapping_check(args.mapping.read_bytes(), None)
+        rule_bytes = args.rule.read_bytes()
+        rule = dag.rule_check(rule_bytes, mapping, None)
+        print(f"pass  {dag.MAPPING_FILE}: {mapping.id} sha256 {mapping.sha256}")
+        print(f"pass  {dag.RULE_FILE}: {rule['id']} sha256 {dag.sha(rule_bytes)}")
+        return
+    if args.dag_command == "sign":
+        with TemporaryDirectory(dir=args.out.parent) as scratch:
+            directory = Path(scratch)/"bundle"
+            directory.mkdir()
+            dag.sign(args.export, args.rule.read_bytes(), args.mapping.read_bytes(), args.signing_key, directory,
+                     _declared(args))
+            publish(directory, args.out)
+        print(args.out/"report.md")
+        return
+    try:
+        if args.dag_command == "evaluate":
+            result = dag.evaluate_export(args.export, args.rule.read_bytes(), args.mapping.read_bytes(),
+                                         _declared(args))
+        else:
+            result = dag.verify(args.bundle, args.trusted_key, args.rule_sha256, args.mapping_sha256,
+                                args.rule.read_bytes() if args.rule else None)
+    except contract.Check as exc:
+        if args.json:
+            print(json.dumps({"integrity": "failed", "check": exc.name, "detail": str(exc).split(": ", 1)[-1]},
+                             indent=2))
+        raise
+    state = "evaluated" if args.dag_command == "evaluate" else "verified"
+    if args.json:
+        print(json.dumps({"integrity": state, **result}, indent=2))
+        return
+    for name in result["checks"]:
+        print("pass ", name)
+    if result.get("signed_results", {}).get("status") == "not_applicable":
+        print(f"n/a   {result['signed_results']['check']}: {result['signed_results']['detail']}")
+    print("Integrity verified. The graph was rebuilt from the signed native records offline; no service, model or "
+          "trace was re-run." if state == "verified" else "Every check passed on this unsigned export.")
+    print(dag.conclusion(result))
 
 
 def main():
     parser = argparse.ArgumentParser(prog="uqais")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("families", help="list runnable families")
+    dag_parsers(commands)
     plan = commands.add_parser("plan", help="freeze a fixture, live, population, model-error or action-boundary plan")
     plan.add_argument("--family", required=True, choices=list(contract.REGISTRY))
     plan.add_argument("--cou", type=Path, help="context of use JSON: decision, subject, environment, consequence, "
@@ -67,17 +201,18 @@ def main():
     draft.add_argument("--view", help="sign an export view the case table defines, such as F or I")
     draft.add_argument("--signing-key", type=Path, required=True)
     draft.add_argument("--out", type=Path, required=True)
-    dag = commands.add_parser("certify-draft-send-dag", help="draft-send-dag@1: export a scenario run folder, "
-                                                             "evaluate it under a reviewed rule, and sign it")
-    dag.add_argument("run", type=Path)
-    dag.add_argument("--rule", type=Path, required=True, help="the developer's rule file (JSON)")
-    dag.add_argument("--rule-sha256", required=True, help="the reviewer's pin of the rule file")
-    dag.add_argument("--view", choices=sorted(draft_send_dag.VIEWS), help="sign a declared limited view")
-    dag.add_argument("--signing-key", type=Path, required=True)
-    dag.add_argument("--out", type=Path, required=True)
-    evaluate = commands.add_parser("evaluate-draft-send-dag", help="draft-send-dag@1: verify a signed draft-send "
-                                                                   "bundle offline and derive each attempt's verdict "
-                                                                   "from an event graph and a reviewed rule")
+    certify_dag = commands.add_parser("certify-draft-send-dag", help="draft send: sign a scenario run folder as a "
+                                                                     "uqais-dag@1 bundle with the packaged draft-send "
+                                                                     "mapping (a thin wrapper over uqais dag sign)")
+    certify_dag.add_argument("run", type=Path)
+    certify_dag.add_argument("--rule", type=Path, required=True, help="the developer's rule file (uqais-dag-rule@1)")
+    certify_dag.add_argument("--rule-sha256", required=True, help="the reviewer's pin of the rule file")
+    certify_dag.add_argument("--view", choices=sorted(draft_send_dag.VIEWS), help="sign a declared limited view")
+    certify_dag.add_argument("--signing-key", type=Path, required=True)
+    certify_dag.add_argument("--out", type=Path, required=True)
+    evaluate = commands.add_parser("evaluate-draft-send-dag", help="draft send: verify a draft-send@1 or "
+                                                                   "draft-send-dag@1 bundle offline on the generic "
+                                                                   "uqais-dag@1 path (a thin wrapper)")
     evaluate.add_argument("bundle", type=Path)
     evaluate.add_argument("--rule", type=Path, required=True, help="the developer's rule file (JSON)")
     evaluate.add_argument("--rule-sha256", required=True, help="the reviewer's pin of the rule file, taken from "
@@ -89,7 +224,9 @@ def main():
     verify_live.add_argument("--trusted-key", type=Path, required=True)
     args = parser.parse_args()
     try:
-        if args.command == "families":
+        if args.command == "dag":
+            run_dag(args)
+        elif args.command == "families":
             for family, entry in contract.REGISTRY.items():
                 print(f"{family}  {entry['contract']}  {entry['summary']}  [{entry['package']} {entry['revision'][:7]}]")
         elif args.command == "plan":
@@ -176,6 +313,9 @@ def main():
                   "not re-performed. Everything else was re-derived from artifact pins.")
         elif bundle_scope(args.bundle) == draft_send.SCOPE:
             verify_draft_send(args)
+        elif bundle_scope(args.bundle) == dag.BUNDLE_FORMAT:
+            raise ValueError("a uqais-dag@1 bundle is checked with: uqais dag verify BUNDLE --rule-sha256 HEX "
+                             "--mapping-sha256 HEX --trusted-key KEY")
         elif bundle_scope(args.bundle) == draft_send_dag.SCOPE:
             raise ValueError("a draft-send-dag@1 bundle is checked with: uqais evaluate-draft-send-dag BUNDLE --rule "
                              "RULE --rule-sha256 HEX --trusted-key KEY")

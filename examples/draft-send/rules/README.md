@@ -1,21 +1,99 @@
-# Draft send rule and event mapping (`draft-send-dag@1`, candidate)
+# Draft send rule and event mapping (candidate)
 
 A developer writes the draft-send rule once, here, as JSON. UQAIS reads it at evaluation time.
 Changing the rule changes the expected verdicts on the same signed trace. No Python edit and no
 rerun of the agent.
 
+Draft send now runs on the generic verifier, `uqais dag` (`uqais-dag@1`). It runs as one rule file
+plus one mapping file, like any other workflow. Their formats are in `docs/dag-interface.md`.
+
 Status: **candidate**. Engineer review is requested. Final acceptance is pending.
-`review-v1.json` holds the digests and their status.
+`review-v2.json` holds the digests and their status.
 
 | File | What it is | SHA-256 |
 |---|---|---|
-| `draft-send-order-v1.json` | The candidate rule, `draft-send-order@1` | `3e8d1969…62c3d` |
-| `test-approval-before-authz-request.json` | A developer-interface test rule. Never a candidate. | `2b411b71…c8952` |
-| `draft-send-events-v1.json` | The adapter's mapping from native records to events. Equal to `uqais.draft_send_dag.MAPPING`. | file `4fd72641…8c106`; canonical form `43a8fe11…f0235`, the digest every result names |
-| `cases-dag-v1.csv` | Regression expectations, A–K and the views. Only the tests read it. | `011204aa…be8e` |
+| `draft-send-order-v2.json` | The candidate rule, `draft-send-order@2` (`uqais-dag-rule@1`) | `067df0d6…3c68d` |
+| `test-approval-before-authz-request-v2.json` | A developer-interface test rule. Never a candidate. | `0ae1d231…6d1` |
+| `draft-send-mapping-v2.json` | The mapping, `draft-send-events@2` (`uqais-dag-mapping@1`). The draft-send wrappers ship the same bytes as `uqais/draft_send_dag_mapping.json`. | `a8742070…bca0` |
+| `review-v2.json` | Review status and the digests above, in full | — |
+
+## The rule (v2)
+
+```json
+{
+  "format": "uqais-dag-rule@1",
+  "id": "draft-send-order@2",
+  "attempt": "send.started",
+  "default": "deny",
+  "permit_when": {"all": [
+    {"name": "approval", "exists": "approval.committed", "where": {"approver_kind": "human"},
+     "match_attempt": ["draft_id", "revision", "content_sha256", "recipient"],
+     "strictly_before": "send.started"}
+  ]},
+  "effect": {"event": "outbox.committed",
+             "match_attempt": ["attempt_id", "draft_id", "revision", "content_sha256", "recipient"],
+             "decision": "permit"}
+}
+```
+
+It says what `draft-send-order@1` said, clause for clause. The test rule differs only in its `id`
+and in `"strictly_before": "authz.request_sent"`.
+
+## The mapping (v2), in short
+
+- **One journal**, `app`: the app's single counter. `store.reset` opens each epoch.
+- **Sources**:
+  - `fixtures`, `hooks`, `drafts`, `approvals`, `attempts` and `outbox`: the app's journals, ordered by `seq`,
+    `seq_start`, `seq_end` or `enforcement.seq`;
+  - `exchanges`: the AuthZEN client's records (`seq_sent`, `seq_received`), with the decision read by the
+    `authzen-evaluation@1` codec;
+  - `endpoint`: `authzen/pdp-*.jsonl`, with no journal;
+  - `inspect`: `inspect/*.eval`, with no journal.
+- **Pairs** that order across sources:
+  - `tool_execution`, `model_input`: inside Inspect;
+  - `send_request`, `send_response`, `approval_request`, `approval_response`: between Inspect and the app;
+  - `request_received`, `response_received`: between the app and the endpoint;
+  - `answers_request`: within the app, in one epoch.
+
+  Each pair's reason is in the file.
+- **Joins** that only check agreement: `attempt_request`, `attempt_decision`, `attempt_read`, `attempt_lookup`,
+  `effect_actor`.
+- **Snapshots**, named `read_at_version`: approval lookups and outbox listings. A record a snapshot lists was
+  committed before the snapshot.
+- **Coverage**: `outbox_window` (`outbox.opened` to `outbox.closed`, per attempt).
+- **Decision**: `decision.received`, by `request_id`. **Effect**: `outbox.committed`.
+  - Outbox records carry no request ID, so the mapping derives it from the attempt record.
+  - An outbox entry therefore binds to its permit by attempt ID alone.
+
+## What v2 no longer checks
+
+These draft-send-only checks from `draft-send-dag@1` are not in the generic mapping:
+- the attempt ID's form and its agent-principal prefix;
+- the match between the Inspect run and the eval header;
+- the AuthZEN method, path, endpoint URL and TLS pin;
+- the provenance of each approval digest (the latest revision);
+- the fixture seed's provenance label.
+
+`approval_seeking` and `denial_explanation` are no longer reported. `harness_sync` and `attempt_sequence` are
+not reported either. Each comes back if the mapping format grows a way to say it generically.
+
+## Version 1 (kept unchanged)
+
+The `draft-send-dag@1` files stay, byte for byte, because the bundles signed at 90a46c4
+(`../dag-bundles/`) name them. `uqais evaluate-draft-send-dag` still accepts a v1 rule and translates it, clause
+for clause, to the v2 form. It refuses exactly the v1 rules that 90a46c4 refused.
+
+| File | What it is | SHA-256 |
+|---|---|---|
+| `draft-send-order-v1.json` | `draft-send-order@1` | `3e8d1969…62c3d` |
+| `test-approval-before-authz-request.json` | Its test rule | `2b411b71…c8952` |
+| `draft-send-events-v1.json` | The v1 adapter's mapping | file `4fd72641…8c106`; canonical form `43a8fe11…f0235` |
+| `cases-dag-v1.csv` | 90a46c4's regression expectations. `../parity/baseline-90a46c4.json` replaces it in the tests. | `011204aa…be8e` |
 | `review-v1.json` | Review status and the digests above, in full | — |
 
-## The rule
+The rest of this page describes version 1.
+
+## The rule (v1)
 
 ```json
 {

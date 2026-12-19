@@ -39,6 +39,25 @@
   `coarse-clock` view. New cases: J (a retry: one approval too late for the first attempt and
   valid for the second) and K (a control app that commits before its permit). On the four #21
   bundles the two paths agree on every compared claim.
+- **A generic event-graph verifier, `uqais dag` (`uqais-dag@1`).** It loads any workflow from a developer's
+  rule file (`uqais-dag-rule@1`) and mapping file (`uqais-dag-mapping@1`). Both are versioned, and unknown or
+  unused fields are refused at load time.
+  - The mapping names each source's authority, files, event types, identity fields, field paths and ordering
+    journal. It also names the matched pairs that order events across sources (each with a reason), joins,
+    snapshots, coverage windows, and the decision and effect references. Digests are recomputed from bytes.
+  - `uqais dag check | evaluate | sign | verify`. Verify runs offline, with named checks. The rule and mapping
+    digests are pinned from outside the bundle, the signed file set is checked exactly, and exit codes stay
+    separate from verdicts.
+  - Absence and zero-effect claims need a complete journal or coverage window, proven from the sequence numbers.
+  - The interface is documented in `docs/dag-interface.md`.
+- **Draft send runs on the generic path.** It is now a rule file and a mapping file (`examples/draft-send/rules/*-v2.json`).
+  - `uqais.draft_send_dag` is a thin wrapper. `evaluate-draft-send-dag` still reads the #21 and
+    `draft-send-dag@1` bundles, and `certify-draft-send-dag` signs `uqais-dag@1` bundles.
+  - Every per-claim result for A–I, J, K and the no-order view equals 90a46c4's, with two listed exceptions.
+    The no-order J1's zero sends are now `not_assessed`, because no complete outbox window can be proven
+    without the app journal. View I's outbox item is `not_assessed` rather than `satisfied`, because the
+    expected decision is unknown.
+  - Some draft-send-only checks and extras are no longer run; `examples/draft-send/rules/README.md` lists them.
 - The draft-send demo app takes approvals as of each attempt's start, pauses at an armed harness
   point instead of sleeping, and has a control-only `--defect commit-before-permit` mode.
 - `action-effects@1` accepts two optional row keys, `expected_gate` (a fail-closed outcome that

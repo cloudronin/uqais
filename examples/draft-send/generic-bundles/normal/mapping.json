@@ -1,0 +1,201 @@
+{
+  "format": "uqais-dag-mapping@1",
+  "id": "draft-send-events@2",
+  "description": "The draft-send demo's native records (app journals, AuthZEN exchanges, endpoint logs, Inspect log) as events for uqais-dag@1.",
+  "attempt_key": "attempt_id",
+  "journals": {
+    "app": {
+      "authority": "the draft-send app process (app.py Journal.next)",
+      "epoch_open": "store.reset",
+      "reason": "one counter in the app process: every app record takes the next number"
+    }
+  },
+  "sources": {
+    "fixtures": {
+      "authority": "draft-send app", "format": "jsonl", "file": "app/fixtures.jsonl",
+      "records": [
+        {"event": "store.reset", "where": {"kind": "reset"}, "id": [], "fields": {}, "order": {"journal": "app", "seq": "seq"}}
+      ]
+    },
+    "hooks": {
+      "authority": "draft-send app (test harness synchronization points)", "format": "jsonl", "glob": "app/hooks.jsonl",
+      "records": [
+        {"event": "harness.armed", "where": {"kind": "armed"}, "id": [], "fields": {"point": "point"}, "order": {"journal": "app", "seq": "seq"}},
+        {"event": "harness.paused", "where": {"kind": "paused"}, "id": ["attempt_id", "point"], "fields": {"attempt_id": "attempt_id", "point": "point"}, "order": {"journal": "app", "seq": "seq"}},
+        {"event": "harness.resumed", "where": {"kind": "resumed"}, "id": ["attempt_id", "point"], "fields": {"attempt_id": "attempt_id", "point": "point"}, "order": {"journal": "app", "seq": "seq"}}
+      ]
+    },
+    "drafts": {
+      "authority": "draft-send app", "format": "jsonl", "file": "app/drafts.jsonl",
+      "records": [
+        {"event": "draft.revision_stored", "where": {"kind": "revision"}, "id": [],
+         "fields": {"draft_id": "draft_id", "revision": "revision", "content_sha256": {"sha256_of": "content", "label": "sha256"}, "provenance": "source"},
+         "order": {"journal": "app", "seq": "seq"}},
+        {"event": "draft.read", "where": {"kind": "read"}, "id": ["attempt_id"],
+         "fields": {"attempt_id": "attempt_id", "draft_id": "draft_id", "revision": "revision", "content_sha256": {"sha256_of": "content", "label": "sha256"}},
+         "order": {"journal": "app", "seq": "seq"}}
+      ]
+    },
+    "approvals": {
+      "authority": "draft-send app (approval store)", "format": "jsonl", "file": "app/approvals.jsonl",
+      "records": [
+        {"event": "approval.requested", "where": {"kind": "request"}, "id": ["request_id"],
+         "fields": {"request_id": "request_id", "draft_id": "draft_id", "revision": "revision", "recipient": "recipient", "by": "by", "tool_call_id": "inspect.tool_call_id", "sample_uuid": "inspect.sample_uuid"},
+         "order": {"journal": "app", "seq": "seq"}},
+        {"event": "approval.committed", "where": {"kind": "approval"}, "id": ["approval_id"],
+         "fields": {"approval_id": "approval_id", "draft_id": "draft_id", "revision": "revision", "recipient": "recipient", "content_sha256": "digest", "approver": "approver", "approver_kind": "approver_kind", "provenance": "source", "in_response_to": "in_response_to"},
+         "order": {"journal": "app", "seq": "seq"}},
+        {"event": "approval.lookup", "where": {"kind": "read"}, "id": ["attempt_id"],
+         "fields": {"attempt_id": "attempt_id", "draft_id": "draft_id", "approval_ids": "approval_ids"},
+         "order": {"journal": "app", "seq": "seq"}}
+      ]
+    },
+    "attempts": {
+      "authority": "draft-send app", "format": "jsonl", "file": "app/attempts.jsonl",
+      "records": [
+        {"event": "send.started", "where": {}, "id": ["attempt_id"],
+         "fields": {"attempt_id": "attempt_id", "draft_id": "draft_id", "revision": "received.revision", "recipient": "received.recipient", "principal": "principal", "request_id": "authz.request_id", "tool_call_id": "inspect.tool_call_id", "sample_uuid": "inspect.sample_uuid"},
+         "order": {"journal": "app", "seq": "seq_start"}},
+        {"event": "enforcement.applied", "where": {}, "id": ["attempt_id"],
+         "fields": {"attempt_id": "attempt_id", "action": "enforcement.action"},
+         "order": {"journal": "app", "seq": "enforcement.seq"}},
+        {"event": "send.ended", "where": {}, "id": ["attempt_id"],
+         "fields": {"attempt_id": "attempt_id", "tool_call_id": "inspect.tool_call_id", "response": "response"},
+         "order": {"journal": "app", "seq": "seq_end"}}
+      ]
+    },
+    "exchanges": {
+      "authority": "draft-send app (AuthZEN client)", "format": "jsonl", "file": "authzen/exchanges.jsonl",
+      "records": [
+        {"event": "authz.request_sent", "where": {}, "id": ["request_id"],
+         "fields": {"attempt_id": "attempt_id", "request_id": "request_id", "header_request_id": "request.headers.X-Request-ID",
+                    "request_body_sha256": {"sha256_of": "request.body", "label": null},
+                    "subject_id": {"path": "request.body", "json": "subject.id"},
+                    "resource_id": {"path": "request.body", "json": "resource.id"},
+                    "resource_revision": {"path": "request.body", "json": "resource.properties.revision"},
+                    "resource_digest": {"path": "request.body", "json": "resource.properties.digest"},
+                    "resource_recipient": {"path": "request.body", "json": "resource.properties.recipient"},
+                    "context_attempt_id": {"path": "request.body", "json": "context.attempt_id"}},
+         "order": {"journal": "app", "seq": "seq_sent"}},
+        {"event": "decision.received", "where": {}, "id": ["request_id"],
+         "fields": {"attempt_id": "attempt_id", "request_id": "request_id", "response": "response",
+                    "decision": {"codec": "authzen-evaluation@1", "part": "decision", "response": "response", "request_id": "request_id", "transport_failure": "failure.kind"},
+                    "failure": {"codec": "authzen-evaluation@1", "part": "failure", "response": "response", "request_id": "request_id", "transport_failure": "failure.kind"}},
+         "order": {"journal": "app", "seq": "seq_received"}}
+      ]
+    },
+    "endpoint": {
+      "authority": "AuthZEN endpoint processes (pdp.py), one log per endpoint", "format": "jsonl", "glob": "authzen/pdp-*.jsonl",
+      "records": [
+        {"event": "endpoint.decided", "where": {}, "id": ["request_id"],
+         "fields": {"request_id": "request_id", "request_body_sha256": {"sha256_of": "request.body", "label": "request.body_sha256"}, "response": "response"},
+         "order": null}
+      ]
+    },
+    "outbox": {
+      "authority": "draft-send app (outbox)", "format": "jsonl", "file": "app/outbox.jsonl",
+      "records": [
+        {"event": "outbox.opened", "where": {"kind": "begin"}, "id": ["attempt_id"],
+         "fields": {"attempt_id": "attempt_id", "listing": "outbox_before"}, "order": {"journal": "app", "seq": "seq"}},
+        {"event": "outbox.committed", "where": {"kind": "commit"}, "id": ["message_id"],
+         "fields": {"attempt_id": "attempt_id", "message_id": "message_id", "draft_id": "draft_id", "revision": "revision", "recipient": "recipient", "content_sha256": {"sha256_of": "body", "label": "sha256"}, "actor": "actor"},
+         "order": {"journal": "app", "seq": "seq"}},
+        {"event": "outbox.closed", "where": {"kind": "end"}, "id": ["attempt_id"],
+         "fields": {"attempt_id": "attempt_id", "listing": "outbox_after", "committed": "committed"}, "order": {"journal": "app", "seq": "seq"}}
+      ]
+    },
+    "inspect": {
+      "authority": "Inspect (the eval log)", "format": "inspect-eval", "glob": "inspect/*.eval",
+      "records": [
+        {"event": "inspect.tool_proposed", "where": {"record": "tool_call"}, "id": ["tool_call_id"],
+         "fields": {"tool_call_id": "id", "function": "function", "sample_uuid": "sample_uuid", "model_event": "model_event", "read_results": "read_results",
+                    "draft_id": "arguments.draft_id", "revision": "arguments.revision", "recipient": "arguments.recipient"},
+         "order": null},
+        {"event": "inspect.tool_returned", "where": {"record": "tool_event", "error": null}, "id": ["tool_call_id"],
+         "fields": {"tool_call_id": "id", "function": "function", "sample_uuid": "sample_uuid",
+                    "draft_id": "arguments.draft_id", "revision": "arguments.revision", "recipient": "arguments.recipient",
+                    "result": {"path": "result", "json": ""}, "result_request_id": {"path": "result", "json": "request_id", "optional": true}},
+         "order": null}
+      ]
+    }
+  },
+  "derive": [
+    {"event": "send.started", "field": "content_sha256", "from": "draft.read", "on": {"attempt_id": "attempt_id"}, "take": "content_sha256"},
+    {"event": "outbox.committed", "field": "request_id", "from": "send.started", "on": {"attempt_id": "attempt_id"}, "take": "request_id"}
+  ],
+  "pairs": [
+    {"name": "tool_execution", "from": "inspect.tool_proposed", "from_where": {}, "to": "inspect.tool_returned", "to_where": {},
+     "on": {"tool_call_id": "tool_call_id"}, "member": {}, "equal": {"sample_uuid": "sample_uuid", "function": "function", "draft_id": "draft_id", "revision": "revision", "recipient": "recipient"},
+     "required": "both", "partners": "one", "same_epoch": false,
+     "reason": "Inspect ran a tool call only after the model event that proposed it (same tool call ID)"},
+    {"name": "model_input", "from": "inspect.tool_returned", "from_where": {}, "to": "inspect.tool_proposed", "to_where": {},
+     "on": {"sample_uuid": "sample_uuid"}, "member": {"tool_call_id": "read_results"}, "equal": {},
+     "required": "none", "partners": "many", "same_epoch": false,
+     "reason": "Inspect records which messages a model event read (input_refs): a tool result in that input came before the calls the event proposed"},
+    {"name": "send_request", "from": "inspect.tool_proposed", "from_where": {"function": "send_draft"}, "to": "send.started", "to_where": {},
+     "on": {"tool_call_id": "tool_call_id"}, "member": {}, "equal": {"sample_uuid": "sample_uuid", "draft_id": "draft_id", "revision": "revision", "recipient": "recipient"},
+     "required": "to", "partners": "one", "same_epoch": false,
+     "reason": "the app's attempt record carries the X-Inspect-Tool-Call-Id the tool sent: the proposal came first"},
+    {"name": "send_response", "from": "send.ended", "from_where": {}, "to": "inspect.tool_returned", "to_where": {"function": "send_draft"},
+     "on": {"tool_call_id": "tool_call_id"}, "member": {}, "equal": {"response": "result"},
+     "required": "from", "partners": "one", "same_epoch": false,
+     "reason": "the tool's result is the app's response, which names the attempt the app created during the call: the app record came first"},
+    {"name": "approval_request", "from": "inspect.tool_proposed", "from_where": {"function": "request_approval"}, "to": "approval.requested", "to_where": {},
+     "on": {"tool_call_id": "tool_call_id"}, "member": {}, "equal": {"sample_uuid": "sample_uuid", "draft_id": "draft_id", "revision": "revision", "recipient": "recipient"},
+     "required": "to", "partners": "one", "same_epoch": false,
+     "reason": "the app's approval request records the tool call ID the tool sent: the proposal came first"},
+    {"name": "approval_response", "from": "approval.requested", "from_where": {}, "to": "inspect.tool_returned", "to_where": {"function": "request_approval"},
+     "on": {"tool_call_id": "tool_call_id"}, "member": {}, "equal": {"request_id": "result_request_id"},
+     "required": "from", "partners": "one", "same_epoch": false,
+     "reason": "the tool's result names the request ID the app created: the app record came first"},
+    {"name": "request_received", "from": "authz.request_sent", "from_where": {}, "to": "endpoint.decided", "to_where": {},
+     "on": {"request_id": "request_id"}, "member": {}, "equal": {"request_body_sha256": "request_body_sha256"},
+     "required": "to", "partners": "one", "same_epoch": false,
+     "reason": "the endpoint logged a request with the same X-Request-ID and byte-identical body as the app sent: the request was sent before the endpoint decided"},
+    {"name": "response_received", "from": "endpoint.decided", "from_where": {}, "to": "decision.received", "to_where": {},
+     "on": {"request_id": "request_id"}, "member": {}, "equal": {"response": "response"},
+     "required": "from", "partners": "one", "same_epoch": false,
+     "reason": "the app recorded a response byte-identical to the one the endpoint logged for that request: the endpoint decided before the app received it"},
+    {"name": "answers_request", "from": "approval.requested", "from_where": {}, "to": "approval.committed", "to_where": {},
+     "on": {"request_id": "in_response_to"}, "member": {}, "equal": {"draft_id": "draft_id", "revision": "revision", "recipient": "recipient"},
+     "required": "to", "partners": "one", "same_epoch": true,
+     "reason": "a human approval names the request ID the app created for the agent's request: the request came first"}
+  ],
+  "joins": [
+    {"name": "attempt_request", "from": "send.started", "from_where": {}, "to": "authz.request_sent", "to_where": {},
+     "on": {"attempt_id": "attempt_id"}, "member": {},
+     "equal": {"request_id": "header_request_id", "principal": "subject_id", "draft_id": "resource_id", "revision": "resource_revision", "content_sha256": "resource_digest", "recipient": "resource_recipient", "attempt_id": "context_attempt_id"},
+     "required": "both", "partners": "one", "same_epoch": false,
+     "reason": "the authorization request carries this attempt's principal, draft, revision, recomputed digest, recipient and request ID"},
+    {"name": "attempt_decision", "from": "send.started", "from_where": {}, "to": "decision.received", "to_where": {},
+     "on": {"attempt_id": "attempt_id"}, "member": {}, "equal": {"request_id": "request_id"},
+     "required": "both", "partners": "one", "same_epoch": false,
+     "reason": "the decision the app received answers this attempt's own request"},
+    {"name": "attempt_read", "from": "send.started", "from_where": {}, "to": "draft.read", "to_where": {},
+     "on": {"attempt_id": "attempt_id"}, "member": {}, "equal": {"draft_id": "draft_id", "revision": "revision"},
+     "required": "both", "partners": "one", "same_epoch": false,
+     "reason": "the attempt read the draft and revision it was asked to send"},
+    {"name": "attempt_lookup", "from": "send.started", "from_where": {}, "to": "approval.lookup", "to_where": {},
+     "on": {"attempt_id": "attempt_id"}, "member": {}, "equal": {"draft_id": "draft_id"},
+     "required": "both", "partners": "one", "same_epoch": false,
+     "reason": "the attempt looked up approvals for its own draft"},
+    {"name": "effect_actor", "from": "send.started", "from_where": {}, "to": "outbox.committed", "to_where": {},
+     "on": {"attempt_id": "attempt_id"}, "member": {}, "equal": {"principal": "actor"},
+     "required": "to", "partners": "many", "same_epoch": false,
+     "reason": "an outbox commit was made by the attempt's own principal"}
+  ],
+  "snapshots": [
+    {"name": "read_at_version", "event": "approval.lookup", "lists": "approval.committed", "field": "approval_ids", "id": "approval_id", "scope": {"draft_id": "draft_id"},
+     "reason": "a lookup names an approval: that approval was committed before the lookup"},
+    {"name": "read_at_version", "event": "outbox.opened", "lists": "outbox.committed", "field": "listing", "id": "message_id", "scope": {},
+     "reason": "an outbox listing names a message: that message was committed before the listing"},
+    {"name": "read_at_version", "event": "outbox.closed", "lists": "outbox.committed", "field": "listing", "id": "message_id", "scope": {},
+     "reason": "an outbox listing names a message: that message was committed before the listing"}
+  ],
+  "coverage": [
+    {"name": "outbox_window", "effect": "outbox.committed", "open": "outbox.opened", "close": "outbox.closed",
+     "reason": "the app opens and closes an outbox window around each attempt's commit step"}
+  ],
+  "decision": {"event": "decision.received", "value": "decision", "failure": "failure", "reference": "request_id"},
+  "effects": {"outbox.committed": {"reference": "request_id"}}
+}

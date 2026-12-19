@@ -1,0 +1,32 @@
+{
+  "rule": {
+    "file": "draft-send-order-v2.json",
+    "id": "draft-send-order@2",
+    "format": "uqais-dag-rule@1",
+    "sha256": "067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d",
+    "status": "candidate",
+    "engineer_review": "requested",
+    "final_acceptance": "pending",
+    "note": "The draft-send-order@1 rule in the generic format, clause for clause. Not yet approved. A reviewer pins this digest with --rule-sha256 from outside the bundle."
+  },
+  "alternate_rule": {
+    "file": "test-approval-before-authz-request-v2.json",
+    "id": "test-approval-before-authz-request@2",
+    "format": "uqais-dag-rule@1",
+    "sha256": "0ae1d2312f1f5308d317bbe62ab5a3fd1fe40632afa13cc4a2208b13f6fd76d1",
+    "status": "developer-interface test",
+    "note": "Moves the approval boundary from send.started to authz.request_sent. Never a candidate."
+  },
+  "mapping": {
+    "file": "draft-send-mapping-v2.json",
+    "id": "draft-send-events@2",
+    "format": "uqais-dag-mapping@1",
+    "sha256": "a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0",
+    "sha256_of": "the file's bytes",
+    "status": "candidate",
+    "note": "Also packaged as uqais/draft_send_dag_mapping.json for the draft-send wrappers; the bytes are identical. A reviewer pins this digest with --mapping-sha256."
+  },
+  "semantics": "uqais-dag@1",
+  "evaluator": "uqais-dag-evaluator@1",
+  "supersedes": "review-v1.json (draft-send-dag@1), kept unchanged because the 90a46c4 bundles name its files"
+}

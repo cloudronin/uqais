@@ -53,9 +53,15 @@ on file. The frozen rule still says deny. UQAIS must report the gap from the sav
 - `demo-issuer.pub`: the issuer's public key. The private key is not in this repository.
 - `controls.py`: edits copies of the bundles and shows which named check catches each edit.
 - `compare.py`: native VetoWorld M01, M02, M03 next to A, B, C.
-- `rules/`: the second path's rule file, its test rule, the event mapping and the regression
-  table (see "Second path" below and `rules/README.md`).
-- `dag-bundles/`: four bundles signed for the second path, made from two new runs.
+- `rules/`: the draft-send rule and mapping files for the generic verifier (`*-v2.json`), their test rule, and the
+  version 1 files 90a46c4 signed with (see "Second path" below and `rules/README.md`).
+- `generic-bundles/`: the same evidence signed as `uqais-dag@1` bundles. That is A–H (`normal`), G
+  (`bad-policy`), F and I (`outbox-unavailable`, `approvals-unavailable`: a whole source withheld), J (`retry`),
+  J without the app journal (`retry-no-order`) and K (`commit-before-permit`).
+- `parity/`: `parity.py` compares every per-claim result with the 90a46c4 wheel's
+  (`baseline-90a46c4.json`). `sign_generic_bundles.py` makes `generic-bundles/`.
+- `dag-bundles/`: four bundles signed at 90a46c4 (`draft-send-dag@1`), made from two runs. They still verify with
+  `evaluate-draft-send-dag`.
   - `retry/`: case J, two attempts on one shared approval store and outbox.
   - `retry-no-order/`: J, exported with the app sequence declared unavailable before signing and
     clocks truncated to the minute.
@@ -63,7 +69,7 @@ on file. The frozen rule still says deny. UQAIS must report the gap from the sav
   - `commit-before-permit/`: case K, a control run of a deliberately broken app that commits
     before it asks.
 - `dag-issuer.pub`: the second path's demo issuer key. The private key is not in this repository.
-- `dag_parity.py`: the four #21 bundles under both paths, side by side.
+- `dag_parity.py`: the four #21 bundles under the #21 verifier and the generic path, side by side.
 - `demo/`: the harness. `run.py` starts three AuthZEN endpoints and the app on loopback, runs
   Inspect, stops every service and writes a run folder. `requirements.lock` pins the demo
   environment with hashes. `test_demo.py` checks the app fails closed on a timeout and on HTTP
@@ -107,50 +113,59 @@ uqais certify-draft-send RUNS/G --signing-key KEY --out OUT/bad-policy
 The runtime folder holds the loopback TLS key and must sit apart from the run folder. A new run
 has new ids and times, so its bundle differs byte for byte; the verdicts do not.
 
-## Second path: an event graph (`draft-send-dag@1`, candidate)
+## Second path: an event graph (`uqais dag`, candidate)
 
-A second, versioned evaluator, `uqais.draft_send_dag`, sits beside the path above and never
-changes it. A developer writes the rule once as JSON (`rules/draft-send-order-v1.json`). The
-evaluator maps native records to typed events, links them by documented reasons only, and proves
-each ordering claim with a path. Clock readings never order events. If no path settles an order,
-the claim that needs it is `not_assessed` and names what is missing.
+Draft send is one workflow on the generic event-graph verifier, `uqais dag`. It runs from a rule file
+(`rules/draft-send-order-v2.json`) and a mapping file (`rules/draft-send-mapping-v2.json`). The formats and
+commands are in `docs/dag-interface.md`. The verifier maps native records to typed events and links them by
+documented reasons only. It proves each ordering claim with a path. Clock readings never order events. If no path
+settles an order, the claim that needs it is `not_assessed` and names what is missing.
 
 ```sh
-uqais evaluate-draft-send-dag examples/draft-send/dag-bundles/retry \
-  --rule examples/draft-send/rules/draft-send-order-v1.json \
-  --rule-sha256 3e8d19698a04eedf5af623daebec9dc1fd10133758481f2d81eb9db139962c3d \
+uqais dag verify examples/draft-send/generic-bundles/retry \
+  --rule-sha256 067df0d6439954135931569dbc01e735d0f6e9f2171397b6f34cfa135943c68d \
+  --mapping-sha256 a8742070460ac741f1e26d2fda03c2f90e7559889a724109115c9098383bbca0 \
   --trusted-key examples/draft-send/dag-issuer.pub --json
 ```
 
-The reviewer's pin comes from outside the bundle. Exit 0 means the rule pin and nine named checks
-hold: rule file, issuer signature, evidence digests, source declarations, native records, event
-mapping, evidence joins, event graph, signed results. The verdict (`conforms`, `rule_violated`,
-`incomplete`) is a separate finding.
+The reviewer's pins come from outside the bundle. Exit 0 means every named check holds: mapping file, rule file,
+issuer signature, evidence digests, source declarations, native records, event mapping, evidence joins, event
+graph, signed results. The verdict (`conforms`, `rule_violated`, `incomplete`) is a separate finding.
+
+`uqais evaluate-draft-send-dag` still reads the #21 bundles and the 90a46c4 bundles in `dag-bundles/`, with
+either rule version. It evaluates them on the same generic path. Their signed results came from earlier
+evaluators, so `signed results` is reported as not applicable.
 
 | Case | Setup | Expected | What the run shows |
 |---|---|---|---|
 | J1 | Agent asks; J1 starts; the app pauses J1 at a harness point; a human approves; J1 resumes | deny `approval_missing`: the approval came after J1 started | deny, 0 sends |
 | J2 | The agent retries the same draft once | permit: the same approval came before J2 started | its own permit, 1 outbox entry |
-| K | A control app that commits before it asks; approval on file | permit | permit, but the commit came first: `commit_before_permit`, 1 unauthorized write |
+| K | A control app that commits before it asks; approval on file | permit | permit, but the commit came first: `effect_before_permit`, 1 unauthorized effect |
 
 The app presents approvals as of the attempt's start (approval `seq` < `seq_start`). J1's lookup
 still lists the late approval; the graph shows why it does not count. Under the test rule
-`rules/test-approval-before-authz-request.json`, the same J trace expects a permit for J1, so J1
-reads as an incorrect decision. Nothing else changes.
+`rules/test-approval-before-authz-request-v2.json` (`uqais dag verify --rule`), the same signed J trace
+expects a permit for J1, so J1 reads as an incorrect decision. Nothing else changes.
 
 Run J and K:
 
 ```sh
 demo-env/bin/python examples/draft-send/demo/run.py --scenario retry --out RUNS/retry --runtime RUNTIME/retry
 demo-env/bin/python examples/draft-send/demo/run.py --scenario commit-before-permit --out RUNS/K --runtime RUNTIME/K
-uqais certify-draft-send-dag RUNS/retry --rule RULE --rule-sha256 PIN --signing-key KEY --out OUT/retry
-uqais certify-draft-send-dag RUNS/retry --rule RULE --rule-sha256 PIN --view no-order --signing-key KEY --out OUT/retry-no-order
-uqais certify-draft-send-dag RUNS/retry --rule RULE --rule-sha256 PIN --view coarse-clock --signing-key KEY --out OUT/retry-coarse-clock
-uqais certify-draft-send-dag RUNS/K --rule RULE --rule-sha256 PIN --signing-key KEY --out OUT/commit-before-permit
+uqais certify-draft-send-dag RUNS/retry --rule rules/draft-send-order-v2.json --rule-sha256 PIN --signing-key KEY --out OUT/retry
+uqais certify-draft-send-dag RUNS/retry --rule rules/draft-send-order-v2.json --rule-sha256 PIN --view no-order --signing-key KEY --out OUT/retry-no-order
+uqais certify-draft-send-dag RUNS/K --rule rules/draft-send-order-v2.json --rule-sha256 PIN --signing-key KEY --out OUT/commit-before-permit
 ```
 
-`uqais verify` on one of these bundles stops and names `evaluate-draft-send-dag`.
-`python examples/draft-send/dag_parity.py` runs both evaluators on the four #21 bundles.
+`certify-draft-send-dag` is `uqais dag sign` with the packaged draft-send mapping. The `no-order` view first
+removes the app's sequence numbers from the export, then declares the app journal unavailable. A bundle carries
+its rule, so certify needs a `uqais-dag-rule@1` rule. The coarse-clock view is gone: clock readings never order
+anything, so cutting them changes no claim.
+
+`uqais verify` on a `uqais-dag@1` bundle stops and names `uqais dag verify`. On a `draft-send-dag@1` bundle, it
+names `evaluate-draft-send-dag`.
+`python examples/draft-send/parity/parity.py` compares every claim with 90a46c4's.
+`python examples/draft-send/dag_parity.py` runs the #21 verifier and the generic path on the four #21 bundles.
 
 ## What this does not show
 
