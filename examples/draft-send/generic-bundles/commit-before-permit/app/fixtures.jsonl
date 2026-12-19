@@ -1,0 +1,1 @@
+{"at":"2026-12-18T22:46:51.576365+00:00","case":"K","endpoint":"cedar","endpoint_url":"https://127.0.0.1:63070/access/v1/evaluation","kind":"reset","seq":1,"setup":{"agent_asks":"no","approval_on_file":"8:lee@example.test","draft_bytes":"original","endpoint":"cedar","human_approves":"none","policy":"reference","send_recipient":"lee@example.test","send_revision":"8"}}

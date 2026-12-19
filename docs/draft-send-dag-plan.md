@@ -1,5 +1,8 @@
 # Draft send: verify each attempt against an event graph
 
+> Superseded. This was the plan for `draft-send-dag@1` (90a46c4). Draft send now runs on the generic
+> verifier, `uqais dag`; its interface is `docs/dag-interface.md`.
+
 Status: built on a draft PR, not merged. Stacked on #21 (`feat/inspect-authzen-draft-send`, head
 `212ccb5`), which is stacked on #20 (`feat/action-boundary`, head `74ae5b3`). The rule, the mapping
 and the regression table are a **candidate**: engineer review is requested, final acceptance is

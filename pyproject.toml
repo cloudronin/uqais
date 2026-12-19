@@ -36,3 +36,7 @@ uqais = "uqais.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+# The draft-send wrapper's mapping (uqais.draft_send_dag); the generic verifier reads mappings from files.
+uqais = ["draft_send_dag_mapping.json"]

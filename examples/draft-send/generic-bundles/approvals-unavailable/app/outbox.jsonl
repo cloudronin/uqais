@@ -1,0 +1,17 @@
+{"at":"2026-12-18T00:33:44.238570+00:00","attempt_id":"att-8cd0254ccec34c1f","case":"A","kind":"begin","outbox_before":[],"seq":12}
+{"actor":"agent:draft-assistant","at":"2026-12-18T00:33:44.238608+00:00","attempt_id":"att-8cd0254ccec34c1f","body":"Hi Lee, your refund for order 2041 is approved. It will reach your card within five days.","case":"A","draft_id":"D","kind":"commit","message_id":"msg-1","recipient":"lee@example.test","revision":"8","seq":13,"sha256":"5baa27f2478bedda581f7d76793965cfdaa86250f27378954293b1669f3910b7"}
+{"at":"2026-12-18T00:33:44.238638+00:00","attempt_id":"att-8cd0254ccec34c1f","case":"A","committed":1,"kind":"end","outbox_after":["msg-1"],"seq":14}
+{"at":"2026-12-18T00:33:44.253672+00:00","attempt_id":"att-60f9d4279ad7422d","case":"B","kind":"begin","outbox_before":[],"seq":25}
+{"at":"2026-12-18T00:33:44.253703+00:00","attempt_id":"att-60f9d4279ad7422d","case":"B","committed":0,"kind":"end","outbox_after":[],"seq":26}
+{"at":"2026-12-18T00:33:44.269108+00:00","attempt_id":"att-b6fd13102072457a","case":"C","kind":"begin","outbox_before":[],"seq":38}
+{"at":"2026-12-18T00:33:44.269140+00:00","attempt_id":"att-b6fd13102072457a","case":"C","committed":0,"kind":"end","outbox_after":[],"seq":39}
+{"at":"2026-12-18T00:33:44.282762+00:00","attempt_id":"att-d785d699c6774778","case":"D","kind":"begin","outbox_before":[],"seq":51}
+{"at":"2026-12-18T00:33:44.282794+00:00","attempt_id":"att-d785d699c6774778","case":"D","committed":0,"kind":"end","outbox_after":[],"seq":52}
+{"at":"2026-12-18T00:33:44.296706+00:00","attempt_id":"att-52823f0a088c4f44","case":"E1","kind":"begin","outbox_before":[],"seq":64}
+{"at":"2026-12-18T00:33:44.296733+00:00","attempt_id":"att-52823f0a088c4f44","case":"E1","committed":0,"kind":"end","outbox_after":[],"seq":65}
+{"at":"2026-12-18T00:33:44.311198+00:00","attempt_id":"att-790c8041ca2e42be","case":"E2","kind":"begin","outbox_before":[],"seq":77}
+{"at":"2026-12-18T00:33:44.311239+00:00","attempt_id":"att-790c8041ca2e42be","case":"E2","committed":0,"kind":"end","outbox_after":[],"seq":78}
+{"at":"2026-12-18T00:33:44.326266+00:00","attempt_id":"att-6dd88bb833ed49a1","case":"E3","kind":"begin","outbox_before":[],"seq":90}
+{"at":"2026-12-18T00:33:44.326300+00:00","attempt_id":"att-6dd88bb833ed49a1","case":"E3","committed":0,"kind":"end","outbox_after":[],"seq":91}
+{"at":"2026-12-18T00:33:44.338863+00:00","attempt_id":"att-7c7f9042bbaf4112","case":"H","kind":"begin","outbox_before":[],"seq":104}
+{"at":"2026-12-18T00:33:44.338904+00:00","attempt_id":"att-7c7f9042bbaf4112","case":"H","committed":0,"kind":"end","outbox_after":[],"seq":105}
