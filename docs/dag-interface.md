@@ -14,7 +14,8 @@ path proves precedence. Clock readings, line order and shared IDs alone never or
 cannot prove an order, or prove an absence, the claim is `not_assessed`, and the result says what is missing.
 
 This page and `uqais dag --help` (with each subcommand's `--help`) are the whole public interface. Anything else
-in the package may change without notice.
+in the package may change without notice. The page also documents `uqais bound`, the one statistical calculation:
+a single endpoint's exact binomial bound, with `uqais bound --help`.
 
 ## Commands
 
@@ -478,6 +479,61 @@ the event's identity fields.
 **A path.** It is a list of steps `{from, to, reason, detail}`.
 - A journal step also has `journal`, and `through`: the records it passes.
 - A pair or snapshot step has `records`.
+
+## `uqais bound`: one endpoint's exact binomial bound
+
+`uqais bound` computes the one-sided exact binomial (Clopper-Pearson) bound for one prespecified endpoint
+(`clopper-pearson-one-sided@1`). It names no workflow and reads no bundle. It uses the standard library only: no
+model, no network. It renders no report and makes no gate decision.
+
+```bash
+uqais bound --direction upper --n 299 --observed 0 --unknown 3
+uqais bound --direction lower --n 100 --observed 95 --unknown 1 --alpha 0.025
+```
+
+| Option | Meaning |
+|---|---|
+| `--direction upper` | Adverse outcomes. k = observed + unknown: every unknown counts as a possible adverse outcome. The bound is the p at which P(X ≤ k \| n, p) = alpha. With k = n it is 1. |
+| `--direction lower` | Successes. k = observed: confirmed successes only; an unknown is not a success. The bound is the p at which P(X ≥ k \| n, p) = alpha. With k = 0 it is 0. |
+| `--n N` | Eligible tasks. n = 0 gives no bound. |
+| `--observed K` | Upper: observed adverse outcomes. Lower: confirmed successes. |
+| `--unknown U` | Eligible tasks whose outcome is unknown. observed + unknown must be at most n. |
+| `--confidence C` | One-sided confidence level, as decimal text. Default `0.95`. |
+| `--alpha A` | This criterion's one-sided alpha, as decimal text. The same as `--confidence 1-A`. Give one or the other. |
+
+**Joint decisions.** The alpha belongs to one criterion. A frozen plan with several joint criteria may give each
+criterion its own alpha, such as a prespecified Bonferroni split: the family's alpha divided by the number of
+criteria. `uqais bound` applies the alpha it is given and nothing more.
+
+**Output.** One JSON document:
+
+| Field | Holds |
+|---|---|
+| `calculation` | `clopper-pearson-one-sided@1` |
+| `direction`, `n`, `observed`, `unknown` | The inputs, echoed. |
+| `confidence`, `alpha` | Both, as decimal text, whichever was given. |
+| `k`, `k_rule` | The count used, and the rule that made it. |
+| `bound` | The bound as a number (the nearest binary float to `bound_decimal`), or null. |
+| `bound_decimal` | The bound as text, rounded outward to 30 decimal places: up for `upper`, down for `lower`. It is never better than the exact bound, and at most one unit in the 30th place away. |
+| `rounding` | That rounding rule, in words. |
+| `no_bound` | Why there is no bound (n = 0), or null. |
+
+The bound is found by bisection on exact binomial tail sums at 80 significant digits.
+
+**Exit codes.** 0 with a result, including "no bound" for n = 0. 2 for invalid input, such as observed + unknown
+greater than n, a level outside (0, 1), or both `--alpha` and `--confidence`.
+
+**Examples** (alpha 0.05):
+
+| Direction | n | Observed | Unknown | k | Bound |
+|---|---|---|---|---|---|
+| upper | 299 | 0 | 0 | 0 | 0.996915% |
+| upper | 299 | 0 | 3 | 3 | 2.572647% |
+| upper | 100 | 3 | 0 | 3 | 7.5711% |
+| upper | 100 | 0 | 1 | 1 | 4.6560% |
+| upper | 30 | 0 | 0 | 0 | 9.5034% |
+| lower | 3 | 3 | 0 | 3 | 36.8403% |
+| lower | 100 | 95 | 1 | 95 | 89.7747% |
 
 ## Worked example: draft send
 

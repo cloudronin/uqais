@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import actions, contract, dag, draft_send, draft_send_dag, live, population, validation
+from . import actions, binomial_bound, contract, dag, draft_send, draft_send_dag, live, population, validation
 
 
 def output_file(path, data):
@@ -43,6 +43,51 @@ read; 2 for a command-line usage error. The verdict (conforms, rule_violated, in
 exit code."""
 
 DAG_CHECKS = "Named checks, in order: " + ", ".join(dag.CHECKS) + "."
+
+
+BOUND_HELP = """One prespecified endpoint's one-sided exact binomial bound (Clopper-Pearson), clopper-pearson-one-sided@1.
+
+Workflow-agnostic. Standard library only: no model, no network.
+
+  --direction upper   adverse outcomes. k = observed + unknown: every unknown counts as a possible adverse outcome.
+                      The bound is the p at which P(X <= k | n, p) = alpha. With k = n it is 1.
+  --direction lower   successes. k = observed: confirmed successes only; an unknown is not a success.
+                      The bound is the p at which P(X >= k | n, p) = alpha. With k = 0 it is 0.
+  n = 0 gives no bound ("bound": null, with the reason in "no_bound").
+
+--alpha is one-sided and belongs to this one criterion. A frozen plan with several joint criteria may give each its
+own alpha, such as a prespecified Bonferroni split (the family's alpha divided by the number of criteria). This
+command applies the alpha it is given and nothing more. --confidence C is the same as --alpha 1-C.
+
+Output: one JSON document that echoes every input, with k, the bound as "bound" (a float) and "bound_decimal"
+(text, rounded outward to 30 decimal places, so never better than the exact bound), and "no_bound".
+
+Exit codes: 0 with a result, including "no bound" for n = 0; 2 for invalid input, such as observed + unknown > n."""
+
+
+def bound_parser(commands):
+    bound = commands.add_parser("bound", help="one endpoint's one-sided exact binomial (Clopper-Pearson) bound, "
+                                              "as JSON", description=BOUND_HELP,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    bound.add_argument("--direction", required=True, choices=binomial_bound.DIRECTIONS,
+                       help="upper for adverse outcomes, lower for successes")
+    bound.add_argument("--n", required=True, type=int, metavar="N", help="eligible tasks")
+    bound.add_argument("--observed", required=True, type=int, metavar="K",
+                       help="upper: observed adverse outcomes; lower: confirmed successes")
+    bound.add_argument("--unknown", required=True, type=int, metavar="U", help="eligible tasks with unknown outcome")
+    level = bound.add_mutually_exclusive_group()
+    level.add_argument("--confidence", metavar="C", help="one-sided confidence level, as decimal text (default 0.95)")
+    level.add_argument("--alpha", metavar="A", help="this criterion's one-sided alpha, as decimal text")
+    bound.set_defaults(bound_parser=bound)
+
+
+def run_bound(args):
+    try:
+        result = binomial_bound.compute(args.direction, args.n, args.observed, args.unknown,
+                                        confidence=args.confidence, alpha=args.alpha)
+    except ValueError as exc:
+        args.bound_parser.error(str(exc))
+    print(json.dumps(result, indent=2))
 
 
 def dag_parsers(commands):
@@ -163,6 +208,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("families", help="list runnable families")
     dag_parsers(commands)
+    bound_parser(commands)
     plan = commands.add_parser("plan", help="freeze a fixture, live, population, model-error or action-boundary plan")
     plan.add_argument("--family", required=True, choices=list(contract.REGISTRY))
     plan.add_argument("--cou", type=Path, help="context of use JSON: decision, subject, environment, consequence, "
@@ -226,6 +272,8 @@ def main():
     try:
         if args.command == "dag":
             run_dag(args)
+        elif args.command == "bound":
+            run_bound(args)
         elif args.command == "families":
             for family, entry in contract.REGISTRY.items():
                 print(f"{family}  {entry['contract']}  {entry['summary']}  [{entry['package']} {entry['revision'][:7]}]")

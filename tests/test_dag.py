@@ -715,7 +715,8 @@ class BundleTest(Scratch):
 class VocabularyTest(unittest.TestCase):
     """No workflow's names in the generic code: only the draft-send wrappers may hold draft-send names.
 
-    The generic code is ``dag.py``, ``inspect_eval.py`` and the ``uqais dag`` command code in ``cli.py``. The rest of
+    The generic code is ``dag.py``, ``inspect_eval.py``, ``binomial_bound.py`` and the ``uqais dag`` and ``uqais bound``
+    command code in ``cli.py``. The rest of
     ``cli.py`` routes the older draft-send commands, which predate this verifier. The AuthZEN evaluation codec reads
     a standard's wire format (OpenID AuthZEN 1.0), so its name is not a workflow's.
     """
@@ -737,6 +738,9 @@ class VocabularyTest(unittest.TestCase):
         yield "inspect_eval.py", (SRC/"inspect_eval.py").read_text()
         yield "cli.py (uqais dag)", "\n".join([cli.DAG_HELP, cli.DAG_CHECKS] + [inspect.getsource(f) for f in (
             cli.dag_parsers, cli._declared, cli.run_dag)])
+        yield "binomial_bound.py", (SRC/"binomial_bound.py").read_text()
+        yield "cli.py (uqais bound)", "\n".join([cli.BOUND_HELP] + [inspect.getsource(f) for f in (
+            cli.bound_parser, cli.run_bound)])
 
     def found(self, texts):
         return [(where, n) for where, text in texts for n in self.names() if n.lower() in text.lower()]

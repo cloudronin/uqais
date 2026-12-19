@@ -55,6 +55,12 @@
     listed in `harms`. A clause that is not assessed has no diagnosis. `effect_outcome` is listed with the other
     claims that are not assessed. The signed files carry no review status.
   - The interface is documented in `docs/dag-interface.md`.
+- **One statistical calculation, `uqais bound` (`clopper-pearson-one-sided@1`).** The one-sided exact binomial
+  (Clopper-Pearson) bound for one prespecified endpoint, as JSON that echoes its inputs. `upper` is for adverse
+  outcomes and counts every unknown as a possible one; `lower` is for successes and counts confirmed successes only.
+  n = 0 gives no bound. A per-criterion `--alpha` lets a frozen plan apply a prespecified Bonferroni split. Standard
+  library only. The existing families' own intervals (the population limit, and the cleanup and live families'
+  two-sided intervals) are unchanged.
 - **Draft send runs on the generic path.** It is now a rule file and a mapping file (`examples/draft-send/rules/*-v2.json`).
   - `uqais.draft_send_dag` is a thin wrapper. `evaluate-draft-send-dag` still reads the #21 and
     `draft-send-dag@1` bundles, and `certify-draft-send-dag` signs `uqais-dag@1` bundles.
