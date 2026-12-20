@@ -16,8 +16,8 @@ bash studies/coldplate/run_all.sh
 
 That is all. It works in `~/coldplate-nafems/` and does five steps:
 
-1. Checks Python is 3.10 to 3.13. If not, run it as `PYTHON=python3.12 bash studies/coldplate/run_all.sh`.
-2. Builds a throwaway virtual environment with pinned versions (`requirements.txt`). The model's three `.pkl` files run code when they load, so they only ever load in there. It is deleted at the end.
+1. Checks Python is 3.10 to 3.13 and prints its architecture. On a Mac with an Apple chip, an Intel-build Python (an x86_64 conda base, for one) only gets TensorFlow 2.16, so the script switches to an Apple-chip Python: Homebrew's if there is one, otherwise it makes one with your conda in `~/coldplate-nafems/py-arm64`. To pick one yourself: `PYTHON=/path/to/python3.12 bash studies/coldplate/run_all.sh`.
+2. Builds a throwaway virtual environment: scikit-learn 1.7.2 (the pickles' version), the newest TensorFlow pip offers for that Python, and the matching tf-keras. The model's three `.pkl` files run code when they load, so they only ever load in there. It is deleted at the end.
 3. Downloads the data (1.38 GB). It tries the Dryad zip first and checks it against the SHA-256 that `studies/splits/coldplate.json` pins; a zip that does not match stops the run. If Dryad will not serve the zip (it may want a sign-in), it takes the same deposit from Hugging Face (`UARK-NED3/ColdPlate-CFD-2000sims`, no sign-in) and records the revision. A second run reuses the download.
 4. Scores: overall RMSE, and R² two ways (all values pooled, and mean over nodes), because the card does not say which kind its 0.998 is. If Keras 3 cannot read the model's `.h5`, it falls back to the Keras 2 reader by itself.
 5. Prints the lines for the tracker and the path of the results file.
@@ -55,6 +55,7 @@ is the check that matters.
 | Message | Do |
 |---|---|
 | `need Python 3.10 to 3.13` | `PYTHON=/path/to/python3.12 bash studies/coldplate/run_all.sh` |
+| `going on with the Intel build`, then TensorFlow crashes | Get an Apple-chip Python: `CONDA_SUBDIR=osx-arm64 conda create -y -p ~/coldplate-nafems/py-arm64 python=3.12`, then run again |
 | `Dryad zip SHA-256 is ...` | The zip is not the pinned deposit. Do not score it. Delete `~/coldplate-nafems/ned-009_AIEmulator.zip` and run again; if it repeats, use the CarBench fallback |
 | `input ... matched [...]` | The setup file's nesting differs from the card. The message lists the keys; fix the match in `read_inputs` in `nafems_score.py` |
 | `allow_pickle` error on an `.npz` | Stop. The script will not unpickle data files |
@@ -73,7 +74,7 @@ nor where the split file lives.
 |---|---|
 | `run_all.sh` | The one command |
 | `nafems_score.py` | The scoring step; `--ranges-only` stops before anything is unpickled |
-| `requirements.txt` | Pinned versions for the throwaway environment |
+| `requirements.txt` | scikit-learn pin and helpers; TensorFlow is chosen by `run_all.sh` |
 
 ## Tested
 
@@ -82,7 +83,7 @@ NumPy 2.5.5): `run_all.sh` end to end against stand-in files built to the card's
 and RMSE code matches `sklearn.metrics`; Keras 3 and tf-keras both read a Keras 2 `.h5` built with
 the card's layers; with both hosts unreachable, the Dryad step falls through to Hugging Face and
 the run stops cleanly. Not tested: the real files, which the test machine could not reach. macOS
-arm64 wheels exist for every pinned version, Python 3.10 to 3.13.
+arm64 wheels exist for TensorFlow 2.22.0 and scikit-learn 1.7.2 on Python 3.10 to 3.13. Intel Macs top out at TensorFlow 2.16.2. The Apple-chip switch and the Intel path were not run on a Mac.
 
 Sources: model card huggingface.co/UARK-NED3/PODNN-ColdPlate, dataset card
 huggingface.co/datasets/UARK-NED3/ColdPlate-CFD-2000sims, Dryad doi:10.5061/dryad.k0p2ngfp5
