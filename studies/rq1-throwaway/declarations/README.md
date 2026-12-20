@@ -67,9 +67,8 @@ every step-1 and step-2 value is one of its allowed values or blank.
 
 - Roy, C. J. and Oberkampf, W. L. (2011). A comprehensive framework for verification, validation, and
   uncertainty quantification in scientific computing. *Computer Methods in Applied Mechanics and
-  Engineering* 200(25–28): 2131–2144. doi:10.1016/j.cma.2011.03.016. Section 4.1 (identify all sources of
-  uncertainty) and Section 4.2 (characterize uncertainties). **The section numbers are not yet checked
-  against the paper.**
+  Engineering* 200(25–28): 2131–2144. doi:10.1016/j.cma.2011.03.016. Section 4.1, "Identify all sources of
+  uncertainty" (accepted manuscript, p. 8), and Section 4.2, "Characterize uncertainties".
 - Wilson, G. E. and Boyack, B. E. (1998). The role of the PIRT process in experiments, code development
   and code applications associated with reactor safety analysis. *Nuclear Engineering and Design*
-  186(1–2): 23–37.
+  186(1–2): 23–37. **The volume and pages are not yet checked against the journal.**
