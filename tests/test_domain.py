@@ -35,11 +35,14 @@ class Files(unittest.TestCase):
         race = domain.load("racecar")
         self.assertEqual((race["quantity"], race["unit"]), ("downforce area", "m^2"))
         self.assertEqual(domain.hidden("racecar"), ["freestream_speed"])
-        self.assertEqual(race["tiers"], {})
+        self.assertEqual(race["tiers"], {"red": 0.05, "yellow": 0.10, "green": 0.20})
         drag = domain.load("drivaerml")
         self.assertEqual((drag["unit"], drag["raw_unit"], drag["scale"]), ("drag counts", "Cd", 1000))
-        self.assertEqual(domain.tiers("drivaerml"), {"large_error": 10})
-        self.assertEqual(domain.primary("drivaerml"), ("large_error", 10))
+        self.assertEqual(domain.tiers("drivaerml"), {"red": 5, "yellow": 10, "green": 20})
+        self.assertIn("0.001 Cd", drag["notes"]["unit"])
+        for source in ("drivaerml", "racecar"):
+            with self.assertRaises(domain.DomainError):
+                domain.primary(source)
         self.assertEqual(domain.load("pipe")["unit"], "Nu")
         self.assertEqual(domain.out_of_range("drivaerml")[:2], ("guard_isolation_score", 0.008298))
         self.assertEqual(domain.out_of_range("pipe")[:2], ("guard_closure_fired", 1))
@@ -48,7 +51,7 @@ class Files(unittest.TestCase):
             self.assertIsNone(domain.load(source)["quantity"])
 
     def test_no_thresholds_means_pass_them(self):
-        for source in ("pipe", "racecar", "coldplate"):
+        for source in ("pipe", "coldplate"):
             with self.assertRaises(domain.DomainError):
                 domain.tiers(source)
         with self.assertRaises(domain.DomainError):
@@ -67,6 +70,7 @@ class Problems(unittest.TestCase):
 
     def test_a_good_file(self):
         self.assertEqual(domain.problems(self.good), [])
+        self.assertEqual(domain.problems(dict(self.good, primary_tier=None)), [])
 
     def test_bad_files(self):
         bad = [dict(self.good, tiers={"low": 0}), dict(self.good, tiers={"low": -1}),
@@ -159,14 +163,14 @@ class Readers(unittest.TestCase):
         s = search.Surrogate("a", "drivaerml", made_up(40, "build", "u"), made_up(40, "bound", "b"),
                              [{k: v for k, v in c.items() if not splits.is_answer(k)} for c in kept], kept)
         pool = search.DevPool.of([s])
-        self.assertEqual(search.pool_thresholds(pool), {"drivaerml": {"large_error": 10}})
+        self.assertEqual(search.pool_thresholds(pool), {"drivaerml": {"red": 5, "yellow": 10, "green": 20}})
         res = search.evaluate(lambda _: methods.OneEntryTable(), pool)
-        self.assertEqual(set(res["surrogates"][0]["share_served"]), {"large_error"})
+        self.assertEqual(set(res["surrogates"][0]["share_served"]), {"red", "yellow", "green"})
         with self.assertRaises(domain.DomainError):
             search.pool_thresholds(search.DevPool.of([search.Surrogate("p", "pipe", [], [], [], [])]))
 
     def test_random_search_takes_the_tiers(self):
-        self.assertEqual(methods.make("random-search", "drivaerml").thresholds, [10.0])
+        self.assertEqual(methods.make("random-search", "drivaerml").thresholds, [5.0, 10.0, 20.0])
         with self.assertRaises(domain.DomainError):
             methods.make("random-search", "pipe")
 
@@ -183,6 +187,11 @@ class Readers(unittest.TestCase):
             score.main(["pipe", "no-such-predictions.jsonl", "no-such-answers.csv"])
         self.assertEqual(caught.exception.code, 2)
         self.assertIn("no thresholds declared", err.getvalue())
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as caught:
+            score.main(["drivaerml", "no-such-predictions.jsonl", "no-such-answers.csv"])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("no primary tier", err.getvalue())
 
 
 class Freeze(unittest.TestCase):
