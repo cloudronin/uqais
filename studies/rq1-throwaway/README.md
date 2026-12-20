@@ -39,6 +39,7 @@ reference only:
 | `airfoil/polars/` | The XFOIL polars the airfoil truth comes from |
 | `summary.json` | The numbers the notes quote |
 | `declarations/` | The declaration template for the human steps 1 to 3 (Identify, Characterize, Screen), and one blank per example ([README](declarations/README.md)) |
+| `blind-runs/` | Ten blind runs of steps 1 to 3 on the sphere example (two rounds), the transcript audit and the findings ([README](blind-runs/README.md)) |
 
 Table groups: `train`, then one or two `test_*` groups per example, named for how they differ from training.
 
