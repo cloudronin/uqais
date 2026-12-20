@@ -1,0 +1,222 @@
+{
+ "large_counts": 10.0,
+ "halves_seed": 20261211,
+ "notes": {
+  "1": {
+   "reference Cd": {
+    "slope_signed_error_per_count": -0.05810683415229425,
+    "slope_ci95": [
+     -0.09340298973160145,
+     -0.022810678572987048
+    ],
+    "spearman": -0.22918657414844795,
+    "p": 0.00555602267243776
+   },
+   "predicted Cd": {
+    "slope_signed_error_per_count": -0.009809802391225957,
+    "slope_ci95": [
+     -0.04765102075493109,
+     0.02803141597247918
+    ],
+    "spearman": -0.034744562612757546,
+    "p": 0.6782267237485184
+   },
+   "training median Cd counts": 272.7982
+  },
+  "2": [
+   {
+    "parameter": "Vehicle_Length",
+    "spearman_abs_error_vs_value": -0.03174109563563932,
+    "p": 0.7046872352197355,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Vehicle_Width",
+    "spearman_abs_error_vs_value": 0.12533865271090613,
+    "p": 0.1330597739595475,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Vehicle_Height",
+    "spearman_abs_error_vs_value": -0.04081644703242316,
+    "p": 0.6259434397418077,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Front_Overhang",
+    "spearman_abs_error_vs_value": -0.20698138775536293,
+    "p": 0.012492238958664893,
+    "p_holm": 0.1998758233386383
+   },
+   {
+    "parameter": "Front_Planview",
+    "spearman_abs_error_vs_value": -0.046606879435229065,
+    "p": 0.5777553937050511,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Hood_Angle",
+    "spearman_abs_error_vs_value": -0.1152260620631778,
+    "p": 0.16755648623108668,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Approach_Angle",
+    "spearman_abs_error_vs_value": 0.10194467598087519,
+    "p": 0.2224143535179877,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Windscreen_Angle",
+    "spearman_abs_error_vs_value": 0.06107115126671126,
+    "p": 0.46556706517784474,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Greenhouse_Tapering",
+    "spearman_abs_error_vs_value": 0.14346573715340866,
+    "p": 0.08515627366306112,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Backlight_Angle",
+    "spearman_abs_error_vs_value": 0.054550518176807804,
+    "p": 0.5146105940087556,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Decklid_Height",
+    "spearman_abs_error_vs_value": 0.07743276396709384,
+    "p": 0.3545838801642295,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Rearend_tapering",
+    "spearman_abs_error_vs_value": -0.13054846731669378,
+    "p": 0.11755673304035426,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Rear_Overhang",
+    "spearman_abs_error_vs_value": -0.09208598260709723,
+    "p": 0.2706324484481888,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Rear_Diffusor_Angle",
+    "spearman_abs_error_vs_value": -0.0021728882979937876,
+    "p": 0.9793063048599817,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Vehicle_Ride_Height",
+    "spearman_abs_error_vs_value": 0.0812589368396481,
+    "p": 0.33123654150361614,
+    "p_holm": 1.0
+   },
+   {
+    "parameter": "Vehicle_Pitch",
+    "spearman_abs_error_vs_value": 0.14654596377148862,
+    "p": 0.07859745798008945,
+    "p_holm": 1.0
+   }
+  ],
+  "2_picked_on_selection_half": "Backlight_Angle",
+  "4": {
+   "rear_cut_x_m": 2.0,
+   "scale": 5.283337831497192,
+   "rear_points_median": 4171
+  }
+ },
+ "guards": {
+  "current: Chamfer, training-only": {
+   "threshold": 0.008610250265337526,
+   "caught": 8,
+   "missed": 8,
+   "false_alarms": 28,
+   "large": 16,
+   "cars": 73,
+   "spearman_test": 0.070406022460817,
+   "p_test": 0.5539162379164584,
+   "spearman_all145": 0.15120074712724524,
+   "p_all145": 0.06946375066650698
+  },
+  "1: |predicted Cd - training median|": {
+   "threshold": 33.971711076594445,
+   "caught": 6,
+   "missed": 10,
+   "false_alarms": 19,
+   "large": 16,
+   "cars": 73,
+   "spearman_test": 0.2138405528816488,
+   "p_test": 0.06927909378273782,
+   "spearman_all145": 0.1410369833855424,
+   "p_all145": 0.09063074831832361,
+   "vs_current": {
+    "caught_only_by_candidate": 3,
+    "caught_only_by_current": 5,
+    "mcnemar_p": 0.85546875,
+    "more_cars_needed_for_p_below_0.05": 10,
+    "clearly_better": false
+   }
+  },
+  "2: |z| of Backlight_Angle": {
+   "threshold": 1.276916192589714,
+   "caught": 3,
+   "missed": 13,
+   "false_alarms": 16,
+   "large": 16,
+   "cars": 73,
+   "spearman_test": 0.03640626928298162,
+   "p_test": 0.7597661125846775,
+   "spearman_all145": 0.09604008821458772,
+   "p_all145": 0.25050449027135757,
+   "vs_current": {
+    "caught_only_by_candidate": 2,
+    "caught_only_by_current": 7,
+    "mcnemar_p": 0.98046875,
+    "more_cars_needed_for_p_below_0.05": 14,
+    "clearly_better": false
+   }
+  },
+  "3: 16-parameter distance": {
+   "threshold": 3.999791919319983,
+   "caught": 12,
+   "missed": 4,
+   "false_alarms": 25,
+   "large": 16,
+   "cars": 73,
+   "spearman_test": 0.06340244353942985,
+   "p_test": 0.5941045073271706,
+   "spearman_all145": 0.27659057293212586,
+   "p_all145": 0.0007579473815363954,
+   "vs_current": {
+    "caught_only_by_candidate": 6,
+    "caught_only_by_current": 2,
+    "mcnemar_p": 0.14453125,
+    "more_cars_needed_for_p_below_0.05": 3,
+    "clearly_better": false
+   }
+  },
+  "4: rear-only Chamfer, training-only": {
+   "threshold": 0.008189803523287346,
+   "caught": 13,
+   "missed": 3,
+   "false_alarms": 41,
+   "large": 16,
+   "cars": 73,
+   "spearman_test": 0.05556583981241516,
+   "p_test": 0.6405559760061701,
+   "spearman_all145": 0.03216032136704573,
+   "p_all145": 0.7009716747095326,
+   "vs_current": {
+    "caught_only_by_candidate": 5,
+    "caught_only_by_current": 0,
+    "mcnemar_p": 0.03125,
+    "more_cars_needed_for_p_below_0.05": 0,
+    "clearly_better": false
+   }
+  }
+ },
+ "stop": true
+}
