@@ -8,10 +8,18 @@ A method learns on the build and bound parts, then decides each kept-back case f
 `run` does this on the shared split and writes the predictions file that uqais.splits.score hashes
 before it joins any answer. The derived router, the tree-based learner, the learned error predictor,
 the random search control, the Luminary rebuild and the random-runs reference all plug in here.
-This file has the first two: the one-entry table and the random-runs reference.
+This file has the first two: the one-entry table and the random-runs reference. uqais.baselines has the
+other four (R7). Run any of them on a source's shared split with
+
+    python -m uqais.methods <method> <source> <folder> [--threshold NAME=T ...] [--rule conformal] [--random-runs]
+
+It writes the case table into <folder> (cases.csv without kept-back answers, kept_back_answers.csv for the
+scorer only) and the predictions file <folder>/<method>.jsonl. It never reads a kept-back answer.
 """
+import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from . import route_bound, splits
@@ -22,12 +30,13 @@ class OneEntryTable:
 
     name = "one-entry-table"
 
-    def __init__(self, error="abs"):
+    def __init__(self, error="abs", rule="tolerance"):
         self.error = error
+        self.rule = rule
         self.table = None
 
     def fit(self, build, bound):
-        self.table = route_bound.route_bounds(bound, lambda case: "all", self.error)
+        self.table = route_bound.route_bounds(bound, lambda case: "all", self.error, rule=self.rule)
         return self.table
 
     def decide(self, kept_back):
@@ -99,3 +108,54 @@ def run(method, source, cases_csv, out_path, root=None):
             info[attr] = getattr(method, attr)
     Path(str(out_path) + ".run.json").write_text(json.dumps(info, indent=1) + "\n")
     return info
+
+
+METHODS = ("one-entry-table", "tree-learner", "error-predictor", "luminary-rebuild", "random-search")
+
+
+def make(name, source, thresholds=None, rule="tolerance"):
+    """A method by name, with its defaults. Only the random search needs thresholds (for its fitness)."""
+    from . import baselines
+
+    if name == "one-entry-table":
+        return OneEntryTable(rule=rule)
+    if name == "tree-learner":
+        return baselines.TreeLearner(rule=rule)
+    if name == "error-predictor":
+        return baselines.ErrorPredictor(rule=rule)
+    if name == "luminary-rebuild":
+        return baselines.LuminaryRebuild(source, rule=rule)
+    if name == "random-search":
+        return baselines.RandomSearch(source, thresholds or {}, rule=rule)
+    raise ValueError(f"method must be one of {METHODS}")
+
+
+def main(argv=None):
+    from . import cases
+
+    p = argparse.ArgumentParser(prog="python -m uqais.methods", description=__doc__.split("\n")[0])
+    p.add_argument("method", choices=METHODS)
+    p.add_argument("source")
+    p.add_argument("folder")
+    p.add_argument("--threshold", action="append", default=[], metavar="NAME=T",
+                   help="a threshold for the random search's fitness; repeat for each")
+    p.add_argument("--rule", choices=route_bound.RULES, default="tolerance")
+    p.add_argument("--random-runs", action="store_true", help="also write the random-runs reference for it")
+    a = p.parse_args(argv)
+    thresholds = dict(t.split("=", 1) for t in a.threshold)
+    folder = Path(a.folder)
+    hashes = cases.write(a.source, folder)
+    method = make(a.method, a.source, {k: float(v) for k, v in thresholds.items()}, a.rule)
+    runs = [method] + ([RandomRuns(method, a.source)] if a.random_runs else [])
+    for m in runs:
+        out = folder / f"{m.name.replace('[', '_').replace(']', '')}.jsonl"
+        info = run(m, a.source, folder / "cases.csv", out)
+        print(json.dumps({"method": info["method"], "source": a.source, "n": info["n"],
+                          "to_solver": info["to_solver"], "predictions": str(out),
+                          "predictions_sha256": info["predictions_sha256"],
+                          "cases_csv_sha256": hashes["cases.csv"]}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
