@@ -1,0 +1,8 @@
+{
+  "inputs": "Reynolds number Re (based on tube diameter and mean speed) and Prandtl number Pr of the fluid.",
+  "output": "The Nusselt number Nu = h * D / k of flow in a round tube, the dimensionless heat-transfer coefficient. The surrogate is a Gaussian process on log10 Re and log10 Pr, target ln Nu.",
+  "training_source": "56 cases computed from standard published heat-transfer correlations for a round tube.",
+  "training_ranges": "Re from 200 to 50,000 at 14 log-spaced values, and Pr at 0.7, 1.5, 3 and 7, crossed: 56 cases.",
+  "intended_use": "Estimating the heat-transfer coefficient for liquid or gas flow in round tubes, at Reynolds and Prandtl numbers like those in training.",
+  "decision": "Pick the tube diameter and flow rate for a heat-exchanger concept, with the full calculation run before anything is built."
+}

@@ -34,11 +34,12 @@ def write_findings(round_dir, out_dir):
     if results.get("round_status") == "not run":
         raise SystemExit("no run got a model reply, so there are no findings to write; the round can run again "
                          "under the same pre-registration")
-    table, note = audit.comparison(round_dir, results)
     dest = round_dir / "results"
     dest.mkdir(exist_ok=True)
     md = (out_dir / "results.md").read_text()
-    md += "\n## Next to rounds 1 and 2\n\n" + note + "\n\n" + table + "\n"
+    if (round_dir / "prior_rounds.json").exists():  # a first round for an example has none
+        table, note = audit.comparison(round_dir, results)
+        md += "\n## Next to rounds 1 and 2\n\n" + note + "\n\n" + table + "\n"
     (dest / "results.md").write_text(md)
     for name in ("results.json", "audit.json", "scores.json", "scoring-map.json", "scorer.jsonl", "round.json"):
         if (out_dir / name).exists():
