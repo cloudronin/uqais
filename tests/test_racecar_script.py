@@ -1,0 +1,735 @@
+"""Work package H: the scripted car, its source log, the sampling plan and the batch runner.
+
+The geometry tests need manifold3d, trimesh and scipy; they are skipped where those are not
+installed (the package's own test run does not need them).
+"""
+
+import csv
+import importlib.util
+import json
+import math
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+RACECAR = Path(__file__).resolve().parents[1] / "studies" / "racecar"
+sys.path.insert(0, str(RACECAR))
+
+HAVE_GEOM = all(importlib.util.find_spec(m) for m in ("manifold3d", "trimesh", "scipy", "numpy"))
+
+
+def _source_ids_in_log():
+    text = (RACECAR / "sources.md").read_text()
+    return set(re.findall(r"^\| ((?:R|A1|D)-[0-9.]+) \|", text, flags=re.M))
+
+
+class SourceLog(unittest.TestCase):
+    """A dimension with no source is a bug (spec, cleanroom rule)."""
+
+    def test_every_dimension_cites_a_logged_source(self):
+        from carscript.dims import DIMS, PARAMS
+
+        logged = _source_ids_in_log()
+        for name, (_, sid) in DIMS.items():
+            self.assertIn(sid, logged, f"dimension {name} cites {sid}, which is not in sources.md")
+        for name, spec in PARAMS.items():
+            self.assertIn(spec["source"], logged, f"parameter {name}")
+
+    def test_every_dimension_the_geometry_reads_is_registered(self):
+        from carscript.dims import DIMS
+
+        src = (RACECAR / "carscript" / "geometry.py").read_text() + (RACECAR / "carscript" / "check.py").read_text()
+        used = set(re.findall(r'dim\("([a-z0-9_]+)"\)', src))
+        self.assertTrue(used)
+        self.assertEqual(used - set(DIMS), set(), "geometry.py reads dimensions with no registry entry")
+
+    def test_cfd_choices_are_logged(self):
+        logged = _source_ids_in_log()
+        for f in ("cfd/case.py", "cfd/run_case.py"):
+            for sid in re.findall(r"\bD-[0-9]{2}\b", (RACECAR / f).read_text()):
+                if sid.endswith("49"):
+                    continue  # range end in a docstring ("D-40..D-49")
+                self.assertIn(sid, logged, f"{f} cites {sid}")
+
+    def test_no_other_partys_geometry_in_the_study(self):
+        bad = [p for p in RACECAR.rglob("*") if p.suffix.lower() in (".stl", ".step", ".stp", ".iges", ".igs", ".obj")]
+        self.assertEqual(bad, [], "geometry files must be generated, never committed or imported")
+
+
+class SamplingPlan(unittest.TestCase):
+    def setUp(self):
+        with open(RACECAR / "design.csv") as f:
+            self.rows = list(csv.DictReader(f))
+
+    def test_counts_and_split(self):
+        from collections import Counter
+
+        c = Counter(r["split"] for r in self.rows)
+        self.assertEqual(c, {"train": 192, "test_in": 48, "test_out": 40})
+        self.assertEqual(len({r["case_id"] for r in self.rows}), 280)
+        self.assertEqual(sorted(int(r["run_order"]) for r in self.rows), list(range(280)))
+
+    def test_ranges_and_out_of_range_rule(self):
+        from carscript.dims import PARAMS
+
+        train_min_hf = min(float(r["front_ride_height"]) for r in self.rows if r["split"] != "test_out")
+        for r in self.rows:
+            for n, spec in PARAMS.items():
+                v = float(r[n])
+                if r["split"] == "test_out" and n == "front_ride_height":
+                    lo, hi = spec["oor"]
+                    self.assertTrue(lo <= v < hi, (r["case_id"], n, v))
+                    self.assertLess(v, train_min_hf)
+                else:
+                    lo, hi = spec["train"]
+                    self.assertTrue(lo <= v <= hi, (r["case_id"], n, v))
+
+    @unittest.skipUnless(HAVE_GEOM, "scipy not installed")
+    def test_committed_plan_is_reproducible(self):
+        import design
+
+        fresh = design.plan()
+        for a, b in zip(fresh, self.rows):
+            self.assertEqual(a["case_id"], b["case_id"])
+            self.assertEqual(a["split"], b["split"])
+            for n in design.NAMES:
+                self.assertAlmostEqual(a[n], float(b[n]), places=2)
+
+    def test_committed_reserve_is_reproducible_and_in_its_pools(self):
+        import design
+
+        with open(RACECAR / "reserve.csv") as f:
+            committed = list(csv.DictReader(f))
+        fresh = design.reserve()
+        self.assertEqual(len(committed), design.N_RES_IN + design.N_RES_OUT)
+        for a, b in zip(fresh, committed):
+            self.assertEqual((a["case_id"], a["pool"]), (b["case_id"], b["pool"]))
+            for n in design.NAMES:
+                self.assertAlmostEqual(a[n], float(b[n]), places=2)
+            frh = float(b["front_ride_height"])
+            lo, hi = design.PARAMS["front_ride_height"]["train" if b["pool"] == "in" else "oor"]
+            self.assertTrue(lo <= frh <= hi)
+        plan_ids = {r["case_id"] for r in design.plan()}
+        self.assertFalse(plan_ids & {r["case_id"] for r in committed})
+
+
+@unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+class Watertight(unittest.TestCase):
+    """Gate H0.3 on a sample: nominal car plus the two extreme corners of the box."""
+
+    def test_nominal_and_extremes(self):
+        from carscript.check import check_one, corner_sets
+        from carscript.dims import NOMINAL
+        from carscript.geometry import build_car
+
+        v0 = build_car(NOMINAL, half=True)["body"].volume()
+        corners = list(corner_sets())
+        for p in (NOMINAL, corners[0], corners[-1]):
+            r = check_one(p, v0)
+            self.assertTrue(r["pass"], (p, r["fails"]))
+
+    def test_design_revision_b_is_watertight_and_follows_the_rules(self):
+        import numpy as np
+
+        import carscript.dims as dims
+        from carscript.check import check_one, corner_sets
+        from carscript.dims import dim
+        from carscript.geometry import build_car
+
+        old = dims.SHAPE_REVISION
+        try:
+            dims.SHAPE_REVISION = "B"
+            body = build_car(dims.NOMINAL, half=True)["body"]
+            corners = list(corner_sets())
+            for p in (dims.NOMINAL, corners[0], corners[-1]):
+                r = check_one(p, body.volume())
+                self.assertTrue(r["pass"], (p, r["fails"]))
+            # Art. 12.4.1: the principal roll structure reaches Z=968 at XC=35 (XF=1865);
+            # A1-9.1: nothing above Z=970. Body frame: undo the nominal ride height and rake.
+            st = dim("airbox_stations")
+            tops = {x: zt for x, _, _, zt in st}
+            self.assertGreaterEqual(max(z for x, z in tops.items() if 1830 <= x <= 2130), 968)
+            self.assertLessEqual(max(tops.values()), 970)
+            # Art. 12.5.2: the helmet's rearmost point lies between XC=-50 and XC=-125
+            x, z, ax, ay, az = dim("helmet")
+            xc_rear = x + ax - dim("cc_from_aa")   # XA=XF here (D-01), C-C at XA=1830
+            self.assertTrue(-125 <= xc_rear <= -50, xc_rear)
+            # Art. 3.14.1(e): no fairing dimension over 100 mm, 150 mm for the driveshaft fairing
+            for key in ("susp_front", "susp_rear"):
+                for name, _, _, chord, thick in dim(key):
+                    limit = 150 if "driveshaft" in name else 100
+                    self.assertLessEqual(max(chord, thick), limit, name)
+                self.assertEqual(len(dim(key)), 6)   # Art. 10.3.2
+            v = np.asarray(body.to_mesh().vert_properties)[:, :3]
+            self.assertGreater(v[:, 2].max(), 0.968)
+            # Art. 3.5.2: at most four fences a side, each within 4 mm of its virtual surface,
+            # plan angle to X at most 50 degrees
+            self.assertLessEqual(len(dim("floor_fences")), 4)
+            self.assertLessEqual(dim("floor_fence_thickness"), 8.0)
+            for _, _, _, a0, a1 in dim("floor_fences"):
+                self.assertLessEqual(max(a0, a1), 40.0)
+            # Art. 3.5.3(c): floor-edge wing section area at most 2000 mm^2 (NACA 00xx area ~0.685 t c^2)
+            chord, tc, ang, zc, _ = dim("floor_edge_wing")
+            self.assertLessEqual(0.685 * tc * chord**2, 2000.0)
+            # A1-8.2: RV-FLOOR-EDGE reaches Z=75 (body frame)
+            top = zc + 0.5 * chord * math.sin(math.radians(ang)) + 0.5 * tc * chord
+            self.assertLessEqual(top, 75.0)
+        finally:
+            dims.SHAPE_REVISION = old
+
+    def test_revision_c_opens_the_tunnel_mouths(self):
+        # D-66: up to revision B the skirt crossed every tunnel mouth along the swept leading
+        # edge; from revision C a line along X through the tunnel meets no solid there
+        import carscript.dims as dims
+        from carscript.geometry import build_car
+        from manifold3d import Manifold
+
+        old = dims.SHAPE_REVISION
+        try:
+            hits = {}
+            for rev in ("B", "C"):
+                dims.SHAPE_REVISION = rev
+                body = build_car(dims.NOMINAL, half=True)["body"]
+                # CFD frame, metres: Z = 0.07 is above the reference plane and below the roof
+                probe = Manifold.cube([0.8, 0.004, 0.004]).translate([0.5, 0.448, 0.068])
+                hits[rev] = len((body ^ probe).decompose())
+            self.assertGreater(hits["B"], 0)
+            self.assertEqual(hits["C"], 0)
+        finally:
+            dims.SHAPE_REVISION = old
+
+    def test_out_of_declared_range_is_refused(self):
+        from carscript.dims import NOMINAL
+        from carscript.geometry import build_car
+
+        with self.assertRaises(ValueError):
+            build_car({**NOMINAL, "front_ride_height": 5.0})
+
+    def test_ride_height_moves_the_body_not_the_wheels(self):
+        from carscript.dims import NOMINAL
+        from carscript.geometry import build_car
+
+        low = build_car({**NOMINAL, "front_ride_height": 25.0, "rear_ride_height": 60.0})
+        high = build_car({**NOMINAL, "front_ride_height": 55.0, "rear_ride_height": 130.0})
+        self.assertGreater(high["body"].bounding_box()[2], low["body"].bounding_box()[2])
+        self.assertEqual(high["wheel_front"].bounding_box(), low["wheel_front"].bounding_box())
+
+
+@unittest.skipUnless(HAVE_GEOM, "numpy / scipy not installed")
+class MeshGate(unittest.TestCase):
+    """Preflight stage 2 reads snappyHexMesh and checkMesh logs; rejects only a broken mesh."""
+
+    CHECK = """    cells:            1785058
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points  Surface topology
+                    body   258921   272682  ok (non-closed singly connected)
+             wheel_front     6736     8101  ok (non-closed singly connected)
+              wheel_rear     8293     9753  ok (non-closed singly connected)
+    Number of regions: 1 (OK).
+    Mesh non-orthogonality Max: 64.98813 average: 8.2254821
+ ***Max skewness = 5.1774948, 1 highly skew faces detected which may impair the quality of the results
+"""
+    SNAPPY = "Extruding 900 out of 1000 faces (90%)\nExtruding 950 out of 1000 faces (95%)\nFinished meshing without any errors\n"
+
+    def _gate(self, check, snappy):
+        from carscript.preflight import stage2
+
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "log.checkMesh").write_text(check)
+            (Path(d) / "log.snappyHexMesh").write_text(snappy)
+            return stage2(Path(d))
+
+    def test_a_good_mesh_passes_with_a_warning_for_one_skewed_face(self):
+        g = self._gate(self.CHECK, self.SNAPPY)
+        self.assertEqual(g["reject"], [])
+        self.assertEqual(g["values"]["cells"], 1785058)
+        self.assertEqual(g["values"]["ground_layer_cover_pct"], 95.0)
+        self.assertTrue(any(w.startswith("S3") for w in g["warn"]))
+
+    def test_broken_meshes_are_rejected(self):
+        bad = self.CHECK.replace(" ***Max skewness", " ***Zero or negative cell volume detected.\n ***Max skewness")
+        self.assertTrue(any(r.startswith("S2") for r in self._gate(bad, self.SNAPPY)["reject"]))
+        self.assertTrue(any(r.startswith("S1") for r in self._gate(self.CHECK, "aborted")["reject"]))
+        lost = self.CHECK.replace("wheel_rear     8293", "wheel_rear        0")
+        self.assertTrue(any(r.startswith("S4") for r in self._gate(lost, self.SNAPPY)["reject"]))
+        big = self.CHECK.replace("1785058", "4000000")
+        self.assertTrue(any(r.startswith("S5") for r in self._gate(big, self.SNAPPY)["reject"]))
+
+
+def _PASS(params, h0):
+    return {"reject": [], "warn": [], "values": {}}
+
+
+class _OldWing:
+    """The D-99/D-100 wing (fw391 off): for the tests of those decisions, which D-103 replaced."""
+
+    def __enter__(self):
+        from carscript import dims as D
+        self._old = D.DIMS["fw391"]
+        D.DIMS["fw391"] = (False, "D-103")
+
+    def __exit__(self, *exc):
+        from carscript import dims as D
+        D.DIMS["fw391"] = self._old
+
+
+class BatchRunner(unittest.TestCase):
+    """Resume without redoing finished cases; one log line per case; disk guard."""
+
+    def setUp(self):
+        # the tests must not depend on this machine's free disk: the guard is off unless a test
+        # sets it (test_disk_guard_pauses_before_a_case)
+        import batch
+
+        self._min_free = batch.MIN_FREE_GB
+        batch.MIN_FREE_GB = 0.0
+
+    def tearDown(self):
+        import batch
+
+        batch.MIN_FREE_GB = self._min_free
+
+    def _fake_run_case(self, calls):
+        def run(cid, params, h0, runs_root, data_root, end_iter):
+            calls.append(cid)
+            out = Path(data_root) / cid
+            out.mkdir(parents=True, exist_ok=True)
+            s = {"case_id": cid, "kept_files_verified": True, "wall_s": 3600.0, "cells": 1000,
+                 "finished_utc": "2026-12-06T00:00:00Z",
+                 "forces": {"all": {"downforce_N": 3000.0, "drag_N": 1500.0, "CLA_m2": 2.0, "CDA_m2": 1.0}},
+                 "checks": {"all_pass": True}}
+            (out / "summary.json").write_text(json.dumps(s))
+            return s
+        return run
+
+    def _design(self, d, n=4):
+        p = Path(d) / "design.csv"
+        with open(p, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["run_order", "case_id", "split", "front_ride_height", "rear_ride_height",
+                        "fw_flap_angle", "rw_flap_angle", "diffuser_exit_height"])
+            for i in range(n):
+                w.writerow([i, f"c{i:03d}", "train", 40, 95, 22, 35, 215])
+        return p
+
+    def test_resume_skips_finished_cases_and_logs_one_line_each(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            design = self._design(d)
+            calls = []
+            args = ["--root", d, "--design", str(design), "--h0", "0.32", "--iters", "10"]
+            self.assertEqual(batch.main(args + ["--max-cases", "2"], run_case=self._fake_run_case(calls), preflight=_PASS), 0)
+            self.assertEqual(calls, ["c000", "c001"])
+            # "restart": a fresh process sees two finished cases and does only the rest
+            self.assertEqual(batch.main(args, run_case=self._fake_run_case(calls), preflight=_PASS), 0)
+            self.assertEqual(calls, ["c000", "c001", "c002", "c003"])
+            lines = [ln for ln in (Path(d) / "batch.log").read_text().splitlines() if not ln.startswith("#")]
+            self.assertEqual(len(lines), 4)
+            self.assertTrue(all(" ok " in ln for ln in lines))
+
+    def test_disk_guard_pauses_before_a_case(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            design = self._design(d, 2)
+            calls = []
+            old = batch.MIN_FREE_GB
+            batch.MIN_FREE_GB = 1e9  # any real disk is "too full"
+            try:
+                batch.main(["--root", d, "--design", str(design), "--h0", "0.32", "--iters", "10"],
+                           run_case=self._fake_run_case(calls), preflight=_PASS)
+            finally:
+                batch.MIN_FREE_GB = old
+            self.assertEqual(calls, [])
+            self.assertTrue((Path(d) / "PAUSED").exists())
+            self.assertIn("PAUSED", (Path(d) / "batch.log").read_text())
+
+    def test_first_case_failing_checks_pauses_the_batch(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            design = self._design(d, 3)
+            calls = []
+
+            def bad(*a, **k):
+                s = self._fake_run_case(calls)(*a, **k)
+                s["checks"] = {"all_pass": False, "downforce_points_down": False}
+                return s
+
+            batch.main(["--root", d, "--design", str(design), "--h0", "0.32", "--iters", "10"], run_case=bad,
+                       preflight=_PASS)
+            self.assertEqual(calls, ["c000"])
+            self.assertTrue((Path(d) / "PAUSED").exists())
+
+    def _reserve(self, d, pools=(("in", 3), ("out", 1))):
+        p = Path(d) / "reserve.csv"
+        with open(p, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["use_order", "case_id", "pool", "front_ride_height", "rear_ride_height",
+                        "fw_flap_angle", "rw_flap_angle", "diffuser_exit_height"])
+            for pool, n in pools:
+                for i in range(n):
+                    w.writerow([i, f"{'r' if pool == 'in' else 'q'}{i:03d}", pool, 41, 96, 23, 36, 216])
+        return p
+
+    def test_rejected_cases_are_replaced_from_the_reserve_and_resume_follows_them(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            design = self._design(d, 4)
+            reserve = self._reserve(d)
+            calls = []
+            seen = []
+
+            def pf(params, h0):  # reject the planned case c001 (by its parameters) at stage 1
+                seen.append(params["fw_flap_angle"])
+                return {"reject": ["R2 test"] if len(seen) == 2 else [], "warn": [], "values": {}}
+
+            def mesh_rejects_c002(cid, *a, **k):
+                if cid == "c002":
+                    calls.append(cid)
+                    return {"case_id": cid, "rejected_at": "mesh", "kept_files_verified": False,
+                            "preflight_mesh": {"reject": ["S5 test"], "warn": [], "values": {}}}
+                return self._fake_run_case(calls)(cid, *a, **k)
+
+            args = ["--root", d, "--design", str(design), "--reserve", str(reserve), "--h0", "0.32",
+                    "--iters", "10"]
+            self.assertEqual(batch.main(args, run_case=mesh_rejects_c002, preflight=pf), 0)
+            # c001 rejected before any CFD -> r000 runs in its slot; c002 rejected at the mesh -> r001
+            self.assertEqual(calls, ["c000", "r000", "c002", "r001", "c003"])
+            rj = json.loads((Path(d) / "dataset" / "c001" / "rejected.json").read_text())
+            self.assertEqual((rj["replaced_by"], rj["rejected_at"], rj["split"]), ("r000", "geometry", "train"))
+            s = json.loads((Path(d) / "dataset" / "r000" / "summary.json").read_text())
+            self.assertEqual((s["split"], s["plan_case"]), ("train", "c001"))
+            log = (Path(d) / "batch.log").read_text()
+            self.assertIn("rejected-geometry", log)
+            self.assertIn("rejected-mesh", log)
+            # a restart redoes nothing and uses no further reserve case
+            calls.clear()
+            self.assertEqual(batch.main(args, run_case=mesh_rejects_c002, preflight=_PASS), 0)
+            self.assertEqual(calls, [])
+
+    def test_rejections_in_a_row_pause_the_batch(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            design = self._design(d, 4)
+            reserve = self._reserve(d, (("in", 5),))
+            calls = []
+            reject_all = lambda p, h0: {"reject": ["P2 test"], "warn": [], "values": {}}  # noqa: E731
+            batch.main(["--root", d, "--design", str(design), "--reserve", str(reserve), "--h0", "0.32",
+                        "--iters", "10"], run_case=self._fake_run_case(calls), preflight=reject_all)
+            self.assertEqual(calls, [])
+            self.assertIn("in a row", (Path(d) / "PAUSED").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+@unittest.skipUnless(HAVE_GEOM, "numpy / scipy not installed")
+class MeshStudyMaths(unittest.TestCase):
+    def test_richardson_recovers_order_and_limit(self):
+        from cfd.mesh_study import richardson
+
+        hs = [0.40, 0.32, 0.25]
+        cells = [h**-3 for h in hs]
+        f = [100.0 + 30.0 * h**2 for h in hs]
+        r = richardson(f, cells)
+        self.assertAlmostEqual(r["observed_order"], 2.0, places=4)
+        self.assertAlmostEqual(r["extrapolated"], 100.0, places=4)
+
+    def test_richardson_refuses_oscillating_values(self):
+        from cfd.mesh_study import richardson
+
+        self.assertIsNone(richardson([100.0, 102.0, 101.0], [1.0, 2.0, 4.0]))
+
+
+@unittest.skipUnless(HAVE_GEOM, "needs numpy")
+class TestWallShearSign(unittest.TestCase):
+    """OpenFOAM's wallShearStress is the stress on the fluid: for air flowing in +x over a
+    wall, it points in -x. Skin friction must then add drag (+x force on the body)."""
+
+    def test_friction_adds_drag(self):
+        import numpy as np
+        from cfd.breakdown import breakdown
+        from cfd.case import RHO
+        # one 1 m x 1 m face on the top of a body (z = 1), OpenFOAM normal into the solid (-z)
+        pts = np.array([[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 0, 1]], float)
+        with tempfile.TemporaryDirectory() as td:
+            np.savez(Path(td) / "surface.npz", points=pts, face_sizes=np.array([4]),
+                     face_conn=np.array([0, 1, 2, 3]), p=np.array([0.0]),
+                     wallShearStress=np.array([[-2.0, 0.0, 0.0]]))
+            out = breakdown(td)
+        self.assertAlmostEqual(out["total"]["drag_N"], 2.0 * RHO * 2.0, places=6)
+
+
+@unittest.skipUnless(HAVE_GEOM, "needs numpy")
+class TestFloorFences(unittest.TestCase):
+    """Step 2C: RV-FLOOR-FENCE built from App. 1 §7, and the fence variants kept inside it."""
+
+    def test_rv_floor_fence_matches_the_text_at_sample_points(self):
+        from carscript import rv_floor as rv
+        from carscript.geometry import box
+        v = rv.rv_floor_fence()
+
+        def inside(x, y, z):
+            return (v ^ box(x - 1, x + 1, y - 1, y + 1, z - 1, z + 1)).volume() > 7.9
+        self.assertTrue(inside(1000, 400, 100))       # behind the front arc §7.1f
+        self.assertFalse(inside(600, 400, 100))       # ahead of §7.1f
+        self.assertFalse(inside(500, 560, 50))        # in the lobe, but ahead of the §7.4 line
+        self.assertFalse(inside(700, 450, 20))        # below the §5.8 plane (§7.6)
+        self.assertFalse(inside(1750, 400, 100))      # behind XF=1700 (§7.1b)
+
+    def test_fence_variants_stay_legal(self):
+        from carscript import donor_floor as D
+        for key, p in D.VARIANTS.items():
+            fences, info = D.donor_fences(p)
+            if fences is None:
+                continue
+            for f in info["fences"]:
+                self.assertLessEqual(f["max_angle_to_X_deg"], 50.0, key)        # Art. 3.5.2 a ii
+            self.assertLess(info["fence_removed_by_RV_FLOOR_FENCE_litres"], 0.05, key)
+
+    def test_wing_variants_stay_in_rv_fw_profiles(self):
+        from cfd import floor_alone as F
+        from carscript import geometry as g, preflight as P, dims as D
+        before = dict(D.DIMS)
+        for w in F.WING_VARIANTS:
+            with F.wing_dims(w):
+                ok, n = P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))
+                ok_b, n_b = P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True))
+            self.assertTrue(ok, f"{w}: {n} points outside RV-FW-PROFILES")
+            self.assertTrue(ok_b, f"{w}: {n_b} points outside RV-FW-EP / RV-FW-TIP")
+        self.assertEqual(D.DIMS, before)
+
+    def test_front_wing_sweep_is_built(self):
+        # D-99: the main plane's leading edge follows the A1-21.10 line at every span station,
+        # and the flap sits behind it, not on top of it
+        import math as _m
+        import numpy as np
+        from carscript import geometry as g
+        from carscript.dims import dim
+        with _OldWing():
+            w = g.front_wing(22.0, profiles_only=True).rotate([90, 0, 0])
+        for y in (0.0, 200.0, 500.0, 640.0, 800.0, 890.0):
+            pieces = sorted(np.asarray(p)[:, 0].min() for p in w.slice(y).to_polygons())
+            self.assertAlmostEqual(pieces[0], dim("fw_le_x_at_y0") + dim("fw_sweep") * y, delta=1.0, msg=y)
+        sec = sorted((np.asarray(p)[:, 0].min(), np.asarray(p)[:, 0].max()) for p in w.slice(0.0).to_polygons())
+        main_te = dim("fw_le_x_at_y0") + dim("fw_main_chord") * _m.cos(_m.radians(dim("fw_main_angle_deg")))
+        self.assertGreater(sec[1][0], main_te - 30.0)   # flap leading edge at the slot, not mid-chord
+
+    def test_r2_sees_faces_between_vertices(self):
+        # D-99: the wing as built before D-99 has vertices only at the element ends and passed R2;
+        # its centre part leaves RV-FW-PROFILES between them
+        from carscript import geometry as g, preflight as P, dims as D
+        old = D.DIMS["fw_sweep_exact"]
+        with _OldWing():
+            try:
+                D.DIMS["fw_sweep_exact"] = (False, "D-99")
+                ok, n = P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))
+            finally:
+                D.DIMS["fw_sweep_exact"] = old
+            self.assertFalse(ok)
+            self.assertTrue(P.fw_profiles_ok(g.front_wing(22.0, profiles_only=True))[0])
+
+    def test_flap_range_legal_with_margin(self):
+        # D-102: every planned flap angle lies in the narrowed range, the range's top passes R2
+        # with the stated 1.0 deg margin, and the next degree up fails it
+        from carscript import geometry as g, preflight as P, dims as D
+        lo, hi = D.PARAMS["fw_flap_angle"]["train"]
+        self.assertEqual((lo, hi), (12.0, 22.0))
+        for name in ("design.csv", "reserve.csv"):
+            for row in csv.DictReader(open(RACECAR / name)):
+                self.assertTrue(lo <= float(row["fw_flap_angle"]) <= hi, (name, row["case_id"]))
+        self.assertTrue(P.fw_profiles_ok(g.front_wing(hi, profiles_only=True))[0])
+        self.assertTrue(P.fw_profiles_ok(g.front_wing(lo, profiles_only=True))[0])
+        self.assertFalse(P.fw_profiles_ok(g.front_wing(hi + 1.5, profiles_only=True))[0])
+
+    def test_front_wing_meets_art_3_9_1(self):
+        # D-103: the lofted wing passes R2, R2b and every clause R2c checks at both ends of the flap
+        # range; the wing used up to h05d_wfix fails R2c (3.9.1 h, i, j, k, l)
+        from carscript import geometry as g, preflight as P, dims as D
+        from carscript.art391 import fw_sections_ok
+        old = D.DIMS["fw391"]
+        try:
+            D.DIMS["fw391"] = (True, "D-103")
+            for a in (12.0, 22.0):
+                prof = g.front_wing(a, profiles_only=True)
+                self.assertEqual(P.fw_profiles_ok(prof), (True, 0), a)
+                self.assertEqual(P.fw_endplate_ok(g.front_wing(a), prof), (True, 0), a)
+                self.assertEqual(fw_sections_ok(a), (True, {}), a)
+            self.assertFalse(P.fw_profiles_ok(g.front_wing(23.5, profiles_only=True))[0])
+            D.DIMS["fw391"] = (False, "D-103")
+            ok, n = fw_sections_ok(22.0)
+        finally:
+            D.DIMS["fw391"] = old
+        self.assertFalse(ok)
+        self.assertTrue({"h", "i", "j", "k", "l"} <= set(n), n)
+
+    def test_d104_whole_car_fixes(self):
+        # D-104 with D-103 on revision D: Art. 3.14.1 g, 3.6.4 a, 3.10.2 b / A1-33.1, 10.10.1, R3 on the
+        # donor floor, and H0.3 on the nominal car
+        import numpy as np
+        from matplotlib.path import Path as MplPath
+        from carscript import geometry as g, dims as D, preflight as P
+        from carscript.check import check_one
+        keys = ("fw391", "d104", "d104_track")
+        old = {k: D.DIMS[k] for k in keys}
+        rev = D.SHAPE_REVISION
+        try:
+            D.SHAPE_REVISION = "D"
+            for k in keys:
+                D.DIMS[k] = (True, "test")
+            for key in ("susp_front", "susp_rear"):
+                for _, _, _, c, t in D.dim(key):
+                    self.assertLessEqual(c / max(t, math.ceil(c / D.dim("susp_aspect_d104"))), 3.5)
+            x, y, z, al, ac, az, face = D.dim("mirror_d104")
+            slope = math.tan(math.radians(90 - face))
+            body = g.Manifold.sphere(1.0, 48).scale([ac, al, az]).rotate([0, 0, -(90 - face)]).translate([x, y, z])
+            v = np.asarray(body.to_mesh().vert_properties)[:, :3]
+            z0 = D.dim("mirror_box_z0_d104")
+            self.assertTrue((np.abs(v[:, 0] - (x + (v[:, 1] - y) * slope)) <= 37.5).all())
+            self.assertTrue(((v[:, 1] >= y - 80) & (v[:, 1] <= y + 80) & (v[:, 2] >= z0) & (v[:, 2] <= z0 + 80)).all())
+            hw, px0, pa, pb, pz0, pz1 = D.dim("rw_pylon_d104")
+            self.assertLessEqual(2 * hw, 25.0)
+            rv = MplPath([(-50, 250), (-50, 580), (50, 860), (300, 860), (300, 725), (160, 250)])
+            self.assertTrue(rv.contains_points([(px0, pz0), (pa, pz0), (pb, pz1), (px0, pz1)]).all())
+            for front, w, rim, lim in ((True, "tyre_width_front", 335.3, 635.0), (False, "tyre_width_rear", 429.3, 548.0)):
+                self.assertLess(g.tyre_outer_y(front) - D.dim(w) / 2 - rim / 2, lim)
+            self.assertTrue(P.diffuser_ok(215.0)[0])
+            r = check_one(dict(D.NOMINAL))
+            self.assertTrue(r["pass"], r["fails"])
+        finally:
+            D.SHAPE_REVISION = rev
+            for k in keys:
+                D.DIMS[k] = old[k]
+            P._DONOR_R3 = None
+
+    def test_front_endplate_in_rv_fw_ep_and_tip(self):
+        # D-100: the endplate lies in RV-FW-EP / RV-FW-TIP; the box used before D-100 does not
+        from carscript import geometry as g, preflight as P, dims as D
+        self.assertEqual(P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True)), (True, 0))
+        old = D.DIMS["fw_endplate_legal"]
+        with _OldWing():
+            self.assertEqual(P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True)), (True, 0))
+            try:
+                D.DIMS["fw_endplate_legal"] = (None, "D-100")
+                ok, n = P.fw_endplate_ok(g.front_wing(22.0), g.front_wing(22.0, profiles_only=True))
+            finally:
+                D.DIMS["fw_endplate_legal"] = old
+        self.assertFalse(ok)
+
+    def test_side_gap_variants_keep_art_3_5_1(self):
+        from carscript import donor_floor as D, rv_floor as rv
+        base = D.legality(D.donor_floor(D.DONOR_T17)[0] ^ rv.rv_floor_body())
+        for key, p in D.VARIANTS.items():
+            if not p.get("side_gap"):
+                continue
+            out = D.legality(D.donor_floor(p)[0] ^ rv.rv_floor_body())
+            self.assertLess(out["a_volume_outside_RV_litres"], 1e-6, key)
+            self.assertEqual(out["b_uncovered_from_below_mm2"], 0.0, key)
+            self.assertEqual(out["c_RS_FLOOR_REAR_uncovered_from_side_mm2"], 0.0, key)
+            self.assertLessEqual(out["d_RS_FLOOR_MID_not_on_Z0_mm2"], base["d_RS_FLOOR_MID_not_on_Z0_mm2"] + 0.5, key)
+
+    def test_revision_d_arm_incidence_inside_art_3_14_1_h(self):
+        """D-81: each fairing is turned about its load line to its listed incidence, which lies inside
+        Art. 3.14.1 h (front 0..10 nose down, rear -10..10), at every corner of the ride heights."""
+        import math
+        import numpy as np
+        from carscript import geometry as g
+        from carscript.dims import dim, NOMINAL, PARAMS
+        for table in ("susp_incidence_d", "susp_incidence_e"):    # D-81 and D-92 (revision E)
+            self._arm_incidence_table(dim(table))
+
+    def _arm_incidence_table(self, inc):
+        import math
+        import numpy as np
+        from carscript import geometry as g
+        from carscript.dims import dim, NOMINAL, PARAMS
+        lo_hi = {"susp_front": (0.0, 10.0), "susp_rear": (-10.0, 10.0)}
+        for hf in (PARAMS["front_ride_height"]["train"][0], NOMINAL["front_ride_height"], PARAMS["front_ride_height"]["train"][1]):
+            for hr in (PARAMS["rear_ride_height"]["train"][0], NOMINAL["rear_ride_height"], PARAMS["rear_ride_height"]["train"][1]):
+                alpha = math.degrees(math.atan2(hr - hf, dim("wheelbase")))
+                for key, xc, width in (("susp_front", 0.0, dim("tyre_width_front")),
+                                       ("susp_rear", dim("wheelbase"), dim("tyre_width_rear"))):
+                    zc = dim("tyre_diameter") / 2 - dim("tyre_squash")
+                    yc = dim("tyre_outer_y") - width / 2
+                    for name, pin, pout, chord, thick in dim(key):
+                        a = g._body_to_ground(pin, alpha, hf)
+                        b = np.array([xc + pout[0], yc + pout[1], zc + pout[2]], float)
+                        target = inc[f"{key}.{name}"]
+                        lo, hi = lo_hi[key]
+                        self.assertTrue(lo <= target <= hi, name)
+                        t, u, v = g._member_frame(a, b, g._phi_for_incidence(a, b, target, alpha))
+                        self.assertAlmostEqual(g.member_incidence(u, alpha), target, places=6)
+                        self.assertAlmostEqual(float(np.dot(u, t)), 0.0, places=9)   # still normal to the load line
+
+    def test_revision_d_floor_is_the_donor_floor_and_legal(self):
+        from carscript import donor_floor as D, rv_floor as rv
+        f = D.donor_floor(dict(D.DONOR_T17, tail_cut=False))[0]
+        base = D.donor_floor(D.DONOR_T17)[0]
+        self.assertLess(abs(f.volume() - base.volume()), 10.0)        # mm³: the same solid
+        out = D.legality(f ^ rv.rv_floor_body())
+        self.assertLess(out["a_volume_outside_RV_litres"], 1e-6)
+        self.assertEqual(out["b_uncovered_from_below_mm2"], 0.0)
+        self.assertEqual(out["c_RS_FLOOR_REAR_uncovered_from_side_mm2"], 0.0)
+
+    def test_revision_f_is_b1_on_d_and_legal(self):
+        """D-94: revision F is revision D plus B1 only (revision E dropped); the sidepod nose is
+        lower than D-64 and no wider, the top rises steadily to XF 2000, and the car passes."""
+        import numpy as np
+
+        import carscript.dims as dims
+        from carscript.check import check_one, corner_sets
+        from carscript.geometry import build_car
+
+        old = dims.SHAPE_REVISION
+        try:
+            dims.SHAPE_REVISION = "F"
+            self.assertTrue(dims.has("D") and dims.has("F"))
+            self.assertFalse(dims.has("E"))          # the dropped arms are not carried
+            body = build_car(dims.NOMINAL, half=True)["body"]
+            corners = list(corner_sets())
+            for p in (dims.NOMINAL, corners[0], corners[-1]):
+                r = check_one(p, body.volume())
+                self.assertTrue(r["pass"], (p, r["fails"]))
+            # the loft as built: section tops, bottoms and widths every 20 mm, F against D
+            from carscript.geometry import sidepods
+            def sections(rev):
+                dims.SHAPE_REVISION = rev
+                m = sidepods()
+                out = []
+                for x in np.arange(1110.0, 3550.0, 20.0):
+                    v = np.asarray(m.trim_by_plane([1, 0, 0], x).trim_by_plane([-1, 0, 0], -(x + 1.0))
+                                   .to_mesh().vert_properties)[:, :3]
+                    v = v[v[:, 1] > 0]
+                    out.append((v[:, 2].max(), v[:, 2].min(), v[:, 1].min(), v[:, 1].max()))
+                return np.array(out)
+            d, f = sections("D"), sections("F")
+            dims.SHAPE_REVISION = "F"
+            xs = np.arange(1110.0, 3550.0, 20.0)
+            self.assertTrue(np.all(f[:, 0] <= d[:, 0] + 1.0))                     # top: lower or equal
+            self.assertTrue(np.all(np.abs(f[:, 2:] - d[:, 2:]) < 1.0))              # widths unchanged
+            self.assertTrue(np.all(np.abs(f[xs >= 2000] - d[xs >= 2000]) < 1.0))    # XF 2000 on unchanged
+            self.assertTrue(np.all(np.diff(f[xs <= 1990, 0]) > 0))                 # the top rises steadily
+        finally:
+            dims.SHAPE_REVISION = old
+
+    def test_wheel_benchmark_is_the_published_a2(self):
+        """Wheel layer (D-88): the A2 from its published dimensions; the step footprint matches
+        L-W3 Table 6.1 (44 x 129 mm at 0.0028 D), which checks the derived 40 mm shoulder."""
+        from cfd import wheel_benchmark as wb
+        s, zc = wb.wheel_solid(wb.VARIANTS["w1"]["sink"])
+        x0, y0, z0, x1, y1, z1 = s.bounding_box()
+        self.assertAlmostEqual(x1 - x0, 0.416, places=4)
+        self.assertAlmostEqual(y1 - y0, 0.191, places=4)
+        self.assertAlmostEqual(-z0, 0.008 * 416 / 720, places=4)          # the car's sink, scaled
+        s2, _ = wb.wheel_solid(0.0, 0.0028 * wb.D)
+        fx0, fy0, fx1, fy1 = s2.trim_by_plane([0, 0, -1], -0.0005).project().bounds()
+        self.assertAlmostEqual(fx1 - fx0, 0.0439, delta=0.002)
+        self.assertAlmostEqual(fy1 - fy0, 0.1293, delta=0.002)
+        self.assertEqual(len(wb.THETA_CHECK), len(wb.CP_MEASURED))
