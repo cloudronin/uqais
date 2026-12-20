@@ -98,6 +98,7 @@ def main():
     ap.add_argument("--model", type=Path)
     ap.add_argument("--out", type=Path, default=Path("coldplate-run.json"))
     ap.add_argument("--ranges-only", action="store_true", help="skip loading the model; files and ranges only")
+    ap.add_argument("--provenance", type=Path, help="JSON file from run_all.sh: where the data came from and its checksum")
     a = ap.parse_args()
 
     data = a.data.expanduser().resolve()
@@ -105,7 +106,14 @@ def main():
     model_dir = (a.model or data / "2_AnalyzedData" / "trained_model").expanduser().resolve()
     rec = {"when": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "what": "NAFEMS cold plate: aggregate R2 and RMSE over the maker's 400 test runs",
-           "data": str(dataset), "model": str(model_dir)}
+           "data": str(dataset), "model": str(model_dir),
+           "training_split": {
+               "trained": "sim_0001..sim_0100 (80/20 train and validation inside them; scalers and PCA fit on them)",
+               "tested": "sim_1601..sim_2000, the maker's test set, not used in training",
+               "unstated": "sim_0101..sim_1600: the maker does not say what they were for; excluded in studies/splits/coldplate.json",
+               "source": "model card and dataset card, UARK-NED3 on Hugging Face, read 2026-12-20"}}
+    if a.provenance:
+        rec["provenance"] = json.loads(a.provenance.read_text())
 
     # 1. Files present (names only, no values)
     missing = [i for i in TEST if not sim_path(dataset, i).is_file()]
@@ -142,7 +150,14 @@ def main():
     import sklearn
     import tensorflow as tf
     import warnings
-    net = tf.keras.models.load_model(str(model_dir / "pod_nn.h5"), compile=False)
+    try:
+        net = tf.keras.models.load_model(str(model_dir / "pod_nn.h5"), compile=False)
+        keras_used = "tf.keras " + getattr(tf.keras, "__version__", "?")
+    except Exception as e:  # Keras 3 could not read the legacy file: use the Keras 2 package
+        print(f"Keras 3 could not read pod_nn.h5 ({type(e).__name__}); trying tf_keras")
+        import tf_keras
+        net = tf_keras.models.load_model(str(model_dir / "pod_nn.h5"), compile=False)
+        keras_used = "tf_keras " + tf_keras.__version__
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         with open(model_dir / "pca.pkl", "rb") as f:
@@ -155,7 +170,7 @@ def main():
     for w in load_warnings:
         print("pickle warning:", w)
     rec["versions"] = {"python": platform.python_version(), "tensorflow": tf.__version__,
-                       "keras": getattr(tf.keras, "__version__", "?"), "sklearn": sklearn.__version__,
+                       "keras_used": keras_used, "sklearn": sklearn.__version__,
                        "numpy": np.__version__, "pickle_load_warnings": load_warnings}
     print("versions:", rec["versions"])
 
