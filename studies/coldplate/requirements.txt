@@ -1,0 +1,5 @@
+# Throwaway environment for nafems_score.py only. Tested on Linux, Python 3.13, Dec 20 2026.
+tensorflow==2.22.0
+scikit-learn==1.7.2   # the version the maker's pickles were written with (model card)
+h5py
+huggingface_hub
