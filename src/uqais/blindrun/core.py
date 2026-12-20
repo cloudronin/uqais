@@ -9,6 +9,7 @@ import json
 import math
 import operator
 import re
+import shutil
 import subprocess
 import unicodedata
 from datetime import datetime, timezone
@@ -53,8 +54,20 @@ def cost(usage, price):
 
 # ---------------------------------------------------------------- the paper
 
+PDFTOTEXT_MISSING = ("pdftotext not found. It comes with poppler: `brew install poppler` on a Mac, "
+                     "`conda install -c conda-forge poppler` in conda, or `apt install poppler-utils` on Linux.")
+
+
+def require_pdftotext():
+    if shutil.which("pdftotext") is None:
+        raise SystemExit(PDFTOTEXT_MISSING)
+
+
 def extract_paper(pdf, out):
     """pdftotext (no layout) on the PDF; pages are separated by form feeds. Returns the text file's facts."""
+    require_pdftotext()
+    if not Path(pdf).is_file():
+        raise SystemExit(f"no such PDF: {pdf}")
     out = Path(out)
     subprocess.run(["pdftotext", str(pdf), str(out)], check=True)
     version = subprocess.run(["pdftotext", "-v"], capture_output=True, text=True)

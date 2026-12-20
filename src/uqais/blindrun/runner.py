@@ -2,12 +2,13 @@
 message and the harness's tools as the only tools. Each run writes its own JSONL log."""
 import json
 import random
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import core
-from .clients import as_request_content
+from .clients import ApiCallError, as_request_content
 
 HARNESS_FILES = ["core.py", "clients.py", "runner.py", "audit.py", "cli.py"]
 
@@ -42,7 +43,7 @@ def one_run(run_id, round_dir, prereg, pages, client, out_dir, facts):
               allowed_tools=prereg["allowed_tools"], max_turns=prereg["run"]["max_turns"])
     messages = [{"role": "user", "content": brief}]
     sent = 0
-    status, answer = "max_turns", None
+    status, answer, error = "max_turns", None, None
     totals = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
     for turn in range(prereg["run"]["max_turns"]):
         body = {**params, "messages": messages}
@@ -52,8 +53,9 @@ def one_run(run_id, round_dir, prereg, pages, client, out_dir, facts):
         started = time.monotonic()
         try:
             response = client.create(body)
-        except Exception as err:  # the SDK's typed errors, after its own retries; logged and the run stops
-            log.write("error", turn=turn, error_type=type(err).__name__, message=str(err)[:2000])
+        except ApiCallError as err:  # the SDK's errors, after its own retries, key removed; the run stops
+            error = err.record()
+            log.write("error", turn=turn, **error)
             status = "api_error"
             break
         log.write("response", turn=turn, elapsed_s=round(time.monotonic() - started, 3), response=response)
@@ -95,9 +97,49 @@ def one_run(run_id, round_dir, prereg, pages, client, out_dir, facts):
         if cap is not None and spent >= cap:  # DEFAULT: a spending stop per run, from logged token counts
             status = "cost_cap"
             break
-    log.write("run_end", status=status, answer=answer, usage=totals)
+    log.write("run_end", status=status, answer=answer, usage=totals, error=error)
     log.close()
-    return run_id, status
+    return run_id, status, error
+
+
+def got_reply(log_path):
+    """True when the model answered at least once in this run (a response record exists)."""
+    return any(r["kind"] == "response" for r in core.read_log(log_path))
+
+
+def set_aside_attempt(out_dir):
+    """An earlier attempt in this folder where no run got a model reply did not run the round: no model saw
+    the brief and nothing was scored, so the round may start again under the same pre-registration. Its files
+    move to attempts/<time>/ and stay there, listed in the next round.json. An attempt with any reply is a
+    round and is never set aside. Returns the list of attempts kept."""
+    out_dir = Path(out_dir)
+    logs = sorted((out_dir / "runs").glob("*.jsonl"))
+    attempts = sorted(str(p.relative_to(out_dir)) for p in (out_dir / "attempts").glob("*")) \
+        if (out_dir / "attempts").exists() else []
+    if not logs:
+        return attempts
+    if any(got_reply(p) for p in logs):
+        raise SystemExit(f"{out_dir} already holds a round in which the model replied; it is a result, not a "
+                         "failed attempt. Use a new --out folder, and a new pre-registration to run the round again.")
+    started = json.loads((out_dir / "round.json").read_text()).get("started", "unknown") \
+        if (out_dir / "round.json").exists() else core.now()
+    dest = out_dir / "attempts" / started.replace(":", "")
+    dest.mkdir(parents=True, exist_ok=True)
+    for entry in list(out_dir.iterdir()):
+        if entry.name != "attempts":
+            shutil.move(str(entry), str(dest / entry.name))
+    return attempts + [str(dest.relative_to(out_dir))]
+
+
+def preflight(client, prereg, brief, definitions):
+    """Before any run: the run model and the scorer model each accept a free token count with their
+    parameters. A bad key, a wrong model id, an unsupported parameter or an old SDK stops here."""
+    params = run_params(prereg, definitions)
+    out = {"run_input_tokens": client.preflight(params, [{"role": "user", "content": brief}])}
+    s = prereg["scorer"]
+    scorer = {"model": s["model"], "thinking": {"type": "adaptive"}, "output_config": {"effort": s["effort"]}}
+    out["scorer_input_tokens"] = client.preflight(scorer, [{"role": "user", "content": "ok"}])
+    return out
 
 
 def run_round(round_dir, paper_text, out_dir, client_factory, allow_unclean=False, parallel=None):
@@ -109,10 +151,17 @@ def run_round(round_dir, paper_text, out_dir, client_factory, allow_unclean=Fals
                         "before any run)")
     if problems:
         raise SystemExit("not ready to run:\n- " + "\n- ".join(problems))
+    brief = (Path(round_dir) / prereg["files"]["brief"]["path"]).read_text()
+    try:
+        checked = preflight(client_factory("preflight"), prereg, brief, core.tool_definitions(prereg))
+    except ApiCallError as err:
+        raise SystemExit(f"preflight failed, no run started: {err}")
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    attempts = set_aside_attempt(out_dir)
     (out_dir / "round.json").write_text(json.dumps({
         "round_dir": str(round_dir), "prereg": prereg, **facts, "harness_sha256": harness_sha256(),
+        "preflight": checked, "earlier_attempts_without_reply": attempts,
         "started": core.now()}, indent=2, ensure_ascii=False) + "\n")
     pages = core.read_pages(paper_text)
     ids = [f"{prereg['round_id']}-{i}" for i in range(1, prereg["run"]["runs"] + 1)]

@@ -25,12 +25,21 @@ Only tools named in the pre-registration's `allowed_tools` are sent. There is no
 
 ## How to run the sphere round (on your own machine)
 
-1. Install, once. Python 3.12 or later, and poppler for `pdftotext` (`brew install poppler` on a Mac).
+1. Install, once. You need Python 3.12 or later and `pdftotext`, which comes with poppler. Check with `pdftotext -v`; if it is missing, install poppler first:
+
+   ```
+   brew install poppler                      # Mac with Homebrew
+   conda install -c conda-forge poppler      # or inside a conda environment
+   ```
+
+   Then install the harness:
 
    ```
    git clone https://github.com/cloudronin/uqais && cd uqais
    pip install -e '.[blind]'
    ```
+
+   `uqais-blind round` and `uqais-blind paper` stop with a one-line message if `pdftotext` is not found.
 
 2. The key. The harness reads `ANTHROPIC_API_KEY` if it is set, and otherwise the file `~/.claude/ANTHROPIC.txt` (white space stripped). Another file: `--key-file PATH`. The key is never printed, logged or written; logs record only `key source: env` or `key source: file`.
 

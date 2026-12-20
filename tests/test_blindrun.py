@@ -60,7 +60,7 @@ def run_with(scripts, tmp, **kw):
     rd, paper = make_round(tmp, **{k: v for k, v in kw.items() if k in ("decision",)})
     out = Path(tmp) / "out"
     it = iter(scripts)
-    runner.run_round(rd, paper, out, lambda rid: FakeClient(next(it)), parallel=1)
+    runner.run_round(rd, paper, out, lambda rid: FakeClient() if rid == "preflight" else FakeClient(next(it)), parallel=1)
     return rd, paper, out
 
 
@@ -143,7 +143,7 @@ class Brief(unittest.TestCase):
         owner = json.loads((SPHERE / "owner.json").read_text())
         self.assertEqual(set(owner), {k for k, _, _ in core.TEMPLATE_FIELDS})
         steps = (SPHERE / "steps.md").read_text().lower()
-        for word in ("water", "viscosity", "roughness", "turbulence", "crisis"):
+        for word in ("water", "viscosity", "roughness", "turbulence", "crisis", "reynolds"):
             self.assertNotIn(word, steps + json.dumps(owner).lower())
 
     @unittest.skipUnless(os.environ.get("UQAIS_ROY_TEXT"), "set UQAIS_ROY_TEXT to the extracted Roy and Oberkampf text")
@@ -301,6 +301,111 @@ class EndToEnd(unittest.TestCase):
             self.assertTrue(all(r["valid"] for r in res["runs"]))
 
 
+class FailedAttempts(unittest.TestCase):
+    def test_preflight_stops_the_round_with_one_line(self):
+        with TemporaryDirectory() as tmp:
+            rd, paper = make_round(tmp)
+            out = Path(tmp) / "out"
+            bad = ("AuthenticationError", "invalid x-api-key")
+            with self.assertRaises(SystemExit) as err:
+                runner.run_round(rd, paper, out, lambda rid: FakeClient(fail_preflight=bad))
+            self.assertIn("preflight failed, no run started: AuthenticationError: invalid x-api-key", str(err.exception))
+            self.assertFalse((out / "runs").exists())
+
+    def test_zero_reply_attempt_is_not_run_not_valid_and_can_run_again(self):
+        with TemporaryDirectory() as tmp:
+            rd, paper = make_round(tmp)
+            out = Path(tmp) / "out"
+            bad = ("AuthenticationError", "invalid x-api-key")
+            results = runner.run_round(rd, paper, out, lambda rid: FakeClient() if rid == "preflight" else FakeClient(fail=bad))
+            self.assertEqual({(s, e["error_type"]) for _, s, e in results}, {("api_error", "AuthenticationError")})
+            audit.score_round(out, rd, FakeClient())
+            md = audit.report(out, rd, paper)
+            res = json.loads((out / "results.json").read_text())
+            self.assertEqual(res["round_status"], "not run")
+            self.assertTrue(all(r["verdict"] == "not run" and r["valid"] is None for r in res["runs"]))
+            self.assertIn("NOT RUN", md)
+            self.assertIn("AuthenticationError (HTTP 401): invalid x-api-key", md)
+            self.assertNotIn("| valid |", md)
+            with self.assertRaises(SystemExit):
+                cli.write_findings(rd, out)
+            # the same command again: the attempt is set aside and listed, the round runs
+            runner.run_round(rd, paper, out, lambda rid: FakeClient(GOOD))
+            attempts = list((out / "attempts").iterdir())
+            self.assertEqual(len(attempts), 1)
+            self.assertEqual(len(list((attempts[0] / "runs").glob("*.jsonl"))), 5)
+            audit.score_round(out, rd, FakeClient())
+            md = audit.report(out, rd, paper)
+            res = json.loads((out / "results.json").read_text())
+            self.assertEqual(res["round_status"], "complete")
+            self.assertEqual(len(res["earlier_attempts_without_reply"]), 1)
+            self.assertIn("Earlier attempts in this folder", md)
+            # a folder holding a real round is never set aside
+            with self.assertRaises(SystemExit) as err:
+                runner.run_round(rd, paper, out, lambda rid: FakeClient(GOOD))
+            self.assertIn("new --out", str(err.exception))
+
+    def test_partial_round_marks_the_failed_runs(self):
+        with TemporaryDirectory() as tmp:
+            rd, paper = make_round(tmp)
+            out = Path(tmp) / "out"
+            calls = iter(range(10))
+            runner.run_round(rd, paper, out, lambda rid: FakeClient() if rid == "preflight" else (
+                FakeClient(fail=("OverloadedError", "busy")) if next(calls) == 0 else FakeClient(GOOD)), parallel=1)
+            audit.score_round(out, rd, FakeClient())
+            md = audit.report(out, rd, paper)
+            res = json.loads((out / "results.json").read_text())
+            self.assertEqual(res["round_status"], "partial")
+            self.assertEqual(res["scored_runs"], 4)
+            self.assertIn("PARTIAL", md)
+
+    def test_real_client_scrubs_the_key_and_catches_an_old_sdk(self):
+        try:
+            import anthropic
+        except ImportError:
+            self.skipTest("anthropic not installed")
+        client = clients.AnthropicClient.__new__(clients.AnthropicClient)
+        client._AnthropicClient__scrub, client.key_source, client._anthropic = "sk-SECRET-1", "env", anthropic
+
+        class Old:
+            class messages:
+                @staticmethod
+                def stream(model, messages, max_tokens):
+                    raise RuntimeError("bad key sk-SECRET-1 rejected")
+
+                @staticmethod
+                def count_tokens(model, messages):
+                    raise RuntimeError("x")
+        client._client = Old()
+        with self.assertRaises(clients.ApiCallError) as err:
+            client.create({"model": "m", "messages": [], "max_tokens": 1})
+        self.assertNotIn("SECRET", str(err.exception))
+        self.assertIn("[key]", err.exception.message)
+        with self.assertRaises(clients.ApiCallError) as err:
+            client.preflight({"model": "m", "thinking": {}, "output_config": {}, "max_tokens": 1}, [])
+        self.assertEqual(err.exception.error_type, "SdkTooOld")
+
+
+class Prerequisites(unittest.TestCase):
+    def test_missing_pdftotext_is_one_plain_line(self):
+        with mock.patch.object(core.shutil, "which", return_value=None), TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as err:
+                cli.main(["paper", str(Path(tmp) / "x.pdf"), "--out", str(Path(tmp) / "x.txt")])
+            self.assertIn("pdftotext not found", str(err.exception))
+            self.assertIn("brew install poppler", str(err.exception))
+            rd, _ = make_round(tmp)
+            with self.assertRaises(SystemExit) as err:
+                cli.main(["round", str(rd), "--paper", str(Path(tmp) / "x.pdf"), "--dry-run"])
+            self.assertIn("pdftotext not found", str(err.exception))
+
+    def test_missing_pdf_is_one_plain_line(self):
+        if core.shutil.which("pdftotext") is None:
+            self.skipTest("pdftotext not installed")
+        with TemporaryDirectory() as tmp, self.assertRaises(SystemExit) as err:
+            core.extract_paper(Path(tmp) / "nope.pdf", Path(tmp) / "x.txt")
+        self.assertIn("no such PDF", str(err.exception))
+
+
 class Keys(unittest.TestCase):
     def test_env_then_file_and_source_only(self):
         with TemporaryDirectory() as tmp:
@@ -354,7 +459,7 @@ class RecordedSdkResponses(unittest.TestCase):
                          {"type": "tool_use", "id": "toolu_03", "name": "submit_answer", "input": submit()[1]}],
              "stop_reason": "tool_use"},
         ]
-        messages = [Message.model_validate({"id": f"msg_{i}", "type": "message", "role": "assistant",
+        recorded = [Message.model_validate({"id": f"msg_{i}", "type": "message", "role": "assistant",
                                             "model": "claude-opus-5-5", "stop_sequence": None,
                                             "usage": {"input_tokens": 1000, "output_tokens": 200,
                                                       "cache_read_input_tokens": 800, "cache_creation_input_tokens": 100},
@@ -377,12 +482,24 @@ class RecordedSdkResponses(unittest.TestCase):
         class Sdk:
             class messages:
                 @staticmethod
-                def stream(**body):
+                def stream(max_tokens, messages, model, cache_control=None, output_config=None, thinking=None,
+                           tools=None):
+                    body = {k: v for k, v in dict(max_tokens=max_tokens, messages=messages, model=model,
+                            cache_control=cache_control, output_config=output_config, thinking=thinking,
+                            tools=tools).items() if v is not None}
                     seen.append(body)
-                    return Stream(messages[len(seen) - 1])
+                    return Stream(recorded[len(seen) - 1])
 
+                @staticmethod
+                def count_tokens(messages, model, cache_control=None, output_config=None, thinking=None, tools=None):
+                    class R:
+                        input_tokens = 2000
+                    return R()
+
+        import anthropic
         client = clients.AnthropicClient.__new__(clients.AnthropicClient)
-        client._client, client.key_source = Sdk(), "env"
+        client._client, client.key_source, client._anthropic = Sdk(), "env", anthropic
+        client._AnthropicClient__scrub = "sk-test"
         with TemporaryDirectory() as tmp:
             rd, paper = make_round(tmp)
             out = Path(tmp) / "out"

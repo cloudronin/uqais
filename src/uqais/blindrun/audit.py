@@ -91,7 +91,12 @@ def audit_run(log_path, round_dir, prereg, pages):
     sent_text = brief + json.dumps(params.get("tools", []), ensure_ascii=False) + "".join(
         r["result"] for r in records if r["kind"] == "tool_result" and isinstance(r["result"], str))
     responses = [r for r in records if r["kind"] == "response"]
+    errors = [{k: r.get(k) for k in ("error_type", "message", "status_code", "request_id")}
+              for r in records if r["kind"] == "error"]
     usage = (end or {}).get("usage") or {}
+    ran = bool(responses)
+    if not ran:
+        notes.append("no model reply: the run never started, so it is neither valid nor void and is not scored")
     times = [r["t"] for r in records]
     minutes = (datetime.fromisoformat(times[-1]) - datetime.fromisoformat(times[0])).total_seconds() / 60
     return {
@@ -102,10 +107,13 @@ def audit_run(log_path, round_dir, prereg, pages):
         "status": (end or {}).get("status", "no run_end (interrupted)"),
         "tool_calls": dict(Counter(c["name"] for c in calls)), "self_reported_tools": answer.get("tools_used"),
         "pages_read": pages_read, "self_reported_pages": answer.get("pages_read"),
-        "quotes": quotes, "read_check": "read the paper" if read_ok else "did not read the paper",
+        "quotes": quotes,
+        "read_check": ("read the paper" if read_ok else "did not read the paper") if ran else "not run",
         "requests_rebuilt": hashes_checked, "request_hashes_match": hashes_ok,
         "leak_scan": core.leak_scan(sent_text, prereg.get("leak_scan_words", [])),
-        "valid": not void, "void_reasons": sorted(set(void)), "notes": notes, "usage": usage,
+        "ran": ran, "replies": len(responses), "errors": errors,
+        "valid": (not void) if ran else None, "verdict": ("valid" if not void else "VOID") if ran else "not run",
+        "void_reasons": sorted(set(void)), "notes": notes, "usage": usage,
         "cost_usd": cost(usage, prereg["prices_usd_per_mtok"]),
         "has_answer": bool(answer.get("declaration")), "answer_source": answer.get("source"),
     }
@@ -215,7 +223,12 @@ def report(out_dir, round_dir, paper_text, hand=None):
                      if scores.get(run, {}).get("items", {}).get(i) not in (None, verdict)]
     totals = {i: sum(1 for r in runs if scores.get(r["run"], {}).get("items", {}).get(i) == "Y") for i in ids}
     scored = sum(1 for r in runs if r["run"] in scores)
+    ran = sum(1 for r in runs if r["ran"])
+    status = "not run" if ran == 0 else ("complete" if ran == len(runs) else "partial")
+    round_info = json.loads((out_dir / "round.json").read_text()) if (out_dir / "round.json").exists() else {}
+    attempts = round_info.get("earlier_attempts_without_reply", [])
     result = {"round_id": prereg["round_id"], "protocol_version": prereg["protocol_version"],
+              "round_status": status, "runs_with_reply": ran, "earlier_attempts_without_reply": attempts,
               "prereg_commit": runs[0]["prereg_commit"] if runs else None, "runs": runs, "scores": scores,
               "item_totals": totals, "scored_runs": scored, "hand_disagreements": disagreements,
               "cost_usd": {"runs": run_cost, "scorer": scorer_cost, "round": round(run_cost + scorer_cost, 4)}}
@@ -224,6 +237,22 @@ def report(out_dir, round_dir, paper_text, hand=None):
     L = [f"# Blind declaration round {prereg['round_id']}: {prereg['example']} (protocol {prereg['protocol_version']})", "",
          f"Pre-registration commit: `{result['prereg_commit']}`. Model requested: `{prereg['run']['model']}`. "
          f"Runs: {len(runs)}. Scored: {scored}. Protocol file commit: `{runs[0]['protocol_commit'] if runs else None}`.", ""]
+    if status == "not run":
+        L += ["**NOT RUN. No run got a model reply, so this is not a round: nothing was scored and no verdict is "
+              "given. No model saw the brief. The pre-registration is unchanged, so the round can run again under "
+              "it with the same command; this attempt's logs move to attempts/ and the next report lists it.**", "",
+              "What failed:", ""]
+        for r in runs:
+            e = (r["errors"] or [{}])[-1]
+            L.append(f"- {r['run']}: {e.get('error_type', r['status'])}"
+                     + (f" (HTTP {e['status_code']})" if e.get("status_code") else "")
+                     + (f": {e['message']}" if e.get("message") else ""))
+        L.append("")
+    elif status == "partial":
+        L += [f"**PARTIAL: {len(runs) - ran} of {len(runs)} runs got no model reply and are marked not run; "
+              "they are not scored and the item totals are out of the runs that were scored.**", ""]
+    if attempts:
+        L += [f"Earlier attempts in this folder in which no run got a model reply, kept in {', '.join(attempts)}.", ""]
     if any(set(r["models"]) & FAKE_MODELS for r in runs):
         L += ["**DRY RUN: a scripted fake model answered. No API call was made; the tokens and cost below are not real, "
               "and the scores say nothing about any model.**", ""]
@@ -235,7 +264,7 @@ def report(out_dir, round_dir, paper_text, hand=None):
         items = scores.get(r["run"], {}).get("items", {})
         calls = ", ".join(f"{k} {v}" for k, v in sorted(r["tool_calls"].items()))
         L.append(f"| {r['run']} | {r['start'][:19]} | {r['minutes']} | {', '.join(r['models'])} | {r['status']} | {calls} | "
-                 f"{len(r['pages_read'])} | {r['read_check']} | {'valid' if r['valid'] else 'VOID'} | "
+                 f"{len(r['pages_read'])} | {r['read_check']} | {r['verdict']} | "
                  + " | ".join(_yn(items.get(i)) for i in ids) + f" | {sum(1 for i in ids if items.get(i) == 'Y')} |")
     L += ["", "## Item totals (blind scorer)", "", "| Item | Runs scoring Y |", "|---|---|"]
     for i in key["items"]:
@@ -245,7 +274,12 @@ def report(out_dir, round_dir, paper_text, hand=None):
         reasons = "; ".join(r["void_reasons"]) or "none"
         q = "; ".join(f"{x['section']}: {'match' if x['matches_key'] else 'no match'}, page {x['page']} "
                       f"{'read' if x['page_read'] else 'not read'}" for x in r["quotes"])
-        L.append(f"- {r['run']}: {'valid' if r['valid'] else 'VOID'} (void reasons: {reasons}). Quotes: {q}. "
+        if not r["ran"]:
+            e = (r["errors"] or [{}])[-1]
+            L.append(f"- {r['run']}: not run, no model reply. Error: {e.get('error_type', r['status'])}: "
+                     f"{e.get('message', 'none logged')}. Key source: {r['key_source']}.")
+            continue
+        L.append(f"- {r['run']}: {r['verdict']} (void reasons: {reasons}). Quotes: {q}. "
                  f"Requests rebuilt and hash-checked: {r['requests_rebuilt']} ({'all match' if r['request_hashes_match'] else 'MISMATCH'}). "
                  f"Tools used: {r['tool_calls']}; allowed: {prereg['allowed_tools']}. Self-reported: {r['self_reported_tools']!r}. "
                  f"Leak scan of what the run was sent: {r['leak_scan'] or 'no hits'}. Key source: {r['key_source']}."

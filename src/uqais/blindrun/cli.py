@@ -31,6 +31,9 @@ def write_findings(round_dir, out_dir):
     results = json.loads((out_dir / "results.json").read_text())
     if any(set(r["models"]) & audit.FAKE_MODELS for r in results["runs"]):
         raise SystemExit("refusing to write findings from a dry run")
+    if results.get("round_status") == "not run":
+        raise SystemExit("no run got a model reply, so there are no findings to write; the round can run again "
+                         "under the same pre-registration")
     table, note = audit.comparison(round_dir, results)
     dest = round_dir / "results"
     dest.mkdir(exist_ok=True)
@@ -74,6 +77,8 @@ def main(argv=None):
             c.add_argument("--findings", action="store_true", help="also write the report into ROUND/results/")
     args = p.parse_args(argv)
 
+    if args.command in ("paper", "round"):
+        core.require_pdftotext()  # before any other work, so a missing tool is one plain line
     if args.command == "paper":
         print(json.dumps(core.extract_paper(args.pdf, args.out), indent=2))
         return
@@ -107,8 +112,8 @@ def main(argv=None):
     if args.command in ("run", "round"):
         results = runner.run_round(args.round_dir, args.paper_text, out, _client(args, prereg, pages),
                                    allow_unclean=args.allow_unclean or args.dry_run, parallel=args.parallel)
-        for run_id, status in results:
-            print(f"{run_id}: {status}")
+        for run_id, status, error in results:
+            print(f"{run_id}: {status}" + (f" ({error['error_type']}: {error['message'][:300]})" if error else ""))
     if args.command in ("score", "round"):
         client = FakeClient(model="dry-run-fake") if args.dry_run else AnthropicClient(key_file=args.key_file)
         scores = audit.score_round(out, args.round_dir, client)
@@ -116,7 +121,11 @@ def main(argv=None):
     if args.command in ("report", "round"):
         hand = json.loads(args.hand.read_text()) if args.hand else None
         print(audit.report(out, args.round_dir, args.paper_text, hand))
-        if getattr(args, "findings", False) or (args.command == "round" and not args.dry_run):
+        status = json.loads((out / "results.json").read_text())["round_status"]
+        if status == "not run":
+            print("NOT RUN: no run got a model reply. Nothing was scored or written to the round folder. "
+                  "Fix the error above and run the same command again.")
+        elif getattr(args, "findings", False) or (args.command == "round" and not args.dry_run):
             print(f"findings written to {write_findings(args.round_dir, out)}")
     print(f"output: {out}")
 
