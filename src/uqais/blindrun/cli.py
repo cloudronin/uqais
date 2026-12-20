@@ -74,6 +74,8 @@ def main(argv=None):
             c.add_argument("--findings", action="store_true", help="also write the report into ROUND/results/")
     args = p.parse_args(argv)
 
+    if args.command in ("paper", "round"):
+        core.require_pdftotext()  # before any other work, so a missing tool is one plain line
     if args.command == "paper":
         print(json.dumps(core.extract_paper(args.pdf, args.out), indent=2))
         return

@@ -301,6 +301,26 @@ class EndToEnd(unittest.TestCase):
             self.assertTrue(all(r["valid"] for r in res["runs"]))
 
 
+class Prerequisites(unittest.TestCase):
+    def test_missing_pdftotext_is_one_plain_line(self):
+        with mock.patch.object(core.shutil, "which", return_value=None), TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit) as err:
+                cli.main(["paper", str(Path(tmp) / "x.pdf"), "--out", str(Path(tmp) / "x.txt")])
+            self.assertIn("pdftotext not found", str(err.exception))
+            self.assertIn("brew install poppler", str(err.exception))
+            rd, _ = make_round(tmp)
+            with self.assertRaises(SystemExit) as err:
+                cli.main(["round", str(rd), "--paper", str(Path(tmp) / "x.pdf"), "--dry-run"])
+            self.assertIn("pdftotext not found", str(err.exception))
+
+    def test_missing_pdf_is_one_plain_line(self):
+        if core.shutil.which("pdftotext") is None:
+            self.skipTest("pdftotext not installed")
+        with TemporaryDirectory() as tmp, self.assertRaises(SystemExit) as err:
+            core.extract_paper(Path(tmp) / "nope.pdf", Path(tmp) / "x.txt")
+        self.assertIn("no such PDF", str(err.exception))
+
+
 class Keys(unittest.TestCase):
     def test_env_then_file_and_source_only(self):
         with TemporaryDirectory() as tmp:
