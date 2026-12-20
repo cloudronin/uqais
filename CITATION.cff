@@ -5,12 +5,17 @@ message: >-
 type: software
 title: "uqais: uncertainty quantification for AI systems"
 abstract: >-
-  uqais performs the Roy and Oberkampf uncertainty framework for AI systems:
-  surrogates, machine-learning models and agents. Every run declares its
-  quantity of interest and context of use. A runner executes the tasks and
-  writes receipts; uqais computes the result, signs it, and verifies it again
-  from the receipts, so a reader can re-check it without trusting whoever ran
-  it. Every step in a report is labeled measured, claimed or not assessed.
+  uqais derives a router for a surrogate and bounds each route, or names it
+  unbounded and sends it to CFD. A search over procedures, run on development
+  surrogates only, derives the router, which is frozen with its analysis plan
+  before any test or holdout case is scored. Every method compared, including
+  a rebuild of a published two-step check, learns on the same calibration cases
+  and is scored on the same kept-back cases of one shared split, fixed by a
+  hash rule and fingerprinted before any test case was scored. Methods are
+  judged by the solver runs they still need at a fixed tolerance, and each
+  claimed route's coverage by an exact binomial lower limit. The package also
+  keeps the earlier six-step uncertainty framework, with signed evidence a
+  reader can re-check.
 authors:
   - family-names: Vettrivel
     given-names: Vishnu
@@ -26,3 +31,7 @@ keywords:
   - surrogate models
   - model error
   - signed evidence
+  - surrogate routing
+  - per-route bounds
+  - computational fluid dynamics
+  - shared data split
