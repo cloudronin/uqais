@@ -1,5 +1,5 @@
 import unittest
-from studies.compare_designs import budget_examples, compare, upper_limit
+from studies.agents.compare_designs import budget_examples, compare, upper_limit
 
 
 class DesignTest(unittest.TestCase):

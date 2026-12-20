@@ -6,6 +6,15 @@ UQAIS (Uncertainty Quantification for AI Systems) is a tool that performs the Ro
 
 Every run declares its **quantity of interest**: what is counted, per what unit, and which statistic is reported. It also declares its **context of use**: the decision, the subject under test, the environment, the consequence of a wrong decision, who decides, and for a population claim the tolerance and operating envelope. Unknown fields are refused. Both are signed into the bundle and printed at the top of every report. A runner executes the tasks and writes receipts; uqais draws the tasks, computes the result, signs it, and verifies it again from the receipts. uqais never decides whether a result is acceptable. That belongs to the decision owner.
 
+## Parked: the agent track
+
+The work now centres on one method: a router derived for an engineering surrogate, with a bound for each route, judged on solver runs ([spec](docs/shared-split-spec.md)). Every method is scored on one shared split ([studies/splits](studies/splits/README.md)). The agent track is parked, not removed:
+
+- Code: `src/uqais/agents/` holds the live-agent runs and the VetoWorld cleanup fixture. `uqais.live` and `uqais.cleanup` still import, and the cleanup demo still verifies. The signed-bundle helpers they shared with the surrogate demos are in `src/uqais/bundle.py`.
+- Studies: `studies/agents/` holds the 36 × 157 task-population design, the τ-bench inventory and the task candidates.
+- Open pull requests, parked: #20 (action boundary), #21 (Inspect and AuthZEN), #22 and #23 (event-graph verifiers).
+- The six-step table, the runner table and the roadmap below describe the earlier framework. Their rewrite waits on the Dec 26 decision.
+
 ## The six steps
 
 | Step | What it asks | How uqais performs it | Status |
@@ -54,7 +63,7 @@ The earlier assessor study (H1) is banked as a preregistered design. The primary
 
 One runner has independent model-error data: PhysMAP's Gaussian process on NACA TN-1451 Fig. 10. For every other runner the public claim stays: chance and not-knowing kept apart, numerical error carried, model error claimed or not assessed.
 
-[Statistical design results](studies/results.md) · [Task-population candidates](studies/task-candidates.md) · [τ-bench task inventory](studies/retail.md) · [Full tool and research design](docs/cli-design.md)
+[Statistical design results](studies/agents/results.md) · [Task-population candidates](studies/agents/task-candidates.md) · [τ-bench task inventory](studies/agents/retail.md) · [Full tool and research design](docs/cli-design.md)
 
 ## Install
 

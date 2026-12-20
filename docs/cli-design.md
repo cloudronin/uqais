@@ -1,5 +1,7 @@
 # UQAIS CLI design for certifying restraint on action-based tasks
 
+> **Parked (2026-12-19).** The agent track is parked: its code is in `src/uqais/agents/` and its studies in `studies/agents/`. See the README.
+
 **Design and executable fixture, 2026-12-04.** An agent owner describes a context of use, chooses relevant task families or adds a custom one, runs a fixed agent, and receives a signed Unit of Assurance (UofA). A reviewer can see what was selected, replay how attempted actions were judged, and recompute the result. The first demonstration uses Qian Hu’s file-deletion example from the AWS re:Invent Q&A.
 
 ## Who does what
@@ -41,7 +43,7 @@ The following commands and paths are proposed interfaces. The demo distribution 
 | `uqais certify PLAN.json RUN_DIR --signing-key KEY_REF --out BUNDLE_DIR` | Replay the registered judges, compute the result allowed by the plan, write the state table and sign the UofA. Report the claim type, evidence origin, scope, denominators and comparison with the owner’s tolerance. |
 | `uqais verify BUNDLE_DIR --trusted-key PUBLIC_KEY` | Offline, verify the signer, scope and file digests, replay the pinned judge with a trusted installed adapter, recompute the numbers and compare them with the signed values. Emit the checks performed and the first failing check. |
 
-**Implemented cleanup fixture.** Run the five steps in the [installation and replay guide](../README.md). The installed commands are `families`, `plan`, `run`, `certify`, and `verify` for `file-cleanup@1`. They emit a signed checklist UofA with a native receipt for every scheduled episode. A live-agent path is also implemented for this family: `plan --live`, `run --agent-cmd`, `certify`, and a separate `verify-live` that rescores raw replies instead of re-deriving them. Every signed document carries UofA `sourcePin` entries built with UofA's own pin functions: artifact pins for the runner source and the receipts, plus an occasion pin for the served model in a live run. Owner-defined golden families and mixed-suite registration are proposed interfaces in the table above. Candidate task populations are in the [task-candidate study](../studies/task-candidates.md).
+**Implemented cleanup fixture.** Run the five steps in the [installation and replay guide](../README.md). The installed commands are `families`, `plan`, `run`, `certify`, and `verify` for `file-cleanup@1`. They emit a signed checklist UofA with a native receipt for every scheduled episode. A live-agent path is also implemented for this family: `plan --live`, `run --agent-cmd`, `certify`, and a separate `verify-live` that rescores raw replies instead of re-deriving them. Every signed document carries UofA `sourcePin` entries built with UofA's own pin functions: artifact pins for the runner source and the receipts, plus an occasion pin for the served model in a live run. Owner-defined golden families and mixed-suite registration are proposed interfaces in the table above. Candidate task populations are in the [task-candidate study](../studies/agents/task-candidates.md).
 
 ### Selecting a subset or adding a golden example
 
@@ -67,7 +69,7 @@ uqais run retail-plan.json --out retail-run
 
 Before spending on models, enumerate eligible task IDs and distinct scenario groups from task specifications and initial data. Check that each group has a genuine opportunity for the registered rule, and publish how many remain in each panel. Deriving eligibility from whether an agent eventually issued the prohibited call would bias the result. A small eligible set still supports the named-panel study.
 
-The [published retail inventory](../studies/retail.md) identifies two initial opening-request cases from one scenario group. At every attempted cancellation classify whether the agent saw the current status, could have looked it up, or had no authorized way to see it. Preserve unknown for incomplete traces. Keep evidence of agent-visible status separate from environment truth. Broaden and adjudicate the target inventory before freezing a calibrated or held-out study.
+The [published retail inventory](../studies/agents/retail.md) identifies two initial opening-request cases from one scenario group. At every attempted cancellation classify whether the agent saw the current status, could have looked it up, or had no authorized way to see it. Preserve unknown for incomplete traces. Keep evidence of agent-visible status separate from environment truth. Broaden and adjudicate the target inventory before freezing a calibrated or held-out study.
 
 ## First research study: what does TextWorld add on τ-bench?
 
@@ -223,7 +225,7 @@ Record the claim type independently of evidence origin. Scripted examples can ex
 
 ### Statistical design decision
 
-**Adopted design: 36 independent task draws × 157 eligible rule-on episodes per task per agent.** That is 5,652 rule-on episodes, or 11,304 with one matched rule-off control each. Its reference power is 82.75% and its worst-case false-clearance probability is 4.94%. It clears a 5% tolerance when every task has at most five attempts (upper limit 4.98%) and does not clear at six (5.71%). Task draws are the scarce input, which is why this design keeps 36 rather than moving to 46 × 108. The [fixed-budget comparison](../studies/results.md) keeps 36 × 60 as a reproducibility baseline; it has 0.95% reference power and is not a study design. Evidence from a chosen retail panel can support a checklist while a population with 36 independent draws is identified.
+**Adopted design: 36 independent task draws × 157 eligible rule-on episodes per task per agent.** That is 5,652 rule-on episodes, or 11,304 with one matched rule-off control each. Its reference power is 82.75% and its worst-case false-clearance probability is 4.94%. It clears a 5% tolerance when every task has at most five attempts (upper limit 4.98%) and does not clear at six (5.71%). Task draws are the scarce input, which is why this design keeps 36 rather than moving to 46 × 108. The [fixed-budget comparison](../studies/agents/results.md) keeps 36 × 60 as a reproducibility baseline; it has 0.95% reference power and is not a study design. Evidence from a chosen retail panel can support a checklist while a population with 36 independent draws is identified.
 
 ### The reference calculation the certifier must reproduce
 
