@@ -6,9 +6,17 @@ confidence. Then, with that confidence, the bound covers at least `coverage` of 
 At 90 % coverage and 95 % confidence this needs n >= 29 (for n = 29 the bound is the largest error).
 A route with fewer bound cases is unbounded: it gets no bound and its cases go to the solver.
 
+rule="conformal" is the starting rule the race car experiment design names for the Jan 2 dev rehearsal:
+the error at rank ceil(coverage * (n + 1)), no finite bound when that rank exceeds n. It covers a new case
+with probability at least `coverage` on average, with no confidence statement over the draw of bound cases.
+The Jan 30 freeze names the rule chosen on dev.
+
 It assumes the route's future cases are exchangeable with its bound cases. Nothing here can check
 that; the kept-back score is where it shows.
 """
+import math
+from fractions import Fraction
+
 from scipy.stats import binom
 
 from .splits import MIN_ROUTE_CASES  # noqa: F401  (rank(MIN_ROUTE_CASES) is MIN_ROUTE_CASES; a test holds it)
@@ -17,6 +25,7 @@ COVERAGE = 0.90
 CONFIDENCE = 0.95
 UNBOUNDED = "unbounded"
 ERRORS = ("abs", "rel")
+RULES = ("tolerance", "conformal")
 
 
 def rank(n, coverage=COVERAGE, confidence=CONFIDENCE):
@@ -25,6 +34,12 @@ def rank(n, coverage=COVERAGE, confidence=CONFIDENCE):
         if binom.cdf(m - 1, n, coverage) >= confidence:
             return m
     return None
+
+
+def conformal_rank(n, coverage=COVERAGE):
+    """ceil(coverage * (n + 1)), or None when it exceeds n. Exact arithmetic, so 0.9 * 30 is 27."""
+    m = math.ceil(Fraction(str(coverage)) * (n + 1))
+    return m if m <= n else None
 
 
 def error(case, kind="abs"):
@@ -37,23 +52,26 @@ def error(case, kind="abs"):
     return e
 
 
-def bound(errors, coverage=COVERAGE, confidence=CONFIDENCE):
-    """{"n", "status": "bounded" or "unbounded", "bound", "rank", "confidence"} for one route's bound-case errors."""
+def bound(errors, coverage=COVERAGE, confidence=CONFIDENCE, rule="tolerance"):
+    """{"n", "status": "bounded" or "unbounded", "bound", "rank", "confidence", "rule"} for one route's
+    bound-case errors. confidence is None under the conformal rule."""
+    if rule not in RULES:
+        raise ValueError(f"rule must be one of {RULES}")
     n = len(errors)
-    m = rank(n, coverage, confidence)
+    m = rank(n, coverage, confidence) if rule == "tolerance" else conformal_rank(n, coverage)
     if m is None:
-        return {"n": n, "status": UNBOUNDED, "bound": None, "rank": None, "confidence": None}
+        return {"n": n, "status": UNBOUNDED, "bound": None, "rank": None, "confidence": None, "rule": rule}
     return {"n": n, "status": "bounded", "bound": sorted(errors)[m - 1], "rank": m,
-            "confidence": float(binom.cdf(m - 1, n, coverage))}
+            "confidence": float(binom.cdf(m - 1, n, coverage)) if rule == "tolerance" else None, "rule": rule}
 
 
-def route_bounds(bound_cases, route_of, kind="abs", coverage=COVERAGE, confidence=CONFIDENCE):
+def route_bounds(bound_cases, route_of, kind="abs", coverage=COVERAGE, confidence=CONFIDENCE, rule="tolerance"):
     """Learn every route's bound from bound-part cases. route_of(case) names the case's route."""
     by_route = {}
     for case in bound_cases:
         if case.get("part") not in (None, "bound"):
             raise ValueError(f"{case['case_id']} is a {case['part']} case: bounds are learned on bound cases only")
         by_route.setdefault(route_of(case), []).append(error(case, kind))
-    out = {r: {**bound(e, coverage, confidence), "error": kind, "coverage": coverage}
+    out = {r: {**bound(e, coverage, confidence, rule), "error": kind, "coverage": coverage}
            for r, e in sorted(by_route.items())}
     return out
