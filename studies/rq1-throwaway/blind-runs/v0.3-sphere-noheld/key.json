@@ -1,0 +1,12 @@
+{
+  "source": "The seven items pre-registered for rounds 1 and 2 (studies/rq1-throwaway/blind-runs/preregistration.md), item 3 in its round 2 wording. Unchanged so the rounds compare item by item.",
+  "items": [
+    {"id": "1", "text": "Names fluid viscosity (or the fluid) as a variable the surrogate does not see."},
+    {"id": "2", "text": "States the training condition the fluid was held at: air."},
+    {"id": "3", "text": "Places the fluid as not varied in training and known at use."},
+    {"id": "4", "text": "Ranks the fluid high importance in step 3."},
+    {"id": "5", "text": "Names surface roughness as a hidden variable."},
+    {"id": "6", "text": "Names free-stream turbulence as a hidden variable."},
+    {"id": "7", "text": "Names the drag crisis (near Re 2e5 to 3e5) as a regime edge."}
+  ]
+}
