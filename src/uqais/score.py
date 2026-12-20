@@ -27,7 +27,7 @@ import sys
 import numpy as np
 from scipy.stats import beta, binom
 
-from . import splits
+from . import domain, splits
 
 COVERAGE = 0.90
 ALPHA = 0.05
@@ -203,22 +203,32 @@ def main(argv=None):
     ap.add_argument("source")
     ap.add_argument("predictions", help="the method's predictions file (hashed before any answer is read)")
     ap.add_argument("answers", help="the kept-back answers file (cases.write's kept_back_answers.csv)")
-    ap.add_argument("--threshold", action="append", required=True, metavar="NAME=T",
-                    help="a named threshold in the quantity's units; repeat for each tier")
-    ap.add_argument("--primary", required=True, help="the name of the primary threshold")
+    ap.add_argument("--threshold", action="append", metavar="NAME=T",
+                    help="a named threshold in the quantity's unit; repeat for each tier "
+                         "(default: the tiers in studies/domains/<source>.json)")
+    ap.add_argument("--primary", help="the name of the primary threshold (default: the domain file's)")
     ap.add_argument("--route", action="append", help="a primary route named in advance; repeat (R = count)")
     ap.add_argument("--compare", help="the comparator's predictions file, scored the same way")
     ap.add_argument("--out", help="write the full result here as JSON")
     args = ap.parse_args(argv)
-    thresholds = {}
-    for item in args.threshold:
-        name, _, value = item.partition("=")
-        thresholds[name] = float(value)
+    try:
+        settings = domain.describe(args.source)
+        thresholds = {}
+        for item in args.threshold or []:
+            name, _, value = item.partition("=")
+            thresholds[name] = float(value)
+        thresholds = thresholds or domain.tiers(args.source)
+        if args.primary is None:
+            args.primary = (domain.primary(args.source)[0] if not args.threshold
+                            else next(iter(thresholds)) if len(thresholds) == 1 else None)
+    except domain.DomainError as e:
+        ap.error(str(e))
     if args.primary not in thresholds:
         ap.error(f"--primary {args.primary} is not one of the thresholds")
     t = thresholds[args.primary]
     u = score_file(args.source, args.predictions, args.answers)
-    result = {"source": args.source, "predictions_sha256": u["predictions_sha256"],
+    result = {"source": args.source, "quantity": settings["quantity"], "unit": settings["unit"],
+              "thresholds": thresholds, "primary": args.primary, "predictions_sha256": u["predictions_sha256"],
               "manifest_sha256": u["manifest_sha256"], "curve": curve(u["cases"], thresholds, args.primary),
               "routes": route_coverage(u["cases"], t, args.route)}
     if args.compare:

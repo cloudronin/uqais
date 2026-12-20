@@ -1,0 +1,25 @@
+{
+ "source": "drivaerml",
+ "quantity": "drag coefficient at constant reference area (force_mom_constref)",
+ "unit": "drag counts",
+ "raw_unit": "Cd",
+ "scale": 1000,
+ "tiers": {
+  "large_error": 10
+ },
+ "primary_tier": "large_error",
+ "hidden": [],
+ "guards": {
+  "out_of_range": {
+   "column": "guard_isolation_score",
+   "at_or_above": 0.008298,
+   "from": "the dataset authors' isolation envelope: in range <= 0.008292, out of range >= 0.008298 (studies/drivaerml/gate-report.md); it matches the split's strata on all 145 cars"
+  },
+  "spread": null
+ },
+ "predicted_by": "our DoMINO full run, 500 epochs, last checkpoint (work package E)",
+ "notes": {
+  "unit": "this repository counts one drag count as 0.001 Cd (studies/drivaerml/gate-report.md, domain-check-prereg.md); the common aerodynamics convention is 0.0001 Cd",
+  "tiers": "large error is more than 10 drag counts (studies/drivaerml/domain-check-prereg.md)"
+ }
+}

@@ -34,7 +34,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import splits
+from . import domain, splits
 from .score import accepted
 
 COVERAGE = 0.90
@@ -129,13 +129,24 @@ def coverage_share(decisions, truth, threshold, coverage=COVERAGE):
     return sum(len(w) for w in held) / len(decisions) if decisions else 0.0
 
 
-def evaluate(make, pool, thresholds, coverage=COVERAGE):
+def pool_thresholds(pool, thresholds=None):
+    """{parent: {tier: T}}: the given thresholds, or each parent's tiers from its domain file."""
+    if thresholds is not None:
+        return thresholds
+    return {p: domain.tiers(p) for p in sorted({s.parent for s in pool.surrogates})}
+
+
+def evaluate(make, pool, thresholds=None, coverage=COVERAGE):
     """Fitness of one candidate on the pool. make(surrogate) returns a fresh method. thresholds:
-    {parent: {name: T}}. Returns {"fitness", "by_parent", "surrogates": [...]}."""
+    {parent: {name: T}}, by default each parent's tiers from its domain file. Returns {"fitness",
+    "by_parent", "surrogates": [...]}."""
+    thresholds = pool_thresholds(pool, thresholds)
     rows, by_parent = [], {}
     for s in pool.surrogates:
         if s.parent not in thresholds:
             raise ValueError(f"no thresholds for {s.parent}")
+        for part, cases in (("build", s.build), ("bound", s.bound), ("kept-back", s.kept_back)):
+            domain.refuse_hidden(cases, f"{s.name} {part} case")
         method = make(s)
         method.fit(s.build, s.bound)
         decisions = method.decide(s.kept_back)
@@ -160,7 +171,8 @@ def reference_tree(surrogate):
 
 def run(propose, pool, thresholds, budget, seed, log_path, reference=reference_tree, coverage=COVERAGE,
         root=None):
-    """Evaluate candidates from propose(history, rng) until `budget` have been scored.
+    """Evaluate candidates from propose(history, rng) until `budget` have been scored. thresholds=None
+    takes each parent's tiers from its domain file; the start record logs the values used.
 
     A candidate is {"id", "describe", "make"}: make(surrogate) returns a fresh method. history is a list of
     (candidate, fitness). Every evaluation goes to log_path as one JSON line. Returns the summary."""
@@ -169,6 +181,13 @@ def run(propose, pool, thresholds, budget, seed, log_path, reference=reference_t
         raise ValueError("the budget is fixed before the run and must be at least 1")
     rng = random.Random(seed)
     log = Path(log_path)
+    thresholds = pool_thresholds(pool, thresholds)
+    units = {}
+    for p in thresholds:
+        try:
+            units[p] = domain.describe(p)["unit"]
+        except domain.DomainError:
+            units[p] = None
     ref = evaluate(reference, pool, thresholds, coverage)
 
     def write(rec):
@@ -176,7 +195,7 @@ def run(propose, pool, thresholds, budget, seed, log_path, reference=reference_t
             f.write(json.dumps(rec) + "\n")
 
     write({"kind": "start", "time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "budget": budget,
-           "seed": seed, "pool": pool.names(), "thresholds": thresholds, "coverage": coverage,
+           "seed": seed, "pool": pool.names(), "thresholds": thresholds, "units": units, "coverage": coverage,
            "split": {"version": splits.VERSION}, "reference": {"name": "tree-learner", **ref}})
     history, best, n, generation = [], None, 0, 0
     while n < budget:

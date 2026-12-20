@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import route_bound, splits
+from . import domain, route_bound, splits
 
 
 class OneEntryTable:
@@ -102,6 +102,8 @@ def write_predictions(method, build, bound, kept_back, out_path, source):
     """Fit, decide, write the predictions file and its run.json. Refuses a kept-back case with an answer."""
     if any(splits.is_answer(k) for c in kept_back for k in c):
         raise splits.SplitError("a kept-back case carries an answer field")
+    for part, cases in (("build", build), ("bound", bound), ("kept-back", kept_back)):
+        domain.refuse_hidden(cases, f"{part} case")
     learned = method.fit(build, bound)
     decisions = method.decide(kept_back)
     Path(out_path).write_text("".join(json.dumps(d) + "\n" for d in decisions))
@@ -119,7 +121,8 @@ METHODS = ("one-entry-table", "tree-learner", "error-predictor", "luminary-rebui
 
 
 def make(name, source, thresholds=None, rule="tolerance"):
-    """A method by name, with its defaults. Only the random search needs thresholds (for its fitness)."""
+    """A method by name, with its defaults. Only the random search needs thresholds (for its fitness); by
+    default it takes the tiers in the source's domain file."""
     from . import baselines
 
     if name == "one-entry-table":
@@ -131,7 +134,7 @@ def make(name, source, thresholds=None, rule="tolerance"):
     if name == "luminary-rebuild":
         return baselines.LuminaryRebuild(source, rule=rule)
     if name == "random-search":
-        return baselines.RandomSearch(source, thresholds or {}, rule=rule)
+        return baselines.RandomSearch(source, thresholds or domain.tiers(source), rule=rule)
     raise ValueError(f"method must be one of {METHODS}")
 
 
@@ -143,7 +146,8 @@ def main(argv=None):
     p.add_argument("source")
     p.add_argument("folder")
     p.add_argument("--threshold", action="append", default=[], metavar="NAME=T",
-                   help="a threshold for the random search's fitness; repeat for each")
+                   help="a threshold for the random search's fitness; repeat for each "
+                        "(default: the tiers in studies/domains/<source>.json)")
     p.add_argument("--rule", choices=route_bound.RULES, default="tolerance")
     p.add_argument("--random-runs", action="store_true", help="also write the random-runs reference for it")
     a = p.parse_args(argv)

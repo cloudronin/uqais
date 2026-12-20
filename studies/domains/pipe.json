@@ -1,0 +1,22 @@
+{
+ "source": "pipe",
+ "quantity": "Nusselt number at the measured point",
+ "unit": "Nu",
+ "raw_unit": "Nu",
+ "scale": 1,
+ "tiers": {},
+ "primary_tier": null,
+ "hidden": [],
+ "guards": {
+  "out_of_range": {
+   "column": "guard_closure_fired",
+   "at_or_above": 1,
+   "from": "PhysMAP's closure-validity flag; it fires on every entrance row"
+  },
+  "spread": "guard_predicted_std"
+ },
+ "predicted_by": "PhysMAP Gaussian process (physmap-naca-gp@1), trained on the 40 fully developed rows",
+ "notes": {
+  "tiers": "no threshold is declared for the pipe; pass one to the scorer or the search"
+ }
+}
