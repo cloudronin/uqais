@@ -2,7 +2,9 @@
 
 The airfoil lift example (NACA 2412, XFOIL truth, Gaussian process on alpha and log10 Re; build record in [../../airfoil/note.md](../../airfoil/note.md)), five runs through the [clean-room harness](../../../../docs/blind-harness.md), set up the same way as [sphere round 3](../v0.3-sphere/README.md). This is the first blind round on this example, so there is no earlier round to compare with.
 
-It runs before the pipe round on purpose: its result may change the protocol before the pipe round is locked, as the sphere's first attempt did.
+A second round, [v0.3-airfoil-held](../v0.3-airfoil-held/README.md), is identical except that it gives the transition setting as a held condition; the owner asked for both, to see whether that line changes the results.
+
+Both run before the pipe round on purpose: its result may change the protocol before the pipe round is locked, as the sphere's first attempt did.
 
 ## How to run it (on your Mac)
 

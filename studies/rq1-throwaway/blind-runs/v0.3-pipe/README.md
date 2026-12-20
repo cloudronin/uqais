@@ -12,6 +12,8 @@ uqais-blind round studies/rq1-throwaway/blind-runs/v0.3-pipe \
   --paper ~/path/to/Roy-Oberkampf-2011-VVUQ-framework.pdf --dry-run
 ```
 
+A held-condition variant, [v0.3-pipe-held](../v0.3-pipe-held/README.md), waits beside it.
+
 ## The owner fields
 
 Drafted from the build record ([../../heat/note.md](../../heat/note.md)). The decision line is a labeled default guess, the owner's to change.
