@@ -25,3 +25,7 @@ Drafted from the build record ([../../heat/note.md](../../heat/note.md)). The de
 ## Files
 
 Same layout as the airfoil round. Round id `PH1`. The key has eight items, self-written, the same limit as the sphere key.
+
+## If the protocol changes after the airfoil round
+
+The owner's call (Dec 20, 2026): if the airfoil round changes the protocol, the final version must run on all three examples before DrivAerML. So the sphere and the airfoil each get a rerun round under the final version, in new round folders with a fresh pre-registration, earlier rounds kept as they are, ready to run after this pipe round. If the protocol does not change, no reruns are needed.
