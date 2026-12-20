@@ -15,8 +15,8 @@ This spec closes four gaps:
 | C. Release uqais 0.1.0 | uqais cannot be installed from PyPI or cited (no tag, no DOI) |
 | D. One outside re-check | No one outside the project has re-run a demo |
 | E. DrivAerML and DoMINO (added 2026-12-05) | The NWC27 talk needs a case the NAFEMS room knows, on a surrogate we did not build |
-| F. SHIFT-Wing (stretch, added 2026-12-05) | An aerospace case, so the talk shows one method across a pipe, a car and a wing |
-| G. Patient blood-flow surrogate (added 2026-12-05) | A medical case, where one model shows claimed, measured and not assessed side by side |
+| F. SHIFT-Wing (stretch, added 2026-12-05; superseded 2026-12-19) | An aerospace case, so the talk shows one method across a pipe, a car and a wing |
+| G. Patient blood-flow surrogate (added 2026-12-05; superseded 2026-12-19) | A medical case, where one model shows claimed, measured and not assessed side by side |
 
 The preprint these support claims only this: uqais declares a quantity of interest and context of use, bounds a task population, measures model error for one real trained surrogate against independent measurements, and leaves signed evidence anyone can re-derive. It does not need the full six steps (M1 to M3).
 
@@ -350,6 +350,8 @@ Each verifies from a clean install with `uqais verify`. Each folder carries the 
 
 ## Work package F: SHIFT-Wing, the aerospace case (stretch)
 
+**Superseded (2026-12-19).** The surrogate-track spec (`docs/shared-split-spec.md`) puts the bound claim on the race car holdout and the case studies on the cold plate, SuperWing, CarBench, DrivAerML and the pipe. This package is kept for the record and is not built.
+
 **Why.** It rounds the talk out to one method across a pipe, a car and a wing. Everyone in aerospace CFD knows the NASA Common Research Model. Unlike DrivAerML, this dataset varies flight conditions as well as shape, so "outside the trained flight conditions" is a context of use an engineer would recognize.
 
 **What it produces.** The same result as E, on a wing: measured error of a DoMINO-type surrogate's force coefficient against the dataset's CFD, on cases it never trained on, in range and out of range.
@@ -423,6 +425,8 @@ Exactly as E3, E5 and E6, with these differences only:
 - Spend is recorded and at or under the cap Vishnu set.
 
 ## Work package G: patient blood-flow surrogate, the medical case
+
+**Superseded (2026-12-19).** The surrogate-track spec (`docs/shared-split-spec.md`) puts the bound claim on the race car holdout and the case studies on the cold plate, SuperWing, CarBench, DrivAerML and the pipe. This package is kept for the record and is not built.
 
 **Why.** Medical devices are the beachhead, and A, E and F are a pipe, a car and a wing. This is an open, published surrogate for blood flow in patient vessels. It is also the cleanest picture of what uqais is for: on one model, the developers' number is a claim, the in-range error can be measured, and the new-patient error has never been assessed by anyone.
 

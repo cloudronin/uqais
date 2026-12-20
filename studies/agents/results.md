@@ -28,9 +28,9 @@ For a separate Monte Carlo comparison we installed the [authors’ mcleod implem
 From the repository root with the demo dependencies installed:
 
 ```sh
-python studies/compare_designs.py designs.csv budget_examples.csv
-python -c 'from studies.compare_designs import compare; print(max(compare(6480), key=lambda r: r["power_1pct"]))'
-Rscript studies/compare_mcleod.R mcleod.csv
+python studies/agents/compare_designs.py designs.csv budget_examples.csv
+python -c 'from studies.agents.compare_designs import compare; print(max(compare(6480), key=lambda r: r["power_1pct"]))'
+Rscript studies/agents/compare_mcleod.R mcleod.csv
 ```
 
 The R command also requires mcleod 1.2.0 at the commit linked above. The nominal 95% coverage applies separately per fixed agent and population. A change of agent, task mixture, coverage target or acceptable risk defines a new question.
