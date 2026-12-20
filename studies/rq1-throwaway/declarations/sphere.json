@@ -1,0 +1,140 @@
+{
+ "declaration_version": "rq1-draft-1",
+ "surrogate": {
+  "id": "rq1-sphere-gp",
+  "inputs": [
+   "D",
+   "U"
+  ],
+  "output": {
+   "quantity": "Cd",
+   "unit": "1"
+  }
+ },
+ "variables": [
+  {
+   "name": "D",
+   "role": "input",
+   "unit": "m",
+   "definition": "sphere diameter",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "surrogate input"
+  },
+  {
+   "name": "U",
+   "role": "input",
+   "unit": "m/s",
+   "definition": "free-stream speed",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "surrogate input"
+  },
+  {
+   "name": "nu",
+   "role": "hidden",
+   "unit": "m^2/s",
+   "definition": "kinematic viscosity of the fluid (sets which fluid, and its temperature)",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "Re = U*D/nu; air in training, water in one test group"
+  },
+  {
+   "name": "k_over_D",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "relative surface roughness",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "moves the drag crisis to lower Re; absent from the truth here"
+  },
+  {
+   "name": "Tu",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "free-stream turbulence intensity",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "moves the drag crisis to lower Re; absent from the truth here"
+  },
+  {
+   "name": "Ma",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "Mach number, U over speed of sound",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "the truth assumes incompressible flow"
+  },
+  {
+   "name": "Re",
+   "role": "group",
+   "unit": "1",
+   "definition": "U*D/nu",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "sets the regime: subcritical, drag crisis, supercritical"
+  },
+  {
+   "name": "Cd",
+   "role": "quantity_of_interest",
+   "unit": "1",
+   "definition": "drag coefficient",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "what the surrogate predicts"
+  }
+ ],
+ "groups": [
+  {
+   "name": "Re",
+   "definition": "U*D/nu",
+   "needs": [
+    "U",
+    "D",
+    "nu"
+   ]
+  }
+ ],
+ "regimes": [],
+ "validity": [],
+ "truth_limits": [
+  "Morrison (2013) correlation: smooth sphere, quiet stream, Re up to 1e6"
+ ],
+ "tolerance": {
+  "tiers": {
+   "draft": 0.1
+  },
+  "primary_tier": null,
+  "basis": "relative Cd error"
+ },
+ "default_checks": [
+  "input_range",
+  "surrogate_spread"
+ ],
+ "signed_by": null
+}

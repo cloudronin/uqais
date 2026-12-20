@@ -521,6 +521,24 @@ def build_all(out: Path) -> dict:
     return summary
 
 
+def check_declarations() -> int:
+    """Each declaration parses, and every quadrant value is known, unknown or still blank."""
+    bad = 0
+    for f in sorted((HERE / "declarations").glob("*.json")):
+        if f.name == "TEMPLATE.json":
+            json.loads(f.read_text())
+            continue
+        doc = json.loads(f.read_text())
+        for v in doc["variables"]:
+            q = v["quadrant"]
+            if set(q) != {"training", "inference"} or any(x not in (None, "known", "unknown") for x in q.values()):
+                print(f"DIFFERS declarations/{f.name} {v['name']}: quadrant {q}"); bad += 1
+            elif q["training"] == "unknown" and not v.get("implicit_training_condition"):
+                print(f"DIFFERS declarations/{f.name} {v['name']}: unknown in training needs implicit_training_condition"); bad += 1
+    print(("ok      " if not bad else "") + "declarations/")
+    return bad
+
+
 def check() -> int:
     with tempfile.TemporaryDirectory() as t:
         tmp = Path(t)
@@ -542,6 +560,7 @@ def check() -> int:
                         pass
                     print(f"DIFFERS {name} {ra[0]}: {va} vs {vb}"); bad += 1; break
             print(("ok      " if not bad else "") + name)
+        bad += check_declarations()
         print("check passed" if not bad else f"check failed ({bad})")
         return 1 if bad else 0
 

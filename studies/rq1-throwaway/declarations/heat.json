@@ -1,0 +1,130 @@
+{
+ "declaration_version": "rq1-draft-1",
+ "surrogate": {
+  "id": "rq1-heat-gp",
+  "inputs": [
+   "Re",
+   "Pr"
+  ],
+  "output": {
+   "quantity": "Nu",
+   "unit": "1"
+  }
+ },
+ "variables": [
+  {
+   "name": "Re",
+   "role": "input",
+   "unit": "1",
+   "definition": "pipe Reynolds number",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "surrogate input; sets laminar, transitional, turbulent"
+  },
+  {
+   "name": "Pr",
+   "role": "input",
+   "unit": "1",
+   "definition": "Prandtl number",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "surrogate input"
+  },
+  {
+   "name": "wall_condition",
+   "role": "hidden",
+   "unit": null,
+   "definition": "wall thermal boundary condition: uniform heat flux or uniform wall temperature",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "laminar Nu 4.364 vs 3.657; heat flux in training, wall temperature in one test group"
+  },
+  {
+   "name": "x_over_D",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "distance from the inlet in diameters (entry length)",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "the truth is fully developed only"
+  },
+  {
+   "name": "inlet_disturbance",
+   "role": "hidden",
+   "unit": null,
+   "definition": "inlet disturbance level",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "moves the laminar-to-turbulent switch; not in the truth"
+  },
+  {
+   "name": "wall_roughness",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "relative wall roughness",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "the truth is a smooth tube"
+  },
+  {
+   "name": "property_ratio",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "bulk-to-wall property ratio (Pr/Pr_w or mu/mu_w)",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "the truth assumes constant properties"
+  },
+  {
+   "name": "Nu",
+   "role": "quantity_of_interest",
+   "unit": "1",
+   "definition": "Nusselt number",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "what the surrogate predicts"
+  }
+ ],
+ "groups": [],
+ "regimes": [],
+ "validity": [],
+ "truth_limits": [
+  "Fully developed, smooth tube, constant properties; Gnielinski (2013) turbulent and transition rule"
+ ],
+ "tolerance": {
+  "tiers": {
+   "draft": 0.15
+  },
+  "primary_tier": null,
+  "basis": "relative Nu error"
+ },
+ "default_checks": [
+  "input_range",
+  "surrogate_spread"
+ ],
+ "signed_by": null
+}

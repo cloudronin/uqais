@@ -1,0 +1,64 @@
+{
+ "declaration_version": "rq1-draft-1",
+ "surrogate": {
+  "id": null,
+  "inputs": [],
+  "output": {
+   "quantity": null,
+   "unit": null
+  }
+ },
+ "variables": [
+  {
+   "name": null,
+   "role": "input | hidden | group | quantity_of_interest",
+   "unit": null,
+   "definition": null,
+   "quadrant": {
+    "training": "known | unknown",
+    "inference": "known | unknown"
+   },
+   "implicit_training_condition": "what it was held at in training, if it was never recorded as a variable",
+   "why_it_matters": null
+  }
+ ],
+ "groups": [
+  {
+   "name": null,
+   "definition": null,
+   "needs": []
+  }
+ ],
+ "regimes": [
+  {
+   "group": null,
+   "bands": [
+    {
+     "name": null,
+     "lt": null
+    }
+   ],
+   "source": null
+  }
+ ],
+ "validity": [
+  {
+   "coord": null,
+   "min": null,
+   "max": null,
+   "status": "claimed | confirmed",
+   "source": null
+  }
+ ],
+ "truth_limits": [],
+ "tolerance": {
+  "tiers": {},
+  "primary_tier": null,
+  "basis": null
+ },
+ "default_checks": [
+  "input_range",
+  "surrogate_spread"
+ ],
+ "signed_by": null
+}

@@ -1,0 +1,130 @@
+{
+ "declaration_version": "rq1-draft-1",
+ "surrogate": {
+  "id": "rq1-airfoil-gp",
+  "inputs": [
+   "alpha",
+   "Re"
+  ],
+  "output": {
+   "quantity": "Cl",
+   "unit": "1"
+  }
+ },
+ "variables": [
+  {
+   "name": "alpha",
+   "role": "input",
+   "unit": "deg",
+   "definition": "angle of attack",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "surrogate input; sets attached, nonlinear and stalled"
+  },
+  {
+   "name": "Re",
+   "role": "input",
+   "unit": "1",
+   "definition": "chord Reynolds number",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "surrogate input"
+  },
+  {
+   "name": "transition",
+   "role": "hidden",
+   "unit": "x/c or Ncrit",
+   "definition": "where the boundary layer turns turbulent (free at Ncrit 9, or forced at 5% chord)",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "changes Cl at low Re and max Cl; free in training, forced in one test group"
+  },
+  {
+   "name": "roughness",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "leading-edge surface condition",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "sets transition; not in the truth beyond the 5% trip"
+  },
+  {
+   "name": "Tu",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "free-stream turbulence intensity (Ncrit)",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "sets transition"
+  },
+  {
+   "name": "Ma",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "Mach number",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "the truth is Mach 0"
+  },
+  {
+   "name": "section",
+   "role": "hidden",
+   "unit": null,
+   "definition": "airfoil shape, NACA 2412",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "one shape only in training and test"
+  },
+  {
+   "name": "Cl",
+   "role": "quantity_of_interest",
+   "unit": "1",
+   "definition": "lift coefficient",
+   "quadrant": {
+    "training": null,
+    "inference": null
+   },
+   "implicit_training_condition": null,
+   "why_it_matters": "what the surrogate predicts"
+  }
+ ],
+ "groups": [],
+ "regimes": [],
+ "validity": [],
+ "truth_limits": [
+  "XFOIL 6.99 is not a valid truth past max lift; forced-transition polars stop converging near 14 to 17 deg"
+ ],
+ "tolerance": {
+  "tiers": {
+   "draft": 0.1
+  },
+  "primary_tier": null,
+  "basis": "absolute Cl error"
+ },
+ "default_checks": [
+  "input_range",
+  "surrogate_spread"
+ ],
+ "signed_by": null
+}
