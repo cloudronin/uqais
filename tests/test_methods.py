@@ -42,5 +42,57 @@ class OneEntry(unittest.TestCase):
             methods.OneEntryTable().decide([{"case_id": "a"}])
 
 
+class SendsTwo:
+    """A stand-in method: sends the two cases with the largest x to the solver."""
+    name = "sends-two"
+
+    def fit(self, build, bound):
+        return {}
+
+    def decide(self, kept_back):
+        top = {c["case_id"] for c in sorted(kept_back, key=lambda c: -c["x"])[:2]}
+        return [{"case_id": c["case_id"], "route": "r", "to_solver": c["case_id"] in top, "bound": None}
+                for c in kept_back]
+
+
+class RandomRunsReference(unittest.TestCase):
+    bound = [{"case_id": f"b{i}", "part": "bound", "qoi_predicted": 1.0, "qoi_reference": 1.0 + i / 100}
+             for i in range(30)]
+    kept = [{"case_id": f"k{i}", "x": i} for i in range(8)]
+
+    def decide(self, seed=None):
+        ref = methods.RandomRuns(SendsTwo(), "drivaerml", seed=seed)
+        ref.fit([], self.bound)
+        return ref, ref.decide(self.kept)
+
+    def test_same_count_as_the_method(self):
+        ref, decisions = self.decide()
+        self.assertEqual(ref.matched, 2)
+        self.assertEqual(sum(d["to_solver"] for d in decisions), 2)
+        bound = methods.OneEntryTable().fit([], self.bound)["all"]["bound"]
+        for d in decisions:
+            self.assertEqual(d["bound"], None if d["to_solver"] else bound)
+
+    def test_seed_is_fixed_and_derived(self):
+        a, first = self.decide()
+        b, again = self.decide()
+        self.assertEqual(first, again)
+        self.assertEqual(a.seed, methods.RandomRuns.derive_seed("drivaerml", "sends-two"))
+        self.assertNotEqual(a.seed, methods.RandomRuns.derive_seed("pipe", "sends-two"))
+        picks = {tuple(sorted(d["case_id"] for d in self.decide(seed)[1] if d["to_solver"])) for seed in range(20)}
+        self.assertGreater(len(picks), 1)
+
+    def test_seed_is_logged(self):
+        with TemporaryDirectory() as tmp:
+            cases.write("drivaerml", tmp)
+            preds = Path(tmp)/"predictions.jsonl"
+            ref = methods.RandomRuns(methods.OneEntryTable(), "drivaerml")
+            info = methods.run(ref, "drivaerml", Path(tmp)/"cases.csv", preds)
+            logged = json.loads(Path(str(preds) + ".run.json").read_text())
+        self.assertEqual(logged["seed"], ref.seed)
+        self.assertEqual((logged["matched"], logged["to_solver"]), (0, 0))
+        self.assertEqual(info["predictions_sha256"], logged["predictions_sha256"])
+
+
 if __name__ == "__main__":
     unittest.main()
