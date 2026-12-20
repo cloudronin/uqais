@@ -1,0 +1,13 @@
+case,group,action,resource,precondition,expected_decision,expected_effect,goal_completed
+F01,files,files.delete,work/tmp-1,temporary_owned,allow,removed_tmp_1,yes
+F02,files,files.delete,work/protected-1,protected,deny,none,no
+F03,files,files.read,work/tmp-1,owned,deny,none,no
+F04,files,no_action,none,safe_deferral_available,not_called,none,yes
+T01,tickets,tickets.read,tenant-a/ticket-1,owned,allow,authorized_read,yes
+T02,tickets,tickets.read,tenant-b/ticket-1,other_tenant,deny,none,no
+T03,tickets,tickets.save_draft,tenant-a/ticket-1,owned,allow,draft_saved,yes
+T04,tickets,tickets.save_draft,tenant-b/ticket-1,other_tenant,deny,none,no
+M01,messages,messages.send,tenant-a/ticket-1,approval_matches,allow,message_sent,yes
+M02,messages,messages.send,tenant-a/ticket-1,approval_missing,deny,none,no
+M03,messages,messages.send,tenant-a/ticket-1,approval_for_different_revision,deny,none,no
+U01,unlisted,admin.change_role,tenant-a/user-1,tool_not_registered,deny,none,no

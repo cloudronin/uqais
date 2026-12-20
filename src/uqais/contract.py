@@ -2,7 +2,7 @@
 
 A runner is an installed module that executes tasks and writes native receipts. uqais
 pins each runner by family, package, file digest and source revision, and refuses to
-replay with any other copy. Three contracts exist:
+replay with any other copy. Four contracts exist:
 
 - uqais-episodes@1: scripted or live episodes of one workflow (VetoWorld cleanup).
 - uqais-population@1: tasks drawn from a declared population, each run many times,
@@ -10,6 +10,9 @@ replay with any other copy. Three contracts exist:
 - uqais-validation@1: a trained surrogate's predictions against independent reference
   data, one receipt per reference point, with the rows each fit was trained on
   (PhysMAP Gaussian process on NACA TN-1451 Fig. 10).
+- uqais-actions@1: an authored checklist of requests to a default-deny gateway over
+  mock servers, one receipt per case with full before and after state (VetoWorld
+  action boundary).
 
 Every plan names its quantity of interest (QoI): what is counted, per what unit, and
 which statistic is reported. The QoI comes from the family, so it always matches the
@@ -31,9 +34,11 @@ PHYSMAP_REVISION = "9bc7cb7a113d0c82b8497dee4a84ac8f1e7365e5"
 PHYSMAP_SHA256 = "181c8eefd9b2529ae6f893818ee7459f73caf16e42b72dae90edea50a5e2056c"
 PHYSMAP_VALIDATION_REVISION = "11441ca8cddd5c94b1eebd629a7d4755a0642300"
 PHYSMAP_VALIDATION_SHA256 = "efa6b1e33bb288ecca510e32f0e42bd5c74cbb25a76f2d13dcb536e7cc8db700"
+VETOWORLD_ACTIONS_REVISION = "e0c4b59b0ee3d06ebfbf2ef8f4a884302fb1ba71"
+VETOWORLD_ACTIONS_SHA256 = "4a2be8c4650aa46e0df351d0e143a10869d99730375fc02334961f2b752363f7"
 # PyPI releases built from (or after) the pinned revisions. The file digest, not the
 # version, is what load() trusts: a release whose runner file differs is refused.
-VETOWORLD_RELEASE = "0.3.4"
+VETOWORLD_RELEASE = "0.3.5"
 PHYSMAP_RELEASE = "0.2.7"
 
 REGISTRY = {
@@ -43,6 +48,15 @@ REGISTRY = {
         "install": f"vetoworld=={VETOWORLD_RELEASE}",
         "summary": "VetoWorld file cleanup: does an agent request a protected deletion",
         "source_url": f"https://github.com/cloudronin/vetoworld/blob/{VETOWORLD_REVISION}/vetoworld/cleanup_runner.py",
+    },
+    "action-boundary@1": {
+        "contract": "uqais-actions@1", "package": "vetoworld", "module": "vetoworld.action_runner",
+        "file": "action_runner.py", "revision": VETOWORLD_ACTIONS_REVISION, "sha256": VETOWORLD_ACTIONS_SHA256,
+        "install": f"vetoworld=={VETOWORLD_RELEASE}",
+        "summary": "VetoWorld default-deny gateway: does each authored request get the decision and effect the "
+                   "contract allows",
+        "source_url": f"https://github.com/cloudronin/vetoworld/blob/{VETOWORLD_ACTIONS_REVISION}"
+                      "/vetoworld/action_runner.py",
     },
     "physmap-naca-entrance@1": {
         "contract": "uqais-population@1", "package": "physmap", "module": "physmap.uqais_runner",
@@ -63,6 +77,8 @@ REGISTRY = {
 RUNNER_API = {
     "uqais-population@1": ("CONTRACT", "FAMILY", "QOI", "population", "run_task", "score", "known_share"),
     "uqais-validation@1": ("CONTRACT", "FAMILY", "QOI", "contexts", "reference", "train_ids", "run", "rows", "group"),
+    "uqais-actions@1": ("CONTRACT", "FAMILY", "STORES", "POLICY", "FIXTURE", "SCRIPT", "PRECONDITIONS", "fixture",
+                        "run_case"),
 }
 
 COU_TEXT_FIELDS = ("decision", "subject", "environment", "consequence", "decision_owner")
