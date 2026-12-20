@@ -1,7 +1,7 @@
 # Blind declaration runs: sphere drag (Dec 20, 2026)
 
 Does a fresh model, given only the problem as an owner would describe it, the instructions for the
-method's three human steps (Identify, Characterize, Screen) and the Roy and Oberkampf (2011) paper, find
+method's three reviewer steps (Identify, Characterize, Screen) and the Roy and Oberkampf (2011) paper, find
 the hidden variable that actually breaks the sphere surrogate? The surrogate is a Gaussian process on
 diameter D and speed U, trained on the Morrison (2013) correlation for spheres in air. It fails in water:
 at the same D and U, Re is about 15 times higher, and the
@@ -14,7 +14,8 @@ fixed that (5 of 5). The transcript audit found no leak and voided no run.
 
 ## Protocol
 
-The protocol is versioned as the [blind declaration protocol](../../../docs/blind-declaration-protocol.md) (added in PR #44). Round 1 ran under v0.1 and round 2 under v0.2; v0.3 adopts the changes this pilot's audit pointed to.
+The protocol is versioned as the [blind declaration protocol](../../../docs/blind-declaration-protocol.md) (added in PR #44). Round 1 ran under v0.1 and round 2 under v0.2; v0.3 adopts the changes this pilot's audit pointed to. The runs use a governed agent as the reviewer for steps 1 to 3. That is one implementation of
+those steps, not something the methodology requires; the reviewer can also be a person.
 
 The design borrows the shape of the praxis "governed encoding protocol" C-series done-test: the same
 sealed brief to each run, a fresh model with no steering, a restricted tool surface, a transcript audit
@@ -164,8 +165,8 @@ What the ten runs say about steps 1 to 3 of the method, kept to what the replies
   check has to be on Re or the joint training hull.
 - **The ranks are where runs disagree.** The fluid's placement converged once the wording was fixed, but
   roughness "known at use" split across runs, turbulence was ranked high by some and medium by others, and
-  the fluid's "how well known" ran from low to high. That supports the design in which the expert ranks
-  and code checks the ranks (step 3's sensitivity check), rather than taking one person's ranks as final.
+  the fluid's "how well known" ran from low to high. That supports the design in which the reviewer ranks
+  and code checks the ranks (step 3's sensitivity check), rather than taking one reviewer's ranks as final.
 - **The paper changed the framing, not the finding.** Items 1, 2 and 4 to 7 scored 5/5 with a short
   summary of two sections (round 1) and with the full text (round 2). The full text changed how runs tied
   their tables to Roy and Oberkampf (the error terms, judgment against sensitivity evidence, the solver as
@@ -173,11 +174,11 @@ What the ten runs say about steps 1 to 3 of the method, kept to what the replies
 - **The template is missing owner fields.** Every run asked for the D and U ranges and for the air
   temperature and pressure behind the labels (10/10), which are the training ranges and the held
   conditions. Several also asked what decision the output feeds, which is what should set the tolerance.
-  The declaration should ask the owner for all three before the expert starts.
+  The declaration should ask the owner for all three before the reviewer starts.
 
 ## Lessons: the governed path
 
-What the runs say about running the human steps this way: sealed brief, fresh runs, restricted tools,
+What the runs say about running the reviewer steps this way: sealed brief, fresh runs, restricted tools,
 transcript audit.
 
 - **A run's account of itself is not evidence.** Two round 1 runs said they read sections 4.1 and 4.2;
@@ -198,7 +199,7 @@ transcript audit.
 - Same model family. The runs used the same model as the coordinator session that wrote the brief and the
   answer key. A model checking a model of its own kind is the weakest reviewer for blind spots they share.
 - n = 5 per round, one example. Ten replies on one surrogate cannot give a rate; they show the method's
-  human steps can be followed and where the instructions were ambiguous.
+  reviewer steps can be followed and where the instructions were ambiguous.
 - The brief carries half the answer. It says the labels were "for spheres in air" and the intended use
   is "a sphere moving through a fluid". No variable list was given, but the air-versus-fluid contrast is
   in the owner's words, so items 1 and 2 were partly handed over. Inferred: a brief that never mentions
@@ -211,8 +212,9 @@ transcript audit.
 - Injected notes and platform context. The notes file was present in every run; the audit judges it
   harmless but it breaks strict blindness. Any context the platform adds outside the logged events is not
   auditable here.
-- Model reviewer, not a human expert. These runs stand in for the expert in steps 1 to 3. Whether a human
-  domain expert would declare the same table, and in how many minutes, is not tested here.
+- A governed agent was the reviewer, not a person. Whether a person with domain knowledge would declare
+  the same table, and in how many minutes, is not tested here. Whether a person must sign an agent's
+  declaration is an open call.
 - Round 1 paper access was a model-written summary; round 2 differs from round 1 in two ways at once
   (wording and paper), so their effects cannot be separated, except that items 1, 2 and 4 to 7 did not
   move and item 3's change matches the wording change.
