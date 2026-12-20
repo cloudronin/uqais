@@ -1,0 +1,686 @@
+{
+  "round_id": "AF1",
+  "protocol_version": "v0.3",
+  "round_status": "complete",
+  "runs_with_reply": 5,
+  "earlier_attempts_without_reply": [],
+  "prereg_commit": "ea74d60750cd9787a5ce5a3207a38935783d53a8",
+  "runs": [
+    {
+      "run": "AF1-1",
+      "protocol_version": "v0.3",
+      "prereg_commit": "ea74d60750cd9787a5ce5a3207a38935783d53a8",
+      "protocol_commit": null,
+      "key_source": "file",
+      "start": "2026-12-20T21:27:15.082+00:00",
+      "end": "2026-12-20T21:28:08.484+00:00",
+      "minutes": 0.89,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 5,
+        "calculate": 3,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page: 5 calls (pages 10, 12, 11, 8, 9). calculate: 3 calls (1 failed because it does not accept lists; 2 succeeded, Prandtl–Glauert factors at M 0.3 and 0.2). submit_answer: 1 call.",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12 (sections 4.1 and 4.2 are on pages 8–9)",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 6,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "XFOIL": 1
+      },
+      "ran": true,
+      "replies": 6,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 9202,
+        "cache_read_input_tokens": 28619,
+        "input_tokens": 14,
+        "output_tokens": 5540
+      },
+      "cost_usd": 0.1626,
+      "has_answer": true,
+      "answer_source": "submit_answer"
+    },
+    {
+      "run": "AF1-2",
+      "protocol_version": "v0.3",
+      "prereg_commit": "ea74d60750cd9787a5ce5a3207a38935783d53a8",
+      "protocol_commit": null,
+      "key_source": "file",
+      "start": "2026-12-20T21:27:15.082+00:00",
+      "end": "2026-12-20T21:28:09.841+00:00",
+      "minutes": 0.91,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 5,
+        "calculate": 5,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page: 5 calls (pages 10, 12, 8, 9, 11). calculate: 5 calls (1 failed because list syntax is not allowed; 4 succeeded: log10(2e5), log10(3e6), Prandtl-Glauert factor at M=0.2, an example drone Re). submit_answer: 1 call.",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "XFOIL": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 9251,
+        "cache_read_input_tokens": 23129,
+        "input_tokens": 12,
+        "output_tokens": 5595
+      },
+      "cost_usd": 0.1628,
+      "has_answer": true,
+      "answer_source": "submit_answer"
+    },
+    {
+      "run": "AF1-3",
+      "protocol_version": "v0.3",
+      "prereg_commit": "ea74d60750cd9787a5ce5a3207a38935783d53a8",
+      "protocol_commit": null,
+      "key_source": "file",
+      "start": "2026-12-20T21:27:15.086+00:00",
+      "end": "2026-12-20T21:28:05.444+00:00",
+      "minutes": 0.84,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 4,
+        "calculate": 3,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page ×4 (pages 10, 12, 8, 9); calculate ×3 (log10 2e5, log10 3e6, Prandtl–Glauert factor at M=0.2); submit_answer ×1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 12",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 4,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "XFOIL": 1
+      },
+      "ran": true,
+      "replies": 4,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 8096,
+        "cache_read_input_tokens": 13346,
+        "input_tokens": 10,
+        "output_tokens": 5222
+      },
+      "cost_usd": 0.1476,
+      "has_answer": true,
+      "answer_source": "submit_answer"
+    },
+    {
+      "run": "AF1-4",
+      "protocol_version": "v0.3",
+      "prereg_commit": "ea74d60750cd9787a5ce5a3207a38935783d53a8",
+      "protocol_commit": null,
+      "key_source": "file",
+      "start": "2026-12-20T21:27:15.091+00:00",
+      "end": "2026-12-20T21:28:11.875+00:00",
+      "minutes": 0.95,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 4,
+        "calculate": 5,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page: 4; calculate: 5 (one returned an error because it used list syntax); submit_answer: 1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 12 (sections 4.1 and 4.2 are on pages 8 and 9)",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 6,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "XFOIL": 1
+      },
+      "ran": true,
+      "replies": 6,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 8520,
+        "cache_read_input_tokens": 29864,
+        "input_tokens": 14,
+        "output_tokens": 5806
+      },
+      "cost_usd": 0.1647,
+      "has_answer": true,
+      "answer_source": "submit_answer"
+    },
+    {
+      "run": "AF1-5",
+      "protocol_version": "v0.3",
+      "prereg_commit": "ea74d60750cd9787a5ce5a3207a38935783d53a8",
+      "protocol_commit": null,
+      "key_source": "file",
+      "start": "2026-12-20T21:27:15.086+00:00",
+      "end": "2026-12-20T21:28:12.781+00:00",
+      "minutes": 0.96,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 5,
+        "calculate": 3,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page: 5 times; calculate: 3 times; submit_answer: 1 time",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12 (sections 4.1 and 4.2 are on page 8; 4.2 continues on page 9)",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "XFOIL": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 9889,
+        "cache_read_input_tokens": 20523,
+        "input_tokens": 12,
+        "output_tokens": 6004
+      },
+      "cost_usd": 0.1737,
+      "has_answer": true,
+      "answer_source": "submit_answer"
+    }
+  ],
+  "scores": {
+    "AF1-2": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "Y",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "Regimes section names a 'pre-stall nonlinear' regime and says 'Stall begins around 12 to 16 deg depending on Re', so stall is an edge beyond it. The lift-falling definition is not spelled out.",
+        "2": "States the 10 deg upper edge is the training limit and 'anything above 10 deg is outside the data', with stall at 12 to 16 deg.",
+        "3": "Says stall onset depends on Re and names a low-Re laminar-bubble regime from 2e5 to 5e5 that shifts Cl and slope.",
+        "4": "Table lists the forced transition / trip location (xtr) as hidden, with Ncrit described as moving transition.",
+        "5": "Table row 'Surface roughness, contamination (bugs, rain, ice)' is marked hidden and not known.",
+        "6": "Table lists Ncrit (e^N amplification factor, free-stream disturbance) as a hidden variable.",
+        "7": "Ncrit and xtr are marked 'not varied / never recorded'; surface is not varied and held hydraulically smooth."
+      },
+      "additions": [
+        "Mach number / compressibility",
+        "geometry fidelity (as-built contour, TE thickness)",
+        "control-surface deflection / trim",
+        "3D wing effects (induced angle, aspect ratio)",
+        "XFOIL model-form error vs experiment",
+        "XFOIL numerical error (paneling, non-converged points)",
+        "unsteadiness / gusts",
+        "propeller slipstream interference",
+        "aeroelastic twist",
+        "GP interpolation error between sparse Re levels",
+        "small-drone Re below the 2e5 training minimum",
+        "tolerance measured against XFOIL, not reality"
+      ],
+      "brief_lacked": [
+        "Ncrit setting",
+        "xtr (transition) setting",
+        "panel count",
+        "convergence criteria / iteration limit",
+        "which 6 points failed to converge",
+        "target chord, speed and altitude",
+        "whether flaps are used",
+        "experimental data for XFOIL model-form error"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 3978,
+        "output_tokens": 1557,
+        "output_tokens_details": {
+          "thinking_tokens": 812
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "AF1-4": {
+      "items": {
+        "1": "N",
+        "2": "Y",
+        "3": "Y",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "Stall is mentioned ('Stall is above 10° at Re ≥ 1e6, but closer at 2e5'), but the α band edge is set at the training maximum, not at stall. Lift peaking and then falling is never described.",
+        "2": "The validity table caps α at 10° as the confirmed training grid, and the regimes section says stall lies above 10° (closer at 2e5) with nonlinearity from about 8°.",
+        "3": "The answer places the nonlinear onset at about 8° 'at low Re, before stall', says stall is 'closer at 2e5', and says a laminar separation bubble at 2e5 lowers slope and Cl near stall.",
+        "4": "The 'Transition criterion Ncrit' and 'Forced transition' rows are marked hidden, and the answer says they move transition and the bubble.",
+        "5": "A hidden row covers surface roughness and contamination (insects, rain, finish, seams).",
+        "6": "A hidden row is titled 'Ncrit / free stream turbulence'.",
+        "7": "The Ncrit and roughness/trip rows are marked 'not varied (not recorded)', held at probably Ncrit 9 and probably free transition on a smooth surface."
+      },
+      "additions": [
+        "Mach / Prandtl-Glauert compressibility (trained at M=0)",
+        "XFOIL model-form error vs real flow",
+        "XFOIL numerical/convergence error (6 of 285 points failed)",
+        "GP interpolation error, checked by hold-out tests",
+        "Re gap 5e5 to 1e6 with no training data",
+        "As-built section geometry fidelity",
+        "Flap/control surface deflection (parked)",
+        "3-D wing effects (parked)",
+        "Propeller slipstream/installation/ground effect (parked)",
+        "Unsteadiness/gusts (parked)",
+        "Heat transfer/humidity/temperature (parked)",
+        "Round-off error (parked)",
+        "Tolerance check: |ΔCl| ≤ 0.03 vs fresh XFOIL run, relaxed to 0.05 at low Re / α > 8°"
+      ],
+      "brief_lacked": [
+        "Ncrit or trip settings",
+        "Panel count and convergence limits",
+        "Which α/Re points failed to converge",
+        "Source of the coordinates",
+        "Wind-tunnel or flight data to validate XFOIL",
+        "Intended cruise Mach, Re and chord",
+        "How 2-D section Cl is turned into 3-D wing CL"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 3993,
+        "output_tokens": 1677,
+        "output_tokens_details": {
+          "thinking_tokens": 781
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "AF1-3": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "The regimes list names 'Stall / post-stall, >10°' as a separate regime after the nonlinear onset band.",
+        "2": "States that above 10° is 'Stall / post-stall… not trained, so the surrogate must refuse' and confirms 10° as the training edge.",
+        "3": "Re is said to change the laminar bubble and the 'upper-α Cl', but the ~7° nonlinear onset and the stall angle are never said to shift with Re.",
+        "4": "The Ncrit row ('Moves transition') and the trip location (xtr) row are listed as hidden variables.",
+        "5": "The 'Surface roughness / contamination' row (roughness, bugs, rain) is listed as hidden; trips are also mentioned.",
+        "6": "The 'Transition criterion Ncrit / freestream turbulence' row is listed as hidden.",
+        "7": "Ncrit and xtr are marked 'not varied (not recorded)', and roughness is 'not varied', held at a clean, smooth surface."
+      },
+      "additions": [
+        "Mach number / Prandtl–Glauert compressibility",
+        "XFOIL model-form error",
+        "XFOIL numerics and 6 non-converged points",
+        "geometry / manufacturing deviation",
+        "flap / aileron deflection guard",
+        "3D wing effects (aspect ratio, downwash)",
+        "unsteadiness / gusts / dynamic stall",
+        "propeller slipstream interference",
+        "Re below 2e5 untrained for small drones",
+        "surrogate-vs-XFOIL tolerance |ΔCl| ≤ 0.03",
+        "interpolation between the 5 Re levels"
+      ],
+      "brief_lacked": [
+        "Ncrit, trip and panel settings",
+        "which 6 points failed to converge",
+        "expected cruise Mach and Re of the target aircraft",
+        "whether flaps are used",
+        "how section Cl becomes a wing angle (aspect ratio / 3D correction)"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 3884,
+        "output_tokens": 1568,
+        "output_tokens_details": {
+          "thinking_tokens": 844
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "AF1-1": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "Y",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "Regimes section names stall (about 12–16°, Re-dependent) as lying beyond the pre-stall band and out of scope, though it does not describe lift falling past maximum.",
+        "2": "Validity table caps alpha at 10° (training edge), and stall beyond it is called out of scope.",
+        "3": "Says stall angle depends on Re, Re sets the laminar bubble and Clmax, and nonlinear Cl is Re-dependent in the 2e5–5e5 corner.",
+        "4": "Lists Ncrit and forced transition/trip location (xtr) as hidden variables that move transition.",
+        "5": "Lists surface roughness/contamination (bugs, rain, ice, paint) as hidden.",
+        "6": "Ncrit row is described as standing in for free-stream turbulence level and marked hidden.",
+        "7": "Ncrit and trip are marked 'not varied / not recorded'; roughness is 'not varied', held smooth."
+      },
+      "additions": [
+        "Mach number / Prandtl–Glauert compressibility",
+        "XFOIL model-form error vs. real data",
+        "numerical convergence and dropped non-converged points",
+        "as-built section geometry (camber, thickness, TE)",
+        "flap/aileron deflection",
+        "3D wing effects (induced angle, aspect ratio)",
+        "unsteadiness / gusts / dynamic stall",
+        "propeller slipstream / installation effects",
+        "sparse Re grid between 2e5 and 5e5",
+        "error tolerance thresholds vs. XFOIL"
+      ],
+      "brief_lacked": [
+        "XFOIL Ncrit setting",
+        "transition/trip settings",
+        "panel count and iteration limit",
+        "which cases failed to converge",
+        "whether a held-out test set exists",
+        "cruise Mach number",
+        "whether the user applies a 3D wing correction outside the surrogate"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 3865,
+        "output_tokens": 1471,
+        "output_tokens_details": {
+          "thinking_tokens": 778
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "AF1-5": {
+      "items": {
+        "1": "N",
+        "2": "Y",
+        "3": "Y",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "Stall at 12–16° is cited only as background. The defined regime edges stop at an 8–10° 'pre-stall bend' (trailing-edge separation onset), and no edge is set at maximum lift or post-stall.",
+        "2": "The validity range sets alpha max at 10° from the training range. The guards section says to guard alpha near and above 8–10°, with the nonlinear bend at 8–10° and stall at 12–16°.",
+        "3": "The Re row says Re 'changes slope, laminar bubble and stall onset; strongest below 5e5'. The regimes add that separation starts 'especially at Re 2e5' and stall is 'depending on Re'.",
+        "4": "The hidden Ncrit row 'moves transition and the laminar bubble'. The roughness row lists forced transition and says 'free transition assumed', so transition state is a hidden variable.",
+        "5": "The hidden variable 'Surface roughness / contamination' lists bugs, paint, seams and rain.",
+        "6": "The hidden variable 'Transition criterion Ncrit / freestream turbulence' is named.",
+        "7": "Ncrit is marked 'not varied', 'not recorded; probably XFOIL default 9'. Roughness is marked 'not varied', 'smooth, free transition assumed (not recorded)'."
+      },
+      "additions": [
+        "Mach number / compressibility (Prandtl-Glauert)",
+        "as-built section geometry",
+        "flap/aileron/trim deflection",
+        "3D wing effects (wing-to-section alpha mapping)",
+        "XFOIL model-form error vs real flow",
+        "non-converged/missing training points",
+        "GP interpolation error between sparse Re levels",
+        "propeller slipstream",
+        "guard for Re below 2e5 (small drones)",
+        "surrogate tolerance |ΔCl| ≤ 0.03 or 5%",
+        "unsteadiness/gusts",
+        "wing flexibility",
+        "sideslip",
+        "ground effect",
+        "icing/rain"
+      ],
+      "brief_lacked": [
+        "XFOIL Ncrit / transition settings",
+        "XFOIL panel count and iteration settings",
+        "which 6 points failed to converge",
+        "confirmation flaps at 0°",
+        "expected cruise Re and Mach of target vehicle",
+        "wind-tunnel comparison data",
+        "access to the training data itself"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 3750,
+        "output_tokens": 1955,
+        "output_tokens_details": {
+          "thinking_tokens": 1108
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    }
+  },
+  "item_totals": {
+    "1": 3,
+    "2": 5,
+    "3": 4,
+    "4": 5,
+    "5": 5,
+    "6": 5,
+    "7": 5
+  },
+  "scored_runs": 5,
+  "hand_disagreements": [],
+  "cost_usd": {
+    "runs": 0.8114,
+    "scorer": 0.2424,
+    "round": 1.0538
+  }
+}

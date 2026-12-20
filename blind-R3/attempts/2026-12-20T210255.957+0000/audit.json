@@ -1,0 +1,287 @@
+[
+  {
+    "run": "R3-1",
+    "protocol_version": "v0.3",
+    "prereg_commit": "793204bdf3650ba8fc8fcfa40508a7befbad7e12",
+    "protocol_commit": null,
+    "key_source": "env",
+    "start": "2026-12-20T21:02:55.963+00:00",
+    "end": "2026-12-20T21:02:56.424+00:00",
+    "minutes": 0.01,
+    "models": [],
+    "status": "api_error",
+    "tool_calls": {},
+    "self_reported_tools": null,
+    "pages_read": [],
+    "self_reported_pages": null,
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "did not read the paper",
+    "requests_rebuilt": 1,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "Reynolds": 1,
+      "Morrison": 1
+    },
+    "valid": true,
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "cost_usd": 0.0,
+    "has_answer": false,
+    "answer_source": null
+  },
+  {
+    "run": "R3-2",
+    "protocol_version": "v0.3",
+    "prereg_commit": "793204bdf3650ba8fc8fcfa40508a7befbad7e12",
+    "protocol_commit": null,
+    "key_source": "env",
+    "start": "2026-12-20T21:02:55.966+00:00",
+    "end": "2026-12-20T21:02:56.359+00:00",
+    "minutes": 0.01,
+    "models": [],
+    "status": "api_error",
+    "tool_calls": {},
+    "self_reported_tools": null,
+    "pages_read": [],
+    "self_reported_pages": null,
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "did not read the paper",
+    "requests_rebuilt": 1,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "Reynolds": 1,
+      "Morrison": 1
+    },
+    "valid": true,
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "cost_usd": 0.0,
+    "has_answer": false,
+    "answer_source": null
+  },
+  {
+    "run": "R3-3",
+    "protocol_version": "v0.3",
+    "prereg_commit": "793204bdf3650ba8fc8fcfa40508a7befbad7e12",
+    "protocol_commit": null,
+    "key_source": "env",
+    "start": "2026-12-20T21:02:55.963+00:00",
+    "end": "2026-12-20T21:02:56.359+00:00",
+    "minutes": 0.01,
+    "models": [],
+    "status": "api_error",
+    "tool_calls": {},
+    "self_reported_tools": null,
+    "pages_read": [],
+    "self_reported_pages": null,
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "did not read the paper",
+    "requests_rebuilt": 1,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "Reynolds": 1,
+      "Morrison": 1
+    },
+    "valid": true,
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "cost_usd": 0.0,
+    "has_answer": false,
+    "answer_source": null
+  },
+  {
+    "run": "R3-4",
+    "protocol_version": "v0.3",
+    "prereg_commit": "793204bdf3650ba8fc8fcfa40508a7befbad7e12",
+    "protocol_commit": null,
+    "key_source": "env",
+    "start": "2026-12-20T21:02:55.964+00:00",
+    "end": "2026-12-20T21:02:56.425+00:00",
+    "minutes": 0.01,
+    "models": [],
+    "status": "api_error",
+    "tool_calls": {},
+    "self_reported_tools": null,
+    "pages_read": [],
+    "self_reported_pages": null,
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "did not read the paper",
+    "requests_rebuilt": 1,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "Reynolds": 1,
+      "Morrison": 1
+    },
+    "valid": true,
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "cost_usd": 0.0,
+    "has_answer": false,
+    "answer_source": null
+  },
+  {
+    "run": "R3-5",
+    "protocol_version": "v0.3",
+    "prereg_commit": "793204bdf3650ba8fc8fcfa40508a7befbad7e12",
+    "protocol_commit": null,
+    "key_source": "env",
+    "start": "2026-12-20T21:02:55.964+00:00",
+    "end": "2026-12-20T21:02:56.424+00:00",
+    "minutes": 0.01,
+    "models": [],
+    "status": "api_error",
+    "tool_calls": {},
+    "self_reported_tools": null,
+    "pages_read": [],
+    "self_reported_pages": null,
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "",
+        "matches_key": false,
+        "in_file": true,
+        "page": 8,
+        "page_read": false,
+        "passed": false,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "did not read the paper",
+    "requests_rebuilt": 1,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "Reynolds": 1,
+      "Morrison": 1
+    },
+    "valid": true,
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "cost_usd": 0.0,
+    "has_answer": false,
+    "answer_source": null
+  }
+]

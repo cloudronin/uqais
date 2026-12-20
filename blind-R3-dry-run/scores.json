@@ -1,0 +1,147 @@
+{
+  "R3-2": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "fake scorer",
+      "2": "fake scorer",
+      "3": "fake scorer",
+      "4": "fake scorer",
+      "5": "fake scorer",
+      "6": "fake scorer",
+      "7": "fake scorer"
+    },
+    "additions": [],
+    "brief_lacked": [],
+    "usage": {
+      "input_tokens": 474,
+      "output_tokens": 175,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    },
+    "model": "dry-run-fake"
+  },
+  "R3-4": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "fake scorer",
+      "2": "fake scorer",
+      "3": "fake scorer",
+      "4": "fake scorer",
+      "5": "fake scorer",
+      "6": "fake scorer",
+      "7": "fake scorer"
+    },
+    "additions": [],
+    "brief_lacked": [],
+    "usage": {
+      "input_tokens": 474,
+      "output_tokens": 175,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    },
+    "model": "dry-run-fake"
+  },
+  "R3-3": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "fake scorer",
+      "2": "fake scorer",
+      "3": "fake scorer",
+      "4": "fake scorer",
+      "5": "fake scorer",
+      "6": "fake scorer",
+      "7": "fake scorer"
+    },
+    "additions": [],
+    "brief_lacked": [],
+    "usage": {
+      "input_tokens": 474,
+      "output_tokens": 175,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    },
+    "model": "dry-run-fake"
+  },
+  "R3-1": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "fake scorer",
+      "2": "fake scorer",
+      "3": "fake scorer",
+      "4": "fake scorer",
+      "5": "fake scorer",
+      "6": "fake scorer",
+      "7": "fake scorer"
+    },
+    "additions": [],
+    "brief_lacked": [],
+    "usage": {
+      "input_tokens": 474,
+      "output_tokens": 175,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    },
+    "model": "dry-run-fake"
+  },
+  "R3-5": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "fake scorer",
+      "2": "fake scorer",
+      "3": "fake scorer",
+      "4": "fake scorer",
+      "5": "fake scorer",
+      "6": "fake scorer",
+      "7": "fake scorer"
+    },
+    "additions": [],
+    "brief_lacked": [],
+    "usage": {
+      "input_tokens": 474,
+      "output_tokens": 175,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    },
+    "model": "dry-run-fake"
+  }
+}

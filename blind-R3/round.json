@@ -1,0 +1,110 @@
+{
+  "round_dir": "studies/rq1-throwaway/blind-runs/v0.3-sphere",
+  "prereg": {
+    "protocol_version": "v0.3",
+    "round_id": "R3",
+    "example": "sphere drag",
+    "files": {
+      "owner": {
+        "path": "owner.json",
+        "sha256": "ceb0401d5690909adae94e0f3a518f2aa579123fde83b9020d2b7be25a3caae3"
+      },
+      "steps": {
+        "path": "steps.md",
+        "sha256": "eda00c923d94108ea8b0b9c420858fd2d07c3a6dda715f51925feb6bfe0d91dd"
+      },
+      "brief": {
+        "path": "brief.md",
+        "sha256": "eb8f1b0c3035962e3d211df304e3d274890fa8723e57176f412fc9c7161b58bf"
+      },
+      "key": {
+        "path": "key.json",
+        "sha256": "c164c9b7483c896db2cdea14fdcd3e930b9074cd5c2f5958fcbf072d351f6cec"
+      },
+      "scorer": {
+        "path": "scorer.md",
+        "sha256": "125b1172cd0c0adc3a46a8d04f674d80aca6a12b06d6e81c0a533860caeb01ea"
+      }
+    },
+    "paper": {
+      "citation": "Roy, C. J. and Oberkampf, W. L. (2011). A comprehensive framework for verification, validation, and uncertainty quantification in scientific computing. CMAME 200: 2131-2144. doi:10.1016/j.cma.2011.03.016.",
+      "file": "Roy-Oberkampf-2011-VVUQ-framework.pdf (accepted manuscript, 41 pages as a PDF)",
+      "pdf_sha256": "f14ea2cbe7f9fd6edd8e4f42a2e3b1eb98763290cf6be2d507ba894058104408",
+      "text_sha256": "d58dd91fc02e8b1a3d06ab85d620170243d4cf96da58ea498014c02826e46e73",
+      "extractor": "pdftotext version 24.02.0, default (no layout) mode",
+      "pages": 40
+    },
+    "quotes": [
+      {
+        "section": "4.1",
+        "section_title": "Identify all sources of uncertainty",
+        "position": "second sentence",
+        "text": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results."
+      },
+      {
+        "section": "4.2",
+        "section_title": "Characterize uncertainties",
+        "position": "second sentence",
+        "text": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered."
+      }
+    ],
+    "allowed_tools": [
+      "read_paper_page",
+      "calculate",
+      "submit_answer"
+    ],
+    "void_rule": "A run is void if any tool call names a tool outside allowed_tools, if any request carried anything other than the brief, the pre-registered tool definitions and the results of the run's own tool calls (no system prompt, no other message, no server tools), or if any request rebuilt from the log does not match its logged SHA-256. A failed quote check is not void: the run is reported as not having read the paper and is still scored.",
+    "run": {
+      "runs": 5,
+      "parallel": 5,
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "max_tokens": 64000,
+      "max_turns": 60,
+      "max_cost_usd": 5.0
+    },
+    "scorer": {
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "max_tokens": 16000,
+      "seed": 20261220
+    },
+    "leak_scan_words": [
+      "water",
+      "viscosity",
+      "viscous",
+      "Reynolds",
+      "crisis",
+      "critical",
+      "roughness",
+      "rough",
+      "turbulence",
+      "turbulent",
+      "Morrison"
+    ],
+    "prices_usd_per_mtok": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
+      "cache_write": 5.0
+    },
+    "tool_definitions_sha256": "60841a2526085a58c1f704d88074bbf18196f7aa13659b6cde5b52cffaaecc26"
+  },
+  "protocol_version": "v0.3",
+  "commit": "154c8043aae033308de1a23dbf28e6a0481f9a40",
+  "clean": true,
+  "protocol_commit": null,
+  "warnings": [
+    "paper text SHA-256 bb0b750097e7 differs from the pre-registered d58dd91fc02e (another pdftotext build)"
+  ],
+  "paper_text_sha256": "bb0b750097e73f95471751e70280003b183307c6e3b7a95afb962659370337d9",
+  "harness_sha256": "20e716dc2a20bba18a71fa18a2726f24e9eafa3a54f5ebdc0c51dec860ca648d",
+  "preflight": {
+    "run_input_tokens": 2337,
+    "scorer_input_tokens": 10
+  },
+  "earlier_attempts_without_reply": [
+    "attempts/2026-12-20T210255.957+0000"
+  ],
+  "started": "2026-12-20T21:08:04.408+00:00"
+}
