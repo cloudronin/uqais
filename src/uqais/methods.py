@@ -95,6 +95,11 @@ def run(method, source, cases_csv, out_path, root=None):
     build = splits.load(source, "build", table, root)
     bound = splits.load(source, "bound", table, root)
     kept_back = splits.load(source, "kept_back", table, root)
+    return write_predictions(method, build, bound, kept_back, out_path, source)
+
+
+def write_predictions(method, build, bound, kept_back, out_path, source):
+    """Fit, decide, write the predictions file and its run.json. Refuses a kept-back case with an answer."""
     if any(splits.is_answer(k) for c in kept_back for k in c):
         raise splits.SplitError("a kept-back case carries an answer field")
     learned = method.fit(build, bound)
