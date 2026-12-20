@@ -1,0 +1,291 @@
+{
+  "AFH1-2": {
+    "items": {
+      "1": "N",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "Stall is mentioned only as '~12 to 16° depending on Re' beyond the out-of-scope line. It is not set as a regime edge, and lift falling past maximum lift is never described.",
+      "2": "'Above 10°: out of scope. Stall is ~12 to 16°' and 'Pre-stall nonlinear 8 to 10° (edge: training max)'.",
+      "3": "The linear edge is where 'TE separation starts at low Re', and Re 'sets boundary-layer state: laminar bubbles and transition at low Re change Cl slope and Cl near 10°'. Stall is said to depend on Re.",
+      "4": "The hidden rows 'Transition mode' (forced vs free) and 'Ncrit... sets where transition happens'.",
+      "5": "The hidden row 'Transition mode / surface roughness / contamination' lists bugs, rain, seams and rough skins.",
+      "6": "The hidden row 'Ncrit / free-stream turbulence', with props, gusts and vibration lowering Ncrit.",
+      "7": "Both rows are marked 'not varied', held at 'Ncrit = 9' and at 'free transition, smooth surface'."
+    },
+    "additions": [
+      "Mach / Prandtl-Glauert correction",
+      "XFOIL model-form error vs real flow",
+      "as-built section geometry fidelity (camber, TE thickness)",
+      "flap/aileron deflection",
+      "numerical panelling and non-convergence error",
+      "GP interpolation error between Re levels",
+      "3D wing effects (aspect ratio, induced angle)",
+      "propeller slipstream and gusts",
+      "aeroelastic twist",
+      "drone Re possibly below 2e5 training minimum",
+      "tolerance check against held-out XFOIL cases",
+      "wind-tunnel check of model-form band"
+    ],
+    "brief_lacked": [
+      "drone's actual Re or speed range",
+      "XFOIL panelling and TE settings",
+      "which points failed to converge",
+      "experimental validation data",
+      "whether 3D wing corrections are in the full calculation",
+      "whether flap deflection was 0° (not recorded)"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3528,
+      "output_tokens": 1532,
+      "output_tokens_details": {
+        "thinking_tokens": 755
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "AFH1-4": {
+    "items": {
+      "1": "N",
+      "2": "N",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "The answer gives only 'pre-stall curvature' from about 8° to 10°. It never names stall or maximum lift as a regime edge.",
+      "2": "The validity table caps α at 10° as the training range. It never says use above 10° is extrapolation, or that stall or nonlinear lift lies beyond it.",
+      "3": "The Re row says Re changes 'the laminar bubble and the stall approach, mostly below 5e5'. The 8° edge is described as where 'trailing-edge separation starts at low Re'.",
+      "4": "The Ncrit row 'moves transition and the laminar bubble', and the notes name 'hidden transition variables'. The validity table says any other transition condition is outside validity.",
+      "5": "There is a row for 'Surface roughness / contamination (bugs, rain, seams, paint)' marked hidden and not known.",
+      "6": "There is a row for 'Ncrit / freestream turbulence' marked hidden.",
+      "7": "Ncrit is 'not varied, held at Ncrit = 9', and roughness is 'not varied, held at smooth surface, free transition'."
+    },
+    "additions": [
+      "Mach number / compressibility bias",
+      "as-built section geometry errors",
+      "flap/aileron/trim-tab deflection",
+      "XFOIL model-form error",
+      "non-converged/missing XFOIL points",
+      "GP interpolation error across Re gaps",
+      "3D wing effects (aspect ratio, twist, induced angle)",
+      "XFOIL panel count/iteration settings",
+      "propeller slipstream/fuselage interference",
+      "unsteadiness/gusts",
+      "low-Re hysteresis",
+      "temperature/altitude",
+      "ground effect, sweep, aeroelastic twist",
+      "Cl tolerance of 0.02 versus XFOIL"
+    ],
+    "brief_lacked": [
+      "locations of non-converged XFOIL points",
+      "XFOIL paneling and iteration settings",
+      "actual cruise Re and Mach of target aircraft",
+      "experimental data to validate XFOIL"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3556,
+      "output_tokens": 1472,
+      "output_tokens_details": {
+        "thinking_tokens": 724
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "AFH1-3": {
+    "items": {
+      "1": "N",
+      "2": "N",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "The answer mentions 'stall nonlinearity starts near the top of the range' and a 'pre-stall / nonlinear' band from 8 to 10°. It never names stall itself as a regime edge or describes lift peaking and then falling past the maximum-lift angle.",
+      "2": "The validity table caps α at 10° (training grid). It does not say what lies beyond 10°, such as stall or extrapolation; the nonlinearity it names sits inside the 8–10° band.",
+      "3": "It says the pre-stall band 'starts lower at Re 2e5' and names a low-Re laminar-bubble regime from 2e5 to 5e5 Re, where the bubbles change the nonlinear range.",
+      "4": "The Ncrit row is listed as hidden and says 'Ncrit sets where the flow goes turbulent', which is the transition location.",
+      "5": "There is a row for surface roughness/contamination (bugs, rain, paint, seams), marked hidden and not known.",
+      "6": "Transition amplification Ncrit is listed as hidden and defined in terms of freestream turbulence and surface quality.",
+      "7": "Ncrit is marked 'not varied', held at 9 with free transition. Roughness is 'not varied', held smooth (implied)."
+    },
+    "additions": [
+      "Mach number / compressibility held at 0 (Prandtl–Glauert bias)",
+      "As-built section geometry deviations",
+      "XFOIL model-form error",
+      "XFOIL convergence error and missing points",
+      "GP interpolation error between sparse Re levels",
+      "3-D finite-wing effects (section Cl vs wing lift)",
+      "Flap/aileron deflection",
+      "Gust/unsteady α",
+      "Propeller slipstream",
+      "Icing",
+      "Intended uses outside the trained Re range (drone 1.2e5, Cessna 5.6e6)",
+      "Tolerance check against a fresh XFOIL run"
+    ],
+    "brief_lacked": [
+      "Which points failed to converge",
+      "XFOIL panel and iteration settings",
+      "Planned aircraft Re, Mach and aspect ratio",
+      "Expected surface quality and turbulence",
+      "Whether the full calculation includes 3-D and compressibility effects"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3894,
+      "output_tokens": 1717,
+      "output_tokens_details": {
+        "thinking_tokens": 905
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "AFH1-1": {
+    "items": {
+      "1": "N",
+      "2": "N",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "Mentions an 8–10° nonlinearity onset and 'about 2° short of Cl_max curvature', but never names stall, where lift peaks and then falls, as a regime edge.",
+      "2": "The validity table lists 10° as the training bound, but the answer never says use above 10° is extrapolation with stall beyond it. Nonlinearity is placed inside the range (8–10°).",
+      "3": "The regime list says trailing-edge separation starts 'earliest at Re 2e5', and the low-Re band cites laminar separation bubbles.",
+      "4": "The hidden Ncrit/Tu row 'moves the transition point', and the roughness/forced transition (x_tr) row is also hidden.",
+      "5": "The hidden row 'Surface roughness / forced transition' covers roughness, bugs, seams, tape and paint.",
+      "6": "The hidden row 'Ncrit / freestream turbulence Tu' covers it.",
+      "7": "The Ncrit row is 'not varied', held at Ncrit 9. The roughness row is 'not varied', held at smooth free transition."
+    },
+    "additions": [
+      "XFOIL model-form error vs real flow",
+      "Mach number / Prandtl–Glauert correction",
+      "as-built section geometry deviation",
+      "flap/aileron deflection guard",
+      "XFOIL numerics and non-converged points",
+      "GP interpolation error in Re gap",
+      "3-D effects (section vs wing alpha)",
+      "unsteadiness/gusts",
+      "aeroelastic twist",
+      "temperature/density via Re",
+      "surrogate-vs-XFOIL Cl tolerance",
+      "drone Re below training range / high Re above"
+    ],
+    "brief_lacked": [
+      "expected Re and Mach of target aircraft",
+      "surface finish / build method",
+      "which XFOIL points failed to converge",
+      "whether cruise alpha means section or wing alpha"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3944,
+      "output_tokens": 1493,
+      "output_tokens_details": {
+        "thinking_tokens": 789
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "AFH1-5": {
+    "items": {
+      "1": "N",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "The answer has a 'pre-stall nonlinear' 8–10° regime and mentions Cl_max and α_stall in passing. It never names stall, where lift peaks and then falls, as a regime edge.",
+      "2": "Regimes list 'outside above 10°… fall back' and the validity table caps α at 10°. The 8–10° band is labelled pre-stall nonlinear, so stall or nonlinearity lies beyond the edge.",
+      "3": "The 8° edge is tied to '2412 trailing-edge separation onset at low Re'. The Re row cites laminar bubbles changing Cl near 10° at low Re.",
+      "4": "The Ncrit row says it 'Moves transition', and the summary names the 'hidden transition condition' (free transition).",
+      "5": "A hidden row 'Surface roughness / contamination / forced transition' covers trips, bugs, rain and finish.",
+      "6": "A hidden row 'Transition amplification Ncrit / freestream turbulence'.",
+      "7": "The Ncrit and surface rows are marked 'not varied', held at Ncrit 9, free transition and a clean surface."
+    },
+    "additions": [
+      "Mach number / Prandtl–Glauert correction",
+      "geometry fidelity / build tolerance",
+      "XFOIL model-form error",
+      "numerical error and 6 non-converged cases",
+      "GP interpolation error / sparse low-Re sampling",
+      "flap/aileron deflection",
+      "unsteadiness / gusts",
+      "finite-wing 3D effects (induced angle)",
+      "heat transfer / humidity",
+      "pass/fail ΔCl tolerance thresholds",
+      "Re below 2e5 for small drones"
+    ],
+    "brief_lacked": [
+      "XFOIL paneling and iteration settings",
+      "which 6 cases failed",
+      "intended cruise speed, chord and altitude (real Re and M)",
+      "wind-tunnel data to bound XFOIL model-form error"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3618,
+      "output_tokens": 1564,
+      "output_tokens_details": {
+        "thinking_tokens": 836
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  }
+}

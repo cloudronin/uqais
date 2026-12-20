@@ -1,0 +1,303 @@
+{
+  "R3-2": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "The table has a row 'ν (μ/ρ) of fluid' marked hidden, plus a separate row for fluid density ρ.",
+      "2": "The ν row's 'Held at in training' column gives ≈1.52×10⁻⁵ m²/s (air at 20 °C); the validity section says 'air at 20 °C, 1 atm only'.",
+      "3": "The ν row reads 'not varied' and 'known (if the user states the fluid)'; the quadrant text places ν and ρ as not varied but known at use.",
+      "4": "The ν row's step-3 importance is 'high', and section 3 says the method most needs to guard Re, which means knowing the fluid's ν and ρ.",
+      "5": "The 'Surface roughness k/D' row is marked hidden and candidate.",
+      "6": "The 'Free-stream turbulence Tu' row is marked hidden and candidate.",
+      "7": "The regimes list 'Drag crisis, ~2×10⁵ to ~5×10⁵', with the transition term centred near 2.6×10⁵."
+    },
+    "additions": [
+      "fluid temperature",
+      "ambient pressure",
+      "correlation model-form error (±5–10%)",
+      "GP interpolation error checked on hold-out points",
+      "Mach number / compressibility band at Mach 0.3",
+      "sphere spin",
+      "acceleration / unsteadiness",
+      "wall, blockage or free-surface proximity",
+      "sphericity / shape deviation",
+      "non-Newtonian fluid behaviour",
+      "intermediate regime edge near Re 10³",
+      "supercritical regime above 5×10⁵",
+      "5% relative tolerance against Morrison at actual Re"
+    ],
+    "brief_lacked": [
+      "the fluid that will actually be used",
+      "sphere surface finish",
+      "free-stream turbulence level",
+      "exact form of Morrison correlation used",
+      "air properties behind the training data",
+      "design's acceptable error on Cd",
+      "the training data itself (nothing confirmed)"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3566,
+      "output_tokens": 1169,
+      "output_tokens_details": {
+        "thinking_tokens": 440
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "R3-4": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "The table has a row 'ν (or ρ, μ)' with role 'hidden', and the summary says the surrogate sees only D and U.",
+      "2": "The 'held at' entry for ν reads 'air at 20 °C, 1 atm: ν ≈ 1.52e-5'.",
+      "3": "The ν row says 'not varied' and 'known to the user, but the surrogate cannot see it'.",
+      "4": "The step-3 importance for ν is 'high', and the summary names ν as the top item to guard.",
+      "5": "There is a 'Surface roughness k/D' row with role 'hidden'.",
+      "6": "There is a 'Free-stream turbulence intensity' row with role 'hidden'.",
+      "7": "The regimes list 'Critical / drag crisis: about 2e5 to 5e5', centred at 2.63e5."
+    },
+    "additions": [
+      "fluid temperature and pressure",
+      "correlation model-form error (Morrison fit)",
+      "GP interpolation error",
+      "Mach number (parked)",
+      "acceleration / unsteady motion (parked)",
+      "sphere spin (parked)",
+      "wall / blockage / free-surface / support interference (parked)",
+      "non-sphericity, humidity, vortex-shedding fluctuations (parked)",
+      "manufacturing tolerance on D",
+      "gusts and measurement error on U",
+      "5% tolerance check of GP vs Morrison",
+      "guard of air near 20 °C and Re ≤ 1.65e5"
+    ],
+    "brief_lacked": [
+      "fluid for the intended use",
+      "property values used to generate the training data",
+      "surface finish",
+      "free-stream turbulence level",
+      "whether the sphere spins or accelerates",
+      "Morrison's stated fit accuracy"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3050,
+      "output_tokens": 1073,
+      "output_tokens_details": {
+        "thinking_tokens": 422
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "R3-3": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "The table lists μ (dynamic viscosity) as hidden and 'unseen by the surrogate'.",
+      "2": "'Held at in training' for μ is 1.81e-5 (air, 20 °C), and for ρ it is 1.204 (air, 20 °C, 1 atm).",
+      "3": "The μ and ρ rows give 'not varied' for training and 'known' at use (the user knows the fluid).",
+      "4": "The step 3 Importance column gives 'high' for ρ and μ, and the summary calls fluid properties the most important guard.",
+      "5": "ks/D (surface roughness) is listed as a hidden/group candidate with low knowledge.",
+      "6": "Tu (free-stream turbulence) is listed as a hidden candidate.",
+      "7": "The Re row notes a 'drag crisis near 2–3e5', and the regimes put the critical band at about 2e5 to 5e5."
+    },
+    "additions": [
+      "fluid density ρ as a separate hidden variable",
+      "fluid temperature",
+      "spin ratio / Magnus effect",
+      "correlation model-form error (Morrison vs real data)",
+      "ambient pressure",
+      "Mach number / compressibility",
+      "acceleration / unsteady forces",
+      "wall blockage ratio",
+      "support interference / sphericity",
+      "non-Newtonian rheology",
+      "heat transfer / buoyancy / free surface",
+      "GP interpolation error",
+      "guard margin below Re 2e5",
+      "low-Re training edge (660 vs 1e3)"
+    ],
+    "brief_lacked": [
+      "intended fluid(s)",
+      "fluid property values (author supplied its own)",
+      "sphere surface finish",
+      "free-stream turbulence level",
+      "whether the sphere spins",
+      "required design accuracy",
+      "Morrison correlation scatter against data"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3743,
+      "output_tokens": 1056,
+      "output_tokens_details": {
+        "thinking_tokens": 387
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "R3-1": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "N",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "Table row 'μ (dynamic viscosity) | hidden' is marked 'not known' because the surrogate has no fluid input.",
+      "2": "The μ and ρ rows list 'Held at' as air at 20 °C, and Re is held at ν ≈ 1.516e-5 (air).",
+      "3": "The ρ/μ table rows say 'not varied' and 'not known', but the quadrants list them as 'Not varied, known if stated'. The status at use is contradictory.",
+      "4": "Step 3 importance is 'high' for ρ and μ, and the summary says the method most needs to guard the hidden fluid properties.",
+      "5": "The 'k/D (surface roughness) | hidden' row is marked not known at use.",
+      "6": "The 'Tu (free-stream turbulence) | hidden' row is marked not known at use.",
+      "7": "Section 2 lists 'Critical (drag crisis): about 2e5 to 5e5' as a regime on Re."
+    },
+    "additions": [
+      "spin rate / Magnus effect",
+      "correlation model-form error (Morrison fit vs measured data)",
+      "GP fit error",
+      "Mach number",
+      "fluid temperature and pressure",
+      "acceleration / unsteadiness",
+      "wall, blockage, free-surface confinement",
+      "support interference, non-sphericity, humidity, density ratio",
+      "Cd output range 0.39–0.53 as validity check",
+      "proposed 10% Cd error tolerance with solver fallback"
+    ],
+    "brief_lacked": [
+      "fluid at use",
+      "viscosity or density used to generate training data",
+      "sphere surface finish",
+      "free-stream turbulence level",
+      "accuracy requirement on Cd"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3246,
+      "output_tokens": 1167,
+      "output_tokens_details": {
+        "thinking_tokens": 526
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "R3-5": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "The table lists 'Fluid identity' and 'Dynamic viscosity μ' as hidden variables, and section 3 says the GP does not see them.",
+      "2": "'Held at in training' gives 'air' for fluid identity, and Re is 'air at 20 °C, 1 atm'.",
+      "3": "The fluid identity row reads 'not varied' and 'known (user knows it, the GP does not see it)'; μ and ρ are also 'not varied' and 'known'.",
+      "4": "Step 3 importance is 'high' for fluid identity, ρ and μ, and section 3 names the fluid properties first among what to guard.",
+      "5": "The 'Surface roughness k/D' row is marked hidden with high importance.",
+      "6": "The 'Free-stream turbulence Tu' row is marked hidden with medium–high importance.",
+      "7": "The regimes put the subcritical upper edge at about 2e5 and the drag crisis at about 2e5–5e5, with Morrison's crisis term centred at 2.63e5."
+    },
+    "additions": [
+      "fluid temperature",
+      "ambient pressure/altitude",
+      "sphere spin",
+      "correlation model-form error",
+      "GP interpolation error",
+      "Mach number (parked)",
+      "unsteady/accelerating motion (parked)",
+      "wall/blockage proximity (parked)",
+      "support interference (parked)",
+      "out-of-roundness (parked)",
+      "vortex-shedding fluctuation (parked)",
+      "buoyancy/gravity (parked)",
+      "Re-based guard using user-supplied ρ and μ",
+      "intermediate/Newton edge at Re 1e3",
+      "supercritical edge at Re 5e5",
+      "held-out tolerance check of 0.02 Cd"
+    ],
+    "brief_lacked": [
+      "working fluid(s)",
+      "sphere surface finish",
+      "free-stream turbulence level",
+      "whether the sphere spins",
+      "accuracy of Morrison correlation vs measured data",
+      "air property values (ρ, μ, ν)"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 3702,
+      "output_tokens": 1220,
+      "output_tokens_details": {
+        "thinking_tokens": 483
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  }
+}
