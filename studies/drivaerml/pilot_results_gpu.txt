@@ -1,0 +1,49 @@
+GPU cost pilot, work package E. Cost and timing measurements only: no loss and no accuracy number
+was printed, kept or looked at. Host: Vast machine 156634 (2x H200, Canada), interruptible at a
+$2.90/h bid, 100 GB disk, image nvidia/cuda:12.8.1-base-ubuntu24.04. Started by pilot_launch.sh,
+watched by budget_guard.py --cli --cap 10. The block below is copied unchanged from `vastai logs`.
+
+Attempts (UTC, 2026-12-06):
+  1. instance 64355649, 06:10:51 to 06:15:03. Vast stopped it (outbid) about 2 min in, during the
+     environment step. A restart failed at once: pilot_env.sh refused the half-built venv. Fixed in
+     commit 42d20fd (venv reuse, restart-safe clone, guard counts any non-running state as a pause,
+     destroy with -y).
+  2. instance 64356318, 06:16:18 to 06:22:28. Environment, download, prep and scaling factors ran
+     (numbers matched attempt 3 to within a second). Training exited 127: train.sh called a bare
+     `torchrun`, not on PATH. Fixed in commit dd0dc0b (python -m torch.distributed.run; rsync
+     installed; 1-GPU fallback).
+  3. instance 64358730, 06:38:55 to 06:51:03. Every step ran. Results below.
+
+PILOT-RESULTS-BEGIN
+mode	GPU pilot
+gpus	NVIDIA H200, 143771 MiB, 595.112.07;NVIDIA H200, 143771 MiB, 595.112.07
+cpus	224
+ram_gb	2015
+uqais_commit	dd0dc0b113c4445e645998e9edb534d2374a7404
+env_setup_seconds	77.0
+env	versions: physicsnemo 2.3.0 torch 2.15.0+cu132 cuda 13.2
+env	gpus: ['NVIDIA H200', 'NVIDIA H200']
+env	knn backend: cuml 26.10.00 cupy 14.2.0 ok, result shape (1000, 7)
+pilot_cars	20
+download_one_stream	{"files": 6, "bytes": 763116594} in 12.2 s
+download_8_streams	{"files": 114, "bytes": 15930600922} in 39.1 s
+prep_one_car_alone_seconds	14.55
+prep_all_wall_seconds	40.4 for 20 cars, 8 at a time
+prep_seconds_per_car_in_parallel	12.9 mean over 20 cars
+npz_bytes_total	8252239728
+stats_seconds	16.0
+train_A_wall_seconds	122.6 (exit 0)
+train_A_timing	{"epoch_train_seconds": [16.123, 10.294, 10.258], "train_steps_per_epoch_per_gpu": [10, 10, 10], "val_seconds": [4.32, 4.255, 4.395], "val_steps_per_gpu": [5, 5, 5], "parameters": 17902221}
+train_A_gpu_memory	{"peak_mib_per_gpu": {"0": 113197, "1": 113101}}
+train_B_wall_seconds	123.7 (exit 0)
+train_B_timing	{"epoch_train_seconds": [11.892, 10.226, 10.291], "train_steps_per_epoch_per_gpu": [10, 10, 10], "val_seconds": [4.181, 4.262, 4.315], "val_steps_per_gpu": [5, 5, 5], "parameters": 17902221}
+train_B_gpu_memory	{"peak_mib_per_gpu": {"0": 113197, "1": 113279}}
+checkpoint_bytes	40384647 weights + 72810527 optimizer state
+seed_repeat_weights	{"tensors": 381, "identical_tensors": 141, "max_abs_diff": 8.354242891073227e-05}
+inference_1_seconds	75.8 for 1 car, including model load
+inference_1_file	SHA-256 45e459e7d06aadac614da9ef407401c324df8a4773906ad6dab14dfa15e63219
+inference_2_seconds	82.4 for 1 car, including model load
+inference_2_file	SHA-256 45e459e7d06aadac614da9ef407401c324df8a4773906ad6dab14dfa15e63219
+disk_used	35G
+PILOT-RESULTS-END
+PILOT DONE after 608 s

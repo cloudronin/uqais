@@ -1,0 +1,8 @@
+checkpoint	DoMINO.0.499.mdlus
+epoch_index	499
+epochs_completed	500
+epochs_planned	500
+label	complete
+sha256	fd47db7af6eea7ce54d62ac63fd2e2fd737e11b35b37cdc11d28f79f389466c4
+fixed_at	2026-12-10T10:21:24Z
+seed	42

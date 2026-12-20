@@ -1,0 +1,21 @@
+rate: $2.90/h bid + $0.216/h for 800 GB disk = $3.116/h
+step 1.0267 s x 170 steps + validation 4.29 s = 178.8 s per epoch = $0.1548 per epoch
+fixed hours:
+   0.100 h  startup and environment (estimate)
+   0.275 h  download 484 cars, 404 GB at 407 MB/s (measured speed)
+   0.190 h  prep 339 training cars at 2.02 s each (measured)
+   0.075 h  scaling factors, 271 s (scaled from 20 cars: estimate)
+   0.001 h  first-epoch warm-up (measured)
+   3.186 h  inference 145 cars at 79 s each, one GPU (measured per car)
+   0.100 h  integration control (estimate)
+   0.250 h  copy off and teardown (estimate)
+   0.250 h  gaps between steps (estimate)
+   4.428 h  total = $13.80, plus download $1.04
+room for training under $108: $108 - $1.37 pilot - $13.80 fixed - $1.04 download = $91.79 -> 592 epochs fit; the rule caps at 500 -> 500 epochs
+500 epochs = 24.84 h training. Full run: (24.84 + 4.43) h x $3.116 + $1.04 = $92.24
+E total with the pilot: $93.61 of $120 (stop line $108; margin $14.39)
+  if steps run 10% slower at full scale: $101.35
+  if steps run 20% slower at full scale: $109.09
+a training rerun would add about $77.40
+checkpoint every 10 epochs (about 30 min); 50 saves x 113 MB = 5.7 GB
+disk: 404 GB raw + 140 GB npz + checkpoints + predicted files (deleted after scoring) within 800 GB
