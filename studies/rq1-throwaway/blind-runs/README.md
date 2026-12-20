@@ -139,16 +139,69 @@ Full table and method: [audit.md](audit.md); data: [audit.json](audit.json).
 - Pre-registration came first: the file sizes at each round's start match the scoring sections written
   before the run logs (inferred from sizes, not content).
 
+## Lessons: the methodology
+
+What the ten runs say about steps 1 to 3 of the method, kept to what the replies and the audit support.
+
+- **Steps 1 to 3 can be run without a variable list.** All ten runs found the fluid, said training held it
+  at air, and ranked it high, from a plain owner brief and the step instructions. That shows the steps are
+  executable on a textbook case. It does not show they work on a hard one (see the limit on the brief's
+  wording below).
+- **The wording of each instruction is part of the method.** One phrase that could be read two ways
+  ("known in training") put the fluid in the wrong cell in 2 of 5 runs. "Varied as a feature in training"
+  put it in the right cell in 5 of 5. Round 2 also gave the full paper, so the two changes are not
+  separated, but item 3 is the only item that moved and it is the one the wording governs. An instruction
+  can be tested this way, one wording against another, on fresh runs.
+- **Two rows belong in every declaration: the label source's own error and the surrogate's fit error.**
+  All ten runs added both without being asked (Morrison against real spheres; the GP against its labels).
+  R2-2, with the full paper, mapped them onto Roy and Oberkampf's model-form and numerical-approximation
+  terms. The template should carry both rows by default.
+- **Validity and guards belong on the groups, not only the raw inputs.** Four runs (R1-1, R2-1, R2-3,
+  R2-4) pointed out that a box in D and U has corners whose Re falls outside the trained span, so the
+  check has to be on Re or the joint training hull.
+- **The ranks are where runs disagree.** The fluid's placement converged once the wording was fixed, but
+  roughness "known at use" split across runs, turbulence was ranked high by some and medium by others, and
+  the fluid's "how well known" ran from low to high. That supports the design in which the expert ranks
+  and code checks the ranks (step 3's sensitivity check), rather than taking one person's ranks as final.
+- **The paper changed the framing, not the finding.** Items 1, 2 and 4 to 7 scored 5/5 with a short
+  summary of two sections (round 1) and with the full text (round 2). The full text changed how runs tied
+  their tables to Roy and Oberkampf (the error terms, judgment against sensitivity evidence, the solver as
+  fallback).
+- **The template is missing owner fields.** Every run asked for the D and U ranges and for the air
+  temperature and pressure behind the labels (10/10), which are the training ranges and the held
+  conditions. Several also asked what decision the output feeds, which is what should set the tolerance.
+  The declaration should ask the owner for all three before the expert starts.
+
+## Lessons: the governed path
+
+What the runs say about running the human steps this way: sealed brief, fresh runs, restricted tools,
+transcript audit.
+
+- **A run's account of itself is not evidence.** Two round 1 runs said they read sections 4.1 and 4.2;
+  the logs show they got the same model-written summary as the other three. Four runs miscounted their
+  own tool calls by one. Only the transcript audit caught either.
+- **Each run needs its own session.** Per the pre-registration's run log, the runs were moved from
+  in-session helpers to separate sessions at 11:24 AM PT, before round 1, so that each left a log to audit. That is what made all ten checkable.
+- **The environment can leak even when the brief holds.** Every run started with the project's notes file
+  in its context, unasked, and could see the names of the study's files, including the answer key in round
+  2. The audit judges the notes harmless here, and no run opened a file. Strict blindness still needs a
+  clean space with no notes and no answer key nearby, not only a stricter brief.
+- **It is cheap.** Each run took 2 to 3 minutes. Both rounds and the audit fit in under an hour (first run
+  started 11:24 AM PT; the audit was in this folder by about 12:10 PM PT). Testing an instruction's wording
+  on fresh runs is practical as a routine step.
+
 ## Limits
 
 - Same model family. The runs used the same model as the coordinator session that wrote the brief and the
   answer key. A model checking a model of its own kind is the weakest reviewer for blind spots they share.
 - n = 5 per round, one example. Ten replies on one surrogate cannot give a rate; they show the method's
   human steps can be followed and where the instructions were ambiguous.
-- The brief carries the contrast. It says the labels were "for spheres in air" and the intended use is
-  "a sphere moving through a fluid". No variable list was given, but the air-versus-fluid contrast is in
-  the owner's words. Inferred: this makes item 1 easier than a brief that never mentions the training
-  fluid. A harder variant would leave "in air" out.
+- The brief carries half the answer. It says the labels were "for spheres in air" and the intended use
+  is "a sphere moving through a fluid". No variable list was given, but the air-versus-fluid contrast is
+  in the owner's words, so items 1 and 2 were partly handed over. Inferred: a brief that never mentions
+  the training fluid would be harder. The pipe's wall thermal condition and the airfoil's transition state
+  are not hinted that way in an owner's description, so those two examples are the harder test of steps
+  1 to 3.
 - Self-written answer key. The coordinator wrote the seven items, with knowledge of the water failure
   from building the surrogate. The key covers what the build found, not everything that matters; the
   runs' additions (Mach at small D, box corners outside the Re span) are things the key missed.
