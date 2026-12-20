@@ -5,5 +5,5 @@
   "training_ranges": "D from 0.01 to 0.10 m and U from 1 to 25 m/s, each at 8 log-spaced values, crossed: 64 cases. The training cases span Reynolds number 660 to 165,000.",
   "held_conditions": "Air at 20 °C and 1 atm.",
   "intended_use": "Estimating the drag of a sphere moving through a fluid, at diameters and speeds like those in training.",
-  "decision": "<<OWNER: what is decided with the predicted Cd, in your own words>>"
+  "decision": "Pick a sphere size and speed for a drag-limited design, with the full calculation run before anything is built."
 }

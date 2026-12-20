@@ -34,7 +34,7 @@ Only tools named in the pre-registration's `allowed_tools` are sent. There is no
 
 2. The key. The harness reads `ANTHROPIC_API_KEY` if it is set, and otherwise the file `~/.claude/ANTHROPIC.txt` (white space stripped). Another file: `--key-file PATH`. The key is never printed, logged or written; logs record only `key source: env` or `key source: file`.
 
-3. Fill the one owner field that is still blank, the decision the output feeds, in `studies/rq1-throwaway/blind-runs/v0.3-sphere/owner.json`. Then render the brief and the hashes, and commit them before any run:
+3. The brief and the hashes are already rendered and committed for the sphere round. If you change `owner.json` (the decision line is a default you accepted), render and commit again before any run:
 
    ```
    uqais-blind prepare studies/rq1-throwaway/blind-runs/v0.3-sphere

@@ -17,8 +17,10 @@ v0.3 changes several things a run sees at once: the brief comes from the owner t
 | `prior_rounds.json` | Item totals of rounds 1 and 2, for the side-by-side table | No |
 | `results/` | Written by the round: report, audit, scores, logs | No |
 
-## Before it can run
+## The owner fields
 
-`owner.json` leaves one required field for the owner: the decision the predicted Cd feeds. Rounds 1 and 2 never stated it, and 10 of 10 runs asked what decision rides on Cd. Until it is filled, `prepare` refuses.
+The decision line ("Pick a sphere size and speed for a drag-limited design, with the full calculation run before anything is built.") is a suggested default the owner accepted on Dec 20, 2026 ("lets go with ur guess for the decision"). It is his to change: edit `owner.json`, run `uqais-blind prepare` again and commit before the round. Rounds 1 and 2 never stated a decision, and 10 of 10 runs asked what decision rides on Cd.
 
 The training ranges now give D and U and the 8 by 8 layout (from `build.py`), and the held condition gives air at 20 °C and 1 atm (from the build's note). Every round 1 and 2 run asked for both. Those are the build's records, not new hints, but they do change the brief from round 2.
+
+`brief.md` and the hashes in `prereg.json` are written by `uqais-blind prepare`. The pre-registration commit is the last commit that touches the files listed in `prereg.json`; any change to them after it needs `prepare` and a new commit before the round runs.

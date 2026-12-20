@@ -30,7 +30,7 @@ def make_round(tmp, decision="Whether the part passes", script_quotes=True, comm
     """A copy of the committed sphere round in its own git repo, on a four-page test paper."""
     tmp = Path(tmp)
     rd = tmp / "round"
-    shutil.copytree(SPHERE, rd, ignore=shutil.ignore_patterns("results", "brief.md", "README.md"))
+    shutil.copytree(SPHERE, rd, ignore=shutil.ignore_patterns("results", "README.md"))
     owner = json.loads((rd / "owner.json").read_text())
     owner["decision"] = decision
     (rd / "owner.json").write_text(json.dumps(owner, indent=2))
@@ -107,10 +107,23 @@ class Quotes(unittest.TestCase):
 
 class Brief(unittest.TestCase):
     def test_placeholder_decision_refuses(self):
+        with TemporaryDirectory() as tmp:
+            rd, _ = make_round(tmp, commit=False)
+            prereg = json.loads((rd / "prereg.json").read_text())
+            owner = json.loads((rd / "owner.json").read_text())
+            owner["decision"] = "<<OWNER: what is decided with the predicted Cd>>"
+            (rd / "owner.json").write_text(json.dumps(owner))
+            with self.assertRaises(ValueError) as err:
+                core.render_brief(rd, prereg)
+            self.assertIn("Decision the output feeds", str(err.exception))
+
+    def test_committed_sphere_round_is_prepared(self):
         prereg = json.loads((SPHERE / "prereg.json").read_text())
-        with self.assertRaises(ValueError) as err:
-            core.render_brief(SPHERE, prereg)
-        self.assertIn("Decision the output feeds", str(err.exception))
+        self.assertEqual((SPHERE / "brief.md").read_text(), core.render_brief(SPHERE, prereg))
+        for entry in prereg["files"].values():
+            self.assertEqual(core.sha256_file(SPHERE / entry["path"]), entry["sha256"])
+        self.assertEqual(prereg["tool_definitions_sha256"],
+                         core.sha256_bytes(core.canonical(core.tool_definitions(prereg))))
 
     def test_blank_optional_field_and_no_steering_fields(self):
         with TemporaryDirectory() as tmp:
