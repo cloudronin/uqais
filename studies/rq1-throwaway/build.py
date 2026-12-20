@@ -522,18 +522,23 @@ def build_all(out: Path) -> dict:
 
 
 def check_declarations() -> int:
-    """Each declaration parses, and every step-1 and step-2 value is one of its allowed values or still blank."""
+    """Each declaration parses, and every step 1 to 3 value is one of its allowed values or still blank."""
     allowed = {
         ("identify", "influence_guess"): ("high", "medium", "low", "unknown"),
         ("identify", "status"): ("candidate", "parked"),
         ("characterize", "uncertainty_type"): ("aleatory", "epistemic", "mixed"),
+        ("screen", "pirt_importance"): ("high", "medium", "low"),
+        ("screen", "pirt_knowledge"): ("high", "medium", "low"),
     }
+    check_methods = ("surrogate_sensitivity", "solver_or_data_if_high_or_medium",
+                     "surrogate_sensitivity_via_inputs", "not_applicable")
+    check_status = ("pending", "confirmed", "not_confirmed")
     bad = 0
     for f in sorted((HERE / "declarations").glob("*.json")):
         doc = json.loads(f.read_text())
         if f.name == "TEMPLATE.json":
             continue
-        for step in ("identify", "characterize"):
+        for step in ("identify", "characterize", "screen"):
             m = doc["steps"][step]["expert_minutes"]
             if m is not None and not (isinstance(m, (int, float)) and m >= 0):
                 print(f"DIFFERS declarations/{f.name}: {step} expert_minutes {m!r}"); bad += 1
@@ -542,6 +547,9 @@ def check_declarations() -> int:
             for (step, key), ok in allowed.items():
                 if v[step][key] not in (None,) + ok:
                     print(f"DIFFERS {where}: {step}.{key} {v[step][key]!r}"); bad += 1
+            sc = v["screen"]["screen_check"]
+            if sc.get("method") not in check_methods or sc.get("status") not in check_status:
+                print(f"DIFFERS {where}: screen_check {sc}"); bad += 1
             q = v["characterize"]["quadrant"]
             if set(q) != {"training", "inference"} or any(x not in (None, "known", "unknown") for x in q.values()):
                 print(f"DIFFERS {where}: quadrant {q}"); bad += 1

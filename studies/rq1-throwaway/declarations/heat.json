@@ -1,5 +1,5 @@
 {
- "declaration_version": "rq1-draft-2",
+ "declaration_version": "rq1-draft-3",
  "surrogate": {
   "id": "rq1-heat-gp",
   "inputs": [
@@ -16,6 +16,9 @@
    "expert_minutes": null
   },
   "characterize": {
+   "expert_minutes": null
+  },
+  "screen": {
    "expert_minutes": null
   }
  },
@@ -38,6 +41,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "surrogate_sensitivity",
+     "status": "pending"
+    }
    }
   },
   {
@@ -58,6 +69,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "surrogate_sensitivity",
+     "status": "pending"
+    }
    }
   },
   {
@@ -78,6 +97,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "solver_or_data_if_high_or_medium",
+     "status": "pending"
+    }
    }
   },
   {
@@ -98,6 +125,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "solver_or_data_if_high_or_medium",
+     "status": "pending"
+    }
    }
   },
   {
@@ -118,6 +153,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "solver_or_data_if_high_or_medium",
+     "status": "pending"
+    }
    }
   },
   {
@@ -138,6 +181,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "solver_or_data_if_high_or_medium",
+     "status": "pending"
+    }
    }
   },
   {
@@ -158,6 +209,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "solver_or_data_if_high_or_medium",
+     "status": "pending"
+    }
    }
   },
   {
@@ -178,6 +237,14 @@
     },
     "uncertainty_type": null,
     "implicit_training_condition": null
+   },
+   "screen": {
+    "pirt_importance": null,
+    "pirt_knowledge": null,
+    "screen_check": {
+     "method": "not_applicable",
+     "status": "pending"
+    }
    }
   }
  ],
