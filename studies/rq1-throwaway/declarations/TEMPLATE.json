@@ -1,5 +1,5 @@
 {
- "declaration_version": "rq1-draft-2",
+ "declaration_version": "rq1-draft-3",
  "surrogate": {
   "id": null,
   "inputs": [],
@@ -14,6 +14,9 @@
   },
   "characterize": {
    "expert_minutes": "minutes the expert spent on step 2"
+  },
+  "screen": {
+   "expert_minutes": "minutes the expert spent on step 3"
   }
  },
  "variables": [
@@ -35,6 +38,14 @@
     },
     "uncertainty_type": "aleatory | epistemic | mixed",
     "implicit_training_condition": "what it was held at in training, if it was never recorded as a variable"
+   },
+   "screen": {
+    "pirt_importance": "high | medium | low",
+    "pirt_knowledge": "high | medium | low",
+    "screen_check": {
+     "method": "surrogate_sensitivity (inputs) | solver_or_data_if_high_or_medium (hidden) | surrogate_sensitivity_via_inputs (groups) | not_applicable (quantity of interest)",
+     "status": "pending | confirmed | not_confirmed"
+    }
    }
   }
  ],

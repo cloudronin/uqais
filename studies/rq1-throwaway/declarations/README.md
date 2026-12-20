@@ -1,7 +1,19 @@
 # Expert declarations: template and three blanks
 
-The method's first two steps are done by a person, before anything else proceeds. Everything after them
-reads what they record.
+The method's first three steps are done by a person, before anything else proceeds. Steps 4 to 6 are
+code, and they read what the first three record.
+
+| Step | Who | What it does |
+|---|---|---|
+| 1. Identify | expert | List every variable that could change the answer |
+| 2. Characterize | expert | Place each variable in the quadrant; aleatory or epistemic |
+| 3. Screen | expert ranks, code checks | Rank importance and knowledge, PIRT-style; a machine check confirms the ranks |
+| 4. Route | code | Derive the router from what steps 1 to 3 recorded |
+| 5. Bound | code | Learn each route's bound: Roy and Oberkampf's model-form uncertainty |
+| 6. Total | code | Each route's bound plus the solver's numerical error; a route that cannot be bounded goes to CFD |
+
+Roy and Oberkampf's numerical error is not ranked or screened: it enters at step 1 as a fixed input,
+taken from the solver's own verification.
 
 ## Step 1: Identify
 
@@ -33,15 +45,30 @@ later step may do with the variable:
 
 The sphere's fluid is the bottom-left case: training was all air, but air was never recorded as a variable.
 
-`steps.identify.expert_minutes` and `steps.characterize.expert_minutes` record how long each step took the
-expert.
+## Step 3: Screen
+
+For each candidate variable:
+
+- `pirt_importance`: `high`, `medium` or `low`, how much it changes the quantity of interest.
+- `pirt_knowledge`: `high`, `medium` or `low`, how well it is known.
+- `screen_check`: the machine check that confirms or contradicts the ranks. `method` is set by the
+  variable's role: `surrogate_sensitivity` for an input, `solver_or_data_if_high_or_medium` for a hidden
+  variable (run CFD or find data only when it is ranked high or medium), `surrogate_sensitivity_via_inputs`
+  for a group, `not_applicable` for the quantity of interest. `status` starts as `pending` and becomes
+  `confirmed` or `not_confirmed` when the check runs.
+
+The two ranks are the importance and knowledge columns of a Phenomena Identification and Ranking Table
+(PIRT; Boyack et al. 1990, Wilson and Boyack 1998). They are the expert's guess. The sensitivity check
+that confirms them is code.
+
+`steps.<step>.expert_minutes` records how long the expert spent on each of steps 1 to 3.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `TEMPLATE.json` | Every field, with the allowed values written in |
-| `sphere.json`, `airfoil.json`, `heat.json` | One per throwaway surrogate. The candidate variables are listed with a `candidate_note` written when the examples were built; every step-1 and step-2 field and both `expert_minutes` are `null`, to be filled in by hand. `regimes`, `validity` and `primary_tier` are empty too; each example's `note.md` ends with a draft of them |
+| `sphere.json`, `airfoil.json`, `heat.json` | One per throwaway surrogate. The candidate variables are listed with a `candidate_note` written when the examples were built; every step 1 to 3 field and every `expert_minutes` is `null`, to be filled in by hand, and every `screen_check` is `pending`. `regimes`, `validity` and `primary_tier` are empty too; each example's `note.md` ends with a draft of them |
 
 The variable lists are candidates, not a closed set. Add or drop variables during the hand-walk.
 
@@ -59,9 +86,9 @@ The variable lists are candidates, not a closed set. Add or drop variables durin
 | `signed_by` | Who signs the declaration |
 
 The format borrows from PhysMAP: per-bound status and source, named bands, and the variables a guard
-must read even when the surrogate does not. It adds the two steps, the risk tiers, the truth limits and
+must read even when the surrogate does not. It adds the three human steps, the risk tiers, the truth limits and
 the signature. `python -I studies/rq1-throwaway/build.py --check` checks that each file parses and that
-every step-1 and step-2 value is one of its allowed values or blank.
+every step 1 to 3 value is one of its allowed values or blank.
 
 ## References
 
@@ -69,6 +96,9 @@ every step-1 and step-2 value is one of its allowed values or blank.
   uncertainty quantification in scientific computing. *Computer Methods in Applied Mechanics and
   Engineering* 200(25–28): 2131–2144. doi:10.1016/j.cma.2011.03.016. Section 4.1, "Identify all sources of
   uncertainty" (accepted manuscript, p. 8), and Section 4.2, "Characterize uncertainties".
+- Boyack, B. E. et al. (1990). Quantifying reactor safety margins, Part 1: An overview of the code
+  scaling, applicability, and uncertainty evaluation methodology. *Nuclear Engineering and Design*
+  119(1): 1–15.
 - Wilson, G. E. and Boyack, B. E. (1998). The role of the PIRT process in experiments, code development
   and code applications associated with reactor safety analysis. *Nuclear Engineering and Design*
-  186(1–2): 23–37. **The volume and pages are not yet checked against the journal.**
+  pp. 23–37. **The volume (186) is not yet checked against the journal.**
