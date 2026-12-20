@@ -12,3 +12,7 @@ uqais-blind round studies/rq1-throwaway/blind-runs/v0.3-airfoil-held \
 ```
 
 Five runs is a small sample for a pair: a one-run difference per item is within noise.
+
+## Results
+
+Run Dec 20, 2026, 1:30 PM PT: 27 of 35, all five runs valid. The comparison with the base round, and a check of how the scorer read item 1, are in the [airfoil round's README](../v0.3-airfoil/README.md#results-both-airfoil-rounds-run-dec-20-2026-127-and-130-pm-pt).
