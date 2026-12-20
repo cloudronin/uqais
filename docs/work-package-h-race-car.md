@@ -79,7 +79,7 @@ paid work. Record the answers in `studies/racecar/gate-report.md`.
 | H0.4 | Does one case mesh and converge in OpenFOAM, steady RANS, k-omega SST, half-car, at a modest mesh? Moving ground and rotating wheels: decide and state the treatment | The case cannot be made to run unattended |
 | H0.5 | Plausibility of that one case, judged by eye and by magnitude: downforce points down, there is a wake behind the wheels, the underfloor is doing work. Compare magnitudes with published ranges for open-wheel cars. This is a sanity check, not a validation | The flow is visibly wrong and cannot be fixed by a setup change |
 | H0.6 | Mesh study on that one case: three mesh levels, report how drag and downforce move | **Never a stop.** An unsettled mesh is a finding. It becomes the measured numerical error |
-| H0.7 | Time and price. Measured hours for one case on the Mac mini at the chosen mesh, times the planned number of cases. Separately, a price for surrogate training on a rented GPU (reuse E's measured numbers) | The dataset cannot finish by mid-March on the mini at any acceptable mesh, or the training price is above the cap Vishnu names |
+| H0.7 | Time and price. Measured hours for one case on the Mac mini at the chosen mesh, times the planned number of cases. **Amended 2026-12-20:** measured before the January 10 feasibility sheet, which uses it. Separately, a price for surrogate training on a rented GPU (reuse E's measured numbers) | The dataset cannot finish by mid-March on the mini at any acceptable mesh, or the training price is above the cap Vishnu names |
 
 ## Where the CFD runs (decided 2026-12-06)
 
@@ -140,6 +140,14 @@ is likely to allow.
 - The split, the parameter ranges and the out-of-range rule are committed before any
   held-out case is scored.
 
+**Amended 2026-12-20.** The held-out side of H2 now follows the
+[race car experiment design](race-car-experiment-design.md): primary quantity downforce
+area in m², four sampling regions (inside, edge, below range and a hidden-variable
+region), at most two primary route claims, and sizes set by the January 10 feasibility
+sheet. The two contexts of use above stay as the two signed demos. The check set is new
+shapes drawn only after the January 30 freeze. The split itself is in
+`studies/racecar/racecar.json`, amended as the [shared split spec](shared-split-spec.md) says.
+
 ## H3. Surrogate
 
 Reuse package E's DoMINO scripts, guard and fixed-epoch rule. Do not start H3
@@ -165,6 +173,8 @@ split are still released with a licence and a DOI.
 1. The regulations cannot be used as a public basis for publishing (H0.1).
 2. Variants need hand repair (H0.3).
 3. The dataset cannot finish by mid-March on the Mac mini, or the training price is above the approved cap (H0.7).
+
+**Amended 2026-12-20.** The experiment design adds a readiness gate on April 10, 2027. If the CFD batch or the surrogate misses it, the holdout is recorded as not run for version 1.
 
 An unsettled mesh is not a kill rule. It is reported.
 

@@ -231,3 +231,26 @@ R3 to R6 total about 5 hours and sit inside baseline sessions that were sized fo
 - Generating or running any race car check shape.
 - Changing the calendar, tracker, proposal or deck.
 - Closing PRs, deleting branches or removing code.
+
+## Amendment, 2026-12-20: the race car follows the race car experiment design
+
+Vishnu adopted the [race car experiment design](race-car-experiment-design.md) on Dec 20, 2026, with four changes: at most two primary route claims, a hidden-variable region, CFD time per case measured before the Jan 10 sheet, and downforce area in m² as the quantity. This amendment changes the race car only.
+
+**What does not change.** The public-source splits (pipe, DrivAerML, cold plate, SuperWing, CarBench), their rules, `rules.json` entries, the salt, the per-case fractions, `uqais.splits` and the scorer stay exactly as committed in split v1. Nothing already built has to be redone.
+
+**What changes for the race car.**
+
+| Item | Split v1 (committed) | Now |
+|---|---|---|
+| Zones | Inside, edge, outside | Inside, edge, below range, plus a hidden-variable region. "Outside" is the below-range band (front ride height 15 to 25 mm), so its cases keep their meaning |
+| Edge | One parameter within 10% of a training limit, either side | Inside the box near a limit, because preflight check P1 refuses any value past a limit except front ride height (item I6). The number is Vishnu's to sign before the sheet |
+| Sizes | 45 build, 91 bound, 48 new edge cases, 256-point stream per zone | **Wait on the Jan 10 feasibility sheet.** The sheet sizes training, build, bound, demos and the check for route coverage and paired savings together |
+| Route claims | Up to three routes of 29 | At most two primary routes, named before Jan 10, α = 0.05/R per route |
+| What the file records | Parts, strata, pins, seed rule | Also the signed use, quantity (downforce area, m²), units, threshold **T**, shape ranges per zone, mixture weights, grouping (sibling variants, repeated solves and mesh refinements stay identified and never count as separate check units) and every seed |
+| Roles | Training, build, bound, kept-back | Also demos and pilot cases as their own roles, with who may see outcomes and when |
+
+**The race car numbers in this spec that now wait on the Jan 10 sheet:** the 45 build and 91 bound cases, the 48 extra edge runs, the 256-point stream per zone, the "bound at least 87" quota test, and the "up to three routes of 29" note. Until the sheet, `studies/racecar/racecar.json` v1 stands as committed. No race car case has been run or scored (item I5), so re-cutting it is clean.
+
+**How the race car file changes.** After the Jan 10 sheet and before any race car CFD for build, bound or check cases, commit a race-car-only version with the new zones, sizes and fields, its own manifest entry and a bumped pin. Record it as a dated change in `racecar.json`, not a silent edit. The check shapes are still drawn only after the Jan 30 freeze, from `racecar-holdout.json`. That file is not written yet (I6 and the hidden-variable setting are open).
+
+**Budget fact behind the change.** For 80% power at a true coverage of 97%, a route needs 76 check cases at R = 1 and 100 at R = 2 (exact one-sided binomial, checked Dec 20). The only race car timing in the repo is development runs of about 2 hours each on the Mac mini; the H0.7 timing at the batch mesh has not run.
