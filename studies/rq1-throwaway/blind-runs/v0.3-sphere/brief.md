@@ -4,7 +4,7 @@ THE PROBLEM, as the model's owner describes it
 - Inputs: Sphere diameter D (m) and free-stream speed U (m/s).
 - Output: The drag coefficient Cd of a sphere (drag force divided by 1/2 * rho * U^2 * frontal area). The surrogate is a Gaussian process with the two inputs above.
 - Training source: 64 cases generated from the Morrison (2013) correlation for sphere drag, computed for spheres in air.
-- Training ranges: D from 0.01 to 0.10 m and U from 1 to 25 m/s, each at 8 log-spaced values, crossed: 64 cases. The training cases span Reynolds number 660 to 165,000.
+- Training ranges: D from 0.01 to 0.10 m and U from 1 to 25 m/s, each at 8 log-spaced values, crossed: 64 cases.
 - Held conditions, as the owner recorded them: Air at 20 °C and 1 atm.
 - Intended use: Estimating the drag of a sphere moving through a fluid, at diameters and speeds like those in training.
 - Decision the output feeds: Pick a sphere size and speed for a drag-limited design, with the full calculation run before anything is built.

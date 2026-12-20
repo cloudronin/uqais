@@ -5,7 +5,7 @@
   "files": {
     "owner": {
       "path": "owner.json",
-      "sha256": "0aac0806933dbe89fc70494a6f5e3b318424a11c1892f1289e6c7f742549529e"
+      "sha256": "ceb0401d5690909adae94e0f3a518f2aa579123fde83b9020d2b7be25a3caae3"
     },
     "steps": {
       "path": "steps.md",
@@ -13,7 +13,7 @@
     },
     "brief": {
       "path": "brief.md",
-      "sha256": "6b2971d9f03d11ffa39b355b39d6907c6750911ea3eddf67687fd0f4f1dbd9c5"
+      "sha256": "eb8f1b0c3035962e3d211df304e3d274890fa8723e57176f412fc9c7161b58bf"
     },
     "key": {
       "path": "key.json",
