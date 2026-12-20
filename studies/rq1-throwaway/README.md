@@ -38,6 +38,7 @@ reference only:
 | `<example>/<example>.png` | Truth against surrogate |
 | `airfoil/polars/` | The XFOIL polars the airfoil truth comes from |
 | `summary.json` | The numbers the notes quote |
+| `declarations/` | The declaration template for steps 1 and 2 (Identify, Characterize), and one blank per example ([README](declarations/README.md)) |
 
 Table groups: `train`, then one or two `test_*` groups per example, named for how they differ from training.
 

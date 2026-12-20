@@ -1,0 +1,202 @@
+{
+ "declaration_version": "rq1-draft-2",
+ "surrogate": {
+  "id": "rq1-airfoil-gp",
+  "inputs": [
+   "alpha",
+   "Re"
+  ],
+  "output": {
+   "quantity": "Cl",
+   "unit": "1"
+  }
+ },
+ "steps": {
+  "identify": {
+   "expert_minutes": null
+  },
+  "characterize": {
+   "expert_minutes": null
+  }
+ },
+ "variables": [
+  {
+   "name": "alpha",
+   "role": "input",
+   "unit": "deg",
+   "definition": "angle of attack",
+   "candidate_note": "surrogate input; sets attached, nonlinear and stalled",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  },
+  {
+   "name": "Re",
+   "role": "input",
+   "unit": "1",
+   "definition": "chord Reynolds number",
+   "candidate_note": "surrogate input",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  },
+  {
+   "name": "transition",
+   "role": "hidden",
+   "unit": "x/c or Ncrit",
+   "definition": "where the boundary layer turns turbulent (free at Ncrit 9, or forced at 5% chord)",
+   "candidate_note": "changes Cl at low Re and max Cl; free in training, forced in one test group",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  },
+  {
+   "name": "roughness",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "leading-edge surface condition",
+   "candidate_note": "sets transition; not in the truth beyond the 5% trip",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  },
+  {
+   "name": "Tu",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "free-stream turbulence intensity (Ncrit)",
+   "candidate_note": "sets transition",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  },
+  {
+   "name": "Ma",
+   "role": "hidden",
+   "unit": "1",
+   "definition": "Mach number",
+   "candidate_note": "the truth is Mach 0",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  },
+  {
+   "name": "section",
+   "role": "hidden",
+   "unit": null,
+   "definition": "airfoil shape, NACA 2412",
+   "candidate_note": "one shape only in training and test",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  },
+  {
+   "name": "Cl",
+   "role": "quantity_of_interest",
+   "unit": "1",
+   "definition": "lift coefficient",
+   "candidate_note": "what the surrogate predicts",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
+   },
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
+  }
+ ],
+ "groups": [],
+ "regimes": [],
+ "validity": [],
+ "truth_limits": [
+  "XFOIL 6.99 is not a valid truth past max lift; forced-transition polars stop converging near 14 to 17 deg"
+ ],
+ "tolerance": {
+  "tiers": {
+   "draft": 0.1
+  },
+  "primary_tier": null,
+  "basis": "absolute Cl error"
+ },
+ "default_checks": [
+  "input_range",
+  "surrogate_spread"
+ ],
+ "signed_by": null
+}
