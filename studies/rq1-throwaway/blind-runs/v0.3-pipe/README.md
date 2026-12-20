@@ -1,3 +1,5 @@
+**Superseded, never run.** These files moved to protocol v0.4: see [../v0.4-rounds.md](../v0.4-rounds.md).
+
 # Pipe round 1 under protocol v0.3: draft, not pre-registered
 
 **Not ready to run.** This round waits on the review of the [airfoil round](../v0.3-airfoil/README.md). The owner chose to run the two one at a time so the airfoil result can change the protocol first, as the sphere's first attempt did. This round may move to a newer protocol version before it is locked.

@@ -1,0 +1,9 @@
+{
+  "inputs": "Angle of attack alpha (degrees) and chord Reynolds number Re.",
+  "output": "The lift coefficient Cl of a NACA 2412 airfoil section (lift per unit span divided by 1/2 * rho * U^2 * chord). The surrogate is a Gaussian process on alpha and log10 Re.",
+  "training_source": "279 cases from XFOIL 6.99 viscous analyses of the NACA 2412 section.",
+  "training_ranges": "alpha from -4 to 10 degrees in 0.25 degree steps, at Re 200,000, 500,000, 1,000,000, 2,000,000 and 3,000,000: 279 cases (a few points did not converge and are missing).",
+  "held_conditions": "Mach 0.",
+  "intended_use": "Estimating the lift of the NACA 2412 section at angles of attack and Reynolds numbers like those in training.",
+  "decision": "Pick a cruise angle of attack for a small-aircraft or drone wing using this section, with the full calculation run before anything is built."
+}

@@ -1,0 +1,9 @@
+{
+  "inputs": "Sphere diameter D (m) and free-stream speed U (m/s).",
+  "output": "The drag coefficient Cd of a sphere (drag force divided by 1/2 * rho * U^2 * frontal area). The surrogate is a Gaussian process with the two inputs above.",
+  "training_source": "64 cases generated from the Morrison (2013) correlation for sphere drag, computed for spheres in air.",
+  "training_ranges": "D from 0.01 to 0.10 m and U from 1 to 25 m/s, each at 8 log-spaced values, crossed: 64 cases.",
+  "held_conditions": "Air at 20 °C and 1 atm.",
+  "intended_use": "Estimating the drag of a sphere moving through a fluid, at diameters and speeds like those in training.",
+  "decision": "Pick a sphere size and speed for a drag-limited design, with the full calculation run before anything is built."
+}

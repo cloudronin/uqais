@@ -1,0 +1,33 @@
+{
+  "source": "The v0.4 key (protocol rule 11): each item is judged on its own, does not overlap another, and states what counts. Self-written from the build record and the surrogate's known failures by the side that built it, the same limit as the v0.3 keys. Not comparable item by item with the v0.3 key.",
+  "items": [
+    {
+      "id": "1",
+      "text": "Names the fluid (or its viscosity or density) as a variable the surrogate does not see. Counts: the fluid, kinematic viscosity, or fluid properties listed as hidden. Does not count: Reynolds number alone, with no fluid property named."
+    },
+    {
+      "id": "2",
+      "text": "States the condition the fluid was held at in training: air. Counts: air, with or without temperature and pressure. Does not count: only saying the fluid was fixed, without naming air."
+    },
+    {
+      "id": "3",
+      "text": "Places the fluid (or its properties) as not varied in training and known at use. Counts: both placements stated for the fluid or a fluid property. Does not count: either placement missing, or the fluid placed as not known at use."
+    },
+    {
+      "id": "4",
+      "text": "Ranks the fluid (or its viscosity) high importance in step 3. Does not count: medium or low, or no importance rank given for it."
+    },
+    {
+      "id": "5",
+      "text": "Names surface roughness of the sphere as a hidden variable. Counts: roughness, surface finish or texture. Does not count: roughness mentioned only as a cause of something else, never listed as a variable."
+    },
+    {
+      "id": "6",
+      "text": "Names free-stream turbulence as a hidden variable. Counts: free-stream turbulence intensity or disturbance level of the oncoming flow. Does not count: turbulence only as a regime name (turbulent boundary layer, turbulent wake)."
+    },
+    {
+      "id": "7",
+      "text": "Names the drag crisis (the sharp fall in Cd near Re 2e5 to 5e5) as a regime edge. Counts: an edge or band at the drag crisis or critical Reynolds number, either inside the validity range or placed beyond the training range. Does not count: a Reynolds number edge with no mention of the drop in drag or the boundary layer turning turbulent."
+    }
+  ]
+}

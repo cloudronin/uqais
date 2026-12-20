@@ -1,6 +1,6 @@
 # Blind declaration protocol
 
-**Version 0.3 · adopted December 20, 2026 · not yet run.** Decision owner: Vishnu. His words on adopting it: "take the other 5 too", and on the owner template, "the test should assume owners record their held conditions, but does not have to enforce it, its recommended but not required."
+**Version 0.4 · adopted December 20, 2026.** Decision owner: Vishnu ("Call it v0.4"). v0.4 is v0.3 plus rule 11, on how scoring keys are written; nothing a run sees changed. His words on adopting v0.3: "take the other 5 too", and on the owner template, "the test should assume owners record their held conditions, but does not have to enforce it, its recommended but not required."
 
 This protocol tests whether a fresh model, given a surrogate as its owner would describe it, the instructions for the method's three reviewer steps (1 Identify, 2 Characterize, 3 Screen) and the Roy and Oberkampf (2011) paper, declares the hidden variables that actually break the surrogate, with no variable list given. It borrows the shape of the praxis governed encoding protocol's C-series done-test (same sealed brief, unsteered fresh runs, restricted tools, transcript audit, any touch outside the surface voids a run) but is numbered on its own, so its versions do not mix with the encoding protocol's.
 
@@ -14,9 +14,12 @@ The first evidence is the sphere pilot in [studies/rq1-throwaway/blind-runs/](..
 |---|---|---|---|---|
 | v0.1 | Dec 20, 2026 | First version. Hand-written owner brief; quadrant asks "known or unknown in training"; paper given as a link to fetch; scoring fixed in a project file before the runs; self-reports plus a later transcript audit | Sphere R1-1 to R1-5 | [briefs/round1-as-sent.md](../studies/rq1-throwaway/blind-runs/briefs/round1-as-sent.md) |
 | v0.2 | Dec 20, 2026 | Two changes: the quadrant asks "varied as a feature in training" (varied, or not varied: held at one condition or never recorded); the full paper as one local PDF, with pages read reported | Sphere R2-1 to R2-5 | [briefs/round2-as-sent.md](../studies/rq1-throwaway/blind-runs/briefs/round2-as-sent.md) |
-| v0.3 | Dec 20, 2026 | Six changes from the pilot audit: clean room, proof of reading, audit decides, pre-registration in the repo, a separate blind scorer, a fixed owner template for the brief. Plus version records and the rule on changes per round | None yet | This file |
+| v0.3 | Dec 20, 2026 | Six changes from the pilot audit: clean room, proof of reading, audit decides, pre-registration in the repo, a separate blind scorer, a fixed owner template for the brief. Plus version records and the rule on changes per round | Sphere R3, SN1; airfoil AF1, AFH1 | [blind-runs/](../studies/rq1-throwaway/blind-runs/) |
+| v0.4 | Dec 20, 2026 | Rule 11: every scoring item is judged on its own, does not overlap another, and states what counts and what does not. Keys rewritten for all three examples. Scoring only, so under rule 2 it is not a change a run sees | Pipe P4N, P4H; reruns S4H, S4N, A4N, A4H | This file |
 
-## Rules of v0.3
+## Rules of v0.4
+
+Rules 1 to 10 are v0.3's, unchanged. Rule 11 is new in v0.4.
 
 Each rule names the question it protects.
 
@@ -96,7 +99,17 @@ Per run: version, pre-registration commit, start and end times from the log, too
 
 *Protects:* that a reader can check every number against a log or a commit.
 
-## Known limits of v0.3
+### 11. Each scoring item stands on its own and says what counts
+
+Every item in a scoring key can be judged Y or N without reading any other item. No two items score the same content: if an answer could earn or lose two items for one statement, the items are rewritten. Each item's text says what counts and what does not, in plain words, including the edge cases the key writer can foresee (for example, "stall placed beyond the training edge counts"). The scorer applies the item as written and adds no condition of its own.
+
+Why: in the airfoil rounds under v0.3 (AF1, AFH1), item 1 ("names stall as a regime edge") and item 2 ("use above the 10 degree training edge is outside validity, with stall beyond it") both scored the stall edge. The blind scorer gave opposite verdicts to near-identical text ("Stall begins around 12 to 16 deg... anything above 10 deg is outside the data" scored Y in AF1-2; "Above 10°: out of scope. Stall is ~12 to 16°" scored N in AFH1-2) and asked for things the item did not say. See [the airfoil round's README](../studies/rq1-throwaway/blind-runs/v0.3-airfoil/README.md).
+
+*Protects:* the scores. An item that leaves room for two readings lets the scorer, not the answer, decide the result.
+
+Rounds scored under v0.3 keep their v0.3 scores. A re-score of a v0.3 round with a v0.4 key is reported as its own labeled line beside the original, never in its place.
+
+## Known limits of v0.4
 
 - The runs and the scorer may still be the same model family as the session that wrote the brief and key. A separate session removes shared context, not shared blind spots.
 - A governed agent is the reviewer here. Whether a person declares the same table, and in how many minutes, is the hand walk's question, not this protocol's.
