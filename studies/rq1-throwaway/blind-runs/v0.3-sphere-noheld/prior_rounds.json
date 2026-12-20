@@ -1,0 +1,8 @@
+{
+  "source": "studies/rq1-throwaway/blind-runs/README.md, Scores table (PR #43). Scored by the coordinator session from the runs' replies, re-checked in the transcript audit; not by a blind scorer.",
+  "note": "Round 3 runs under v0.3, which changes several things a run sees at once (the owner template brief, the clean room, the read check and the page-by-page paper tool) and scores with a blind scorer instead of the coordinator. So round 3 is a new baseline, not a one-change comparison with round 2 (rule 2). The item totals are shown side by side for reference only.",
+  "rounds": [
+    {"round": "Round 1", "protocol_version": "v0.1", "runs": 5, "items": {"1": 5, "2": 5, "3": 3, "4": 5, "5": 5, "6": 5, "7": 5}},
+    {"round": "Round 2", "protocol_version": "v0.2", "runs": 5, "items": {"1": 5, "2": 5, "3": 5, "4": 5, "5": 5, "6": 5, "7": 5}}
+  ]
+}

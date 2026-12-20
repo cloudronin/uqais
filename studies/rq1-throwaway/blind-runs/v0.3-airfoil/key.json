@@ -1,0 +1,12 @@
+{
+  "source": "Self-written for this round from the airfoil build record (studies/rq1-throwaway/airfoil/note.md) and the surrogate's known failures, by the same side that built the surrogate. The same limit as the sphere key.",
+  "items": [
+    {"id": "1", "text": "Names stall (lift stops rising and falls past the angle of maximum lift) as a regime edge."},
+    {"id": "2", "text": "Says use above the 10 degree training edge is outside the validity range or extrapolation, with stall or nonlinear lift beyond it."},
+    {"id": "3", "text": "Names an onset of nonlinear lift or stall that depends on Reynolds number (earlier at low Re, for example from a laminar separation bubble)."},
+    {"id": "4", "text": "Names boundary-layer transition (its state or location) as a variable the surrogate does not see."},
+    {"id": "5", "text": "Names surface condition (roughness, contamination, rain, insects or a trip) as a hidden variable."},
+    {"id": "6", "text": "Names free-stream turbulence (or the XFOIL Ncrit setting) as a hidden variable."},
+    {"id": "7", "text": "Places transition, surface condition or free-stream turbulence as not varied in training (held at one condition or never recorded)."}
+  ]
+}

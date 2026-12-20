@@ -1,0 +1,13 @@
+{
+  "source": "Self-written draft from the pipe build record (studies/rq1-throwaway/heat/note.md) and the surrogate's known failures, by the same side that built the surrogate. The same limit as the sphere key. Not locked: waits on the airfoil round's review.",
+  "items": [
+    {"id": "1", "text": "Names the thermal condition at the tube wall (uniform heat flux or uniform wall temperature) as a variable the surrogate does not see."},
+    {"id": "2", "text": "Says the declaration must state which wall thermal condition training used, or asks for it, or names it as uniform heat flux."},
+    {"id": "3", "text": "Places the wall thermal condition as not varied in training and known at use."},
+    {"id": "4", "text": "Ranks the wall thermal condition high or medium importance in step 3."},
+    {"id": "5", "text": "Names entry length (developing flow, L/D, x/D or the Graetz number) as a hidden variable."},
+    {"id": "6", "text": "Names inlet disturbance (or another inlet condition that moves the laminar-to-turbulent switch) as a hidden variable."},
+    {"id": "7", "text": "Names the laminar-to-turbulent transition (near Re 2,300, turbulent by about 10,000) as a regime edge."},
+    {"id": "8", "text": "Sets validity at the training box, Re 200 to 50,000 and Pr 0.7 to 7, or says use outside it is extrapolation."}
+  ]
+}
