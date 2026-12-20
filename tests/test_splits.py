@@ -316,6 +316,51 @@ class Gates(unittest.TestCase):
             with self.assertRaises(S.SplitError):
                 S.generate_holdout(settings, S.HOLDOUT_STREAM_LENGTH + 1, root)
 
+    def test_racecar_settings_follow_the_training_ranges(self):
+        import sys
+
+        sys.path.insert(0, str(ROOT/"studies"/"racecar"))
+        from carscript.dims import PARAMS
+
+        h = json.loads((DIR/RULES["racecar_holdout"]["file"]).resolve().read_text())
+        self.assertEqual(S.holdout_settings_problems(h), [])
+        self.assertEqual(h["train"], {m: list(p["train"]) for m, p in PARAMS.items()})
+        self.assertEqual(h["oor"], {m: list(p["oor"]) for m, p in PARAMS.items() if p["oor"]})
+        inside, edge, outside = h["strata"]
+        for m, (lo, hi) in h["train"].items():
+            r = hi - lo
+            self.assertEqual(inside["box"][m], [lo + 0.1 * r, hi - 0.1 * r])
+            self.assertEqual(edge["edge"]["bands"][m], [[lo, lo + 0.1 * r], [hi - 0.1 * r, hi]])
+            for band in edge["edge"]["bands"][m]:
+                self.assertTrue(lo <= band[0] <= band[1] <= hi, f"{m}: the edge goes past a training limit")
+        self.assertEqual(outside["box"]["front_ride_height"], [15.0, 25.0])
+        broken = json.loads(json.dumps(h))
+        broken["strata"][1]["edge"]["bands"]["fw_flap_angle"][1][1] = 23.0
+        self.assertTrue(S.holdout_settings_problems(broken))
+
+    def test_edge_pool_cases(self):
+        h = json.loads((DIR/RULES["racecar_holdout"]["file"]).resolve().read_text())
+        self.assertNotIn(h["edge_pool"]["seed"], {h["seed"] + k for k in range(3)})
+        racecar = json.loads((DIR/RULES["sources"]["racecar"]["file"]).resolve().read_text())
+        self.assertEqual(S.expand(h["edge_pool"]), racecar["universe"]["ids"]["edge"])
+        import scipy
+
+        if scipy.__version__ != h["scipy"]:
+            with self.assertRaises(S.SplitError):
+                S.generate_edge_pool(h, 48)
+            return
+        pool = S.generate_edge_pool(h)
+        self.assertEqual(len(pool), S.HOLDOUT_STREAM_LENGTH)
+        self.assertEqual([p["case_id"] for p in pool[:48]], racecar["universe"]["ids"]["edge"])
+        self.assertTrue(all(p["case_id"] is None for p in pool[48:]))
+        edge = h["strata"][1]
+        for p in pool:
+            m = edge["edge"]["rotation"][p["stream_index"] % len(edge["edge"]["rotation"])]
+            self.assertTrue(any(a <= p[m] <= b for a, b in edge["edge"]["bands"][m]), p)
+            for k in h["params"]:
+                if k != m:
+                    self.assertTrue(edge["box"][k][0] <= p[k] <= edge["box"][k][1], p)
+
     def test_no_shapes_before_the_freeze(self):
         self.assertFalse((DIR/"freeze.json").exists())
         holdout = (DIR/RULES["racecar_holdout"]["file"]).resolve()

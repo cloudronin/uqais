@@ -40,11 +40,14 @@ CUTS = (("build", 0.35), ("bound", 0.75))
 #: 29 bound cases give 90 % coverage at 95 % confidence (0.9**29 < 0.05). Fewer: the route is unbounded.
 MIN_ROUTE_CASES = 29
 HOLDOUT_SEED_STRING = "uqais-racecar-holdout-v1"
+EDGE_POOL_SEED_STRING = "uqais-racecar-edge-pool-v1"
+INSIDE_SHARE = 0.80  # race car inside: the central 80 % of each training range
+EDGE_SHARE = 0.10    # race car edge band: 10 % of the range, just inside the limit (I6)
 HOLDOUT_STREAM_LENGTH = 256
 FREEZE_EARLIEST = "2027-01-30"
 SCIPY_PIN = "1.18.1"
 #: SHA-256 of studies/splits/MANIFEST.sha256. A test holds the two equal.
-SPLITS_V1_SHA256 = "27709cd69dda19bf141b7d1762db3d1f91f891383ec1864bcbb5a7c028d52aeb"
+SPLITS_V1_SHA256 = "26070205b44569bd553a46dc8241fc804e1c95896a26165c1ab74609b0038e09"
 
 ROOT = Path(__file__).resolve().parents[2]
 #: Fields that carry a reference answer, or anything computed from one. Never returned for kept-back cases.
@@ -371,6 +374,7 @@ def check(root=None, out=sys.stdout):
             problems.append("racecar holdout: seed is not the derived seed")
         if h.get("shapes"):
             problems.append("racecar holdout: the file holds shapes; it must hold settings only")
+        problems += holdout_settings_problems(h)
     for n, line in enumerate((root / "touched.jsonl").read_text().splitlines(), 1):
         try:
             t = json.loads(line)
@@ -520,6 +524,58 @@ def holdout_seed():
     return int(hashlib.sha256(HOLDOUT_SEED_STRING.encode()).hexdigest()[:8], 16)
 
 
+def edge_pool_seed():
+    """The seed of the 48 build and bound edge cases' own stream, derived the same way from another string."""
+    return int(hashlib.sha256(EDGE_POOL_SEED_STRING.encode()).hexdigest()[:8], 16)
+
+
+def _r(x):
+    return round(float(x), 6)
+
+
+def racecar_strata(train, oor):
+    """Inside, edge and outside boxes from the training ranges {param: [lo, hi]} and out-of-range bands.
+
+    inside: every parameter in the central INSIDE_SHARE of its range. edge: the rest inside, one parameter
+    (rotating in stream order) in a band EDGE_SHARE of its range wide just inside either limit; the shape
+    check refuses values past a limit (I6). outside: each parameter with an out-of-range band in that band,
+    the rest anywhere in the training range."""
+    margin = (1 - INSIDE_SHARE) / 2
+    inside, bands = {}, {}
+    for m, (lo, hi) in train.items():
+        r = hi - lo
+        inside[m] = [_r(lo + margin * r), _r(hi - margin * r)]
+        bands[m] = [[_r(lo), _r(lo + EDGE_SHARE * r)], [_r(hi - EDGE_SHARE * r), _r(hi)]]
+    outside = {m: [_r(lo), _r(hi)] for m, (lo, hi) in train.items()}
+    outside.update({m: [_r(a), _r(b)] for m, (a, b) in oor.items()})
+    return [{"name": "inside", "box": inside},
+            {"name": "edge", "box": inside, "edge": {"rotation": list(train), "bands": bands}},
+            {"name": "outside", "box": outside}]
+
+
+def holdout_settings_problems(h):
+    """Re-derive the race car settings from the training ranges in the file and the pinned source."""
+    problems = []
+    src = h.get("params_from", {})
+    data = pinned_bytes(src) if {"path", "commit", "sha256"} <= set(src) else None
+    if data is None:
+        problems.append("racecar holdout: the training ranges' source is not pinned or does not match its SHA-256")
+    if h.get("params") != list(h.get("train", {})):
+        problems.append("racecar holdout: params are not the training ranges' parameters in order")
+    if h.get("inside_share") != INSIDE_SHARE or h.get("edge_share") != EDGE_SHARE:
+        problems.append("racecar holdout: inside or edge share differs from the code")
+    elif h.get("strata") != racecar_strata(h.get("train", {}), h.get("oor", {})):
+        problems.append("racecar holdout: strata do not re-derive from the training ranges")
+    if h.get("scipy") != SCIPY_PIN or h.get("stream_length") != HOLDOUT_STREAM_LENGTH:
+        problems.append("racecar holdout: scipy pin or stream length differs from the code")
+    pool = h.get("edge_pool", {})
+    if pool.get("seed") != edge_pool_seed():
+        problems.append("racecar holdout: the edge pool seed is not the derived seed")
+    if pool.get("seed") in {h.get("seed", 0) + k for k in range(len(h.get("strata", [])))}:
+        problems.append("racecar holdout: the edge pool stream is one of the check streams")
+    return problems
+
+
 def require_freeze(root=None):
     root = Path(root or splits_dir())
     path = root / "freeze.json"
@@ -554,7 +610,6 @@ def generate_holdout(settings, n, root=None):
     optional "edge": {"rotation": [param, ...], "bands": {param: [[lo, hi], ...]}}}]}. Stratum k uses seed + k."""
     require_freeze(root)
     import scipy
-    from scipy.stats import qmc
 
     if scipy.__version__ != settings["scipy"]:
         raise SplitError(f"scipy {scipy.__version__} is not the pinned {settings['scipy']}")
@@ -562,21 +617,48 @@ def generate_holdout(settings, n, root=None):
         raise SplitError("the seed is not the derived seed")
     if not 0 < n <= HOLDOUT_STREAM_LENGTH:
         raise SplitError(f"n must be 1 to {HOLDOUT_STREAM_LENGTH}")
-    names = settings["params"]
-    shapes = {}
-    for k, stratum in enumerate(settings["strata"]):
-        stream = qmc.Sobol(d=len(names), scramble=True, rng=settings["seed"] + k).random(HOLDOUT_STREAM_LENGTH)
-        points = []
-        for j, u in enumerate(stream[:n]):
-            p = {m: stratum["box"][m][0] + float(u[i]) * (stratum["box"][m][1] - stratum["box"][m][0])
-                 for i, m in enumerate(names)}
-            edge = stratum.get("edge")
-            if edge:
-                m = edge["rotation"][j % len(edge["rotation"])]
-                p[m] = _scale_band(float(u[names.index(m)]), edge["bands"][m])
-            points.append({"stream_index": j, **{m: round(v, 4) for m, v in p.items()}})
-        shapes[stratum["name"]] = points
-    return shapes
+    return {stratum["name"]: _draw(settings["params"], stratum, settings["seed"] + k, n)
+            for k, stratum in enumerate(settings["strata"])}
+
+
+def _draw(names, stratum, seed, n):
+    """The first n points of one stratum's scrambled Sobol stream (length HOLDOUT_STREAM_LENGTH)."""
+    from scipy.stats import qmc
+
+    stream = qmc.Sobol(d=len(names), scramble=True, rng=seed).random(HOLDOUT_STREAM_LENGTH)
+    points = []
+    for j, u in enumerate(stream[:n]):
+        p = {m: stratum["box"][m][0] + float(u[i]) * (stratum["box"][m][1] - stratum["box"][m][0])
+             for i, m in enumerate(names)}
+        edge = stratum.get("edge")
+        if edge:
+            m = edge["rotation"][j % len(edge["rotation"])]
+            p[m] = _scale_band(float(u[names.index(m)]), edge["bands"][m])
+        points.append({"stream_index": j, **{m: round(v, 4) for m, v in p.items()}})
+    return points
+
+
+def generate_edge_pool(settings, n=None):
+    """The build and bound edge cases (e000 to e047): the first n points of their own stream, default all
+    HOLDOUT_STREAM_LENGTH. Point j is case e<j> for j below the case count; later points replace, in order,
+    a case the preflight rejects. Not gated on the freeze: these are build and bound cases, not check shapes,
+    and their stream is not one of the check streams."""
+    import scipy
+
+    if scipy.__version__ != settings["scipy"]:
+        raise SplitError(f"scipy {scipy.__version__} is not the pinned {settings['scipy']}")
+    pool = settings["edge_pool"]
+    if pool["seed"] != edge_pool_seed():
+        raise SplitError("the edge pool seed is not the derived seed")
+    if pool["seed"] in {settings["seed"] + k for k in range(len(settings["strata"]))}:
+        raise SplitError("the edge pool stream is one of the check streams")
+    n = HOLDOUT_STREAM_LENGTH if n is None else n
+    if not 0 < n <= HOLDOUT_STREAM_LENGTH:
+        raise SplitError(f"n must be 1 to {HOLDOUT_STREAM_LENGTH}")
+    stratum = next(s for s in settings["strata"] if s["name"] == pool["stratum"])
+    ids = expand(pool)
+    return [{"case_id": ids[p["stream_index"]] if p["stream_index"] < len(ids) else None, **p}
+            for p in _draw(settings["params"], stratum, pool["seed"], n)]
 
 
 def sobol_fingerprint(seed, d=5, n=8):
@@ -607,6 +689,8 @@ def main(argv=None):
     mat.add_argument("--stratum", action="append", required=True, metavar="NAME=FILE",
                      help="a stratum and a file with one case ID per line; repeat for each stratum")
     mat.add_argument("--listed-from", required=True, help="where the IDs came from: file, commit, SHA-256")
+    pool = sub.add_parser("edge-pool", help="print the race car build and bound edge cases' stream as CSV")
+    pool.add_argument("--n", type=int, default=HOLDOUT_STREAM_LENGTH)
     args = ap.parse_args(argv)
     try:
         if args.command == "check":
@@ -627,6 +711,12 @@ def main(argv=None):
                 members[name] = [line.strip() for line in Path(path).read_text().splitlines() if line.strip()]
             materialize(args.source, members, args.listed_from)
             print(f"materialized {args.source}; new manifest sha256 {write_manifest()}: put it in SPLITS_V1_SHA256")
+        elif args.command == "edge-pool":
+            settings = json.loads((splits_dir() / rules()["racecar_holdout"]["file"]).read_text())
+            rows = generate_edge_pool(settings, args.n)
+            w = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
     except SplitError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
