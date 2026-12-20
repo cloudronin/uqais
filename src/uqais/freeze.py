@@ -12,8 +12,11 @@ The writer refuses:
 - a freeze commit that is not a full 40-digit commit in this repository,
 - a record missing any required field, R outside 1 to 2, more primary routes than R, T not positive,
   a bound rule uqais.route_bound does not know, or a comparator in uqais.methods.METHODS neither listed nor
-  marked omitted with a reason.
-Files named in the record (the procedure, each comparator) are pinned by their SHA-256 at the freeze commit.
+  marked omitted with a reason,
+- a T or signed use whose unit differs from the holdout's domain file (studies/domains/<holdout>.json) at the
+  freeze commit, or a T that differs from that file's primary tier when it declares one.
+Files named in the record (the procedure, each comparator) and the holdout's domain file are pinned by their
+SHA-256 at the freeze commit.
 
     python -m uqais.freeze write --record record.json --commit <40-digit sha>
     python -m uqais.freeze check
@@ -27,7 +30,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from . import route_bound, splits
+from . import domain, route_bound, splits
 
 VERSION = "freeze-v1"
 REQUIRED = ("procedure", "bound_rule", "comparators", "budgets", "seeds", "sampling", "analysis", "R",
@@ -100,6 +103,38 @@ def blank_table(record):
             "comparators": [{"comparator": c["name"], **comp} for c in record["comparators"]]}
 
 
+def holdout_domain(record, commit, root=None):
+    """The holdout source's domain file at the freeze commit, pinned, after checking the record's T and
+    signed use against it: same unit, and the same T as its primary tier when one is declared."""
+    holdouts = sorted(s for s, e in splits.rules(root)["sources"].items() if e.get("role") == "holdout")
+    if len(holdouts) != 1:
+        raise splits.SplitError(f"expected one holdout source in rules.json, found {holdouts}")
+    source = holdouts[0]
+    rel = f"{domain.REL}/{source}.json"
+    data = splits._git_show(commit, rel)
+    if data is None:
+        raise splits.SplitError(f"{rel} is not in commit {commit}: the holdout's domain is frozen with the procedure")
+    doc = json.loads(data)
+    bad = domain.problems(doc)
+    if bad:
+        raise splits.SplitError(f"{rel} at {commit}: " + "; ".join(bad))
+    out = []
+    if doc.get("quantity") is None:
+        out.append(f"{rel} declares no quantity")
+    unit = doc.get("unit")
+    if record["T"]["unit"] != unit:
+        out.append(f"T is in {record['T']['unit']!r}, but {rel} declares {unit!r}")
+    if record["signed_use"]["unit"] != unit:
+        out.append(f"the signed use is in {record['signed_use']['unit']!r}, but {rel} declares {unit!r}")
+    tier = doc.get("primary_tier")
+    if tier and float(record["T"]["value"]) != float(doc["tiers"][tier]):
+        out.append(f"T is {record['T']['value']}, but {rel}'s primary tier {tier!r} is {doc['tiers'][tier]}")
+    if out:
+        raise splits.SplitError("freeze record against the holdout's domain: " + "; ".join(out))
+    return {"source": source, "path": rel, "sha256": hashlib.sha256(data).hexdigest(),
+            "quantity": doc["quantity"], "unit": unit, "hidden": [h["name"] for h in doc.get("hidden", [])]}
+
+
 def write(record, commit, root=None, today=None):
     """Write freeze.json. `today` is for tests only; the command line always uses the machine's date."""
     root = Path(root or splits.splits_dir())
@@ -114,10 +149,12 @@ def write(record, commit, root=None, today=None):
     bad = problems(record)
     if bad:
         raise splits.SplitError("freeze record: " + "; ".join(bad))
+    held = holdout_domain(record, commit, root)
     manifest = splits.require_pinned(root, out=sys.stderr)
     doc = {"version": VERSION, "date": today.isoformat(), "freeze_commit": commit,
            "split": {"version": splits.VERSION, "manifest_sha256": manifest},
            **record,
+           "domain": held,
            "procedure": {**record["procedure"], **_pin(commit, record["procedure"]["path"])},
            "comparators": [{**c, **_pin(commit, c["path"])} for c in record["comparators"]],
            "result_table": blank_table(record)}

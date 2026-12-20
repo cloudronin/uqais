@@ -1,0 +1,26 @@
+{
+ "source": "racecar",
+ "quantity": "downforce area",
+ "unit": "m^2",
+ "raw_unit": "m^2",
+ "scale": 1,
+ "tiers": {},
+ "primary_tier": null,
+ "hidden": [
+  {
+   "name": "freestream_speed",
+   "unit": "m/s",
+   "note": "a non-shape setting held fixed in training; the hidden-variable region varies it. Dec 19, 2026 default (was yaw), confirmed or changed on Jan 10, 2027"
+  }
+ ],
+ "guards": {
+  "out_of_range": null,
+  "spread": null
+ },
+ "predicted_by": "not trained yet",
+ "notes": {
+  "quantity": "adopted Dec 20, 2026 (docs/race-car-experiment-design.md)",
+  "tiers": "T is the owner's to sign, rescaled from the Jan 6 pilot and confirmed on Jan 10, 2027; the freeze record checks its T against this file",
+  "guards": "none declared until the surrogate is trained"
+ }
+}

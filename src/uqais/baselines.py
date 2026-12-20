@@ -24,17 +24,18 @@ import hashlib
 import math
 import random
 
-from . import route_bound, splits
+from . import domain, route_bound, splits
 from .cases import CORE
 
 ERROR_FLOOR = 1e-12
 
 
 def features(cases):
-    """The numeric columns every case has, other than the core columns and any answer column."""
+    """The numeric columns every case has, other than the core columns, any answer column and any hidden
+    variable (uqais.domain)."""
     keys = None
     for c in cases:
-        mine = {k for k, v in c.items() if k not in CORE and not splits.is_answer(k)
+        mine = {k for k, v in c.items() if k not in CORE and not splits.is_answer(k) and not domain.is_hidden(k)
                 and isinstance(v, (int, float)) and math.isfinite(v)}
         keys = mine if keys is None else keys & mine
     return sorted(keys or ())
@@ -237,15 +238,8 @@ class ErrorPredictor:
         return out
 
 
-#: The out-of-range score per source, declared, not learned: (column, flagged at or above, where it comes from).
-OUT_OF_RANGE = {
-    "drivaerml": ("guard_isolation_score", 0.008298,
-                  "the dataset authors' isolation envelope: in range <= 0.008292, out of range >= 0.008298 "
-                  "(studies/drivaerml/gate-report.md); it matches the split's strata on all 145 cars"),
-    "pipe": ("guard_closure_fired", 1, "PhysMAP's closure-validity flag; it fires on every entrance row"),
-}
-#: The model's own error bar per source, where it has one. Elsewhere the error predictor's is used.
-SPREAD = {"pipe": "guard_predicted_std"}
+# The out-of-range score per source (column, flagged at or above, where it comes from) and the model's own
+# error bar, where it has one, are declared in the source's domain file (uqais.domain), not learned.
 
 
 class LuminaryRebuild:
@@ -256,11 +250,13 @@ class LuminaryRebuild:
 
     def __init__(self, source, out_of_range=None, spread="default", error="abs", rule="tolerance", ridge=1.0):
         if out_of_range is None:
-            if source not in OUT_OF_RANGE:
-                raise ValueError(f"{source}: no out-of-range score is declared; pass out_of_range=(column, threshold)")
-            out_of_range = OUT_OF_RANGE[source][:2]
+            declared = domain.out_of_range(source)
+            if declared is None:
+                raise ValueError(f"{source}: no out-of-range score is declared in {domain.REL}/{source}.json; "
+                                 "pass out_of_range=(column, threshold)")
+            out_of_range = declared[:2]
         self.column, self.threshold = out_of_range
-        self.spread = SPREAD.get(source) if spread == "default" else spread
+        self.spread = domain.spread(source) if spread == "default" else spread
         self.bar = ErrorPredictor(error, rule, ridge, scale=self.spread, route="in-range")
         self.fitted = False
 

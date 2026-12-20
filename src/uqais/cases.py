@@ -9,6 +9,10 @@ is the answer. `write` keeps kept-back answers out of cases.csv: they go to kept
 which only uqais.splits.score reads. Any other read of a test or holdout answer is a touch
 (uqais.splits.log_touch).
 
+What the qoi columns hold, and in which unit, is the source's domain file (studies/domains/<source>.json,
+read by uqais.domain): `rows` converts the adapter's raw values into that unit and renames each hidden
+variable to hidden_<name>; `write` puts hidden columns in hidden.csv, never in cases.csv.
+
 Adapters exist for the sources with data in this repository: the pipe (PhysMAP's Gaussian process on
 NACA TN-1451) and DrivAerML (our DoMINO full run). The cold plate, SuperWing, CarBench and the race
 car raise DataNotAvailable until the session that downloads or runs them adds their adapter.
@@ -18,20 +22,12 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import splits
+from . import domain, splits
 
 CORE = ("case_id", "source", "part", "stratum")
 ANSWER = "qoi_reference"
 PREDICTED = "qoi_predicted"
 ROOT = splits.ROOT
-
-#: What each source's qoi columns hold.
-QOI = {
-    "pipe": {"quantity": "Nusselt number at the measured point", "unit": "Nu",
-             "predicted_by": "PhysMAP Gaussian process (physmap-naca-gp@1), trained on the 40 fully developed rows"},
-    "drivaerml": {"quantity": "drag coefficient", "unit": "Cd",
-                  "predicted_by": "our DoMINO full run, 500 epochs, last checkpoint (work package E)"},
-}
 
 #: Files an adapter reads, pinned by SHA-256. A mismatch stops the adapter.
 PINS = {
@@ -109,14 +105,16 @@ ADAPTERS = {
 }
 
 
-def rows(source, root=None):
-    """The source's case table: every case of its split universe, with part and stratum from the split."""
+def rows(source, root=None, domains=None):
+    """The source's case table: every case of its split universe, with part and stratum from the split, and
+    the quantity in the unit its domain file declares."""
     if source not in ADAPTERS:
         raise splits.SplitError(f"unknown source {source!r}")
     doc = splits.load_doc(source, root)
     where = {i: p for p in splits.PARTS for i in doc["parts"][p]}
     stratum = {i: s for s, ids in doc["universe"]["ids"].items() for i in ids}
-    got = ADAPTERS[source]()
+    settings = domain.load(source, domains)
+    got = [domain.express(settings, r) for r in ADAPTERS[source]()]
     ids = [r["case_id"] for r in got]
     if len(ids) != len(set(ids)):
         raise splits.SplitError(f"{source}: the adapter returned a case twice")
@@ -140,13 +138,17 @@ def _write_csv(path, table):
         w.writerows(table)
 
 
-def write(source, folder, root=None):
-    """Write cases.csv (no answer on a kept-back row) and kept_back_answers.csv. Returns their SHA-256."""
+def write(source, folder, root=None, domains=None):
+    """Write cases.csv (no answer on a kept-back row, no hidden variable), kept_back_answers.csv and, when the
+    source has hidden variables, hidden.csv. Returns their SHA-256."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    table = rows(source, root)
-    open_rows, answers = [], []
+    table = rows(source, root, domains)
+    open_rows, answers, hidden = [], [], []
     for r in table:
+        r, h = domain.split_hidden(r)
+        if h:
+            hidden.append(h)
         if r["part"] == "kept_back":
             answers.append({"case_id": r["case_id"], **{k: v for k, v in r.items() if splits.is_answer(k)},
                             PREDICTED: r[PREDICTED]})
@@ -154,8 +156,11 @@ def write(source, folder, root=None):
         open_rows.append(r)
     _write_csv(folder / "cases.csv", open_rows)
     _write_csv(folder / "kept_back_answers.csv", answers)
-    return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest()
-            for name in ("cases.csv", "kept_back_answers.csv")}
+    names = ["cases.csv", "kept_back_answers.csv"]
+    if hidden:
+        _write_csv(folder / "hidden.csv", hidden)
+        names.append("hidden.csv")
+    return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in names}
 
 
 def read(path):

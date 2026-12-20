@@ -1,0 +1,18 @@
+{
+ "source": "carbench",
+ "quantity": null,
+ "unit": null,
+ "raw_unit": null,
+ "scale": 1,
+ "tiers": {},
+ "primary_tier": null,
+ "hidden": [],
+ "guards": {
+  "out_of_range": null,
+  "spread": null
+ },
+ "predicted_by": null,
+ "notes": {
+  "quantity": "not declared yet: the session that adds this source's adapter declares the quantity, its unit and its tiers"
+ }
+}

@@ -39,7 +39,7 @@ import math
 import sys
 from pathlib import Path
 
-from . import splits
+from . import domain, splits
 from .cases import ANSWER, PREDICTED, DataNotAvailable, _write_csv, read
 
 SALT_PREFIX = f"{splits.SALT}variant:"
@@ -49,8 +49,6 @@ DEFAULTS = {
              "noise_pct": 0.0, "seed": 0},
     "drivaerml": {"leave_out": None, "subset": None, "seed": 0},
 }
-#: DrivAerML: the dataset authors' isolation envelope (studies/drivaerml/gate-report.md).
-DRIVAERML_OUT_OF_RANGE = 0.008298
 DRIVAERML_TRAIN = "studies/drivaerml/split.json"
 
 
@@ -205,11 +203,12 @@ def build_drivaerml(r, results, table=None, root=None):
     extra = sorted(set(got) - set(want), key=splits.natural)
     if missing or extra:
         raise splits.SplitError(f"results: {len(missing)} case cars missing, {len(extra)} not case cars")
+    cut = domain.out_of_range("drivaerml")[1]
     out = []
     for i in want:
         row = got[i]
         iso = float(row["isolation_score"])
-        stratum = parent_stratum.get(i) or ("out_of_range" if iso >= DRIVAERML_OUT_OF_RANGE else "in_range")
+        stratum = parent_stratum.get(i) or ("out_of_range" if iso >= cut else "in_range")
         out.append({"case_id": i, "stratum": stratum,
                     "outside_parameter_box": int(str(row["outside_parameter_box"]) in ("1", "True", "true")),
                     PREDICTED: float(row["cd_predicted"]), "guard_isolation_score": iso,
@@ -245,15 +244,18 @@ def _sha(path):
 
 
 def make(r, folder=None, results=None, table=None, root=None):
-    """Build one variant and write split.json, cases.csv (no kept-back answers), kept_back_answers.csv and
-    variant.json into `folder` (default studies/variants/<parent>/<variant id>/)."""
+    """Build one variant and write split.json, cases.csv (no kept-back answers, no hidden variable),
+    kept_back_answers.csv, hidden.csv when the parent has hidden variables, and variant.json into `folder`
+    (default studies/variants/<parent>/<variant id>/). Values are in the unit of the parent's domain file."""
     vid = variant_id(r)
+    settings = domain.load(r["parent"])
     if r["parent"] == "pipe":
         rows, train, kept, record = build_pipe(r, root)
     elif results is None:
         raise DataNotAvailable(f"{vid}: needs the results of its DoMINO run; `plan` writes the training list")
     else:
         rows, train, kept, record = build_drivaerml(r, results, table, root)
+    rows = [domain.express(settings, row) for row in rows]
     lacking = [row["case_id"] for row in rows if not math.isfinite(float(row.get(ANSWER, math.nan)))]
     if lacking:
         raise splits.SplitError(f"{vid}: {len(lacking)} cases have no solver truth; a variant without it is not used")
@@ -261,9 +263,12 @@ def make(r, folder=None, results=None, table=None, root=None):
     where = {i: p for p in splits.PARTS for i in doc["parts"][p]}
     folder = Path(folder or FOLDER / r["parent"] / vid)
     folder.mkdir(parents=True, exist_ok=True)
-    open_rows, answers = [], []
+    open_rows, answers, hidden = [], [], []
     for row in rows:
         full = {"case_id": row["case_id"], "source": vid, "part": where[row["case_id"]], **row}
+        full, h = domain.split_hidden(full)
+        if h:
+            hidden.append(h)
         if full["part"] == "kept_back":
             answers.append({"case_id": row["case_id"], ANSWER: row[ANSWER], PREDICTED: row[PREDICTED]})
             full = {k: v for k, v in full.items() if not splits.is_answer(k)}
@@ -271,9 +276,12 @@ def make(r, folder=None, results=None, table=None, root=None):
     (folder / "split.json").write_text(splits.dumps(doc))
     _write_csv(folder / "cases.csv", open_rows)
     _write_csv(folder / "kept_back_answers.csv", answers)
+    if hidden:
+        _write_csv(folder / "hidden.csv", hidden)
     seen = [row for row in rows if where[row["case_id"]] != "kept_back"]
     errs = [abs(row[PREDICTED] - row[ANSWER]) for row in seen]
     info = {"variant": vid, "parent": r["parent"], "recipe": r, **record,
+            "quantity": settings["quantity"], "unit": settings.get("unit"),
             "trained_on": {"count": len(train), "ids_sha256": splits.ids_sha256(train)},
             "left_out_of_training": r["leave_out"], "counts": doc["counts"],
             "solver_truth": f"all {len(rows)} cases",
