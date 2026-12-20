@@ -46,5 +46,21 @@ class RouteBound(unittest.TestCase):
         self.assertEqual(out["all"]["error"], "rel")
 
 
+    def test_conformal_rule(self):
+        self.assertEqual([rb.conformal_rank(n) for n in (8, 9, 19, 29, 60)], [None, 9, 18, 27, 55])
+        errors = [float(i) for i in range(1, 30)]
+        out = rb.bound(errors, rule="conformal")
+        self.assertEqual((out["bound"], out["rank"], out["confidence"], out["rule"]), (27.0, 27, None, "conformal"))
+        self.assertEqual(rb.bound(errors[:8], rule="conformal")["status"], rb.UNBOUNDED)
+        with self.assertRaises(ValueError):
+            rb.bound(errors, rule="other")
+        rnd = random.Random(5)
+        hits = 0
+        for _ in range(4000):   # marginal coverage of one new case is at least 90 %
+            errs = [rnd.random() for _ in range(20)]
+            hits += rnd.random() <= rb.bound(errs, rule="conformal")["bound"]
+        self.assertGreater(hits / 4000, 0.89)
+
+
 if __name__ == "__main__":
     unittest.main()
