@@ -1,0 +1,26 @@
+{
+  "example": "pipe",
+  "contract": "pipe-wall-known",
+  "about": "No blind round on the pipe has results yet (v0.3-pipe has no results folder; the v0.4 pipe rounds run tonight). This contract is transcribed from the repo's own draft declaration at the end of heat/note.md, written when the example was built. That draft names the wall condition as an input the surrogate cannot see, and its validity says 'uniform wall heat flux', but it does not say whether the wall condition is known at use. This contract takes 'known at use'; pipe-wall-unknown takes the other reading.",
+  "source": {"rounds": [], "folder": "studies/rq1-throwaway/heat/note.md (draft declaration)"},
+  "qoi": "Nu",
+  "variables": [
+    {"name": "Re", "column": "Re", "varied_in_training": true, "known_at_use": true, "from": "draft: regime-defining group and surrogate input"},
+    {"name": "Pr", "column": "Pr", "varied_in_training": true, "known_at_use": true, "from": "draft"},
+    {"name": "wall_condition", "column": "wall", "varied_in_training": false, "known_at_use": true,
+     "held_value": "uniform_heat_flux", "held_label": "uniform wall heat flux",
+     "from": "draft names it hidden and held at heat flux; 'known at use' is this contract's reading, not the draft's"},
+    {"name": "entry_length", "column": null, "varied_in_training": false, "known_at_use": false, "from": "draft"},
+    {"name": "inlet_disturbance", "column": null, "varied_in_training": false, "known_at_use": false, "from": "draft"}
+  ],
+  "groups": [],
+  "regimes": {"Re": [2300, 10000]},
+  "regimes_from": "draft: laminar below 2,300, turbulent from 1e4",
+  "validity": {"Re": [200, 50000], "Pr": [0.7, 7.0]},
+  "validity_from": "draft",
+  "error": "rel",
+  "tolerance": 0.15,
+  "tolerance_from": "draft and Vishnu's draft tolerance (build.py TOL_HEAT_REL)",
+  "solver_numerical_error": 0.0,
+  "solver_numerical_error_from": "not declared. The truth is a closed-form correlation evaluated exactly"
+}

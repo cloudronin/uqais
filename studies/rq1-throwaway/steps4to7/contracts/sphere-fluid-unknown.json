@@ -1,0 +1,95 @@
+{
+  "example": "sphere",
+  "contract": "sphere-fluid-unknown",
+  "about": "Same as sphere-fluid-known, but with the one dissenting reading from SN1-1 (held condition left out): the fluid is not known at use. Then the router cannot compute Re and there is no held-condition guard.",
+  "source": {
+    "rounds": [
+      "R3",
+      "SN1"
+    ],
+    "folder": "studies/rq1-throwaway/blind-runs/v0.3-sphere, v0.3-sphere-noheld"
+  },
+  "qoi": "Cd",
+  "variables": [
+    {
+      "name": "D",
+      "column": "D",
+      "varied_in_training": true,
+      "known_at_use": true,
+      "from": "variable table, 10/10 runs"
+    },
+    {
+      "name": "U",
+      "column": "U",
+      "varied_in_training": true,
+      "known_at_use": true,
+      "from": "variable table, 10/10 runs"
+    },
+    {
+      "name": "nu",
+      "column": "nu",
+      "varied_in_training": false,
+      "known_at_use": false,
+      "held_value": 1.516e-05,
+      "held_label": "air at 20 C, 1 atm",
+      "from": "SN1-1 alone (1/10 runs): 'not known (the surrogate does not take it)'",
+      "hand_step": "runs name it nu, rho, 'fluid identity' or 'fluid kinematic viscosity'; mapped to the case column by hand"
+    },
+    {
+      "name": "roughness",
+      "column": null,
+      "varied_in_training": false,
+      "known_at_use": false,
+      "from": "10/10 runs"
+    },
+    {
+      "name": "Tu",
+      "column": null,
+      "varied_in_training": false,
+      "known_at_use": false,
+      "from": "10/10 runs"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Re",
+      "expr": "U * D / nu",
+      "needs": [
+        "U",
+        "D",
+        "nu"
+      ],
+      "from": "variable table, 10/10 runs ('Re = UD/nu' or 'rho U D / mu'); the formula is typed here by hand"
+    }
+  ],
+  "regimes": {
+    "Re": [
+      1000,
+      200000,
+      500000
+    ]
+  },
+  "regimes_from": "R3 and SN1 regime lists: intermediate below about 1e3, subcritical to about 2e5, drag crisis to about 5e5, supercritical above (every run that listed regimes). 'About' dropped by hand.",
+  "validity": {
+    "D": [
+      0.01,
+      0.1
+    ],
+    "U": [
+      1.0,
+      25.0
+    ],
+    "Re": [
+      660,
+      165000
+    ]
+  },
+  "validity_from": "R3 validity tables (D and U from the brief's training grid; Re 660 to 1.65e5 computed by the runs for air)",
+  "held_match_rel": 0.1,
+  "held_match_rel_from": "not in the declaration. Labeled guess: a case is at the held condition if its nu is within 10% of the held value",
+  "error": "rel",
+  "tolerance": 0.1,
+  "tolerance_from": "Vishnu's draft tolerance (calendar notes, build.py TOL_SPHERE_REL). The runs proposed 5% against Morrison for the surrogate and about 10% against real spheres; primary_tier is not set in any declaration",
+  "solver_numerical_error": 0.0,
+  "solver_numerical_error_from": "not declared. The truth here is the Morrison formula evaluated exactly, so its numerical error is zero. Its model-form error against real spheres (runs: about 5 to 10%) is outside step 7 as written"
+}
