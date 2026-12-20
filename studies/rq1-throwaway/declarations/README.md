@@ -1,16 +1,17 @@
 # Expert declarations: template and three blanks
 
-The method's first three steps are done by a person, before anything else proceeds. Steps 4 to 6 are
-code, and they read what the first three record.
+The method has seven steps. The first three are done by a person, before anything else proceeds. Steps 4
+to 7 are code, and they read what the first three record.
 
 | Step | Who | What it does |
 |---|---|---|
 | 1. Identify | expert | List every variable that could change the answer |
 | 2. Characterize | expert | Place each variable in the quadrant; aleatory or epistemic |
 | 3. Screen | expert ranks, code checks | Rank importance and knowledge, PIRT-style; a machine check confirms the ranks |
-| 4. Route | code | Derive the router from what steps 1 to 3 recorded |
-| 5. Bound | code | Learn each route's bound: Roy and Oberkampf's model-form uncertainty |
-| 6. Total | code | Each route's bound plus the solver's numerical error; a route that cannot be bounded goes to CFD |
+| 4. Estimate | code | The surrogate's error against the solver, case by case, on the routing split only: Roy and Oberkampf's model-form uncertainty |
+| 5. Route | code | Build the tree bottom-up from leaves. A leaf stays only if its error is under the risk threshold; otherwise it merges with a neighbor. CFD is the default route: cases outside every leaf, or in a leaf still over the threshold, stay on CFD |
+| 6. Bound | code | Certify each route on kept-back cases it never saw. A route that fails, or has fewer than 29 cases, is unbounded and goes to CFD |
+| 7. Total | code | Each route's bound plus the solver's numerical error. Cost is the share of cases left on CFD-only routes |
 
 Roy and Oberkampf's numerical error is not ranked or screened: it enters at step 1 as a fixed input,
 taken from the solver's own verification.
