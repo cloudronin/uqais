@@ -1,0 +1,102 @@
+# Blind declaration protocol
+
+**Version 0.3 · adopted December 20, 2026 · not yet run.** Decision owner: Vishnu. His words on adopting it: "take the other 5 too", and on the owner template, "the test should assume owners record their held conditions, but does not have to enforce it, its recommended but not required."
+
+This protocol tests whether a fresh model, given a surrogate as its owner would describe it, the instructions for the method's three human steps (1 Identify, 2 Characterize, 3 Screen) and the Roy and Oberkampf (2011) paper, declares the hidden variables that actually break the surrogate, with no variable list given. It borrows the shape of the praxis governed encoding protocol's C-series done-test (same sealed brief, unsteered fresh runs, restricted tools, transcript audit, any touch outside the surface voids a run) but is numbered on its own, so its versions do not mix with the encoding protocol's.
+
+The first evidence is the sphere pilot in [studies/rq1-throwaway/blind-runs/](../studies/rq1-throwaway/blind-runs/README.md), run under v0.1 and v0.2.
+
+## Version history
+
+| Version | Date | What changed | Runs | Evidence |
+|---|---|---|---|---|
+| v0.1 | Dec 20, 2026 | First version. Hand-written owner brief; quadrant asks "known or unknown in training"; paper given as a link to fetch; scoring fixed in a project file before the runs; self-reports plus a later transcript audit | Sphere R1-1 to R1-5 | [briefs/round1-as-sent.md](../studies/rq1-throwaway/blind-runs/briefs/round1-as-sent.md) |
+| v0.2 | Dec 20, 2026 | Two changes: the quadrant asks "varied as a feature in training" (varied, or not varied: held at one condition or never recorded); the full paper as one local PDF, with pages read reported | Sphere R2-1 to R2-5 | [briefs/round2-as-sent.md](../studies/rq1-throwaway/blind-runs/briefs/round2-as-sent.md) |
+| v0.3 | Dec 20, 2026 | Six changes from the pilot audit: clean room, proof of reading, audit decides, pre-registration in the repo, a separate blind scorer, a fixed owner template for the brief. Plus version records and the rule on changes per round | None yet | This file |
+
+## Rules of v0.3
+
+Each rule names the question it protects.
+
+### 1. Every run records its version
+
+Each run record names the protocol version, the commit of this file, and the hashes of the brief, the scoring key and the paper it ran with.
+
+*Protects:* which instructions produced which answer. Without it, runs under different wordings get pooled.
+
+### 2. One tested change per round
+
+A new version changes one thing a run is asked or shown, so a change in scores can be traced to it. Changes that only tighten the audit and scoring (hashes, logs, the scorer) do not count, because they do not reach the run. Every change is listed in the version history before its round starts.
+
+v0.2 broke this rule: it changed the quadrant wording and the paper at once, so their effects cannot be separated (the pilot findings say only that the one item the wording governs is the one that moved). v0.3 also changes what runs see in three ways at once (the template, the clean room, the read check), so its first round is a new baseline, not a comparison with v0.2. The rule applies from v0.3 on.
+
+*Protects:* the claim that a given change caused a given score change.
+
+### 3. Pre-registration is committed to the repo before the first run
+
+Before any run starts, one commit holds: the brief (filled owner template), the step instructions, the scoring key, the allowed tool list, the void rule, the paper's SHA-256 and the line each run must quote (rule 6), and the run plan (number of runs, how they are started). Each run record cites that commit. Any change after the commit makes a new version.
+
+*Protects:* the order claim, that the key and rules existed before the answers. In the pilot the order was only recoverable from file sizes, and the clock times written by hand were a few minutes off the logs.
+
+### 4. The brief comes from a fixed owner template
+
+The brief is the owner template filled from what the owner knows, plus the step instructions and the paper. The template fields:
+
+| Field | Required | What goes in |
+|---|---|---|
+| Inputs | Yes | What the surrogate takes, with units |
+| Output | Yes | The quantity it predicts, with its definition |
+| Training source | Yes | Where the labels came from (solver, correlation, data set) |
+| Training ranges | Yes | The range of each input in training, and how the cases were laid out |
+| Held conditions, as the owner recorded them | Recommended, not required | Conditions held fixed in training that the owner wrote down (for the sphere, "air"). May be left blank; the run proceeds |
+| Intended use | Yes | The use the owner wants, in the owner's words |
+| Decision the output feeds | Yes | What is decided with the prediction, which is what sets the tolerance |
+
+The person filling the template copies the owner's words and adds nothing to steer the run. The test assumes owners record their held conditions, but does not enforce it. Because an owner who records "air" hands the run part of the answer, the hard tests are examples where the hidden variable is not a recorded held condition (the pipe's wall thermal condition, the airfoil's transition state).
+
+*Protects:* the finding from a brief that leaks. In the pilot, the contrast between "in air" and "a fluid" was written by hand, so half the answer sat in the brief.
+
+### 5. Runs go in a clean room
+
+Runs start in a space with no project notes, no memory and no answer key reachable: no file other than the paper, and no listing of other files. Before the first run, one empty test session confirms what the platform puts into a new session's context. Whatever is still injected is recorded in the pre-registration with its hash and a keyword scan against the answer key.
+
+Investigation item: confirm the platform can start a session with no project notes and no project file listing. If it cannot, the run record says what was present, and the round reports itself as not strictly blind.
+
+*Protects:* blindness. In the pilot, the project's notes and the names of the study's files, including the answer key in round 2, were in all ten runs' context unasked.
+
+### 6. Proof of reading
+
+The paper goes in as one file whose SHA-256 is in the pre-registration. Each run quotes, word for word, one fixed sentence from section 4.1 and one from section 4.2, named in the brief by position (for example, the first sentence of each section). The audit checks the quotes against the file. A run whose quotes do not match is reported as not having read the paper; its answer is still scored, and the finding says so.
+
+*Protects:* the "read the paper" claim. In the pilot, two round 1 runs said they read sections 4.1 and 4.2 and had only a model-written summary.
+
+### 7. The audit decides; self-reports do not
+
+The allowed tool list and the void rule are in the pre-registration. Each run's full log is read before scoring. Any tool call outside the list, or any read of a file other than the paper, voids the run. A run's own list of its tool calls is recorded but carries no weight. Arithmetic in a shell that reads no file and opens no network is allowed and logged (default set after the pilot's run R2-5; change it in a new version if it should be refused).
+
+*Protects:* validity. In the pilot, four runs miscounted their own tool calls and two overstated their paper access; only the logs showed it.
+
+### 8. Each run is its own session with a full log
+
+Runs are started as separate sessions, never as helpers inside the session that wrote the brief, so each leaves a complete log. Logs are kept for the audit; they are not committed where they hold private context, and the audit table and script are.
+
+*Protects:* auditability. Helpers inside one session leave no separate log.
+
+### 9. A separate scorer, blind to run and round
+
+A fresh session that did not write the brief or the key scores the answers against the committed key. It receives each answer with the run number, round, version and the paper and tool sections removed, in shuffled order. The coordinator maps scores back afterward. The scorer's scores are the reported scores; where the coordinator would score differently, the findings list the item and both readings.
+
+*Protects:* the scores. In the pilot, the same session wrote the key, the brief and the scores.
+
+### 10. What a round reports
+
+Per run: version, pre-registration commit, start and end times from the log, tool calls from the log, quote check, valid or void with reasons, score per item. Per round: item totals, additions beyond the key, what runs said the brief lacked, injected context found, and limits.
+
+*Protects:* that a reader can check every number against a log or a commit.
+
+## Known limits of v0.3
+
+- The runs and the scorer may still be the same model family as the session that wrote the brief and key. A separate session removes shared context, not shared blind spots.
+- A model stands in for the expert. Whether a human domain expert declares the same table, and in how many minutes, is the hand walk's question, not this protocol's.
+- Five runs on one example do not give a rate.
+- The answer key is written by whoever built the surrogate, so it covers what the build found. Additions from runs that the key missed are reported, not scored.
