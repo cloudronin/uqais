@@ -29,9 +29,12 @@ Issues = "https://github.com/cloudronin/uqais/issues"
 [project.optional-dependencies]
 # The registered runners. Keep in step with VETOWORLD_RELEASE and PHYSMAP_RELEASE in contract.py.
 runners = ["vetoworld==0.3.4", "physmap==0.2.7"]
+# The blind declaration harness (uqais-blind). Only its live runs need it; dry runs and tests do not.
+blind = ["anthropic>=2.23"]
 
 [project.scripts]
 uqais = "uqais.cli:main"
+uqais-blind = "uqais.blindrun.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
