@@ -25,15 +25,48 @@ mkdir -p "$WORK"
 cd "$WORK"   # never run Python from inside the data folder
 
 say "1/5 Python"
-"$PY" -c 'import sys; v=sys.version_info; sys.exit(0 if (3,10)<=v[:2]<=(3,13) else 1)' \
-  || stop "need Python 3.10 to 3.13 (pinned TensorFlow and scikit-learn wheels). Set PYTHON=/path/to/python3.12"
-"$PY" --version
+arch_of() { "$1" -c 'import platform; print(platform.machine())' 2>/dev/null || echo "?"; }
+py_ok() { "$1" -c 'import sys; v=sys.version_info; sys.exit(0 if (3,10)<=v[:2]<=(3,13) else 1)' 2>/dev/null; }
+ARCH="$(arch_of "$PY")"
+echo "$("$PY" --version 2>&1) at $(command -v "$PY" || echo "$PY"), architecture $ARCH"
+APPLE_CHIP=0
+if [ "$(uname -s)" = "Darwin" ] && [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = "1" ]; then APPLE_CHIP=1; fi
+if [ "$APPLE_CHIP" = "1" ] && [ "$ARCH" != "arm64" ]; then
+  echo "This Mac has an Apple chip but this Python is an Intel build (it runs under Rosetta)."
+  echo "Intel Python only gets TensorFlow 2.16, which may not run under Rosetta. Looking for an Apple-chip Python..."
+  FOUND=""
+  for c in /opt/homebrew/bin/python3.12 /opt/homebrew/bin/python3.13 /opt/homebrew/bin/python3.11 /opt/homebrew/bin/python3.10 \
+           "$WORK/py-arm64/bin/python"; do
+    if [ -x "$c" ] && py_ok "$c" && [ "$(arch_of "$c")" = "arm64" ]; then FOUND="$c"; break; fi
+  done
+  CONDA_BIN="${CONDA_EXE:-$(command -v conda || true)}"
+  if [ -z "$FOUND" ] && [ -n "$CONDA_BIN" ]; then
+    echo "none found; making one with conda in $WORK/py-arm64 (about 50 MB)"
+    rm -rf "$WORK/py-arm64"
+    CONDA_SUBDIR=osx-arm64 "$CONDA_BIN" create -y -q -p "$WORK/py-arm64" python=3.12 >/dev/null
+    FOUND="$WORK/py-arm64/bin/python"
+  fi
+  if [ -n "$FOUND" ] && [ "$(arch_of "$FOUND")" = "arm64" ]; then
+    PY="$FOUND"; ARCH=arm64; echo "using $PY ($("$PY" --version 2>&1), arm64)"
+  else
+    echo "WARNING: no Apple-chip Python found and no conda to make one; going on with the Intel build."
+  fi
+fi
+py_ok "$PY" || stop "need Python 3.10 to 3.13. Set PYTHON=/path/to/python3.12"
 
 say "2/5 Throwaway environment in $VENV (the model's .pkl files run code when they load)"
 rm -rf "$VENV"
 "$PY" -m venv "$VENV"
 "$VENV/bin/pip" install -q --upgrade pip
-"$VENV/bin/pip" install -q -r "$HERE/requirements.txt"
+if [ "$(uname -s)" = "Darwin" ] && [ "$ARCH" = "x86_64" ]; then
+  "$VENV/bin/pip" install -q -r "$HERE/requirements.txt" "tensorflow==2.16.2" "keras==3.3.3"   # last Intel-Mac TensorFlow, with the Keras it shipped beside
+else
+  "$VENV/bin/pip" install -q -r "$HERE/requirements.txt" tensorflow
+fi
+TFV="$("$VENV/bin/python" -I -c 'import tensorflow as t; print(".".join(t.__version__.split(".")[:2]))' 2>/dev/null | tail -1)" \
+  || stop "TensorFlow installed but will not import on this Python"
+"$VENV/bin/pip" install -q "tf-keras==$TFV.*" || echo "note: no tf-keras for TensorFlow $TFV; the fallback reader is unavailable"
+echo "TensorFlow $TFV"
 
 say "3/5 Data (1.38 GB)"
 find_root() {
