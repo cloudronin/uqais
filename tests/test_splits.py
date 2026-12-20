@@ -150,6 +150,28 @@ class Rules(unittest.TestCase):
             with self.assertRaises(S.SplitError):
                 S.materialize("coldplate", {"all": first}, "again", root)
 
+    def test_materialize_command(self):
+        with TemporaryDirectory() as tmp:
+            root = copy_splits(tmp)
+            ids = Path(tmp)/"ids.txt"
+            ids.write_text("A-1\nA-2\nA-3\n")
+            env = {**__import__("os").environ, "UQAIS_SPLITS_DIR": str(root)}
+            run = subprocess.run([sys.executable, "-m", "uqais.splits", "materialize", "carbench", "--stratum",
+                                  f"all={ids}", "--listed-from", "test"], capture_output=True, text=True, env=env)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            d = json.loads((root/"carbench.json").read_text())
+            self.assertEqual(d["status"], "materialized")
+            self.assertEqual(sorted(i for p in S.PARTS for i in d["parts"][p]), ["A-1", "A-2", "A-3"])
+            self.assertEqual((root/"MANIFEST.sha256").read_text(), S.manifest_text(root))
+
+    def test_racecar_files_carry_their_licence(self):
+        for source in ("racecar",):
+            path = (DIR/RULES["sources"][source]["file"]).resolve()
+            if not path.exists():
+                self.skipTest("racecar split not written yet")
+            self.assertEqual(path.parent, ROOT/"studies"/"racecar")
+            self.assertIn("CC-BY-NC-4.0", Path(f"{path}.license").read_text())
+
     def test_fixed_lists_cut_by_hash_order(self):
         members = {"a": [f"x{i}" for i in range(10)], "b": [f"y{i}" for i in range(6)]}
         quotas = {"a": {"build": 3, "bound": 4, "kept_back": 3}, "b": {"build": 2, "bound": 4, "kept_back": 0}}

@@ -44,7 +44,7 @@ HOLDOUT_STREAM_LENGTH = 256
 FREEZE_EARLIEST = "2027-01-30"
 SCIPY_PIN = "1.18.1"
 #: SHA-256 of studies/splits/MANIFEST.sha256. A test holds the two equal.
-SPLITS_V1_SHA256 = "960bdc22fecdff16e5f19dd66a517313bc1f818e0de373ff30fd1ac1c5b46963"
+SPLITS_V1_SHA256 = "27709cd69dda19bf141b7d1762db3d1f91f891383ec1864bcbb5a7c028d52aeb"
 
 ROOT = Path(__file__).resolve().parents[2]
 #: Fields that carry a reference answer, or anything computed from one. Never returned for kept-back cases.
@@ -602,6 +602,11 @@ def main(argv=None):
     touch.add_argument("--count", type=int)
     touch.add_argument("--case-ids", help="comma-separated case IDs")
     touch.add_argument("--purpose", required=True)
+    mat = sub.add_parser("materialize", help="fill a rule_only source with its IDs, then rewrite the manifest")
+    mat.add_argument("source")
+    mat.add_argument("--stratum", action="append", required=True, metavar="NAME=FILE",
+                     help="a stratum and a file with one case ID per line; repeat for each stratum")
+    mat.add_argument("--listed-from", required=True, help="where the IDs came from: file, commit, SHA-256")
     args = ap.parse_args(argv)
     try:
         if args.command == "check":
@@ -615,6 +620,13 @@ def main(argv=None):
             parts = args.part.split(",")
             print(json.dumps(log_touch(args.source, parts if len(parts) > 1 else parts[0], ids, args.count,
                                        args.purpose)))
+        elif args.command == "materialize":
+            members = {}
+            for item in args.stratum:
+                name, _, path = item.partition("=")
+                members[name] = [line.strip() for line in Path(path).read_text().splitlines() if line.strip()]
+            materialize(args.source, members, args.listed_from)
+            print(f"materialized {args.source}; new manifest sha256 {write_manifest()}: put it in SPLITS_V1_SHA256")
     except SplitError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
