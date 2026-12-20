@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 name = "uqais"
 version = "0.1.0"
 requires-python = ">=3.12"
-description = "Uncertainty quantification for AI systems: the Roy and Oberkampf framework, with signed evidence anyone can re-check"
+description = "Derives a router for a surrogate and bounds each route, or names it unbounded and sends it to CFD"
 readme = "README.md"
 authors = [{ name = "Vishnu Vettrivel" }]
 license = "MIT"
