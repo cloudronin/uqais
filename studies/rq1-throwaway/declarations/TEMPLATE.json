@@ -1,5 +1,5 @@
 {
- "declaration_version": "rq1-draft-1",
+ "declaration_version": "rq1-draft-2",
  "surrogate": {
   "id": null,
   "inputs": [],
@@ -8,18 +8,34 @@
    "unit": null
   }
  },
+ "steps": {
+  "identify": {
+   "expert_minutes": "minutes the expert spent on step 1"
+  },
+  "characterize": {
+   "expert_minutes": "minutes the expert spent on step 2"
+  }
+ },
  "variables": [
   {
    "name": null,
    "role": "input | hidden | group | quantity_of_interest",
    "unit": null,
    "definition": null,
-   "quadrant": {
-    "training": "known | unknown",
-    "inference": "known | unknown"
+   "candidate_note": "why the variable was listed as a candidate (written before the expert's pass)",
+   "identify": {
+    "influence_guess": "high | medium | low | unknown",
+    "reason": "why the expert thinks so",
+    "status": "candidate | parked"
    },
-   "implicit_training_condition": "what it was held at in training, if it was never recorded as a variable",
-   "why_it_matters": null
+   "characterize": {
+    "quadrant": {
+     "training": "known | unknown",
+     "inference": "known | unknown"
+    },
+    "uncertainty_type": "aleatory | epistemic | mixed",
+    "implicit_training_condition": "what it was held at in training, if it was never recorded as a variable"
+   }
   }
  ],
  "groups": [

@@ -1,5 +1,5 @@
 {
- "declaration_version": "rq1-draft-1",
+ "declaration_version": "rq1-draft-2",
  "surrogate": {
   "id": "rq1-heat-gp",
   "inputs": [
@@ -11,102 +11,174 @@
    "unit": "1"
   }
  },
+ "steps": {
+  "identify": {
+   "expert_minutes": null
+  },
+  "characterize": {
+   "expert_minutes": null
+  }
+ },
  "variables": [
   {
    "name": "Re",
    "role": "input",
    "unit": "1",
    "definition": "pipe Reynolds number",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "surrogate input; sets laminar, transitional, turbulent",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "surrogate input; sets laminar, transitional, turbulent"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "Pr",
    "role": "input",
    "unit": "1",
    "definition": "Prandtl number",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "surrogate input",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "surrogate input"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "wall_condition",
    "role": "hidden",
    "unit": null,
    "definition": "wall thermal boundary condition: uniform heat flux or uniform wall temperature",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "laminar Nu 4.364 vs 3.657; heat flux in training, wall temperature in one test group",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "laminar Nu 4.364 vs 3.657; heat flux in training, wall temperature in one test group"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "x_over_D",
    "role": "hidden",
    "unit": "1",
    "definition": "distance from the inlet in diameters (entry length)",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "the truth is fully developed only",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "the truth is fully developed only"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "inlet_disturbance",
    "role": "hidden",
    "unit": null,
    "definition": "inlet disturbance level",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "moves the laminar-to-turbulent switch; not in the truth",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "moves the laminar-to-turbulent switch; not in the truth"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "wall_roughness",
    "role": "hidden",
    "unit": "1",
    "definition": "relative wall roughness",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "the truth is a smooth tube",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "the truth is a smooth tube"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "property_ratio",
    "role": "hidden",
    "unit": "1",
    "definition": "bulk-to-wall property ratio (Pr/Pr_w or mu/mu_w)",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "the truth assumes constant properties",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "the truth assumes constant properties"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "Nu",
    "role": "quantity_of_interest",
    "unit": "1",
    "definition": "Nusselt number",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "what the surrogate predicts",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "what the surrogate predicts"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   }
  ],
  "groups": [],

@@ -522,19 +522,31 @@ def build_all(out: Path) -> dict:
 
 
 def check_declarations() -> int:
-    """Each declaration parses, and every quadrant value is known, unknown or still blank."""
+    """Each declaration parses, and every step-1 and step-2 value is one of its allowed values or still blank."""
+    allowed = {
+        ("identify", "influence_guess"): ("high", "medium", "low", "unknown"),
+        ("identify", "status"): ("candidate", "parked"),
+        ("characterize", "uncertainty_type"): ("aleatory", "epistemic", "mixed"),
+    }
     bad = 0
     for f in sorted((HERE / "declarations").glob("*.json")):
-        if f.name == "TEMPLATE.json":
-            json.loads(f.read_text())
-            continue
         doc = json.loads(f.read_text())
+        if f.name == "TEMPLATE.json":
+            continue
+        for step in ("identify", "characterize"):
+            m = doc["steps"][step]["expert_minutes"]
+            if m is not None and not (isinstance(m, (int, float)) and m >= 0):
+                print(f"DIFFERS declarations/{f.name}: {step} expert_minutes {m!r}"); bad += 1
         for v in doc["variables"]:
-            q = v["quadrant"]
+            where = f"declarations/{f.name} {v['name']}"
+            for (step, key), ok in allowed.items():
+                if v[step][key] not in (None,) + ok:
+                    print(f"DIFFERS {where}: {step}.{key} {v[step][key]!r}"); bad += 1
+            q = v["characterize"]["quadrant"]
             if set(q) != {"training", "inference"} or any(x not in (None, "known", "unknown") for x in q.values()):
-                print(f"DIFFERS declarations/{f.name} {v['name']}: quadrant {q}"); bad += 1
-            elif q["training"] == "unknown" and not v.get("implicit_training_condition"):
-                print(f"DIFFERS declarations/{f.name} {v['name']}: unknown in training needs implicit_training_condition"); bad += 1
+                print(f"DIFFERS {where}: quadrant {q}"); bad += 1
+            elif q["training"] == "unknown" and not v["characterize"]["implicit_training_condition"]:
+                print(f"DIFFERS {where}: unknown in training needs implicit_training_condition"); bad += 1
     print(("ok      " if not bad else "") + "declarations/")
     return bad
 

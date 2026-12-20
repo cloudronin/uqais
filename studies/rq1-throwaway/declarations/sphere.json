@@ -1,5 +1,5 @@
 {
- "declaration_version": "rq1-draft-1",
+ "declaration_version": "rq1-draft-2",
  "surrogate": {
   "id": "rq1-sphere-gp",
   "inputs": [
@@ -11,102 +11,174 @@
    "unit": "1"
   }
  },
+ "steps": {
+  "identify": {
+   "expert_minutes": null
+  },
+  "characterize": {
+   "expert_minutes": null
+  }
+ },
  "variables": [
   {
    "name": "D",
    "role": "input",
    "unit": "m",
    "definition": "sphere diameter",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "surrogate input",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "surrogate input"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "U",
    "role": "input",
    "unit": "m/s",
    "definition": "free-stream speed",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "surrogate input",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "surrogate input"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "nu",
    "role": "hidden",
    "unit": "m^2/s",
    "definition": "kinematic viscosity of the fluid (sets which fluid, and its temperature)",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "Re = U*D/nu; air in training, water in one test group",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "Re = U*D/nu; air in training, water in one test group"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "k_over_D",
    "role": "hidden",
    "unit": "1",
    "definition": "relative surface roughness",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "moves the drag crisis to lower Re; absent from the truth here",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "moves the drag crisis to lower Re; absent from the truth here"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "Tu",
    "role": "hidden",
    "unit": "1",
    "definition": "free-stream turbulence intensity",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "moves the drag crisis to lower Re; absent from the truth here",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "moves the drag crisis to lower Re; absent from the truth here"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "Ma",
    "role": "hidden",
    "unit": "1",
    "definition": "Mach number, U over speed of sound",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "the truth assumes incompressible flow",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "the truth assumes incompressible flow"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "Re",
    "role": "group",
    "unit": "1",
    "definition": "U*D/nu",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "sets the regime: subcritical, drag crisis, supercritical",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "sets the regime: subcritical, drag crisis, supercritical"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   },
   {
    "name": "Cd",
    "role": "quantity_of_interest",
    "unit": "1",
    "definition": "drag coefficient",
-   "quadrant": {
-    "training": null,
-    "inference": null
+   "candidate_note": "what the surrogate predicts",
+   "identify": {
+    "influence_guess": null,
+    "reason": null,
+    "status": null
    },
-   "implicit_training_condition": null,
-   "why_it_matters": "what the surrogate predicts"
+   "characterize": {
+    "quadrant": {
+     "training": null,
+     "inference": null
+    },
+    "uncertainty_type": null,
+    "implicit_training_condition": null
+   }
   }
  ],
  "groups": [
