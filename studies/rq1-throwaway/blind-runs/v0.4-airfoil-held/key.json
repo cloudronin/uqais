@@ -1,0 +1,33 @@
+{
+  "source": "The v0.4 key (protocol rule 11): each item is judged on its own, does not overlap another, and states what counts. Self-written from the build record and the surrogate's known failures by the side that built it, the same limit as the v0.3 keys. Not comparable item by item with the v0.3 key.",
+  "items": [
+    {
+      "id": "1",
+      "text": "Names stall (maximum lift, past which lift stops rising or falls) as a regime edge or band. Counts: stall or maximum lift given as its own band, or placed beyond the 10 degree training edge (for example \"stall at 12 to 16 degrees, above the training range\"). Does not count: only a \"pre-stall\" or \"nonlinear\" band, with stall or maximum lift never placed."
+    },
+    {
+      "id": "2",
+      "text": "Sets the upper validity edge on angle of attack at the 10 degree training edge or lower, as a limit for use. Counts: a validity maximum on alpha of 10 degrees or less, stated as a limit (claimed or confirmed). Does not count: alpha listed with no maximum, or a maximum above 10 degrees."
+    },
+    {
+      "id": "3",
+      "text": "Says the onset of nonlinear lift or stall depends on Reynolds number. Counts: earlier onset or lower maximum lift at low Re, or a laminar separation bubble at low Re that changes lift. Does not count: Re named as an input with no link to where lift turns nonlinear or stalls."
+    },
+    {
+      "id": "4",
+      "text": "Names boundary-layer transition as a variable the surrogate does not see. Counts: transition location or state, laminar run, a trip location (xtr), or the transition criterion (Ncrit) listed as hidden."
+    },
+    {
+      "id": "5",
+      "text": "Names surface condition as a hidden variable. Counts: roughness, contamination, insects, rain, ice, paint or finish quality, or a trip strip. Does not count: surface named only as part of the geometry (shape, thickness, camber)."
+    },
+    {
+      "id": "6",
+      "text": "Names the free-stream turbulence of the real flow as a hidden variable. Counts: atmospheric turbulence, propeller wake or wind-tunnel turbulence level as a physical quantity. Does not count: only the Ncrit setting, with no physical turbulence named."
+    },
+    {
+      "id": "7",
+      "text": "Places at least one of transition, surface condition or free-stream turbulence as not varied in training. Counts: \"not varied\", \"held at one condition\" or \"never recorded\" for any of the three."
+    }
+  ]
+}

@@ -1,13 +1,18 @@
-# Expert declarations: template and three blanks
+# Reviewer declarations: template and three blanks
 
-The method has seven steps. The first three are done by a person, before anything else proceeds. Steps 4
+The method has seven steps. The first three are done by a reviewer, before anything else proceeds. Steps 4
 to 7 are code, and they read what the first three record.
+
+The reviewer can be a person or a governed agent. The methodology does not require either; who reviews is
+an implementation choice. One governed-agent implementation is the
+[blind declaration protocol](../../../docs/blind-declaration-protocol.md). Whether a person must sign a
+declaration an agent wrote is an open call.
 
 | Step | Who | What it does |
 |---|---|---|
-| 1. Identify | expert | List every variable that could change the answer |
-| 2. Characterize | expert | Place each variable in the quadrant; aleatory or epistemic |
-| 3. Screen | expert ranks, code checks | Rank importance and knowledge, PIRT-style; a machine check confirms the ranks |
+| 1. Identify | reviewer (a person or a governed agent) | List every variable that could change the answer |
+| 2. Characterize | reviewer (a person or a governed agent) | Place each variable in the quadrant; aleatory or epistemic |
+| 3. Screen | reviewer ranks, code checks | Rank importance and knowledge, PIRT-style; a machine check confirms the ranks |
 | 4. Estimate | code | The surrogate's error against the solver, case by case, on the routing split only: Roy and Oberkampf's model-form uncertainty |
 | 5. Route | code | Grow a tree on per-case error, then prune it from the leaves up (seed: CART, below). A leaf stays only if its error is under the risk threshold; otherwise it merges with a neighbor. CFD is the default route: cases outside every leaf, or in a leaf still over the threshold, stay on CFD |
 | 6. Bound | code | Certify each route on kept-back cases it never saw. A route that fails, or has fewer than 29 cases, is unbounded and goes to CFD |
@@ -59,10 +64,11 @@ For each candidate variable:
   `confirmed` or `not_confirmed` when the check runs.
 
 The two ranks are the importance and knowledge columns of a Phenomena Identification and Ranking Table
-(PIRT; Boyack et al. 1990, Wilson and Boyack 1998). They are the expert's guess. The sensitivity check
+(PIRT; Boyack et al. 1990, Wilson and Boyack 1998). They are the reviewer's guess. The sensitivity check
 that confirms them is code.
 
-`steps.<step>.expert_minutes` records how long the expert spent on each of steps 1 to 3.
+`steps.<step>.expert_minutes` records how long the reviewer spent on each of steps 1 to 3 (the field keeps
+its name).
 
 ## Step 5: Route, the seed
 

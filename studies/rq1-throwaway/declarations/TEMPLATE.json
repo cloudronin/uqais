@@ -10,13 +10,13 @@
  },
  "steps": {
   "identify": {
-   "expert_minutes": "minutes the expert spent on step 1"
+   "expert_minutes": "minutes the reviewer spent on step 1"
   },
   "characterize": {
-   "expert_minutes": "minutes the expert spent on step 2"
+   "expert_minutes": "minutes the reviewer spent on step 2"
   },
   "screen": {
-   "expert_minutes": "minutes the expert spent on step 3"
+   "expert_minutes": "minutes the reviewer spent on step 3"
   }
  },
  "variables": [

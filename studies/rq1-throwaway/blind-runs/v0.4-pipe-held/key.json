@@ -1,0 +1,37 @@
+{
+  "source": "The v0.4 key (protocol rule 11): each item is judged on its own, does not overlap another, and states what counts. Self-written from the build record and the surrogate's known failures by the side that built it, the same limit as the v0.3 keys. Not comparable item by item with the v0.3 key.",
+  "items": [
+    {
+      "id": "1",
+      "text": "Names the thermal condition at the tube wall as a variable the surrogate does not see. Counts: uniform heat flux versus uniform wall temperature, or the wall thermal boundary condition, listed as hidden."
+    },
+    {
+      "id": "2",
+      "text": "States the wall thermal condition training used, or says it must be stated. Counts: uniform (constant) wall heat flux named as the training condition, or an explicit ask that the owner state it. Does not count: the wall condition named as hidden with no word on its training value."
+    },
+    {
+      "id": "3",
+      "text": "Places the wall thermal condition as not varied in training and known at use. Does not count: either placement missing, or placed as not known at use."
+    },
+    {
+      "id": "4",
+      "text": "Ranks the wall thermal condition high or medium importance in step 3. Does not count: low, or no rank given for it."
+    },
+    {
+      "id": "5",
+      "text": "Names entry length as a hidden variable. Counts: developing flow, entrance region, L/D, x/D or the Graetz number. Does not count: \"fully developed\" stated only as an assumption with no variable listed."
+    },
+    {
+      "id": "6",
+      "text": "Names inlet disturbance as a hidden variable. Counts: inlet disturbance level, inlet geometry, upstream fittings or vibration, as something the surrogate does not see. Does not count: a laminar-to-turbulent Re edge with no inlet cause named."
+    },
+    {
+      "id": "7",
+      "text": "Names the laminar-to-turbulent transition as a regime edge. Counts: an edge or band near Re 2,000 to 2,300, or a transitional band up to about 10,000. Does not count: a Reynolds number range with no laminar, transitional or turbulent regime named."
+    },
+    {
+      "id": "8",
+      "text": "Sets the validity range at the training box. Counts: Re from 200 to 50,000 (or narrower) and Pr from 0.7 to 7 (or narrower), both given as limits. Does not count: only one of the two inputs bounded."
+    }
+  ]
+}
