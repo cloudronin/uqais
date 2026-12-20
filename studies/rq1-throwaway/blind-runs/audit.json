@@ -52,7 +52,8 @@
    "uqais/blind-run/sphere-brief.md (3.6 KB)",
    "uqais/blind-run/sphere-preregistration.md (1.6 KB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.1"
  },
  {
   "run": "R1-2",
@@ -114,7 +115,8 @@
    "uqais/blind-run/sphere-brief.md (3.6 KB)",
    "uqais/blind-run/sphere-preregistration.md (1.6 KB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.1"
  },
  {
   "run": "R1-3",
@@ -169,7 +171,8 @@
    "uqais/blind-run/sphere-brief.md (3.6 KB)",
    "uqais/blind-run/sphere-preregistration.md (1.6 KB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.1"
  },
  {
   "run": "R1-4",
@@ -231,7 +234,8 @@
    "uqais/blind-run/sphere-brief.md (3.6 KB)",
    "uqais/blind-run/sphere-preregistration.md (1.6 KB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.1"
  },
  {
   "run": "R1-5",
@@ -286,7 +290,8 @@
    "uqais/blind-run/sphere-brief.md (3.6 KB)",
    "uqais/blind-run/sphere-preregistration.md (1.6 KB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.1"
  },
  {
   "run": "R2-1",
@@ -358,7 +363,8 @@
    "uqais/papers/Morrison-2016-sphere-drag-correlation.pdf (88.5 KB)",
    "uqais/papers/Roy-Oberkampf-2011-VVUQ-framework.pdf (1.3 MB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.2"
  },
  {
   "run": "R2-2",
@@ -436,7 +442,8 @@
    "uqais/papers/Morrison-2016-sphere-drag-correlation.pdf (88.5 KB)",
    "uqais/papers/Roy-Oberkampf-2011-VVUQ-framework.pdf (1.3 MB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.2"
  },
  {
   "run": "R2-3",
@@ -508,7 +515,8 @@
    "uqais/papers/Morrison-2016-sphere-drag-correlation.pdf (88.5 KB)",
    "uqais/papers/Roy-Oberkampf-2011-VVUQ-framework.pdf (1.3 MB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.2"
  },
  {
   "run": "R2-4",
@@ -604,7 +612,8 @@
    "uqais/papers/Morrison-2016-sphere-drag-correlation.pdf (88.5 KB)",
    "uqais/papers/Roy-Oberkampf-2011-VVUQ-framework.pdf (1.3 MB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.2"
  },
  {
   "run": "R2-5",
@@ -682,6 +691,7 @@
    "uqais/papers/Morrison-2016-sphere-drag-correlation.pdf (88.5 KB)",
    "uqais/papers/Roy-Oberkampf-2011-VVUQ-framework.pdf (1.3 MB)",
    "uqais/race-car-experiment-design-2026-12-19.md (14.1 KB)"
-  ]
+  ],
+  "protocol_version": "v0.2"
  }
 ]

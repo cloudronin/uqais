@@ -14,6 +14,8 @@ fixed that (5 of 5). The transcript audit found no leak and voided no run.
 
 ## Protocol
 
+The protocol is versioned as the [blind declaration protocol](../../../docs/blind-declaration-protocol.md) (added in PR #44). Round 1 ran under v0.1 and round 2 under v0.2; v0.3 adopts the changes this pilot's audit pointed to.
+
 The design borrows the shape of the praxis "governed encoding protocol" C-series done-test: the same
 sealed brief to each run, a fresh model with no steering, a restricted tool surface, a transcript audit
 afterward, and any touch outside the surface voids the run.
@@ -35,6 +37,7 @@ lets do another run with the full paper." Two things changed and nothing else.
 
 | | Round 1 | Round 2 |
 |---|---|---|
+| Protocol version | v0.1 | v0.2 |
 | Quadrant wording, step 2 | Known or unknown in training; known or unknown at use | Varied or not varied as a feature in training (not varied = held at one condition or never recorded); known or not known at use |
 | Paper | A link to the accepted manuscript; fetch it | The full PDF as a local file, read as text; say which pages |
 | What the runs actually got (from the logs) | All five: a WebFetch summary of sections 4.1 and 4.2, 2,100 to 4,000 characters. Direct download was refused by the network in the two runs that tried it | All five: the full text through pdftotext. All read 4.1 and 4.2 in full; two read nearly the whole body |

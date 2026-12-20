@@ -25,7 +25,7 @@ number. ToolSearch, used to load WebFetch, is treated as part of fetching the pa
 
 ## Per-run results
 
-Times are Pacific, Dec 20, 2026. Tool counts are from the logs.
+Times are Pacific, Dec 20, 2026. Tool counts are from the logs. R1 runs ran under protocol v0.1 and R2 runs under v0.2 ([blind declaration protocol](../../../docs/blind-declaration-protocol.md)).
 
 | Run | Start to end | Tool calls in the log | Matches self-report? | Paper access in the log | Off-surface touches | Verdict |
 |---|---|---|---|---|---|---|
