@@ -4,7 +4,11 @@
  "unit": "m^2",
  "raw_unit": "m^2",
  "scale": 1,
- "tiers": {},
+ "tiers": {
+  "red": 0.05,
+  "yellow": 0.1,
+  "green": 0.2
+ },
  "primary_tier": null,
  "hidden": [
   {
@@ -20,7 +24,7 @@
  "predicted_by": "not trained yet",
  "notes": {
   "quantity": "adopted Dec 20, 2026 (docs/race-car-experiment-design.md)",
-  "tiers": "T is the owner's to sign, rescaled from the Jan 6 pilot and confirmed on Jan 10, 2027; the freeze record checks its T against this file",
+  "tiers": "Vishnu's Dec 19, 2026 defaults (tracker row 270): red 0.05, yellow 0.10, green 0.20 m^2, rescaled from the Jan 6 pilot and confirmed on Jan 10, 2027. The tier and T are signed before the freeze; the freeze record checks its T against the primary tier once one is named",
   "guards": "none declared until the surrogate is trained"
  }
 }

@@ -12,7 +12,7 @@ a case and never changes the split's fingerprint.
       "raw_unit": "m^2",              the unit the source's adapter reports
       "scale": 1,                     unit = raw_unit x scale
       "tiers": {"screening": 0.1},    a threshold T per risk tier, in `unit`; {} until declared
-      "primary_tier": "screening",    which tier the verdict uses; null until declared
+      "primary_tier": "screening",    which tier the verdict uses; null until it is named
       "hidden": [{"name": "freestream_speed", "unit": "m/s", "note": "..."}],
       "guards": {"out_of_range": {"column", "at_or_above", "from"} or null, "spread": a column or null},
       "predicted_by": "...",
@@ -76,8 +76,8 @@ def problems(doc):
     if tiers and q is None:
         out.append("thresholds need a declared quantity")
     primary = doc.get("primary_tier")
-    if tiers and primary not in tiers:
-        out.append("primary_tier must name one of the tiers")
+    if primary is not None and primary not in tiers:
+        out.append("primary_tier must name one of the tiers, or be null until it is named")
     if not tiers and primary is not None:
         out.append("primary_tier names a tier, but none is declared")
     hidden = doc.get("hidden", [])
