@@ -2,7 +2,9 @@
 
 **Version 0.3 · adopted December 20, 2026 · not yet run.** Decision owner: Vishnu. His words on adopting it: "take the other 5 too", and on the owner template, "the test should assume owners record their held conditions, but does not have to enforce it, its recommended but not required."
 
-This protocol tests whether a fresh model, given a surrogate as its owner would describe it, the instructions for the method's three human steps (1 Identify, 2 Characterize, 3 Screen) and the Roy and Oberkampf (2011) paper, declares the hidden variables that actually break the surrogate, with no variable list given. It borrows the shape of the praxis governed encoding protocol's C-series done-test (same sealed brief, unsteered fresh runs, restricted tools, transcript audit, any touch outside the surface voids a run) but is numbered on its own, so its versions do not mix with the encoding protocol's.
+This protocol tests whether a fresh model, given a surrogate as its owner would describe it, the instructions for the method's three reviewer steps (1 Identify, 2 Characterize, 3 Screen) and the Roy and Oberkampf (2011) paper, declares the hidden variables that actually break the surrogate, with no variable list given. It borrows the shape of the praxis governed encoding protocol's C-series done-test (same sealed brief, unsteered fresh runs, restricted tools, transcript audit, any touch outside the surface voids a run) but is numbered on its own, so its versions do not mix with the encoding protocol's.
+
+**What this protocol is, and is not.** The methodology's steps 1 to 3 are done by a reviewer, who can be a person or a governed agent. This protocol is one way to carry them out: a governed agent as the reviewer, under the rules below. It is an implementation choice, and the methodology does not require it. Whether a person must sign a declaration an agent wrote is an open call, not settled here.
 
 The first evidence is the sphere pilot in [studies/rq1-throwaway/blind-runs/](../studies/rq1-throwaway/blind-runs/README.md), run under v0.1 and v0.2.
 
@@ -97,6 +99,6 @@ Per run: version, pre-registration commit, start and end times from the log, too
 ## Known limits of v0.3
 
 - The runs and the scorer may still be the same model family as the session that wrote the brief and key. A separate session removes shared context, not shared blind spots.
-- A model stands in for the expert. Whether a human domain expert declares the same table, and in how many minutes, is the hand walk's question, not this protocol's.
+- A governed agent is the reviewer here. Whether a person declares the same table, and in how many minutes, is the hand walk's question, not this protocol's.
 - Five runs on one example do not give a rate.
 - The answer key is written by whoever built the surrogate, so it covers what the build found. Additions from runs that the key missed are reported, not scored.
