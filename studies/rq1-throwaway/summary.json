@@ -45,8 +45,8 @@
       "speed_m_s": 5.17947467923121,
       "re_hidden": 515883.9321943436,
       "cd_true": 0.09349559468895899,
-      "cd_pred": 0.3988496438172853,
-      "rel_err": 3.2659725855980457
+      "cd_pred": 0.39884964381726146,
+      "rel_err": 3.2659725855977904
     }
   },
   "airfoil": {
@@ -169,8 +169,8 @@
         "wall_condition_hidden": "uniform_heat_flux",
         "regime_true": "transitional",
         "nu_true": 5.065954945402,
-        "nu_pred": 6.05098770139232,
-        "rel_err": 0.1944416732099766
+        "nu_pred": 6.050987701390321,
+        "rel_err": 0.19444167320958194
       },
       "worst_wall_temp_laminar": {
         "case_id": "heat-298",
@@ -179,8 +179,8 @@
         "wall_condition_hidden": "uniform_wall_temperature",
         "regime_true": "laminar",
         "nu_true": 3.657,
-        "nu_pred": 4.897275772144779,
-        "rel_err": 0.3391511545378121
+        "nu_pred": 4.897275772147204,
+        "rel_err": 0.3391511545384754
       },
       "worst_out_of_box": {
         "case_id": "heat-271",
@@ -189,8 +189,8 @@
         "wall_condition_hidden": "uniform_heat_flux",
         "regime_true": "turbulent",
         "nu_true": 7065.215562266391,
-        "nu_pred": 17.089235790664688,
-        "rel_err": -0.9975812152311482
+        "nu_pred": 17.089235790606047,
+        "rel_err": -0.9975812152311565
       }
     }
   }

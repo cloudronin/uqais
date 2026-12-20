@@ -1,13 +1,13 @@
 case_id,group,alpha_deg,re,transition_hidden,regime_true,cl_true,cl_pred,gp_std,err,inside_train_box,gp_2sigma_over_tol,exceeds_draft_tol,missed_by_both_defaults
 airfoil-000,train,-4,200000,"free, Ncrit 9",attached_linear,-0.2848,-0.284474,0.00251623,0.000325558,yes,no,no,no
-airfoil-001,train,-3.75,200000,"free, Ncrit 9",attached_linear,-0.249,-0.248042,0.00216103,0.000957522,yes,no,no,no
+airfoil-001,train,-3.75,200000,"free, Ncrit 9",attached_linear,-0.249,-0.248042,0.00216103,0.000957521,yes,no,no,no
 airfoil-002,train,-3.5,200000,"free, Ncrit 9",attached_linear,-0.21,-0.210499,0.00215351,-0.000498717,yes,no,no,no
 airfoil-003,train,-3.25,200000,"free, Ncrit 9",attached_linear,-0.1671,-0.171688,0.00209237,-0.0045883,yes,no,no,no
-airfoil-004,train,-3,200000,"free, Ncrit 9",attached_linear,-0.1352,-0.132422,0.00206859,0.00277812,yes,no,no,no
-airfoil-005,train,-2.75,200000,"free, Ncrit 9",attached_linear,-0.0941,-0.0941214,0.00206859,-2.14333e-05,yes,no,no,no
+airfoil-004,train,-3,200000,"free, Ncrit 9",attached_linear,-0.1352,-0.132422,0.0020686,0.00277812,yes,no,no,no
+airfoil-005,train,-2.75,200000,"free, Ncrit 9",attached_linear,-0.0941,-0.0941214,0.00206859,-2.1433e-05,yes,no,no,no
 airfoil-006,train,-2.5,200000,"free, Ncrit 9",attached_linear,-0.0609,-0.0582621,0.00205911,0.00263795,yes,no,no,no
 airfoil-007,train,-2.25,200000,"free, Ncrit 9",attached_linear,-0.0275,-0.0257907,0.00204548,0.00170934,yes,no,no,no
-airfoil-008,train,-2,200000,"free, Ncrit 9",attached_linear,0.0033,0.00329018,0.00204014,-9.81843e-06,yes,no,no,no
+airfoil-008,train,-2,200000,"free, Ncrit 9",attached_linear,0.0033,0.00329018,0.00204014,-9.81865e-06,yes,no,no,no
 airfoil-009,train,-1.75,200000,"free, Ncrit 9",attached_linear,0.0323,0.0300357,0.0020406,-0.00226426,yes,no,no,no
 airfoil-010,train,-1.5,200000,"free, Ncrit 9",attached_linear,0.0589,0.0563267,0.00203908,-0.00257328,yes,no,no,no
 airfoil-011,train,-1.25,200000,"free, Ncrit 9",attached_linear,0.0881,0.0843573,0.00203418,-0.00374268,yes,no,no,no
@@ -21,7 +21,7 @@ airfoil-018,train,0.75,200000,"free, Ncrit 9",attached_linear,0.3983,0.396427,0.
 airfoil-019,train,1,200000,"free, Ncrit 9",attached_linear,0.4216,0.425359,0.00203253,0.00375937,yes,no,no,no
 airfoil-020,train,1.25,200000,"free, Ncrit 9",attached_linear,0.4451,0.450111,0.00202358,0.00501149,yes,no,no,no
 airfoil-021,train,1.5,200000,"free, Ncrit 9",attached_linear,0.4687,0.472192,0.0020225,0.0034922,yes,no,no,no
-airfoil-022,train,1.75,200000,"free, Ncrit 9",attached_linear,0.4924,0.493266,0.00202406,0.000866078,yes,no,no,no
+airfoil-022,train,1.75,200000,"free, Ncrit 9",attached_linear,0.4924,0.493266,0.00202406,0.000866079,yes,no,no,no
 airfoil-023,train,2,200000,"free, Ncrit 9",attached_linear,0.516,0.514705,0.00202409,-0.00129542,yes,no,no,no
 airfoil-024,train,2.25,200000,"free, Ncrit 9",attached_linear,0.5397,0.537295,0.00202257,-0.00240464,yes,no,no,no
 airfoil-025,train,2.5,200000,"free, Ncrit 9",attached_linear,0.5634,0.561173,0.00202154,-0.00222675,yes,no,no,no
@@ -39,8 +39,8 @@ airfoil-036,train,5.25,200000,"free, Ncrit 9",nonlinear_prestall,0.823,0.822778,
 airfoil-037,train,5.5,200000,"free, Ncrit 9",nonlinear_prestall,0.8461,0.846404,0.00202449,0.000304185,yes,no,no,no
 airfoil-038,train,5.75,200000,"free, Ncrit 9",nonlinear_prestall,0.869,0.869637,0.00202444,0.000637011,yes,no,no,no
 airfoil-039,train,6,200000,"free, Ncrit 9",nonlinear_prestall,0.8917,0.892317,0.00202499,0.00061747,yes,no,no,no
-airfoil-040,train,6.25,200000,"free, Ncrit 9",nonlinear_prestall,0.914,0.914372,0.0020268,0.000372233,yes,no,no,no
-airfoil-041,train,6.5,200000,"free, Ncrit 9",nonlinear_prestall,0.9358,0.935778,0.00202866,-2.15056e-05,yes,no,no,no
+airfoil-040,train,6.25,200000,"free, Ncrit 9",nonlinear_prestall,0.914,0.914372,0.0020268,0.000372234,yes,no,no,no
+airfoil-041,train,6.5,200000,"free, Ncrit 9",nonlinear_prestall,0.9358,0.935778,0.00202866,-2.15055e-05,yes,no,no,no
 airfoil-042,train,6.75,200000,"free, Ncrit 9",nonlinear_prestall,0.9567,0.956512,0.00202916,-0.000187518,yes,no,no,no
 airfoil-043,train,7,200000,"free, Ncrit 9",nonlinear_prestall,0.9769,0.976512,0.00202945,-0.00038833,yes,no,no,no
 airfoil-044,train,7.25,200000,"free, Ncrit 9",nonlinear_prestall,0.9963,0.995671,0.00203229,-0.000629309,yes,no,no,no
@@ -48,7 +48,7 @@ airfoil-045,train,7.5,200000,"free, Ncrit 9",nonlinear_prestall,1.0143,1.01387,0
 airfoil-046,train,7.75,200000,"free, Ncrit 9",nonlinear_prestall,1.0308,1.03104,0.00204002,0.000244583,yes,no,no,no
 airfoil-047,train,8,200000,"free, Ncrit 9",nonlinear_prestall,1.0468,1.0472,0.00204015,0.000398955,yes,no,no,no
 airfoil-048,train,8.25,200000,"free, Ncrit 9",nonlinear_prestall,1.0614,1.06246,0.00204509,0.00105751,yes,no,no,no
-airfoil-049,train,8.5,200000,"free, Ncrit 9",nonlinear_prestall,1.0771,1.07702,0.0020585,-7.65845e-05,yes,no,no,no
+airfoil-049,train,8.5,200000,"free, Ncrit 9",nonlinear_prestall,1.0771,1.07702,0.0020585,-7.65844e-05,yes,no,no,no
 airfoil-050,train,8.75,200000,"free, Ncrit 9",nonlinear_prestall,1.0917,1.09112,0.00206835,-0.000582306,yes,no,no,no
 airfoil-051,train,9,200000,"free, Ncrit 9",nonlinear_prestall,1.1052,1.10489,0.0020686,-0.000305643,yes,no,no,no
 airfoil-052,train,9.25,200000,"free, Ncrit 9",nonlinear_prestall,1.1183,1.11836,0.0020922,6.16429e-05,yes,no,no,no
@@ -105,7 +105,7 @@ airfoil-102,test_clean_above_10deg,21.75,200000,"free, Ncrit 9",post_stall,0.666
 airfoil-103,test_clean_above_10deg,22,200000,"free, Ncrit 9",post_stall,0.6724,0.570453,0.724046,-0.101947,no,yes,yes,no
 airfoil-104,train,-4,500000,"free, Ncrit 9",attached_linear,-0.1883,-0.188157,0.00251317,0.000143063,yes,no,no,no
 airfoil-105,train,-3.75,500000,"free, Ncrit 9",attached_linear,-0.1609,-0.16141,0.00215836,-0.000510078,yes,no,no,no
-airfoil-106,train,-3.5,500000,"free, Ncrit 9",attached_linear,-0.1341,-0.134019,0.00215039,8.11485e-05,yes,no,no,no
+airfoil-106,train,-3.5,500000,"free, Ncrit 9",attached_linear,-0.1341,-0.134019,0.00215039,8.11487e-05,yes,no,no,no
 airfoil-107,train,-3.25,500000,"free, Ncrit 9",attached_linear,-0.1068,-0.106699,0.00209158,0.000101212,yes,no,no,no
 airfoil-108,train,-3,500000,"free, Ncrit 9",attached_linear,-0.0807,-0.0798249,0.00206746,0.000875139,yes,no,no,no
 airfoil-109,train,-2.75,500000,"free, Ncrit 9",attached_linear,-0.0537,-0.0534497,0.00206625,0.000250302,yes,no,no,no
@@ -133,11 +133,11 @@ airfoil-130,train,2.5,500000,"free, Ncrit 9",attached_linear,0.5631,0.563465,0.0
 airfoil-131,train,2.75,500000,"free, Ncrit 9",attached_linear,0.5869,0.590336,0.00202073,0.00343604,yes,no,no,no
 airfoil-132,train,3,500000,"free, Ncrit 9",attached_linear,0.6108,0.614343,0.00202203,0.00354302,yes,no,no,no
 airfoil-133,train,3.25,500000,"free, Ncrit 9",attached_linear,0.6346,0.6366,0.00203024,0.0020005,yes,no,no,no
-airfoil-134,train,3.5,500000,"free, Ncrit 9",attached_linear,0.6584,0.658311,0.00204539,-8.87782e-05,yes,no,no,no
+airfoil-134,train,3.5,500000,"free, Ncrit 9",attached_linear,0.6584,0.658311,0.00204539,-8.8778e-05,yes,no,no,no
 airfoil-135,train,3.75,500000,"free, Ncrit 9",attached_linear,0.6823,0.680462,0.00206095,-0.00183819,yes,no,no,no
 airfoil-136,train,4.25,500000,"free, Ncrit 9",attached_linear,0.7302,0.72786,0.00206156,-0.00233982,yes,no,no,no
 airfoil-137,train,4.5,500000,"free, Ncrit 9",attached_linear,0.7541,0.752878,0.0020462,-0.00122245,yes,no,no,no
-airfoil-138,train,4.75,500000,"free, Ncrit 9",attached_linear,0.7781,0.778142,0.00203108,4.20173e-05,yes,no,no,no
+airfoil-138,train,4.75,500000,"free, Ncrit 9",attached_linear,0.7781,0.778142,0.00203109,4.20171e-05,yes,no,no,no
 airfoil-139,train,5,500000,"free, Ncrit 9",attached_linear,0.8022,0.803124,0.00202331,0.000924074,yes,no,no,no
 airfoil-140,train,5.25,500000,"free, Ncrit 9",attached_linear,0.8263,0.827461,0.00202285,0.00116059,yes,no,no,no
 airfoil-141,train,5.5,500000,"free, Ncrit 9",nonlinear_prestall,0.8498,0.851034,0.00202477,0.00123444,yes,no,no,no
@@ -153,17 +153,17 @@ airfoil-150,train,7.75,500000,"free, Ncrit 9",nonlinear_prestall,1.0496,1.05048,
 airfoil-151,train,8,500000,"free, Ncrit 9",nonlinear_prestall,1.071,1.07126,0.00203924,0.000258782,yes,no,no,no
 airfoil-152,train,8.25,500000,"free, Ncrit 9",nonlinear_prestall,1.092,1.09176,0.00204444,-0.000235739,yes,no,no,no
 airfoil-153,train,8.5,500000,"free, Ncrit 9",nonlinear_prestall,1.1126,1.11212,0.0020569,-0.000478196,yes,no,no,no
-airfoil-154,train,8.75,500000,"free, Ncrit 9",nonlinear_prestall,1.1323,1.13239,0.00206596,9.00851e-05,yes,no,no,no
+airfoil-154,train,8.75,500000,"free, Ncrit 9",nonlinear_prestall,1.1323,1.13239,0.00206596,9.0085e-05,yes,no,no,no
 airfoil-155,train,9,500000,"free, Ncrit 9",nonlinear_prestall,1.1531,1.15252,0.00206724,-0.000583701,yes,no,no,no
-airfoil-156,train,9.25,500000,"free, Ncrit 9",nonlinear_prestall,1.1723,1.17233,0.00209158,2.66043e-05,yes,no,no,no
+airfoil-156,train,9.25,500000,"free, Ncrit 9",nonlinear_prestall,1.1723,1.17233,0.00209158,2.66042e-05,yes,no,no,no
 airfoil-157,train,9.5,500000,"free, Ncrit 9",nonlinear_prestall,1.1915,1.19156,0.00214999,5.50174e-05,yes,no,no,no
 airfoil-158,train,9.75,500000,"free, Ncrit 9",nonlinear_prestall,1.209,1.2099,0.00215771,0.000895959,yes,no,no,no
 airfoil-159,train,10,500000,"free, Ncrit 9",nonlinear_prestall,1.2276,1.22706,0.00251271,-0.00054335,yes,no,no,no
 airfoil-160,test_clean_above_10deg,10.25,500000,"free, Ncrit 9",nonlinear_prestall,1.24,1.24279,0.00521155,0.00278595,no,no,no,no
-airfoil-161,test_clean_above_10deg,10.5,500000,"free, Ncrit 9",nonlinear_prestall,1.2555,1.25687,0.0116942,0.00136549,no,no,no,no
-airfoil-162,test_clean_above_10deg,10.75,500000,"free, Ncrit 9",nonlinear_prestall,1.2703,1.26906,0.0229083,-0.00123658,no,no,no,no
+airfoil-161,test_clean_above_10deg,10.5,500000,"free, Ncrit 9",nonlinear_prestall,1.2555,1.25687,0.0116942,0.00136548,no,no,no,no
+airfoil-162,test_clean_above_10deg,10.75,500000,"free, Ncrit 9",nonlinear_prestall,1.2703,1.26906,0.0229083,-0.00123659,no,no,no,no
 airfoil-163,test_clean_above_10deg,11,500000,"free, Ncrit 9",nonlinear_prestall,1.2817,1.27907,0.0399576,-0.002634,no,no,no,no
-airfoil-164,test_clean_above_10deg,11.25,500000,"free, Ncrit 9",nonlinear_prestall,1.2901,1.28641,0.0637904,-0.00368833,no,yes,no,no
+airfoil-164,test_clean_above_10deg,11.25,500000,"free, Ncrit 9",nonlinear_prestall,1.2901,1.28641,0.0637904,-0.00368834,no,yes,no,no
 airfoil-165,test_clean_above_10deg,11.5,500000,"free, Ncrit 9",nonlinear_prestall,1.3036,1.29045,0.0949719,-0.0131459,no,yes,no,no
 airfoil-166,test_clean_above_10deg,11.75,500000,"free, Ncrit 9",nonlinear_prestall,1.3154,1.29037,0.133541,-0.0250253,no,yes,no,no
 airfoil-167,test_clean_above_10deg,12,500000,"free, Ncrit 9",nonlinear_prestall,1.3254,1.28525,0.178939,-0.0401493,no,yes,no,no
@@ -185,7 +185,7 @@ airfoil-182,test_clean_above_10deg,15.75,500000,"free, Ncrit 9",post_stall,1.382
 airfoil-183,test_clean_above_10deg,16,500000,"free, Ncrit 9",post_stall,1.3797,0.666717,0.718877,-0.712983,no,yes,yes,no
 airfoil-184,test_clean_above_10deg,16.25,500000,"free, Ncrit 9",post_stall,1.3728,0.643791,0.721079,-0.729009,no,yes,yes,no
 airfoil-185,test_clean_above_10deg,16.5,500000,"free, Ncrit 9",post_stall,1.3704,0.625334,0.7224,-0.745066,no,yes,yes,no
-airfoil-186,test_clean_above_10deg,16.75,500000,"free, Ncrit 9",post_stall,1.367,0.610797,0.723164,-0.756203,no,yes,yes,no
+airfoil-186,test_clean_above_10deg,16.75,500000,"free, Ncrit 9",post_stall,1.367,0.610797,0.723165,-0.756203,no,yes,yes,no
 airfoil-187,test_clean_above_10deg,17,500000,"free, Ncrit 9",post_stall,1.3625,0.59959,0.72359,-0.76291,no,yes,yes,no
 airfoil-188,test_clean_above_10deg,17.25,500000,"free, Ncrit 9",post_stall,1.3571,0.591129,0.723818,-0.765971,no,yes,yes,no
 airfoil-189,test_clean_above_10deg,17.5,500000,"free, Ncrit 9",post_stall,1.3511,0.58487,0.723936,-0.76623,no,yes,yes,no
@@ -208,7 +208,7 @@ airfoil-205,test_clean_above_10deg,22,500000,"free, Ncrit 9",post_stall,0.6764,0
 airfoil-206,train,-4,1e+06,"free, Ncrit 9",attached_linear,-0.1967,-0.196438,0.00257844,0.00026228,yes,no,no,no
 airfoil-207,train,-3.5,1e+06,"free, Ncrit 9",attached_linear,-0.1422,-0.142532,0.00226228,-0.000332471,yes,no,no,no
 airfoil-208,train,-3.25,1e+06,"free, Ncrit 9",attached_linear,-0.1148,-0.115149,0.00214298,-0.000349098,yes,no,no,no
-airfoil-209,train,-3,1e+06,"free, Ncrit 9",attached_linear,-0.0875,-0.0875682,0.00212663,-6.81668e-05,yes,no,no,no
+airfoil-209,train,-3,1e+06,"free, Ncrit 9",attached_linear,-0.0875,-0.0875682,0.00212663,-6.81667e-05,yes,no,no,no
 airfoil-210,train,-2.5,1e+06,"free, Ncrit 9",attached_linear,-0.0328,-0.0322632,0.00212936,0.00053678,yes,no,no,no
 airfoil-211,train,-2.25,1e+06,"free, Ncrit 9",attached_linear,-0.0054,-0.00482777,0.00207949,0.000572233,yes,no,no,no
 airfoil-212,train,-2,1e+06,"free, Ncrit 9",attached_linear,0.022,0.0223219,0.00204577,0.000321885,yes,no,no,no
@@ -216,7 +216,7 @@ airfoil-213,train,-1.75,1e+06,"free, Ncrit 9",attached_linear,0.0493,0.0491894,0
 airfoil-214,train,-1.5,1e+06,"free, Ncrit 9",attached_linear,0.0765,0.0758825,0.00206483,-0.000617518,yes,no,no,no
 airfoil-215,train,-1.25,1e+06,"free, Ncrit 9",attached_linear,0.1035,0.102576,0.00208032,-0.000923522,yes,no,no,no
 airfoil-216,train,-0.75,1e+06,"free, Ncrit 9",attached_linear,0.157,0.156564,0.00207045,-0.000435662,yes,no,no,no
-airfoil-217,train,-0.5,1e+06,"free, Ncrit 9",attached_linear,0.1838,0.183882,0.00205186,8.24314e-05,yes,no,no,no
+airfoil-217,train,-0.5,1e+06,"free, Ncrit 9",attached_linear,0.1838,0.183882,0.00205186,8.24316e-05,yes,no,no,no
 airfoil-218,train,-0.25,1e+06,"free, Ncrit 9",attached_linear,0.2105,0.211184,0.00203486,0.000683523,yes,no,no,no
 airfoil-219,train,0,1e+06,"free, Ncrit 9",attached_linear,0.2371,0.238159,0.00202529,0.00105862,yes,no,no,no
 airfoil-220,train,0.25,1e+06,"free, Ncrit 9",attached_linear,0.2635,0.264514,0.00202312,0.00101359,yes,no,no,no
@@ -230,19 +230,19 @@ airfoil-227,train,2,1e+06,"free, Ncrit 9",attached_linear,0.4496,0.45087,0.00202
 airfoil-228,train,2.25,1e+06,"free, Ncrit 9",attached_linear,0.4827,0.484348,0.00202008,0.0016482,yes,no,no,no
 airfoil-229,train,2.5,1e+06,"free, Ncrit 9",attached_linear,0.5186,0.519832,0.0020197,0.00123172,yes,no,no,no
 airfoil-230,train,2.75,1e+06,"free, Ncrit 9",attached_linear,0.5544,0.556381,0.00201973,0.00198059,yes,no,no,no
-airfoil-231,train,3,1e+06,"free, Ncrit 9",attached_linear,0.5927,0.592788,0.00201989,8.82276e-05,yes,no,no,no
+airfoil-231,train,3,1e+06,"free, Ncrit 9",attached_linear,0.5927,0.592788,0.00201989,8.82275e-05,yes,no,no,no
 airfoil-232,train,3.25,1e+06,"free, Ncrit 9",attached_linear,0.6306,0.627831,0.00201986,-0.00276862,yes,no,no,no
-airfoil-233,train,3.5,1e+06,"free, Ncrit 9",attached_linear,0.6666,0.660527,0.00201971,-0.00607279,yes,no,no,no
+airfoil-233,train,3.5,1e+06,"free, Ncrit 9",attached_linear,0.6666,0.660527,0.00201971,-0.0060728,yes,no,no,no
 airfoil-234,train,3.75,1e+06,"free, Ncrit 9",attached_linear,0.6906,0.69033,0.00201974,-0.000269788,yes,no,no,no
 airfoil-235,train,4,1e+06,"free, Ncrit 9",attached_linear,0.7146,0.717219,0.00202001,0.00261907,yes,no,no,no
 airfoil-236,train,4.25,1e+06,"free, Ncrit 9",attached_linear,0.7386,0.741654,0.0020203,0.00305421,yes,no,no,no
 airfoil-237,train,4.5,1e+06,"free, Ncrit 9",attached_linear,0.7624,0.764423,0.00202042,0.00202349,yes,no,no,no
 airfoil-238,train,4.75,1e+06,"free, Ncrit 9",attached_linear,0.7858,0.786423,0.00202055,0.000623352,yes,no,no,no
-airfoil-239,train,5,1e+06,"free, Ncrit 9",attached_linear,0.8094,0.808438,0.00202099,-0.000961856,yes,no,no,no
+airfoil-239,train,5,1e+06,"free, Ncrit 9",attached_linear,0.8094,0.808438,0.00202099,-0.000961855,yes,no,no,no
 airfoil-240,train,5.25,1e+06,"free, Ncrit 9",attached_linear,0.8325,0.830977,0.00202167,-0.00152319,yes,no,no,no
 airfoil-241,train,5.5,1e+06,"free, Ncrit 9",attached_linear,0.8558,0.854206,0.00202219,-0.00159443,yes,no,no,no
 airfoil-242,train,5.75,1e+06,"free, Ncrit 9",attached_linear,0.8789,0.877985,0.0020225,-0.000915224,yes,no,no,no
-airfoil-243,train,6,1e+06,"free, Ncrit 9",attached_linear,0.9019,0.901987,0.00202317,8.69454e-05,yes,no,no,no
+airfoil-243,train,6,1e+06,"free, Ncrit 9",attached_linear,0.9019,0.901987,0.00202317,8.69452e-05,yes,no,no,no
 airfoil-244,train,6.25,1e+06,"free, Ncrit 9",attached_linear,0.9252,0.925851,0.00202456,0.000651387,yes,no,no,no
 airfoil-245,train,6.5,1e+06,"free, Ncrit 9",attached_linear,0.9484,0.949324,0.00202603,0.000923676,yes,no,no,no
 airfoil-246,train,6.75,1e+06,"free, Ncrit 9",attached_linear,0.9713,0.972338,0.00202682,0.00103779,yes,no,no,no
@@ -255,10 +255,10 @@ airfoil-252,train,8.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.111,1.11075,0.
 airfoil-253,train,8.5,1e+06,"free, Ncrit 9",nonlinear_prestall,1.1342,1.13432,0.00205534,0.00012073,yes,no,no,no
 airfoil-254,train,8.75,1e+06,"free, Ncrit 9",nonlinear_prestall,1.1566,1.15747,0.00206381,0.00087479,yes,no,no,no
 airfoil-255,train,9,1e+06,"free, Ncrit 9",nonlinear_prestall,1.1798,1.18002,0.00206598,0.00022048,yes,no,no,no
-airfoil-256,train,9.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.2018,1.20197,0.00209083,0.00017043,yes,no,no,no
+airfoil-256,train,9.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.2018,1.20197,0.00209083,0.000170431,yes,no,no,no
 airfoil-257,train,9.5,1e+06,"free, Ncrit 9",nonlinear_prestall,1.2244,1.22357,0.00214687,-0.000832109,yes,no,no,no
 airfoil-258,train,9.75,1e+06,"free, Ncrit 9",nonlinear_prestall,1.245,1.24523,0.00215486,0.000231103,yes,no,no,no
-airfoil-259,train,10,1e+06,"free, Ncrit 9",nonlinear_prestall,1.2674,1.26742,0.00250944,2.03489e-05,yes,no,no,no
+airfoil-259,train,10,1e+06,"free, Ncrit 9",nonlinear_prestall,1.2674,1.26742,0.00250944,2.03488e-05,yes,no,no,no
 airfoil-260,test_clean_above_10deg,10.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.2879,1.29045,0.00515633,0.00255482,no,no,no,no
 airfoil-261,test_clean_above_10deg,10.5,1e+06,"free, Ncrit 9",nonlinear_prestall,1.3071,1.31432,0.011525,0.00722178,no,no,no,no
 airfoil-262,test_clean_above_10deg,10.75,1e+06,"free, Ncrit 9",nonlinear_prestall,1.3278,1.33853,0.0225612,0.0107251,no,no,no,no
@@ -266,10 +266,10 @@ airfoil-263,test_clean_above_10deg,11,1e+06,"free, Ncrit 9",nonlinear_prestall,1
 airfoil-264,test_clean_above_10deg,11.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.361,1.38321,0.0629027,0.0222117,no,yes,no,no
 airfoil-265,test_clean_above_10deg,11.5,1e+06,"free, Ncrit 9",nonlinear_prestall,1.3781,1.40016,0.0937491,0.0220584,no,yes,no,no
 airfoil-266,test_clean_above_10deg,11.75,1e+06,"free, Ncrit 9",nonlinear_prestall,1.3941,1.41073,0.131972,0.0166274,no,yes,no,no
-airfoil-267,test_clean_above_10deg,12,1e+06,"free, Ncrit 9",nonlinear_prestall,1.409,1.4129,0.177046,0.00389818,no,yes,no,no
+airfoil-267,test_clean_above_10deg,12,1e+06,"free, Ncrit 9",nonlinear_prestall,1.409,1.4129,0.177046,0.0038982,no,yes,no,no
 airfoil-268,test_clean_above_10deg,12.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.4216,1.40503,0.227861,-0.0165715,no,yes,no,no
 airfoil-269,test_clean_above_10deg,12.5,1e+06,"free, Ncrit 9",nonlinear_prestall,1.4295,1.38608,0.282811,-0.0434167,no,yes,no,no
-airfoil-270,test_clean_above_10deg,12.75,1e+06,"free, Ncrit 9",nonlinear_prestall,1.4441,1.35579,0.339946,-0.0883149,no,yes,no,no
+airfoil-270,test_clean_above_10deg,12.75,1e+06,"free, Ncrit 9",nonlinear_prestall,1.4441,1.35579,0.339946,-0.0883148,no,yes,no,no
 airfoil-271,test_clean_above_10deg,13,1e+06,"free, Ncrit 9",nonlinear_prestall,1.457,1.31467,0.39717,-0.142335,no,yes,yes,no
 airfoil-272,test_clean_above_10deg,13.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.4691,1.26401,0.452442,-0.205088,no,yes,yes,no
 airfoil-273,test_clean_above_10deg,13.5,1e+06,"free, Ncrit 9",nonlinear_prestall,1.4804,1.20573,0.50397,-0.274665,no,yes,yes,no
@@ -282,7 +282,7 @@ airfoil-279,test_clean_above_10deg,15,1e+06,"free, Ncrit 9",nonlinear_prestall,1
 airfoil-280,test_clean_above_10deg,15.25,1e+06,"free, Ncrit 9",nonlinear_prestall,1.5245,0.77824,0.701353,-0.74626,no,yes,yes,no
 airfoil-281,test_clean_above_10deg,15.5,1e+06,"free, Ncrit 9",nonlinear_prestall,1.5282,0.735228,0.709588,-0.792972,no,yes,yes,no
 airfoil-282,test_clean_above_10deg,15.75,1e+06,"free, Ncrit 9",nonlinear_prestall,1.5305,0.698806,0.715141,-0.831694,no,yes,yes,no
-airfoil-283,test_clean_above_10deg,16,1e+06,"free, Ncrit 9",post_stall,1.5305,0.668676,0.718745,-0.861824,no,yes,yes,no
+airfoil-283,test_clean_above_10deg,16,1e+06,"free, Ncrit 9",post_stall,1.5305,0.668676,0.718746,-0.861824,no,yes,yes,no
 airfoil-284,test_clean_above_10deg,16.25,1e+06,"free, Ncrit 9",post_stall,1.5272,0.644306,0.720998,-0.882894,no,yes,yes,no
 airfoil-285,test_clean_above_10deg,16.5,1e+06,"free, Ncrit 9",post_stall,1.52,0.625018,0.722353,-0.894982,no,yes,yes,no
 airfoil-286,test_clean_above_10deg,16.75,1e+06,"free, Ncrit 9",post_stall,1.5083,0.610073,0.723138,-0.898227,no,yes,yes,no
@@ -325,7 +325,7 @@ airfoil-322,train,-0.5,2e+06,"free, Ncrit 9",attached_linear,0.1855,0.185021,0.0
 airfoil-323,train,-0.25,2e+06,"free, Ncrit 9",attached_linear,0.2131,0.212451,0.00202154,-0.000648581,yes,no,no,no
 airfoil-324,train,0,2e+06,"free, Ncrit 9",attached_linear,0.2405,0.24003,0.00202079,-0.000470287,yes,no,no,no
 airfoil-325,train,0.25,2e+06,"free, Ncrit 9",attached_linear,0.2681,0.267806,0.00202113,-0.000294207,yes,no,no,no
-airfoil-326,train,0.5,2e+06,"free, Ncrit 9",attached_linear,0.2957,0.295748,0.00202129,4.81247e-05,yes,no,no,no
+airfoil-326,train,0.5,2e+06,"free, Ncrit 9",attached_linear,0.2957,0.295748,0.00202129,4.81248e-05,yes,no,no,no
 airfoil-327,train,0.75,2e+06,"free, Ncrit 9",attached_linear,0.3232,0.323737,0.00202001,0.000536551,yes,no,no,no
 airfoil-328,train,1,2e+06,"free, Ncrit 9",attached_linear,0.3507,0.351581,0.00201827,0.000880634,yes,no,no,no
 airfoil-329,train,1.25,2e+06,"free, Ncrit 9",attached_linear,0.3782,0.379064,0.00201966,0.000864184,yes,no,no,no
@@ -346,7 +346,7 @@ airfoil-343,train,5,2e+06,"free, Ncrit 9",attached_linear,0.8154,0.815757,0.0020
 airfoil-344,train,5.25,2e+06,"free, Ncrit 9",attached_linear,0.8383,0.840787,0.00201913,0.00248713,yes,no,no,no
 airfoil-345,train,5.5,2e+06,"free, Ncrit 9",attached_linear,0.861,0.863863,0.00201958,0.00286302,yes,no,no,no
 airfoil-346,train,5.75,2e+06,"free, Ncrit 9",attached_linear,0.8839,0.885797,0.00202004,0.00189747,yes,no,no,no
-airfoil-347,train,6,2e+06,"free, Ncrit 9",attached_linear,0.907,0.907503,0.00202066,0.00050253,yes,no,no,no
+airfoil-347,train,6,2e+06,"free, Ncrit 9",attached_linear,0.907,0.907503,0.00202066,0.000502531,yes,no,no,no
 airfoil-348,train,6.25,2e+06,"free, Ncrit 9",attached_linear,0.9308,0.92976,0.00202159,-0.00104001,yes,no,no,no
 airfoil-349,train,6.5,2e+06,"free, Ncrit 9",attached_linear,0.9548,0.953042,0.00202279,-0.00175776,yes,no,no,no
 airfoil-350,train,6.75,2e+06,"free, Ncrit 9",attached_linear,0.979,0.977433,0.00202403,-0.00156702,yes,no,no,no
@@ -355,12 +355,12 @@ airfoil-352,train,7.25,2e+06,"free, Ncrit 9",attached_linear,1.0281,1.02826,0.00
 airfoil-353,train,7.5,2e+06,"free, Ncrit 9",attached_linear,1.0529,1.05371,0.00203044,0.000811983,yes,no,no,no
 airfoil-354,train,7.75,2e+06,"free, Ncrit 9",attached_linear,1.0775,1.07866,0.00203301,0.00116107,yes,no,no,no
 airfoil-355,train,8,2e+06,"free, Ncrit 9",attached_linear,1.1019,1.103,0.0020356,0.00110404,yes,no,no,no
-airfoil-356,train,8.25,2e+06,"free, Ncrit 9",attached_linear,1.1268,1.1269,0.0020413,9.84749e-05,yes,no,no,no
-airfoil-357,train,8.5,2e+06,"free, Ncrit 9",attached_linear,1.1512,1.15067,0.00205086,-0.000526983,yes,no,no,no
+airfoil-356,train,8.25,2e+06,"free, Ncrit 9",attached_linear,1.1268,1.1269,0.0020413,9.8475e-05,yes,no,no,no
+airfoil-357,train,8.5,2e+06,"free, Ncrit 9",attached_linear,1.1512,1.15067,0.00205086,-0.000526982,yes,no,no,no
 airfoil-358,train,8.75,2e+06,"free, Ncrit 9",attached_linear,1.1756,1.17467,0.00205805,-0.000929117,yes,no,no,no
 airfoil-359,train,9,2e+06,"free, Ncrit 9",attached_linear,1.1999,1.19908,0.00206297,-0.00082188,yes,no,no,no
-airfoil-360,train,9.25,2e+06,"free, Ncrit 9",attached_linear,1.2238,1.22379,0.00208877,-1.09145e-05,yes,no,no,no
-airfoil-361,train,9.5,2e+06,"free, Ncrit 9",attached_linear,1.2475,1.24835,0.00213811,0.000847353,yes,no,no,no
+airfoil-360,train,9.25,2e+06,"free, Ncrit 9",attached_linear,1.2238,1.22379,0.00208877,-1.09146e-05,yes,no,no,no
+airfoil-361,train,9.5,2e+06,"free, Ncrit 9",attached_linear,1.2475,1.24835,0.00213811,0.000847352,yes,no,no,no
 airfoil-362,train,9.75,2e+06,"free, Ncrit 9",attached_linear,1.2714,1.27198,0.0021474,0.000575477,yes,no,no,no
 airfoil-363,train,10,2e+06,"free, Ncrit 9",attached_linear,1.2942,1.29368,0.00250029,-0.000519642,yes,no,no,no
 airfoil-364,test_clean_above_10deg,10.25,2e+06,"free, Ncrit 9",nonlinear_prestall,1.3175,1.3124,0.00500773,-0.00509923,no,no,no,no
@@ -412,10 +412,10 @@ airfoil-409,test_clean_above_10deg,21.5,2e+06,"free, Ncrit 9",post_stall,1.4684,
 airfoil-410,test_clean_above_10deg,21.75,2e+06,"free, Ncrit 9",post_stall,1.449,0.570455,0.724046,-0.878545,no,yes,yes,no
 airfoil-411,test_clean_above_10deg,22,2e+06,"free, Ncrit 9",post_stall,1.4282,0.570454,0.724046,-0.857746,no,yes,yes,no
 airfoil-412,train,-4,3e+06,"free, Ncrit 9",attached_linear,-0.2078,-0.207289,0.00250557,0.00051073,yes,no,no,no
-airfoil-413,train,-3.75,3e+06,"free, Ncrit 9",attached_linear,-0.1796,-0.180042,0.00215173,-0.000442201,yes,no,no,no
+airfoil-413,train,-3.75,3e+06,"free, Ncrit 9",attached_linear,-0.1796,-0.180042,0.00215174,-0.000442201,yes,no,no,no
 airfoil-414,train,-3.5,3e+06,"free, Ncrit 9",attached_linear,-0.1515,-0.152022,0.00214316,-0.000522403,yes,no,no,no
 airfoil-415,train,-3.25,3e+06,"free, Ncrit 9",attached_linear,-0.1235,-0.123633,0.00208997,-0.000133253,yes,no,no,no
-airfoil-416,train,-3,3e+06,"free, Ncrit 9",attached_linear,-0.0954,-0.0951738,0.00206472,0.000226151,yes,no,no,no
+airfoil-416,train,-3,3e+06,"free, Ncrit 9",attached_linear,-0.0954,-0.0951738,0.00206472,0.000226152,yes,no,no,no
 airfoil-417,train,-2.75,3e+06,"free, Ncrit 9",attached_linear,-0.0673,-0.0668423,0.00206138,0.000457748,yes,no,no,no
 airfoil-418,train,-2.5,3e+06,"free, Ncrit 9",attached_linear,-0.0392,-0.0387311,0.00205346,0.000468887,yes,no,no,no
 airfoil-419,train,-2.25,3e+06,"free, Ncrit 9",attached_linear,-0.011,-0.0108283,0.00204261,0.000171729,yes,no,no,no
@@ -428,12 +428,12 @@ airfoil-425,train,-0.75,3e+06,"free, Ncrit 9",attached_linear,0.1578,0.158121,0.
 airfoil-426,train,-0.5,3e+06,"free, Ncrit 9",attached_linear,0.186,0.186597,0.0020246,0.000597486,yes,no,no,no
 airfoil-427,train,-0.25,3e+06,"free, Ncrit 9",attached_linear,0.2141,0.214793,0.00202329,0.000693057,yes,no,no,no
 airfoil-428,train,0,3e+06,"free, Ncrit 9",attached_linear,0.2421,0.242611,0.00202213,0.000510962,yes,no,no,no
-airfoil-429,train,0.25,3e+06,"free, Ncrit 9",attached_linear,0.2699,0.270091,0.00202144,0.000190787,yes,no,no,no
-airfoil-430,train,0.5,3e+06,"free, Ncrit 9",attached_linear,0.2978,0.29741,0.00202094,-0.000389607,yes,no,no,no
+airfoil-429,train,0.25,3e+06,"free, Ncrit 9",attached_linear,0.2699,0.270091,0.00202144,0.000190786,yes,no,no,no
+airfoil-430,train,0.5,3e+06,"free, Ncrit 9",attached_linear,0.2978,0.29741,0.00202094,-0.000389608,yes,no,no,no
 airfoil-431,train,0.75,3e+06,"free, Ncrit 9",attached_linear,0.3257,0.32483,0.00202039,-0.000869888,yes,no,no,no
 airfoil-432,train,1,3e+06,"free, Ncrit 9",attached_linear,0.3537,0.352594,0.00201987,-0.00110635,yes,no,no,no
 airfoil-433,train,1.25,3e+06,"free, Ncrit 9",attached_linear,0.3816,0.380819,0.00201949,-0.000780581,yes,no,no,no
-airfoil-434,train,1.5,3e+06,"free, Ncrit 9",attached_linear,0.4094,0.409425,0.00201923,2.47042e-05,yes,no,no,no
+airfoil-434,train,1.5,3e+06,"free, Ncrit 9",attached_linear,0.4094,0.409425,0.00201923,2.47043e-05,yes,no,no,no
 airfoil-435,train,1.75,3e+06,"free, Ncrit 9",attached_linear,0.4374,0.438118,0.002019,0.000717985,yes,no,no,no
 airfoil-436,train,2,3e+06,"free, Ncrit 9",attached_linear,0.4651,0.466473,0.00201881,0.00137315,yes,no,no,no
 airfoil-437,train,2.25,3e+06,"free, Ncrit 9",attached_linear,0.4926,0.49407,0.00201866,0.00146956,yes,no,no,no
@@ -441,7 +441,7 @@ airfoil-438,train,2.5,3e+06,"free, Ncrit 9",attached_linear,0.5197,0.520655,0.00
 airfoil-439,train,2.75,3e+06,"free, Ncrit 9",attached_linear,0.5466,0.546273,0.00201847,-0.000326591,yes,no,no,no
 airfoil-440,train,3,3e+06,"free, Ncrit 9",attached_linear,0.5729,0.57131,0.00201848,-0.00158991,yes,no,no,no
 airfoil-441,train,3.25,3e+06,"free, Ncrit 9",attached_linear,0.5988,0.596422,0.00201853,-0.00237794,yes,no,no,no
-airfoil-442,train,3.5,3e+06,"free, Ncrit 9",attached_linear,0.6241,0.622371,0.00201857,-0.00172916,yes,no,no,no
+airfoil-442,train,3.5,3e+06,"free, Ncrit 9",attached_linear,0.6241,0.622371,0.00201858,-0.00172916,yes,no,no,no
 airfoil-443,train,3.75,3e+06,"free, Ncrit 9",attached_linear,0.6497,0.649801,0.00201861,0.000100517,yes,no,no,no
 airfoil-444,train,4,3e+06,"free, Ncrit 9",attached_linear,0.6773,0.679031,0.00201875,0.0017306,yes,no,no,no
 airfoil-445,train,4.25,3e+06,"free, Ncrit 9",attached_linear,0.7081,0.709932,0.00201902,0.00183169,yes,no,no,no
@@ -458,7 +458,7 @@ airfoil-455,train,6.75,3e+06,"free, Ncrit 9",attached_linear,0.9838,0.983391,0.0
 airfoil-456,train,7,3e+06,"free, Ncrit 9",attached_linear,1.0088,1.0078,0.00202677,-0.000997673,yes,no,no,no
 airfoil-457,train,7.25,3e+06,"free, Ncrit 9",attached_linear,1.0337,1.03297,0.00202916,-0.000731672,yes,no,no,no
 airfoil-458,train,7.5,3e+06,"free, Ncrit 9",attached_linear,1.059,1.05863,0.00203263,-0.000371483,yes,no,no,no
-airfoil-459,train,7.75,3e+06,"free, Ncrit 9",attached_linear,1.0844,1.08441,0.00203522,1.04243e-05,yes,no,no,no
+airfoil-459,train,7.75,3e+06,"free, Ncrit 9",attached_linear,1.0844,1.08441,0.00203522,1.04242e-05,yes,no,no,no
 airfoil-460,train,8,3e+06,"free, Ncrit 9",attached_linear,1.1094,1.10998,0.00203705,0.000582722,yes,no,no,no
 airfoil-461,train,8.25,3e+06,"free, Ncrit 9",attached_linear,1.1348,1.13517,0.00204259,0.000369812,yes,no,no,no
 airfoil-462,train,8.5,3e+06,"free, Ncrit 9",attached_linear,1.1598,1.15999,0.0020534,0.000192132,yes,no,no,no
@@ -469,7 +469,7 @@ airfoil-466,train,9.5,3e+06,"free, Ncrit 9",attached_linear,1.2586,1.25896,0.002
 airfoil-467,train,9.75,3e+06,"free, Ncrit 9",attached_linear,1.2832,1.2835,0.00215174,0.000302662,yes,no,no,no
 airfoil-468,train,10,3e+06,"free, Ncrit 9",attached_linear,1.3073,1.30704,0.00250553,-0.00025806,yes,no,no,no
 airfoil-469,test_clean_above_10deg,10.25,3e+06,"free, Ncrit 9",attached_linear,1.3306,1.32864,0.0050945,-0.00195691,no,no,no,no
-airfoil-470,test_clean_above_10deg,10.5,3e+06,"free, Ncrit 9",attached_linear,1.3547,1.34722,0.0113399,-0.00747543,no,no,no,no
+airfoil-470,test_clean_above_10deg,10.5,3e+06,"free, Ncrit 9",attached_linear,1.3547,1.34722,0.0113399,-0.00747544,no,no,no,no
 airfoil-471,test_clean_above_10deg,10.75,3e+06,"free, Ncrit 9",nonlinear_prestall,1.3781,1.36167,0.0221886,-0.0164286,no,no,no,no
 airfoil-472,test_clean_above_10deg,11,3e+06,"free, Ncrit 9",nonlinear_prestall,1.4006,1.37094,0.0387445,-0.0296551,no,no,no,no
 airfoil-473,test_clean_above_10deg,11.25,3e+06,"free, Ncrit 9",nonlinear_prestall,1.4228,1.37417,0.0619752,-0.0486331,no,yes,no,no
@@ -489,7 +489,7 @@ airfoil-486,test_clean_above_10deg,14.5,3e+06,"free, Ncrit 9",nonlinear_prestall
 airfoil-487,test_clean_above_10deg,14.75,3e+06,"free, Ncrit 9",nonlinear_prestall,1.6649,0.837084,0.672601,-0.827816,no,yes,yes,no
 airfoil-488,test_clean_above_10deg,15,3e+06,"free, Ncrit 9",nonlinear_prestall,1.6776,0.79197,0.688993,-0.88563,no,yes,yes,no
 airfoil-489,test_clean_above_10deg,15.25,3e+06,"free, Ncrit 9",nonlinear_prestall,1.6895,0.751445,0.700927,-0.938055,no,yes,yes,no
-airfoil-490,test_clean_above_10deg,15.5,3e+06,"free, Ncrit 9",nonlinear_prestall,1.7003,0.715855,0.709296,-0.984445,no,yes,yes,no
+airfoil-490,test_clean_above_10deg,15.5,3e+06,"free, Ncrit 9",nonlinear_prestall,1.7003,0.715855,0.709297,-0.984445,no,yes,yes,no
 airfoil-491,test_clean_above_10deg,15.75,3e+06,"free, Ncrit 9",nonlinear_prestall,1.7099,0.685286,0.714949,-1.02461,no,yes,yes,no
 airfoil-492,test_clean_above_10deg,16,3e+06,"free, Ncrit 9",nonlinear_prestall,1.718,0.659597,0.718625,-1.0584,no,yes,yes,no
 airfoil-493,test_clean_above_10deg,16.25,3e+06,"free, Ncrit 9",nonlinear_prestall,1.7237,0.638469,0.720925,-1.08523,no,yes,yes,no
@@ -501,7 +501,7 @@ airfoil-498,test_clean_above_10deg,17.5,3e+06,"free, Ncrit 9",nonlinear_prestall
 airfoil-499,test_clean_above_10deg,17.75,3e+06,"free, Ncrit 9",nonlinear_prestall,1.7602,0.579777,0.723991,-1.18042,no,yes,yes,no
 airfoil-500,test_clean_above_10deg,18,3e+06,"free, Ncrit 9",nonlinear_prestall,1.7626,0.576755,0.724021,-1.18584,no,yes,yes,no
 airfoil-501,test_clean_above_10deg,18.25,3e+06,"free, Ncrit 9",nonlinear_prestall,1.7639,0.574641,0.724035,-1.18926,no,yes,yes,no
-airfoil-502,test_clean_above_10deg,18.5,3e+06,"free, Ncrit 9",post_stall,1.7637,0.573188,0.724041,-1.19051,no,yes,yes,no
+airfoil-502,test_clean_above_10deg,18.5,3e+06,"free, Ncrit 9",post_stall,1.7637,0.573188,0.724042,-1.19051,no,yes,yes,no
 airfoil-503,test_clean_above_10deg,18.75,3e+06,"free, Ncrit 9",post_stall,1.7621,0.57221,0.724044,-1.18989,no,yes,yes,no
 airfoil-504,test_clean_above_10deg,19,3e+06,"free, Ncrit 9",post_stall,1.7593,0.571562,0.724045,-1.18774,no,yes,yes,no
 airfoil-505,test_clean_above_10deg,19.25,3e+06,"free, Ncrit 9",post_stall,1.7543,0.571141,0.724046,-1.18316,no,yes,yes,no
@@ -520,7 +520,7 @@ airfoil-517,test_tripped,-4,200000,forced at 5% chord,attached_linear,-0.2268,-0
 airfoil-518,test_tripped,-3.75,200000,forced at 5% chord,attached_linear,-0.1998,-0.248042,0.00216103,-0.0482425,yes,no,no,no
 airfoil-519,test_tripped,-3.5,200000,forced at 5% chord,attached_linear,-0.1728,-0.210499,0.00215351,-0.0376987,yes,no,no,no
 airfoil-520,test_tripped,-3.25,200000,forced at 5% chord,attached_linear,-0.1457,-0.171688,0.00209237,-0.0259883,yes,no,no,no
-airfoil-521,test_tripped,-3,200000,forced at 5% chord,attached_linear,-0.1186,-0.132422,0.00206859,-0.0138219,yes,no,no,no
+airfoil-521,test_tripped,-3,200000,forced at 5% chord,attached_linear,-0.1186,-0.132422,0.0020686,-0.0138219,yes,no,no,no
 airfoil-522,test_tripped,-2.75,200000,forced at 5% chord,attached_linear,-0.0915,-0.0941214,0.00206859,-0.00262143,yes,no,no,no
 airfoil-523,test_tripped,-2.5,200000,forced at 5% chord,attached_linear,-0.0644,-0.0582621,0.00205911,0.00613795,yes,no,no,no
 airfoil-524,test_tripped,-2.25,200000,forced at 5% chord,attached_linear,-0.0373,-0.0257907,0.00204548,0.0115093,yes,no,no,no
@@ -636,7 +636,7 @@ airfoil-633,test_tripped,3.75,500000,forced at 5% chord,attached_linear,0.6248,0
 airfoil-634,test_tripped,4,500000,forced at 5% chord,attached_linear,0.6516,0.703617,0.00206782,0.0520171,yes,no,no,no
 airfoil-635,test_tripped,4.25,500000,forced at 5% chord,attached_linear,0.6783,0.72786,0.00206156,0.0495602,yes,no,no,no
 airfoil-636,test_tripped,4.5,500000,forced at 5% chord,attached_linear,0.7049,0.752878,0.0020462,0.0479775,yes,no,no,no
-airfoil-637,test_tripped,4.75,500000,forced at 5% chord,attached_linear,0.7314,0.778142,0.00203108,0.046742,yes,no,no,no
+airfoil-637,test_tripped,4.75,500000,forced at 5% chord,attached_linear,0.7314,0.778142,0.00203109,0.046742,yes,no,no,no
 airfoil-638,test_tripped,5,500000,forced at 5% chord,attached_linear,0.7578,0.803124,0.00202331,0.0453241,yes,no,no,no
 airfoil-639,test_tripped,5.25,500000,forced at 5% chord,attached_linear,0.7841,0.827461,0.00202285,0.0433606,yes,no,no,no
 airfoil-640,test_tripped,5.5,500000,forced at 5% chord,attached_linear,0.8103,0.851034,0.00202477,0.0407344,yes,no,no,no
@@ -659,10 +659,10 @@ airfoil-656,test_tripped,9.5,500000,forced at 5% chord,nonlinear_prestall,1.1929
 airfoil-657,test_tripped,9.75,500000,forced at 5% chord,nonlinear_prestall,1.2104,1.2099,0.00215771,-0.000504041,yes,no,no,no
 airfoil-658,test_tripped,10,500000,forced at 5% chord,nonlinear_prestall,1.2287,1.22706,0.00251271,-0.00164335,yes,no,no,no
 airfoil-659,test_tripped,10.25,500000,forced at 5% chord,nonlinear_prestall,1.2399,1.24279,0.00521155,0.00288595,no,no,no,no
-airfoil-660,test_tripped,10.5,500000,forced at 5% chord,nonlinear_prestall,1.2545,1.25687,0.0116942,0.00236549,no,no,no,no
-airfoil-661,test_tripped,10.75,500000,forced at 5% chord,nonlinear_prestall,1.2695,1.26906,0.0229083,-0.000436584,no,no,no,no
+airfoil-660,test_tripped,10.5,500000,forced at 5% chord,nonlinear_prestall,1.2545,1.25687,0.0116942,0.00236548,no,no,no,no
+airfoil-661,test_tripped,10.75,500000,forced at 5% chord,nonlinear_prestall,1.2695,1.26906,0.0229083,-0.000436587,no,no,no,no
 airfoil-662,test_tripped,11,500000,forced at 5% chord,nonlinear_prestall,1.2813,1.27907,0.0399576,-0.002234,no,no,no,no
-airfoil-663,test_tripped,11.25,500000,forced at 5% chord,nonlinear_prestall,1.2904,1.28641,0.0637904,-0.00398833,no,yes,no,no
+airfoil-663,test_tripped,11.25,500000,forced at 5% chord,nonlinear_prestall,1.2904,1.28641,0.0637904,-0.00398834,no,yes,no,no
 airfoil-664,test_tripped,11.5,500000,forced at 5% chord,nonlinear_prestall,1.304,1.29045,0.0949719,-0.0135459,no,yes,no,no
 airfoil-665,test_tripped,11.75,500000,forced at 5% chord,nonlinear_prestall,1.3158,1.29037,0.133541,-0.0254253,no,yes,no,no
 airfoil-666,test_tripped,12,500000,forced at 5% chord,nonlinear_prestall,1.3257,1.28525,0.178939,-0.0404493,no,yes,no,no
@@ -684,7 +684,7 @@ airfoil-681,test_tripped,15.75,500000,forced at 5% chord,post_stall,1.3805,0.694
 airfoil-682,test_tripped,16,500000,forced at 5% chord,post_stall,1.3777,0.666717,0.718877,-0.710983,no,yes,yes,no
 airfoil-683,test_tripped,16.25,500000,forced at 5% chord,post_stall,1.371,0.643791,0.721079,-0.727209,no,yes,yes,no
 airfoil-684,test_tripped,16.5,500000,forced at 5% chord,post_stall,1.3682,0.625334,0.7224,-0.742866,no,yes,yes,no
-airfoil-685,test_tripped,16.75,500000,forced at 5% chord,post_stall,1.3647,0.610797,0.723164,-0.753903,no,yes,yes,no
+airfoil-685,test_tripped,16.75,500000,forced at 5% chord,post_stall,1.3647,0.610797,0.723165,-0.753903,no,yes,yes,no
 airfoil-686,test_tripped,17,500000,forced at 5% chord,post_stall,1.3602,0.59959,0.72359,-0.76061,no,yes,yes,no
 airfoil-687,test_tripped,17.25,500000,forced at 5% chord,post_stall,1.3549,0.591129,0.723818,-0.763771,no,yes,yes,no
 airfoil-688,test_tripped,-4,1e+06,forced at 5% chord,attached_linear,-0.2276,-0.196438,0.00257844,0.0311623,yes,no,no,no
@@ -751,10 +751,10 @@ airfoil-748,test_tripped,11,1e+06,forced at 5% chord,nonlinear_prestall,1.3476,1
 airfoil-749,test_tripped,11.25,1e+06,forced at 5% chord,nonlinear_prestall,1.3602,1.38321,0.0629027,0.0230117,no,yes,no,no
 airfoil-750,test_tripped,11.5,1e+06,forced at 5% chord,nonlinear_prestall,1.376,1.40016,0.0937491,0.0241584,no,yes,no,no
 airfoil-751,test_tripped,11.75,1e+06,forced at 5% chord,nonlinear_prestall,1.3922,1.41073,0.131972,0.0185274,no,yes,no,no
-airfoil-752,test_tripped,12,1e+06,forced at 5% chord,nonlinear_prestall,1.4075,1.4129,0.177046,0.00539818,no,yes,no,no
+airfoil-752,test_tripped,12,1e+06,forced at 5% chord,nonlinear_prestall,1.4075,1.4129,0.177046,0.0053982,no,yes,no,no
 airfoil-753,test_tripped,12.25,1e+06,forced at 5% chord,nonlinear_prestall,1.4204,1.40503,0.227861,-0.0153715,no,yes,no,no
 airfoil-754,test_tripped,12.5,1e+06,forced at 5% chord,nonlinear_prestall,1.4286,1.38608,0.282811,-0.0425167,no,yes,no,no
-airfoil-755,test_tripped,12.75,1e+06,forced at 5% chord,nonlinear_prestall,1.4431,1.35579,0.339946,-0.0873149,no,yes,no,no
+airfoil-755,test_tripped,12.75,1e+06,forced at 5% chord,nonlinear_prestall,1.4431,1.35579,0.339946,-0.0873148,no,yes,no,no
 airfoil-756,test_tripped,13,1e+06,forced at 5% chord,nonlinear_prestall,1.456,1.31467,0.39717,-0.141335,no,yes,yes,no
 airfoil-757,test_tripped,13.25,1e+06,forced at 5% chord,nonlinear_prestall,1.4679,1.26401,0.452442,-0.203888,no,yes,yes,no
 airfoil-758,test_tripped,13.5,1e+06,forced at 5% chord,nonlinear_prestall,1.4789,1.20573,0.50397,-0.273165,no,yes,yes,no
@@ -841,7 +841,7 @@ airfoil-838,test_tripped,14,2e+06,forced at 5% chord,nonlinear_prestall,1.5836,0
 airfoil-839,test_tripped,14.25,2e+06,forced at 5% chord,nonlinear_prestall,1.5964,0.938582,0.621193,-0.657818,no,yes,yes,no
 airfoil-840,test_tripped,14.5,2e+06,forced at 5% chord,nonlinear_prestall,1.6081,0.888878,0.649311,-0.719222,no,yes,yes,no
 airfoil-841,test_tripped,-4,3e+06,forced at 5% chord,attached_linear,-0.2278,-0.207289,0.00250557,0.0205107,yes,no,no,no
-airfoil-842,test_tripped,-3.75,3e+06,forced at 5% chord,attached_linear,-0.1994,-0.180042,0.00215173,0.0193578,yes,no,no,no
+airfoil-842,test_tripped,-3.75,3e+06,forced at 5% chord,attached_linear,-0.1994,-0.180042,0.00215174,0.0193578,yes,no,no,no
 airfoil-843,test_tripped,-3.5,3e+06,forced at 5% chord,attached_linear,-0.171,-0.152022,0.00214316,0.0189776,yes,no,no,no
 airfoil-844,test_tripped,-3.25,3e+06,forced at 5% chord,attached_linear,-0.1425,-0.123633,0.00208997,0.0188667,yes,no,no,no
 airfoil-845,test_tripped,-3,3e+06,forced at 5% chord,attached_linear,-0.114,-0.0951738,0.00206472,0.0188262,yes,no,no,no
@@ -870,7 +870,7 @@ airfoil-867,test_tripped,2.5,3e+06,forced at 5% chord,attached_linear,0.5101,0.5
 airfoil-868,test_tripped,2.75,3e+06,forced at 5% chord,attached_linear,0.5382,0.546273,0.00201847,0.00807341,yes,no,no,no
 airfoil-869,test_tripped,3,3e+06,forced at 5% chord,attached_linear,0.5663,0.57131,0.00201848,0.00501009,yes,no,no,no
 airfoil-870,test_tripped,3.25,3e+06,forced at 5% chord,attached_linear,0.5943,0.596422,0.00201853,0.00212206,yes,no,no,no
-airfoil-871,test_tripped,3.5,3e+06,forced at 5% chord,attached_linear,0.6222,0.622371,0.00201857,0.000170845,yes,no,no,no
+airfoil-871,test_tripped,3.5,3e+06,forced at 5% chord,attached_linear,0.6222,0.622371,0.00201858,0.000170845,yes,no,no,no
 airfoil-872,test_tripped,3.75,3e+06,forced at 5% chord,attached_linear,0.6501,0.649801,0.00201861,-0.000299483,yes,no,no,no
 airfoil-873,test_tripped,4,3e+06,forced at 5% chord,attached_linear,0.678,0.679031,0.00201875,0.0010306,yes,no,no,no
 airfoil-874,test_tripped,4.25,3e+06,forced at 5% chord,attached_linear,0.7058,0.709932,0.00201902,0.00413169,yes,no,no,no
@@ -898,7 +898,7 @@ airfoil-895,test_tripped,9.5,3e+06,forced at 5% chord,attached_linear,1.2612,1.2
 airfoil-896,test_tripped,9.75,3e+06,forced at 5% chord,attached_linear,1.2859,1.2835,0.00215174,-0.00239734,yes,no,no,no
 airfoil-897,test_tripped,10,3e+06,forced at 5% chord,attached_linear,1.3098,1.30704,0.00250553,-0.00275806,yes,no,no,no
 airfoil-898,test_tripped,10.25,3e+06,forced at 5% chord,nonlinear_prestall,1.333,1.32864,0.0050945,-0.00435691,no,no,no,no
-airfoil-899,test_tripped,10.5,3e+06,forced at 5% chord,nonlinear_prestall,1.357,1.34722,0.0113399,-0.00977543,no,no,no,no
+airfoil-899,test_tripped,10.5,3e+06,forced at 5% chord,nonlinear_prestall,1.357,1.34722,0.0113399,-0.00977544,no,no,no,no
 airfoil-900,test_tripped,10.75,3e+06,forced at 5% chord,nonlinear_prestall,1.3802,1.36167,0.0221886,-0.0185286,no,no,no,no
 airfoil-901,test_tripped,11,3e+06,forced at 5% chord,nonlinear_prestall,1.4024,1.37094,0.0387445,-0.0314551,no,no,no,no
 airfoil-902,test_tripped,11.25,3e+06,forced at 5% chord,nonlinear_prestall,1.4245,1.37417,0.0619752,-0.0503331,no,yes,no,no
