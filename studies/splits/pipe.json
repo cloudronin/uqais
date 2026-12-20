@@ -1,0 +1,248 @@
+{
+ "version": "split-v1",
+ "source": "pipe",
+ "role": "dev",
+ "evidence": "case_study",
+ "unit": "row",
+ "group_key": null,
+ "rule": "fixed_lists",
+ "salt": "uqais-split-v1:",
+ "universe": {
+  "description": "the 45 entrance rows (x/D 1 to 9) of NACA TN-1451 Fig. 10, bellmouth entrance, five Reynolds numbers, Pr 0.71: the held-out rows of the PhysMAP Gaussian process",
+  "pinned_from": "physmap src/physmap/uqais_validation.py at commit 11441ca8cddd5c94b1eebd629a7d4755a0642300 (released in physmap 0.2.7; the 85 rows are written into the file)",
+  "sha256": "efa6b1e33bb288ecca510e32f0e42bd5c74cbb25a76f2d13dcb536e7cc8db700",
+  "pin": {
+   "kind": "physmap_rows",
+   "sha256": "efa6b1e33bb288ecca510e32f0e42bd5c74cbb25a76f2d13dcb536e7cc8db700"
+  },
+  "ids": {
+   "re_55570": [
+    "row_1",
+    "row_2",
+    "row_3",
+    "row_4",
+    "row_5",
+    "row_6",
+    "row_7",
+    "row_8",
+    "row_9"
+   ],
+   "re_50600": [
+    "row_18",
+    "row_19",
+    "row_20",
+    "row_21",
+    "row_22",
+    "row_23",
+    "row_24",
+    "row_25",
+    "row_26"
+   ],
+   "re_41800": [
+    "row_35",
+    "row_36",
+    "row_37",
+    "row_38",
+    "row_39",
+    "row_40",
+    "row_41",
+    "row_42",
+    "row_43"
+   ],
+   "re_36500": [
+    "row_52",
+    "row_53",
+    "row_54",
+    "row_55",
+    "row_56",
+    "row_57",
+    "row_58",
+    "row_59",
+    "row_60"
+   ],
+   "re_26400": [
+    "row_69",
+    "row_70",
+    "row_71",
+    "row_72",
+    "row_73",
+    "row_74",
+    "row_75",
+    "row_76",
+    "row_77"
+   ]
+  }
+ },
+ "excluded_training": {
+  "description": "the 40 fully developed rows (x/D 10 to 17) the Gaussian process trains on",
+  "count": 40,
+  "ids": [
+   "row_10",
+   "row_11",
+   "row_12",
+   "row_13",
+   "row_14",
+   "row_15",
+   "row_16",
+   "row_17",
+   "row_27",
+   "row_28",
+   "row_29",
+   "row_30",
+   "row_31",
+   "row_32",
+   "row_33",
+   "row_34",
+   "row_44",
+   "row_45",
+   "row_46",
+   "row_47",
+   "row_48",
+   "row_49",
+   "row_50",
+   "row_51",
+   "row_61",
+   "row_62",
+   "row_63",
+   "row_64",
+   "row_65",
+   "row_66",
+   "row_67",
+   "row_68",
+   "row_78",
+   "row_79",
+   "row_80",
+   "row_81",
+   "row_82",
+   "row_83",
+   "row_84",
+   "row_85"
+  ]
+ },
+ "excluded_training_ids_sha256": "c494e68b028edf672e141dd1669d5d6e6c12d786c988c0fc2b1e29d0507cd1de",
+ "strata": {
+  "re_55570": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_50600": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_41800": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_36500": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_26400": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  }
+ },
+ "parts": {
+  "build": [
+   "row_1",
+   "row_2",
+   "row_4",
+   "row_20",
+   "row_22",
+   "row_23",
+   "row_35",
+   "row_40",
+   "row_43",
+   "row_54",
+   "row_55",
+   "row_56",
+   "row_69",
+   "row_73",
+   "row_75"
+  ],
+  "bound": [
+   "row_3",
+   "row_6",
+   "row_7",
+   "row_8",
+   "row_18",
+   "row_19",
+   "row_24",
+   "row_26",
+   "row_37",
+   "row_38",
+   "row_41",
+   "row_42",
+   "row_52",
+   "row_53",
+   "row_57",
+   "row_59",
+   "row_72",
+   "row_74",
+   "row_76",
+   "row_77"
+  ],
+  "kept_back": [
+   "row_5",
+   "row_9",
+   "row_21",
+   "row_25",
+   "row_36",
+   "row_39",
+   "row_58",
+   "row_60",
+   "row_70",
+   "row_71"
+  ]
+ },
+ "counts": {
+  "re_55570": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_50600": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_41800": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_36500": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "re_26400": {
+   "build": 3,
+   "bound": 4,
+   "kept_back": 2
+  },
+  "total": {
+   "build": 15,
+   "bound": 20,
+   "kept_back": 10
+  }
+ },
+ "status": "materialized",
+ "seen_before_split": "all 45 entrance-row errors are published in examples/model-error/entrance (receipts and report); kept-back is not blind",
+ "notes": [
+  "The pipe cannot carry a bound: 20 bound cases is under 29, so every pipe route prints as unbounded. It still shows the unbounded path and the derivation. That is its job as a case study",
+  "The Gaussian process cannot see x/D: it gives one prediction per Reynolds number"
+ ],
+ "investigation": {
+  "I4": {
+   "question": "the entrance row IDs from the pinned PhysMAP runner file; whether any NACA rows exist beyond the 85",
+   "finding": "rows 1-9, 18-26, 35-43, 52-60 and 69-77 are the entrance rows, 9 per Reynolds number; the pinned file (SHA-256 matches contract.py) holds exactly 85 rows. NACA TN-1451 has Figs. 10 to 25, but PhysMAP marks Figs. 11 to 25 as not digitised (physmap/substrate/naca_tn1451.py)",
+   "outcome": "use the 45 rows"
+  }
+ }
+}

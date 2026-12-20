@@ -1,0 +1,86 @@
+{
+ "version": "split-v1",
+ "source": "superwing",
+ "role": "test",
+ "evidence": "case_study",
+ "unit": "wing",
+ "group_key": "wing: every flow condition of one wing shape goes with its wing. The listed ID is the wing's",
+ "rule": "per_case_hash",
+ "salt": "uqais-split-v1:",
+ "universe": {
+  "description": "in_envelope: the wings of the published SuperWing test split (about 10 % of the shapes, split by wing shape); crmpert: the CRMpert wings (perturbed NASA CRM shapes), a separate stratum. Listed by the Dec 21 AeroTransformer session",
+  "pinned_from": "Hugging Face dataset yunplus/SuperWing at revision ea3b9c4a1db6cf642ebc9d3fc6abf239d82d9dca (CC BY-SA 4.0); CRMpert: Hugging Face dataset thuerey-group/CRMpert (revision to pin when listed)",
+  "sha256": "f0b994eca047bd52c5c5ae5342c465b644b68e11a8fd3e6d08863a1e13fcb4dd",
+  "files": {
+   "test.parquet": {
+    "bytes": 241883,
+    "sha256": "f0b994eca047bd52c5c5ae5342c465b644b68e11a8fd3e6d08863a1e13fcb4dd"
+   },
+   "train.parquet": {
+    "bytes": 2203263,
+    "sha256": "b1dfbc0096c8465cd1ceb3a690012b6ef4c046bdbf1c55bdd020bfe284a8ecd6"
+   },
+   "training_samples_index.txt": {
+    "bytes": 146006,
+    "git_blob": "2a99c9efbb4dea075b676ec716050775f23b1d3b"
+   },
+   "index.npy": {
+    "bytes": 2770304,
+    "sha256": "661086e4629c083b3359d5d78268972cfb86a1150118a64ca354645aa3e160c5"
+   },
+   "configs.dat": {
+    "bytes": 5079529,
+    "git_blob": "6ef9d2b0952d3873133a55e30ce5960425d2c2b3"
+   }
+  },
+  "case_id": "in_envelope: 'wing-' + the wing's geometry index (index.npy column 1, linked to configs.dat) as a decimal integer with no padding, e.g. wing-17. crmpert: 'crmpert-' + the CRMpert shape ID as stored, whitespace stripped. Fixed now, before any ID is listed",
+  "ids": {}
+ },
+ "excluded_training": {
+  "description": "the 90 % training split (train.parquet and training_samples_index.txt above). CRMpert too if the checkpoint used was fine-tuned on it",
+  "pending": "listed with the universe"
+ },
+ "excluded_training_ids_sha256": null,
+ "strata": {
+  "in_envelope": {
+   "description": "wings of the published test split"
+  },
+  "crmpert": {
+   "description": "CRMpert wings; dropped as training if the checkpoint used was fine-tuned on CRMpert"
+  }
+ },
+ "parts": {
+  "build": [],
+  "bound": [],
+  "kept_back": []
+ },
+ "counts": {
+  "total": {
+   "build": 0,
+   "bound": 0,
+   "kept_back": 0
+  }
+ },
+ "status": "rule_only",
+ "seen_before_split": "nothing read by us. See the investigation finding: the AeroTransformer authors chose settings on test-split error",
+ "investigation": {
+  "I2": {
+   "question": "where the published split file lives and its hash; whether the released AeroTransformer checkpoint was fine-tuned on CRMpert",
+   "finding": "the split is test.parquet / train.parquet / training_samples_index.txt in yunplus/SuperWing (hashes above), split by wing shape. CRMpert is published as thuerey-group/CRMpert and described as the task-specific fine-tuning dataset. The pre-trained checkpoint (thuerey-group/AeroTransformer, MIT) names only SuperWing as its training data; the paper uses CRMpert zero-shot and for fine-tuning, and fine-tuned models are also published. Separately: the AeroTransformer paper chose gradient clipping (0.5, Table C1) and the training length (Fig. C1) on test-split error, and its Appendix C pre-experiment used the full pre-training dataset",
+   "outcome": "with the pre-trained checkpoint, CRMpert stays a stratum; with a CRMpert fine-tuned checkpoint, CRMpert is excluded as training. The in_envelope wings were used by the maker to pick settings, so they are not clean for that checkpoint",
+   "read": [
+    "https://huggingface.co/datasets/yunplus/SuperWing",
+    "https://github.com/tum-pbs/AeroTransformer",
+    "https://arxiv.org/html/2604.18062",
+    "https://huggingface.co/thuerey-group/AeroTransformer"
+   ]
+  }
+ },
+ "sessions": [
+  {
+   "when": "2026-12-21 11:00 PT",
+   "what": "NAFEMS AeroTransformer session",
+   "rule": "list the wing IDs by the case_id rule, then python -m uqais.splits materialize superwing. The one AeroTransformer run uses the build-part in_envelope wing with the smallest SHA-256 key (uqais.splits.key), so nobody picks it. Log the run with uqais.splits.log_touch"
+  }
+ ]
+}

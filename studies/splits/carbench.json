@@ -1,0 +1,61 @@
+{
+ "version": "split-v1",
+ "source": "carbench",
+ "role": "test",
+ "evidence": "case_study",
+ "unit": "car",
+ "group_key": null,
+ "rule": "per_case_hash",
+ "salt": "uqais-split-v1:",
+ "universe": {
+  "description": "the 1,154 test cars of the official DrivAerNet++ geometry split; one split shared by all nine CarBench models (FNO, Point Transformer, PointMAE, PointNet, RegDGCNN, Transolver, Transolver-Large, Transolver++, TripNet)",
+  "pinned_from": "github.com/Mohamedelrefaie/DrivAerNet, train_val_test_splits/test_design_ids.txt (commit and SHA-256 pinned by the Dec 21 check); checkpoints: Hugging Face DeCoDELab/CarBench at revision 8a09bc9d9c6ad8dcafb7868b856df38e1e7e5a9c",
+  "sha256": null,
+  "case_id": "the design ID exactly as written in test_design_ids.txt, whitespace stripped",
+  "ids": {}
+ },
+ "excluded_training": {
+  "description": "the 5,819 training cars and the 1,148 validation cars: CarBench's shared training protocol early-stops on validation metrics",
+  "pending": "listed with the universe"
+ },
+ "excluded_training_ids_sha256": null,
+ "strata": {
+  "all": {
+   "description": "no strata"
+  }
+ },
+ "parts": {
+  "build": [],
+  "bound": [],
+  "kept_back": []
+ },
+ "counts": {
+  "total": {
+   "build": 0,
+   "bound": 0,
+   "kept_back": 0
+  }
+ },
+ "status": "rule_only",
+ "seen_before_split": "nothing read by us",
+ "investigation": {
+  "I3": {
+   "question": "split files and held-out truth are public; whether any model used the validation cars to pick a checkpoint",
+   "finding": "the split files are public (train_design_ids.txt, val_design_ids.txt, test_design_ids.txt, 5,819 / 1,148 / 1,154). The truth is the DrivAerNet++ dataset on Harvard Dataverse (CC BY-NC 4.0); a separate test-truth download was not found, so the Dec 21 check confirms the test cars are in it. The paper's shared protocol uses early stopping on validation metrics (patience 20, 30 or 50). TripNet is the original authors' released checkpoint, protocol not stated",
+   "outcome": "not dropped yet; the validation cars are excluded as training; the Dec 21 9:00 AM check fills the IDs or marks CarBench dropped",
+   "read": [
+    "https://huggingface.co/DeCoDELab/CarBench",
+    "https://github.com/Mohamedelrefaie/CarBench",
+    "https://arxiv.org/html/2512.07847v1",
+    "https://github.com/Mohamedelrefaie/DrivAerNet/tree/main/train_val_test_splits"
+   ]
+  }
+ },
+ "sessions": [
+  {
+   "when": "2026-12-21 09:00 PT",
+   "what": "CarBench check",
+   "rule": "pin test_design_ids.txt by commit and SHA-256, then python -m uqais.splits materialize carbench; or mark CarBench dropped"
+  }
+ ]
+}

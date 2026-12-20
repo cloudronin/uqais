@@ -1,0 +1,112 @@
+{
+ "version": "split-v1",
+ "date": "2026-12-19",
+ "spec": "docs/shared-split-spec.md (PR #24, merged as 066e12c)",
+ "salt": "uqais-split-v1:",
+ "parts": {
+  "build": "set guard thresholds, draw routes",
+  "bound": "learn each route's bound",
+  "kept_back": "scored once, route by route, after the method's decisions are written down"
+ },
+ "one_split_for_every_method": "the derived router, the one-entry table, the tree-based learner, the learned error predictor, the random search control, the Luminary rebuild and the random-runs reference all learn on the same build and bound cases and are scored on the same kept-back cases. No case is in two parts. A surrogate's own training cases are in none of them",
+ "fixed_list_rule": "sort the cases of each stratum by SHA-256(salt + source + ':' + case_id) (hex), then cut by the quotas in the order build, bound, kept_back",
+ "per_case_rule": "u = int(SHA-256(salt + source + ':' + case_id)[:16], 16) / 2**64; u < 0.35 build, u < 0.75 bound, else kept_back",
+ "per_case_fractions": {
+  "build": 0.35,
+  "bound": 0.4,
+  "kept_back": 0.25
+ },
+ "group_rule": "where cases share a group (all flow conditions of one SuperWing wing; all variants scoring the same solver case), the group ID is hashed in place of the case ID, so a group lands in one part",
+ "variant_salt": "uqais-split-v1:variant:<parent>:",
+ "id_list_hash": "SHA-256 of the IDs sorted as strings, one per line, each line ending in a newline",
+ "min_cases_per_bounded_route": 29,
+ "min_cases_why": "29 bound cases give 90 % coverage at 95 % confidence (0.9**29 = 0.047 < 0.05). A route with fewer is unbounded and goes to the solver",
+ "wins": "a win is judged on test and holdout kept-back cases only. Dev numbers are never reported as evidence",
+ "dev_kept_back": "dev kept-back cases (pipe, DrivAerML) may be reused as search fitness: dev is already seen",
+ "answers_gate": "uqais.splits.load(source, 'kept_back') returns inputs only. Answers come from uqais.splits.score(source, predictions), which needs a decision (route, to_solver, bound) for every kept-back case, hashes the predictions file and writes the hash before it joins the answers. Any other read of a test or holdout answer is logged with uqais.splits.log_touch in touched.jsonl",
+ "sources": {
+  "coldplate": {
+   "file": "coldplate.json",
+   "role": "test",
+   "evidence": "case_study",
+   "rule": "per_case_hash",
+   "due": "2026-12-20 10:00 PT (NAFEMS cold plate session)"
+  },
+  "carbench": {
+   "file": "carbench.json",
+   "role": "test",
+   "evidence": "case_study",
+   "rule": "per_case_hash",
+   "due": "2026-12-21 09:00 PT (CarBench check fills the IDs or drops CarBench)"
+  },
+  "superwing": {
+   "file": "superwing.json",
+   "role": "test",
+   "evidence": "case_study",
+   "rule": "per_case_hash",
+   "due": "2026-12-21 11:00 PT (NAFEMS AeroTransformer session)"
+  },
+  "drivaerml": {
+   "file": "drivaerml.json",
+   "role": "dev",
+   "evidence": "case_study",
+   "rule": "fixed_lists",
+   "due": "2026-12-21 16:00 PT (Baselines 1)"
+  },
+  "pipe": {
+   "file": "pipe.json",
+   "role": "dev",
+   "evidence": "case_study",
+   "rule": "fixed_lists",
+   "due": "2026-12-21 16:00 PT (Baselines 1)"
+  },
+  "racecar": {
+   "file": "../racecar/racecar.json",
+   "role": "holdout",
+   "evidence": "bound_claim",
+   "rule": "fixed_lists",
+   "due": "before 2027-02-01 (first batch check)",
+   "where": "studies/racecar/, under the race car folder's licence (investigation item I7)"
+  }
+ },
+ "racecar_holdout": {
+  "file": "../racecar/racecar-holdout.json",
+  "holds": "generator settings and seed for the race car check shapes. No shapes",
+  "due": "before the 2027-01-30 freeze"
+ },
+ "variants": {
+  "rule": "per_case_hash",
+  "salt": "uqais-split-v1:variant:<parent>:",
+  "cases": "each generated variant's rows it never trained on; strata as its parent source",
+  "due": "2027-01-07 14:30 PT"
+ },
+ "strata": {
+  "coldplate": "none",
+  "superwing": "in_envelope: wings of the published test split; crmpert: the CRMpert wings. Grouped by wing",
+  "carbench": "none",
+  "drivaerml": "the dataset authors' labels: in_range (their validation split, 48 cars) and out_of_range (their test split, 97 cars)",
+  "pipe": "by Reynolds number, 9 entrance rows each",
+  "racecar": {
+   "inside": "every parameter in the central 80 % of its training range",
+   "edge": "one parameter within 10 % of its range of a training limit, on either side; the rest inside. Which parameters can take the shifted value is fixed in racecar-holdout.json (item I6)",
+   "outside": "front ride height in its out-of-range band (15 to 25 mm), the rest inside the training box"
+  }
+ },
+ "racecar_check_shapes": {
+  "seed": "int(SHA-256('uqais-racecar-holdout-v1')[:8], 16); stratum k uses seed + k (k = 0, 1, 2)",
+  "seed_value": 3636403901,
+  "sampler": "scipy.stats.qmc.Sobol(d, scramble=True, rng=seed + k), one stream per stratum, scaled to the stratum's bounds; the first N points in stream order",
+  "stream_length": 256,
+  "gate": "the generator refuses to write shapes unless studies/splits/freeze.json exists with the procedure's freeze commit and a date on or after 2027-01-30"
+ },
+ "scipy": "1.18.1",
+ "sobol_check": {
+  "what": "SHA-256 of json.dumps of the first 8 points (rounded to 12 decimals) of qmc.Sobol(d=5, scramble=True, rng=seed_value); equal in two fresh processes on scipy 1.18.1",
+  "d": 5,
+  "n": 8,
+  "sha256": "a35b2c0011d3101d55541926985ba12ca1ee14200e52e7574e07aabd015d2b0b"
+ },
+ "touch_log": "touched.jsonl: append-only, one line per read of a test or holdout answer before its scheduled run",
+ "manifest": "MANIFEST.sha256: sha256sum of every file above except touched.jsonl and itself, paths relative to studies/splits/. Its own SHA-256 is SPLITS_V1_SHA256 in src/uqais/splits.py",
+ "changes": "after a file is committed, the only allowed changes are appends to touched.jsonl and the materializing commits of rule_only sources, which `python -m uqais.splits check` confirms follow the rule. Any other change is a new split version"
+}
