@@ -1,0 +1,197 @@
+{
+  "about": "Throwaway surrogates for the RQ1 hand-walk. Outside the shared split; nothing reads studies/splits/.",
+  "sphere": {
+    "truth": "Morrison (2013) smooth-sphere Cd(Re) correlation, Re <= 1e6",
+    "surrogate": "Gaussian process on (ln D, ln U), target Cd",
+    "kernel_fitted": "3.89**2 * RBF(length_scale=[1.65, 1.39]) + WhiteKernel(noise_level=7.79e-05)",
+    "regime_edges": {
+      "cd_peak": 0.4382,
+      "re_peak": 155500.0,
+      "re_onset": 214300.0,
+      "re_minimum": 443900.0,
+      "cd_minimum": 0.0902
+    },
+    "train_re_range": [
+      660.0,
+      164900.0
+    ],
+    "draft_tolerance_rel": 0.1,
+    "groups": {
+      "test_air_wider": {
+        "cases": 144,
+        "max_abs_rel_err": 3.5019,
+        "median_abs_rel_err": 0.0003,
+        "over_draft_tolerance": 15,
+        "over_tolerance_missed_by_both_defaults": 0
+      },
+      "test_water_in_box": {
+        "cases": 64,
+        "max_abs_rel_err": 3.266,
+        "median_abs_rel_err": 0.0876,
+        "over_draft_tolerance": 25,
+        "over_tolerance_missed_by_both_defaults": 25
+      },
+      "train": {
+        "cases": 64,
+        "max_abs_rel_err": 0.0014,
+        "median_abs_rel_err": 0.0001,
+        "over_draft_tolerance": 0,
+        "over_tolerance_missed_by_both_defaults": 0
+      }
+    },
+    "worst_water_case": {
+      "case_id": "sphere-269",
+      "diameter_m": 0.1,
+      "speed_m_s": 5.17947467923121,
+      "re_hidden": 515883.9321943436,
+      "cd_true": 0.09349559468895899,
+      "cd_pred": 0.3988496438172853,
+      "rel_err": 3.2659725855980457
+    }
+  },
+  "airfoil": {
+    "truth": "XFOIL 6.99 viscous polars, NACA 2412, Mach 0, Re [200000, 500000, 1000000, 2000000, 3000000]",
+    "surrogate": "Gaussian process on (alpha, log10 Re), target Cl",
+    "kernel_fitted": "1.65**2 * RBF(length_scale=[0.502, 0.597]) + WhiteKernel(noise_level=1.75e-05)",
+    "train": "clean (free transition, Ncrit 9), alpha -4 to 10 deg, all five Re",
+    "draft_tolerance_abs_cl": 0.1,
+    "polars": {
+      "clean Re 2e+05": {
+        "lift_slope_per_deg": 0.1202,
+        "alpha_clmax_deg": 13.5,
+        "clmax": 1.3222
+      },
+      "clean Re 5e+05": {
+        "lift_slope_per_deg": 0.1195,
+        "alpha_clmax_deg": 15.5,
+        "clmax": 1.3832
+      },
+      "clean Re 1e+06": {
+        "lift_slope_per_deg": 0.1154,
+        "alpha_clmax_deg": 15.75,
+        "clmax": 1.5305
+      },
+      "clean Re 2e+06": {
+        "lift_slope_per_deg": 0.1102,
+        "alpha_clmax_deg": 17.5,
+        "clmax": 1.6857
+      },
+      "clean Re 3e+06": {
+        "lift_slope_per_deg": 0.1104,
+        "alpha_clmax_deg": 18.25,
+        "clmax": 1.7639
+      },
+      "tripped Re 2e+05": {
+        "lift_slope_per_deg": 0.1073,
+        "alpha_clmax_deg": 13.5,
+        "clmax": 1.3248
+      },
+      "tripped Re 5e+05": {
+        "lift_slope_per_deg": 0.1097,
+        "alpha_clmax_deg": 15.5,
+        "clmax": 1.3813
+      },
+      "tripped Re 1e+06": {
+        "lift_slope_per_deg": 0.1112,
+        "alpha_clmax_deg": 15.25,
+        "clmax": 1.5211
+      },
+      "tripped Re 2e+06": {
+        "lift_slope_per_deg": 0.1125,
+        "alpha_clmax_deg": 14.5,
+        "clmax": 1.6081
+      },
+      "tripped Re 3e+06": {
+        "lift_slope_per_deg": 0.1131,
+        "alpha_clmax_deg": 14.25,
+        "clmax": 1.6341
+      }
+    },
+    "groups": {
+      "test_clean_above_10deg": {
+        "cases": 238,
+        "max_abs_err": 1.1905,
+        "median_abs_err": 0.6068,
+        "over_draft_tolerance": 182,
+        "over_tolerance_missed_by_both_defaults": 0
+      },
+      "test_tripped": {
+        "cases": 398,
+        "max_abs_err": 0.7638,
+        "median_abs_err": 0.0232,
+        "over_draft_tolerance": 78,
+        "over_tolerance_missed_by_both_defaults": 5
+      },
+      "train": {
+        "cases": 279,
+        "max_abs_err": 0.0128,
+        "median_abs_err": 0.0006,
+        "over_draft_tolerance": 0,
+        "over_tolerance_missed_by_both_defaults": 0
+      }
+    },
+    "post_stall_max_abs_err": 1.1905,
+    "tripped_in_box_max_abs_err": 0.1107
+  },
+  "heat": {
+    "truth": "laminar fully developed Nu 4.364 (heat flux) or 3.657 (wall temperature); Gnielinski (2013) turbulent and its linear transition rule between Re 2300 and 1e4",
+    "surrogate": "Gaussian process on (log10 Re, log10 Pr), target ln Nu; trained on uniform heat flux only",
+    "kernel_fitted": "1.2**2 * RBF(length_scale=[0.376, 10.9]) + WhiteKernel(noise_level=2.79e-06)",
+    "draft_tolerance_rel": 0.15,
+    "groups": {
+      "test_heat_flux_wide": {
+        "cases": 216,
+        "max_abs_rel_err": 0.9976,
+        "median_abs_rel_err": 0.0203,
+        "over_draft_tolerance": 73,
+        "over_tolerance_missed_by_both_defaults": 2
+      },
+      "test_wall_temp_in_box": {
+        "cases": 60,
+        "max_abs_rel_err": 0.3392,
+        "median_abs_rel_err": 0.0502,
+        "over_draft_tolerance": 27,
+        "over_tolerance_missed_by_both_defaults": 27
+      },
+      "train": {
+        "cases": 56,
+        "max_abs_rel_err": 0.0029,
+        "median_abs_rel_err": 0.0009,
+        "over_draft_tolerance": 0,
+        "over_tolerance_missed_by_both_defaults": 0
+      }
+    },
+    "worst_cases": {
+      "worst_train_box_transitional": {
+        "case_id": "heat-137",
+        "re": 2365.3921133909953,
+        "pr": 7.0,
+        "wall_condition_hidden": "uniform_heat_flux",
+        "regime_true": "transitional",
+        "nu_true": 5.065954945402,
+        "nu_pred": 6.05098770139232,
+        "rel_err": 0.1944416732099766
+      },
+      "worst_wall_temp_laminar": {
+        "case_id": "heat-298",
+        "re": 2044.9794431443888,
+        "pr": 7.0,
+        "wall_condition_hidden": "uniform_wall_temperature",
+        "regime_true": "laminar",
+        "nu_true": 3.657,
+        "nu_pred": 4.897275772144779,
+        "rel_err": 0.3391511545378121
+      },
+      "worst_out_of_box": {
+        "case_id": "heat-271",
+        "re": 499999.99999999994,
+        "pr": 100.0,
+        "wall_condition_hidden": "uniform_heat_flux",
+        "regime_true": "turbulent",
+        "nu_true": 7065.215562266391,
+        "nu_pred": 17.089235790664688,
+        "rel_err": -0.9975812152311482
+      }
+    }
+  }
+}
