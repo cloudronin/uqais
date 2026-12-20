@@ -9,7 +9,7 @@ to 7 are code, and they read what the first three record.
 | 2. Characterize | expert | Place each variable in the quadrant; aleatory or epistemic |
 | 3. Screen | expert ranks, code checks | Rank importance and knowledge, PIRT-style; a machine check confirms the ranks |
 | 4. Estimate | code | The surrogate's error against the solver, case by case, on the routing split only: Roy and Oberkampf's model-form uncertainty |
-| 5. Route | code | Build the tree bottom-up from leaves. A leaf stays only if its error is under the risk threshold; otherwise it merges with a neighbor. CFD is the default route: cases outside every leaf, or in a leaf still over the threshold, stay on CFD |
+| 5. Route | code | Grow a tree on per-case error, then prune it from the leaves up (seed: CART, below). A leaf stays only if its error is under the risk threshold; otherwise it merges with a neighbor. CFD is the default route: cases outside every leaf, or in a leaf still over the threshold, stay on CFD |
 | 6. Bound | code | Certify each route on kept-back cases it never saw. A route that fails, or has fewer than 29 cases, is unbounded and goes to CFD |
 | 7. Total | code | Each route's bound plus the solver's numerical error. Cost is the share of cases left on CFD-only routes |
 
@@ -64,6 +64,20 @@ that confirms them is code.
 
 `steps.<step>.expert_minutes` records how long the expert spent on each of steps 1 to 3.
 
+## Step 5: Route, the seed
+
+The seed router is CART (Breiman et al. 1984): a tree grown top-down on per-case error from step 4, then
+cost-complexity pruned from the leaves up. Three changes to plain CART:
+
+- It splits only on variables the declaration kept in steps 1 to 3, and cuts at the regime edges the
+  declaration names.
+- A leaf survives only if its error is under the risk threshold and it holds at least 29 cases.
+  Otherwise it merges with a neighbor or falls to CFD.
+- The default leaf is CFD.
+
+The search evolves the split and prune rules from this seed. Plain CART on error is the tree-learner
+baseline, so the planned ablation is the declaration-constrained tree against plain CART.
+
 ## Files
 
 | File | What it is |
@@ -97,6 +111,8 @@ every step 1 to 3 value is one of its allowed values or blank.
   uncertainty quantification in scientific computing. *Computer Methods in Applied Mechanics and
   Engineering* 200(25–28): 2131–2144. doi:10.1016/j.cma.2011.03.016. Section 4.1, "Identify all sources of
   uncertainty" (accepted manuscript, p. 8), and Section 4.2, "Characterize uncertainties".
+- Breiman, L., Friedman, J. H., Olshen, R. A. and Stone, C. J. (1984). *Classification and Regression
+  Trees*. Wadsworth.
 - Boyack, B. E. et al. (1990). Quantifying reactor safety margins, Part 1: An overview of the code
   scaling, applicability, and uncertainty evaluation methodology. *Nuclear Engineering and Design*
   119(1): 1–15.
