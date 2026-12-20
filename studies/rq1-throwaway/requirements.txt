@@ -1,0 +1,4 @@
+# For build.py only. XFOIL is optional: the committed polars are used unless --rerun-xfoil is given.
+numpy
+scikit-learn
+matplotlib   # figures; build.py skips them if it is missing
