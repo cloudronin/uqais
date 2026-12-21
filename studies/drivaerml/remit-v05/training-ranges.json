@@ -1,0 +1,95 @@
+{
+ "parameters": {
+  "Vehicle_Length": [
+   -149.862,
+   248.575
+  ],
+  "Vehicle_Width": [
+   -99.2484,
+   97.6266
+  ],
+  "Vehicle_Height": [
+   -98.8489,
+   99.198
+  ],
+  "Front_Overhang": [
+   -149.609,
+   98.4381
+  ],
+  "Front_Planview": [
+   -74.7763,
+   74.6377
+  ],
+  "Hood_Angle": [
+   -49.9714,
+   49.8333
+  ],
+  "Approach_Angle": [
+   -39.9133,
+   29.95
+  ],
+  "Windscreen_Angle": [
+   -149.805,
+   149.024
+  ],
+  "Greenhouse_Tapering": [
+   -99.9138,
+   99.3049
+  ],
+  "Backlight_Angle": [
+   -99.6293,
+   199.785
+  ],
+  "Decklid_Height": [
+   -49.9165,
+   49.6928
+  ],
+  "Rearend_tapering": [
+   -88.7557,
+   69.9943
+  ],
+  "Rear_Overhang": [
+   -149.624,
+   98.4227
+  ],
+  "Rear_Diffusor_Angle": [
+   -49.8318,
+   49.9729
+  ],
+  "Vehicle_Ride_Height": [
+   -49.8942,
+   49.5198
+  ],
+  "Vehicle_Pitch": [
+   -0.991829,
+   0.996453
+  ]
+ },
+ "isolation_training": [
+  0.007373058702796698,
+  0.00828961469233036
+ ],
+ "training_cars": 339,
+ "held_out_cars": 145,
+ "outside_box": 26,
+ "outside_box_out_of_range": 22,
+ "outside_box_in_range": [
+  "run_32",
+  "run_419",
+  "run_423",
+  "run_8"
+ ],
+ "synthetic": false,
+ "sources": {
+  "geo": [
+   "geo_parameters_all.csv",
+   "2d4e8b3f166d1facab2a38821af2c3cc1dbba47cfbb7bf0814e3e0bf1fe3e829"
+  ],
+  "chamfer": [
+   "splits/chamfer_metrics.csv",
+   "6e5b859d246f7e9a144fe1719fb35335de3a6af6eec5ad45047d6da7cf46a0d7"
+  ],
+  "revision": "5d448b209bf654503c64ce7261c34fa125f46392",
+  "predictions_sha256": "558fa7d4cdab66ff7e2dade4d140462827e2e508d4751653ea5e78e8f508973a"
+ }
+}

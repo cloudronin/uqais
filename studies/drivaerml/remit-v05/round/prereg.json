@@ -5,31 +5,31 @@
   "files": {
     "owner": {
       "path": "owner.json",
-      "sha256": ""
+      "sha256": "0e82b3a73b78028f98b3a58e01baa1e7a5639816985b7552445130f4b416091e"
     },
     "steps": {
       "path": "steps.md",
-      "sha256": ""
+      "sha256": "84c506dbd372f101d026babe729dabf6ec5b3f72a27f2fc8c76ad983ede138ff"
     },
     "brief": {
       "path": "brief.md",
-      "sha256": ""
+      "sha256": "7692db437f8b8efa84ba617781d4970fcd6dfaaa2150f123a735479b5cee1609"
     },
     "key": {
       "path": "key.json",
-      "sha256": ""
+      "sha256": "86437d6189650aa1da556291cfe1b5f320e84cfa698d1fc0f30df9bb3ba22baf"
     },
     "scorer": {
       "path": "scorer.md",
-      "sha256": ""
+      "sha256": "485c314be98ed644ea3f5f7033f2ff88ec4f28e1a633a9344257bee5e979d0e9"
     },
     "remit_owner": {
       "path": "remit-owner.json",
-      "sha256": ""
+      "sha256": "cdc2c0c92fd6e316b79fa06d554a6e0f7b70c65ae5810348c895285a6842e12b"
     },
     "expectations": {
       "path": "expectations.md",
-      "sha256": ""
+      "sha256": "d6eb330ae9ff32e244589f6cac0542395932db33cc3fe99e021c1241302c2986"
     }
   },
   "paper": {
@@ -107,7 +107,7 @@
     "cache_read": 0.2,
     "cache_write": 5.0
   },
-  "tool_definitions_sha256": "",
+  "tool_definitions_sha256": "c314571d18a55e057cfdb7d08a690e18a93ab642dc64c240e0abe0932ceae559",
   "answer": {
     "format": "remit",
     "max_submissions": 3,
