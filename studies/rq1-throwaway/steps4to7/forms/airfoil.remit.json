@@ -1,0 +1,206 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-airfoil-gp",
+  "inputs": [
+   "alpha",
+   "Re"
+  ],
+  "quantityOfInterest": "Cl",
+  "why": "Gaussian process on alpha and log10 Re, trained on XFOIL 6.99 NACA 2412 clean polars up to 10 degrees."
+ },
+ "range": {
+  "dataColumns": [
+   "alpha",
+   "Re",
+   "transition"
+  ],
+  "inputs": [
+   {
+    "name": "alpha",
+    "column": "alpha",
+    "unit": "deg",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "10 of 10 runs."
+   },
+   {
+    "name": "Re",
+    "column": "Re",
+    "unit": "1",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "10 of 10 runs ('known roughly' in 8)."
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "alpha",
+    "min": -4.0,
+    "max": 10.0,
+    "status": "claimed",
+    "why": "Every run's validity table (brief's training range)."
+   },
+   {
+    "coordinate": "Re",
+    "min": 200000,
+    "max": 3000000,
+    "status": "claimed",
+    "why": "Every run's validity table."
+   }
+  ]
+ },
+ "edges": {
+  "groups": [],
+  "regimeEdges": [
+   {
+    "coordinate": "alpha",
+    "value": 8.0,
+    "regimeBelow": "linear lift",
+    "regimeAbove": "nonlinear, toward stall",
+    "why": "'about 8 deg' (7 in two runs, 6 to 8 in one)."
+   },
+   {
+    "coordinate": "Re",
+    "value": 500000,
+    "regimeBelow": "low-Re laminar separation bubble",
+    "regimeAbove": "attached transition",
+    "why": "'below about 5e5', 10 of 10."
+   }
+  ]
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "transition",
+    "label": "Ncrit / transition state",
+    "column": "transition",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "held": {
+     "value": "free",
+     "label": "free transition, Ncrit 9",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "10 of 10 runs: not varied, not known at use. AFH1 names the held value (Ncrit 9)."
+   },
+   {
+    "name": "roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "8 of 10 runs."
+   },
+   {
+    "name": "Mach",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0.0,
+     "label": "incompressible",
+     "match": {
+      "kind": "absolute",
+      "within": 0.05
+     }
+    },
+    "why": "10 of 10 runs. The case data carries no Mach column (every case is at Mach 0), so no guard reads it. The 0.05 match rule is a labeled guess."
+   }
+  ]
+ },
+ "intendedUse": {
+  "statement": "Estimating the lift of the NACA 2412 section at angles of attack and Reynolds numbers like those in training.",
+  "decisionFed": "Pick a cruise angle of attack for a small-aircraft or drone wing using this section, with the full calculation run before anything is built.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's 48 to 97 mix. Cases where XFOIL does not converge are redrawn (41 in this study).",
+   "strata": [
+    {
+     "name": "clean_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 10.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "clean_above_10",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": 10.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "tripped",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "forced"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.1,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "Runs list XFOIL's numerics (panels, convergence) as a hidden variable but give no number."
+  },
+  "proposed": {
+   "value": 0.05,
+   "errorKind": "absolute",
+   "why": "Runs proposed 0.02 to 0.05 in Cl, by alpha band; recorded, not used."
+  },
+  "why": "Vishnu's draft tolerance (build.py TOL_AIRFOIL_ABS)."
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "blind declaration rounds AF1 and AFH1 (protocol v0.3), transcribed",
+  "version": "v0.3"
+ }
+}

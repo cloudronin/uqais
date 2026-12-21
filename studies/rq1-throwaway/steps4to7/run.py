@@ -1,9 +1,12 @@
 """Steps 4 to 7 (Estimate, Route, Bound, Total) on the three throwaway examples, read from the declarations.
 
-    python -I studies/rq1-throwaway/steps4to7/run.py
+    python -I studies/rq1-throwaway/steps4to7/run.py            # the hand-typed contracts
+    python -I studies/rq1-throwaway/steps4to7/run.py --forms    # the same contracts, built from REMIT files
 
 Reads contracts/*.json (what steps 1 to 3 declared, transcribed) and cases/<example>.csv (draw.py). Writes
 results/<contract>.json and results/results.md. Deterministic: every random choice has a recorded seed.
+With --forms it builds each contract from a Surrogate REMIT in forms/ (UofA's form for steps 1 to 3, checked
+by uofa_cli.remit) with no hand step, and writes results-from-forms/ instead.
 
 Two budgets per contract:
 - plenty: the full method pool, 1,450 cases (500 build, 600 bound, 350 kept back).
@@ -48,6 +51,7 @@ from scipy.stats import binom
 from sklearn.tree import DecisionTreeRegressor
 
 from uqais import route_bound
+from uofa_cli.expr import evaluate as evaluate_formula   # the REMIT formula grammar; Python eval is never called
 
 HERE = Path(__file__).resolve().parent
 COVERAGE, CONFIDENCE, MIN_BOUND = 0.90, 0.95, 29
@@ -129,19 +133,27 @@ def coord_value(r, kind, how):
     if kind == "input":
         return r[how]
     if kind == "group":
-        return eval(how, {"__builtins__": {}}, r)   # the contract's own formula, e.g. "U * D / nu"
+        return evaluate_formula(how, r)   # the contract's own formula, e.g. "U * D / nu"
     raise ValueError(kind)
+
+
+def at_held(v, held, match):
+    """Whether a case value counts as at the held condition, by the declared match rule."""
+    if match["kind"] == "exact" or isinstance(held, str):
+        return v == held
+    if match["kind"] == "relative":
+        return abs(v / held - 1) <= match["within"]
+    return abs(v - held) <= match["within"]
 
 
 def cell_of(r, coords, contract):
     out = []
+    rules = {v["name"]: v.get("held_match") for v in contract["variables"]}
     for name, kind, how, cuts in coords:
         if kind == "guard":
-            v, held = r[how], cuts
-            if isinstance(held, str):
-                out.append(0 if v == held else 1)
-            else:
-                out.append(0 if abs(v / held - 1) <= contract.get("held_match_rel", 0.1) else 1)
+            # a form declares the match rule per variable; a hand contract has one relative rule for all
+            match = rules.get(name) or {"kind": "relative", "within": contract.get("held_match_rel", 0.1)}
+            out.append(0 if at_held(r[how], cuts, match) else 1)
         else:
             out.append(int(np.searchsorted(cuts, coord_value(r, kind, how), side="right")))
     return tuple(out)
@@ -247,24 +259,29 @@ def derived_router(build, bound_cells, contract, coords):
 
 # ---------------------------------------------------------------- reference methods
 
-def x_visible(rows, ex):
-    return np.array([[math.log10(r[c]) if c in LOG_INPUTS else r[c] for c in SURROGATE_INPUTS[ex]] for r in rows])
+def surrogate_inputs(contract, ex):
+    """A form states the surrogate's inputs; a hand contract leaves them to this file's table."""
+    return contract.get("surrogate_inputs") or SURROGATE_INPUTS[ex]
 
 
-def cart_router(build, ex, tol):
+def x_visible(rows, inputs):
+    return np.array([[math.log10(r[c]) if c in LOG_INPUTS else r[c] for c in inputs] for r in rows])
+
+
+def cart_router(build, inputs, tol):
     tree = DecisionTreeRegressor(max_leaf_nodes=8, min_samples_leaf=max(3, len(build) // 20), random_state=0)
-    tree.fit(x_visible(build, ex), [r["err"] for r in build])
-    leaves = tree.apply(x_visible(build, ex))
+    tree.fit(x_visible(build, inputs), [r["err"] for r in build])
+    leaves = tree.apply(x_visible(build, inputs))
     ok = set()
     for leaf in set(leaves):
         e = [r["err"] for r, l in zip(build, leaves) if l == leaf]
         if q90(e) <= tol:
             ok.add(int(leaf))
-    return lambda rows: [int(l) if int(l) in ok else None for l in tree.apply(x_visible(rows, ex))]
+    return lambda rows: [int(l) if int(l) in ok else None for l in tree.apply(x_visible(rows, inputs))]
 
 
 def one_entry_router(contract, ex):
-    box = {c: contract["validity"][c] for c in SURROGATE_INPUTS[ex]}
+    box = {c: contract["validity"][c] for c in surrogate_inputs(contract, ex)}
     return lambda rows: [0 if all(box[c][0] <= r[c] <= box[c][1] for c in box) else None for r in rows]
 
 
@@ -337,7 +354,7 @@ def run_method(name, contract, ex, parts, audit, coords):
         route_of = one_entry_router(contract, ex)
         names = {0: "inside the training box on " + ", ".join(SURROGATE_INPUTS[ex])}
     elif name == "cart":
-        route_of = cart_router(build, ex, tol)
+        route_of = cart_router(build, surrogate_inputs(contract, ex), tol)
         names = {}
     results, accepted = bound_and_check(route_of, bound, kept, contract)
     for rid in results:
@@ -361,8 +378,10 @@ def subsample(method_pool, seed):
     return parts
 
 
-def run_contract(path):
-    contract = json.loads(path.read_text())
+def run_contract(path_or_contract, results_dir=None):
+    contract = (path_or_contract if isinstance(path_or_contract, dict)
+                else json.loads(path_or_contract.read_text()))
+    results_dir = results_dir or HERE / "results"
     ex = contract["example"]
     coords, refused = readable(contract)
     rows = load_cases(ex)
@@ -402,7 +421,7 @@ def run_contract(path):
             "mean_audit_accepted_over_tolerance_share": float(np.mean(v["audit_over_tol_accepted_share"])),
             "accepted_routes": v["accepted_routes"],
             "accepted_routes_with_audit_coverage_under_90": v["accepted_route_audit_coverage_under_90"]}
-    (HERE / "results" / f"{contract['contract']}.json").write_text(
+    (results_dir / f"{contract['contract']}.json").write_text(
         json.dumps(out, indent=1, default=lambda o: sorted(o) if isinstance(o, set) else str(o)) + "\n")
     return out
 
@@ -455,20 +474,55 @@ def markdown(all_out):
     return "\n".join(L) + "\n"
 
 
+# The contracts built from Surrogate REMIT files (forms/*.remit.json) with no hand step: (form, owner statement
+# overrides). The overrides run the other reading of an at-use statement, as the hand contracts did.
+FORM_CONTRACTS = {
+    "sphere-fluid-known": ("sphere", {}),
+    "sphere-fluid-unknown": ("sphere", {"S1": False}),
+    "airfoil": ("airfoil", {}),
+    "pipe-wall-known": ("pipe", {}),
+    "pipe-wall-unknown": ("pipe", {"P1": False}),
+}
+
+
+def contracts_from_forms(names=()):
+    """Every contract in FORM_CONTRACTS, built by uqais.remit from the checked REMIT files."""
+    from uqais import remit
+    out = []
+    for name, (form_name, statements) in sorted(FORM_CONTRACTS.items()):
+        if names and name not in names:
+            continue
+        form = remit.load_form(HERE / "forms" / f"{form_name}.remit.json")
+        out.append(remit.to_contract(
+            form, example=form_name, contract=name, statements=statements,
+            about=f"Built from forms/{form_name}.remit.json by uqais.remit.to_contract"
+                  + (f", owner statements overridden: {statements}" if statements else "") + ".",
+            source={"remit": f"studies/rq1-throwaway/steps4to7/forms/{form_name}.remit.json"}))
+    return out
+
+
 if __name__ == "__main__":
     import sys
-    names = sys.argv[1:]
-    paths = sorted((HERE / "contracts").glob("*.json"))
-    paths = [p for p in paths if not names or p.stem in names]
+    args = sys.argv[1:]
+    from_forms = "--forms" in args
+    names = [a for a in args if a != "--forms"]
+    if from_forms:
+        items = [(c["contract"], c) for c in contracts_from_forms(names)]
+        results_dir = HERE / "results-from-forms"
+    else:
+        paths = sorted((HERE / "contracts").glob("*.json"))
+        items = [(p.stem, p) for p in paths if not names or p.stem in names]
+        results_dir = HERE / "results"
+    results_dir.mkdir(exist_ok=True)
     outs = []
-    for p in paths:
-        ex = json.loads(p.read_text())["example"]
+    for name, item in items:
+        ex = item["example"] if isinstance(item, dict) else json.loads(item.read_text())["example"]
         if not (HERE / "cases" / f"{ex}.csv").exists():
-            print(f"skip {p.stem}: no cases/{ex}.csv")
+            print(f"skip {name}: no cases/{ex}.csv")
             continue
-        print("running", p.stem, flush=True)
-        outs.append(run_contract(p))
+        print("running", name, flush=True)
+        outs.append(run_contract(item, results_dir))
     if not names:
-        (HERE / "results" / "results.md").write_text(markdown(outs))
+        (results_dir / "results.md").write_text(markdown(outs))
     else:
         print(markdown(outs))
