@@ -40,9 +40,10 @@ class Files(unittest.TestCase):
         self.assertEqual((drag["unit"], drag["raw_unit"], drag["scale"]), ("drag counts", "Cd", 1000))
         self.assertEqual(domain.tiers("drivaerml"), {"red": 5, "yellow": 10, "green": 20})
         self.assertIn("0.001 Cd", drag["notes"]["unit"])
+        self.assertEqual(domain.primary("drivaerml"), ("yellow", 10))
+        self.assertEqual(domain.primary("racecar"), ("yellow", 0.10))
         for source in ("drivaerml", "racecar"):
-            with self.assertRaises(domain.DomainError):
-                domain.primary(source)
+            self.assertIn("Labeled default", domain.load(source)["notes"]["primary_tier"])
         self.assertEqual(domain.load("pipe")["unit"], "Nu")
         self.assertEqual(domain.out_of_range("drivaerml")[:2], ("guard_isolation_score", 0.008298))
         self.assertEqual(domain.out_of_range("pipe")[:2], ("guard_closure_fired", 1))
@@ -187,9 +188,13 @@ class Readers(unittest.TestCase):
             score.main(["pipe", "no-such-predictions.jsonl", "no-such-answers.csv"])
         self.assertEqual(caught.exception.code, 2)
         self.assertIn("no thresholds declared", err.getvalue())
-        err = io.StringIO()
-        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as caught:
-            score.main(["drivaerml", "no-such-predictions.jsonl", "no-such-answers.csv"])
+        with TemporaryDirectory() as tmp:
+            unnamed = dict(json.loads(domain.path("drivaerml").read_text()), primary_tier=None)
+            (Path(tmp) / "drivaerml.json").write_text(json.dumps(unnamed))
+            err = io.StringIO()
+            with mock.patch.object(domain, "DIR", Path(tmp)), contextlib.redirect_stderr(err), \
+                    self.assertRaises(SystemExit) as caught:
+                score.main(["drivaerml", "no-such-predictions.jsonl", "no-such-answers.csv"])
         self.assertEqual(caught.exception.code, 2)
         self.assertIn("no primary tier", err.getvalue())
 
