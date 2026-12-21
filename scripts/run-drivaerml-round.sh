@@ -115,13 +115,14 @@ step "5 of 11: case file and training ranges"
 ${BUILD_CASES_CMD:-python -I studies/drivaerml/remit-v05/build_cases.py} || fail "the case file could not be built (message above)"
 
 step "6 of 11: pre-registration"
-if git diff --quiet HEAD -- studies/drivaerml/remit-v05 && [ -f "$ROUND/brief.md" ] \
-   && [ -z "$(git status --porcelain -- studies/drivaerml/remit-v05)" ]; then
+D=studies/drivaerml/remit-v05
+PREREG_FILES=("$ROUND/owner.json" "$ROUND/prereg.json" "$ROUND/brief.md" "$D/cases" "$D/reference.remit.json" "$D/training-ranges.json")
+if [ -f "$ROUND/brief.md" ] && [ -z "$(git status --porcelain --untracked-files=all -- "${PREREG_FILES[@]}")" ]; then
   echo "already committed at $(git log -1 --format=%h -- "$ROUND/prereg.json"); skipping"
 else
   uqais-blind prepare "$ROUND" || fail "prepare failed (message above)"
-  git add studies/drivaerml/remit-v05 || fail "git add failed"
-  git commit -q -m "DrivAerML v0.5 round D5H: case file and pre-registration" || fail "git commit failed"
+  git add -- "${PREREG_FILES[@]}" || fail "git add failed"
+  git commit -q -m "DrivAerML v0.5 round D5H: case file and pre-registration" -- "${PREREG_FILES[@]}" || fail "git commit failed"
   echo "pre-registration commit $(git rev-parse --short HEAD)"
 fi
 
