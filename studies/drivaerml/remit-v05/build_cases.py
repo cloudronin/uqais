@@ -109,6 +109,8 @@ def synthetic_tables(authors, seed=20261221):
             geo[r][p] = rng.choice([-1.0, 1.0]) * rng.uniform(1.02, 1.15)
         iso[r] = rng.uniform(0.00750, IN_MAX) if r in authors["in_range"] else rng.uniform(OUT_MIN, 0.011422)
     iso["run_311"] = 0.0082979   # like the real table: just under split.json's rounded 0.008298
+    for r in ("run_8", "run_32", "run_419", "run_423"):   # like the real table: in range, yet outside the box
+        geo[r]["Vehicle_Pitch"] = 1.03
     return geo, iso
 
 
