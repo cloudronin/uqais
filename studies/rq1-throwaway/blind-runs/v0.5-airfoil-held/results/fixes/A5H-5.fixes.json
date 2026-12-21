@@ -1,0 +1,26 @@
+{
+ "run": "A5H-5",
+ "fixes": [
+  {
+   "path": "missing/variables[name=Ncrit]/held/value",
+   "op": "set",
+   "agent": 9,
+   "fixed": "free",
+   "source": "case data: column transition holds 'free' or 'forced' (steps4to7/cases/airfoil.csv); held condition 'Free transition' in the brief",
+   "why": "The held value is not a value the bound column can hold, so no case can match it."
+  },
+  {
+   "path": "missing/variables[name=Ncrit]/held/match",
+   "op": "set",
+   "agent": {
+    "kind": "absolute",
+    "within": 1
+   },
+   "fixed": {
+    "kind": "exact"
+   },
+   "source": "case data: column transition holds 'free' or 'forced' (steps4to7/cases/airfoil.csv); held condition 'Free transition' in the brief",
+   "why": "A numeric match rule cannot apply to a word value; exact is the only rule for a word."
+  }
+ ]
+}

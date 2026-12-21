@@ -1,0 +1,338 @@
+{
+ "run": "S5H-4",
+ "example": "sphere",
+ "raw": "remit/S5H-4.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": []
+ },
+ "reference": "forms/sphere.remit.json (reproduces the Dec 20 hand contract)",
+ "differences": [
+  {
+   "path": "range/validity[coordinate=Ma]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Ma",
+    "min": 0.0029,
+    "max": 0.0728,
+    "status": "claimed",
+    "why": "U/a with a=343.2 m/s"
+   },
+   "reference": null
+  },
+  {
+   "path": "range/validity[coordinate=Re]/max",
+   "op": "set",
+   "agent": 164908,
+   "reference": 165000
+  },
+  {
+   "path": "range/validity[coordinate=Re]/min",
+   "op": "set",
+   "agent": 659.6,
+   "reference": 660
+  },
+  {
+   "path": "edges/groups[name=Ma]",
+   "op": "remove",
+   "agent": {
+    "name": "Ma",
+    "expression": "U / a",
+    "why": "Mach number; compressibility"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Ma,value=0.3]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Ma",
+    "value": 0.3,
+    "regimeBelow": "Incompressible",
+    "regimeAbove": "Compressibility raises Cd",
+    "why": "Training max Ma 0.073"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=1000]/regimeAbove",
+   "op": "set",
+   "agent": "Newton regime, Cd roughly flat 0.4-0.5",
+   "reference": "subcritical (Newton)"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=1000]/regimeBelow",
+   "op": "set",
+   "agent": "Intermediate regime, Cd falls with Re",
+   "reference": "intermediate"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=1]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re",
+    "value": 1,
+    "regimeBelow": "Stokes flow, Cd = 24/Re",
+    "regimeAbove": "Intermediate regime, wake forms",
+    "why": "Far below training; listed so a guard knows it"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=200000]/regimeAbove",
+   "op": "set",
+   "agent": "Drag crisis: boundary layer transition, Cd drops to ~0.1",
+   "reference": "drag crisis"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=200000]/regimeBelow",
+   "op": "set",
+   "agent": "Subcritical, laminar separation, Cd ~0.4-0.5",
+   "reference": "subcritical (Newton)"
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "Re",
+    "value": 500000,
+    "regimeBelow": "drag crisis",
+    "regimeAbove": "supercritical",
+    "why": "'about 5e5'."
+   }
+  },
+  {
+   "path": "missing/variables[name=T]",
+   "op": "remove",
+   "agent": {
+    "name": "T",
+    "column": null,
+    "label": "Fluid temperature",
+    "unit": "degC",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Held at 20 C; S1 states fluid but not temperature. Moves nu (strongly for liquids)."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/howWellKnown",
+   "op": "set",
+   "agent": "low",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/importance",
+   "op": "set",
+   "agent": "high",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/uncertaintyType",
+   "op": "set",
+   "agent": "mixed",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=a]",
+   "op": "remove",
+   "agent": {
+    "name": "a",
+    "column": null,
+    "label": "Speed of sound in the fluid",
+    "unit": "m/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "value": 343.2,
+     "label": "Air at 20 C",
+     "match": {
+      "kind": "relative",
+      "within": 0.1
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Only matters via Ma, which stays below 0.1 here."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=accel]",
+   "op": "remove",
+   "agent": {
+    "name": "accel",
+    "column": null,
+    "label": "Unsteady or accelerating motion",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Correlation is steady drag; 'moving through a fluid' may include acceleration (added mass, history force)."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=blockage]",
+   "op": "remove",
+   "agent": {
+    "name": "blockage",
+    "column": null,
+    "label": "Confinement or nearby walls (D over channel size)",
+    "unit": "-",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Held at unbounded flow; wall effects raise Cd."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=fluid]",
+   "op": "remove",
+   "agent": {
+    "name": "fluid",
+    "column": "fluid",
+    "label": "Fluid identity",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "value": "air",
+     "label": "Air",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Intended use says 'a fluid', training is air only; surrogate cannot see it."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=k_rough]",
+   "op": "remove",
+   "agent": {
+    "name": "k_rough",
+    "column": null,
+    "label": "Sphere surface roughness",
+    "unit": "m",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Morrison is for smooth spheres. Roughness pulls the drag crisis down to Re ~5e4-1e5, inside the training Re range: Cd could be 2-4x off."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=nu]/held/match/within",
+   "op": "set",
+   "agent": 0.05,
+   "reference": 0.1
+  },
+  {
+   "path": "missing/variables[name=nu]/howWellKnown",
+   "op": "set",
+   "agent": "medium",
+   "reference": "low"
+  },
+  {
+   "path": "missing/variables[name=nu]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=rho]",
+   "op": "remove",
+   "agent": {
+    "name": "rho",
+    "column": null,
+    "label": "Fluid density",
+    "unit": "kg/m^3",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "value": 1.204,
+     "label": "Air at 20 C, 1 atm",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Cd is normalised by rho; rho acts only through nu, already listed."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "10 of 10 runs."
+   }
+  },
+  {
+   "path": "missing/variables[name=spin]",
+   "op": "remove",
+   "agent": {
+    "name": "spin",
+    "column": null,
+    "label": "Sphere rotation rate",
+    "unit": "rad/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Held at zero implicitly; spin changes drag and adds lift."
+   },
+   "reference": null
+  }
+ ]
+}

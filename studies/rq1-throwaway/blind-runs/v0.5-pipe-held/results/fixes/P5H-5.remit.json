@@ -1,0 +1,331 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-heat-gp",
+  "inputs": [
+   "Re",
+   "Pr"
+  ],
+  "quantityOfInterest": "Nu"
+ },
+ "intendedUse": {
+  "statement": "Estimating the heat-transfer coefficient for liquid or gas flow in round tubes, at Reynolds and Prandtl numbers like those in training.",
+  "decisionFed": "Pick the tube diameter and flow rate for a heat-exchanger concept, with the full calculation run before anything is built.",
+  "atUseStatements": [
+   {
+    "id": "P1",
+    "text": "The user states the tube wall's thermal condition with each query.",
+    "holds": true,
+    "why": "Labeled guess, the owner's to change. The draft declaration does not say; the Dec 20 study ran both readings."
+   }
+  ],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's 48 to 97 mix. The heat_flux_wide stratum also rejects draws inside the training box; the form cannot state that rejection.",
+   "strata": [
+    {
+     "name": "heat_flux_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "Re": {
+       "min": 200,
+       "max": 50000,
+       "scale": "log"
+      },
+      "Pr": {
+       "min": 0.7,
+       "max": 7.0,
+       "scale": "log"
+      },
+      "wall": {
+       "value": "uniform_heat_flux"
+      }
+     }
+    },
+    {
+     "name": "heat_flux_wide",
+     "share": 0.33448275862068966,
+     "where": {
+      "Re": {
+       "min": 100,
+       "max": 500000,
+       "scale": "log"
+      },
+      "Pr": {
+       "min": 0.7,
+       "max": 100.0,
+       "scale": "log"
+      },
+      "wall": {
+       "value": "uniform_heat_flux"
+      }
+     }
+    },
+    {
+     "name": "wall_temp_in_box",
+     "share": 0.33448275862068966,
+     "where": {
+      "Re": {
+       "min": 200,
+       "max": 50000,
+       "scale": "log"
+      },
+      "Pr": {
+       "min": 0.7,
+       "max": 7.0,
+       "scale": "log"
+      },
+      "wall": {
+       "value": "uniform_wall_temperature"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.15,
+  "errorKind": "relative",
+  "solverNumericalError": {
+   "value": 0.0,
+   "why": "The truth is a closed-form correlation evaluated exactly."
+  },
+  "why": "Draft declaration and build.py TOL_HEAT_REL. Labeled guess, the owner's to change."
+ },
+ "range": {
+  "dataColumns": [
+   "Re",
+   "Pr",
+   "wall"
+  ],
+  "inputs": [
+   {
+    "name": "Re",
+    "column": "Re",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "label": "Reynolds number, tube diameter and mean speed",
+    "unit": "-",
+    "why": "Set by the designer's choice of diameter and flow rate."
+   },
+   {
+    "name": "Pr",
+    "column": "Pr",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "label": "Prandtl number of the fluid",
+    "unit": "-",
+    "why": "Fluid property at bulk temperature; known for a stated fluid."
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "Re",
+    "min": 200,
+    "max": 50000,
+    "status": "claimed",
+    "why": "Training span. It crosses laminar, transitional and turbulent flow, so the span alone does not mean the surrogate is accurate throughout."
+   },
+   {
+    "coordinate": "Pr",
+    "min": 0.7,
+    "max": 7,
+    "status": "claimed",
+    "why": "Four training values only. This covers gases and water, but not oils (high Pr) or liquid metals (Pr << 1)."
+   },
+   {
+    "coordinate": "Pe",
+    "min": 140,
+    "max": 350000,
+    "status": "claimed",
+    "why": "Re*Pr corners of the training grid."
+   }
+  ],
+  "why": "Both inputs are known at use, so guards can check them directly."
+ },
+ "edges": {
+  "groups": [
+   {
+    "name": "Pe",
+    "expression": "Re * Pr",
+    "why": "Peclet number. Axial conduction in the fluid matters only at low Pe. It also scales the laminar thermal entry length (about 0.05 Re Pr diameters)."
+   }
+  ],
+  "regimeEdges": [
+   {
+    "coordinate": "Re",
+    "value": 2300,
+    "regimeBelow": "laminar; fully developed Nu is constant (4.36 at uniform flux, 3.66 at uniform wall temperature)",
+    "regimeAbove": "transitional; Nu rises steeply and depends on disturbance level",
+    "why": "Nu changes slope abruptly here. A smooth GP will round off the jump."
+   },
+   {
+    "coordinate": "Re",
+    "value": 3000,
+    "regimeBelow": "outside the Gnielinski range",
+    "regimeAbove": "Gnielinski turbulent correlation applies (about +/-10 to 20%)",
+    "why": "Lower bound of the standard turbulent correlation."
+   },
+   {
+    "coordinate": "Re",
+    "value": 10000,
+    "regimeBelow": "transitional / low-Re turbulent, large scatter",
+    "regimeAbove": "fully turbulent; Dittus-Boelter style Nu ~ Re^0.8 Pr^0.4",
+    "why": "Lower limit for Dittus-Boelter and the usual start of fully turbulent flow."
+   },
+   {
+    "coordinate": "Pe",
+    "value": 100,
+    "regimeBelow": "axial conduction in the fluid becomes significant",
+    "regimeAbove": "axial conduction negligible",
+    "why": "The training minimum is 140, so all training data lies above this edge. It is a guard for extrapolation."
+   }
+  ],
+  "why": "The main structural risk is the laminar-turbulent transition inside the training range."
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "wall_bc",
+    "column": "wall",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "P1"
+    },
+    "held": {
+     "value": "uniform_heat_flux",
+     "match": {
+      "kind": "exact"
+     },
+     "label": "uniform wall heat flux"
+    },
+    "label": "Wall thermal condition (uniform flux vs uniform temperature, etc.)",
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "In laminar flow, uniform wall temperature gives Nu 3.66 against 4.36 at uniform flux, about 16% lower, which is beyond the 0.15 tolerance. The effect is small in turbulent flow at Pr >= 0.7. The guard must reject queries whose stated wall condition is not uniform flux."
+   },
+   {
+    "name": "L_over_D",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Tube length to diameter (thermal / hydrodynamic entry development)",
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "The brief does not say whether the correlations assumed fully developed flow. In laminar flow the thermal entry length is about 0.05 Re Pr D (up to roughly 800 D here), and the Graetz effect can raise mean Nu by tens of percent. The turbulent entry effect is small beyond about 10 to 60 D. No at-use statement covers it."
+   },
+   {
+    "name": "transition_disturbance",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Inlet disturbance level / where transition actually occurs",
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "unit": "-",
+    "why": "For 2300 < Re < 10000, Nu can differ by a factor of 2 to 3 depending on whether the flow is laminar or turbulent. The correlations pick a single curve."
+   },
+   {
+    "name": "correlation_form",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Which published correlation generated the data (model-form error)",
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "Dittus-Boelter vs Gnielinski vs Sieder-Tate differ by 10 to 25%, and the correlations themselves scatter about +/-10 to 20% against experiment. This is comparable to the tolerance."
+   },
+   {
+    "name": "rel_roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Wall relative roughness eps/D",
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "Smooth tube presumably assumed. Roughness raises turbulent Nu through the friction factor, by up to tens of percent. Negligible in laminar flow."
+   },
+   {
+    "name": "visc_ratio",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Bulk-to-wall viscosity ratio (temperature-dependent properties)",
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "Constant properties presumably assumed. The Sieder-Tate (mu_b/mu_w)^0.14 correction matters for liquids with large wall-to-bulk temperature difference."
+   },
+   {
+    "name": "buoyancy_Ri",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Buoyancy / mixed convection (Gr/Re^2, tube orientation)",
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "Pure forced convection assumed. In laminar flow, secondary flows can raise Nu substantially."
+   },
+   {
+    "name": "heating_nonuniformity",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Circumferential or axial non-uniformity of wall heating",
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "-"
+   },
+   {
+    "name": "viscous_dissipation",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "Viscous heating (Brinkman number)",
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "Negligible for ordinary liquids and gases at these speeds."
+   }
+  ],
+  "why": "Everything that can move Nu but is not an input. Only the wall condition is carried in the data."
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "claude-opus-5-5",
+  "version": "v0.5",
+  "run": "P5H-5"
+ }
+}

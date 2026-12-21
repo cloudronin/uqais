@@ -1,0 +1,13 @@
+{
+ "run": "P5H-5",
+ "fixes": [
+  {
+   "path": "missing/variables[name=wall_bc]/held/value",
+   "op": "set",
+   "agent": "uniform heat flux",
+   "fixed": "uniform_heat_flux",
+   "source": "case data: column wall holds 'uniform_heat_flux' or 'uniform_wall_temperature' (steps4to7/cases/pipe.csv)",
+   "why": "Spelled with spaces; the column spells it with underscores, so no case matched."
+  }
+ ]
+}

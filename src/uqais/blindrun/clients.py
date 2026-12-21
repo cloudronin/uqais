@@ -170,10 +170,24 @@ class ReplayClient:
         return self.responses.pop(0)
 
 
-def demo_script(prereg, pages):
+def demo_remit(owner, broken=False):
+    """A made-up reviewer's REMIT part for a dry run: each surrogate input bound to its column, known at use,
+    with a placeholder validity range. `broken` names a column the owner does not have, so the dry run also
+    exercises the check's feedback and a second submission. It says nothing about the surrogate."""
+    inputs = [{"name": c, "column": c, "knownAtUse": {"status": "known"}} for c in owner["surrogate"]["inputs"]]
+    if broken:
+        inputs[0] = {**inputs[0], "column": inputs[0]["column"] + "_not_a_column"}
+    return {"range": {"inputs": inputs,
+                      "validity": [{"coordinate": c, "min": 0, "max": 1, "status": "claimed",
+                                    "why": "dry run placeholder"} for c in owner["surrogate"]["inputs"]]},
+            "edges": {"groups": [], "regimeEdges": []}, "missing": {"variables": []}}
+
+
+def demo_script(prereg, pages, round_dir=None):
     """The dry run's fake: reads the pages holding the quotes, does one sum, submits a made-up answer
-    that quotes the pre-registered sentences. It shows the loop, logs and checks; it says nothing about a model."""
-    from .core import find_quote_page
+    that quotes the pre-registered sentences. It shows the loop, logs and checks; it says nothing about a model.
+    In a v0.5 round it submits a REMIT with one wrong column first, then a correct one."""
+    from .core import REMIT, answer_format, find_quote_page, load_remit_owner
     steps = []
     for q in prereg["quotes"]:
         page = find_quote_page(pages, q["text"])
@@ -185,5 +199,12 @@ def demo_script(prereg, pages):
               "tools_used": "read_paper_page, calculate, submit_answer"}
     for q in prereg["quotes"]:
         fields[f"quote_{q['section'].replace('.', '_')}"] = q["text"]
+    if answer_format(prereg) == REMIT:
+        owner = load_remit_owner(round_dir, prereg)
+        fields.pop("declaration")
+        fields["notes"] = "Dry run: no model was called."
+        steps.append(("submit", {**fields, "remit": demo_remit(owner, broken=True)}))
+        steps.append(("submit", {**fields, "remit": demo_remit(owner)}))
+        return steps
     steps.append(("submit", fields))
     return steps

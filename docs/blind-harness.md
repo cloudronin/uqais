@@ -23,6 +23,10 @@ Only tools named in the pre-registration's `allowed_tools` are sent. There is no
 - **Rule 9, blind scorer.** One fresh API call per answer, in shuffled order, given the scorer instructions, the key and the declaration only. No run id, round, version, quotes, page list or tool list. The map from answer to run is a separate file the scorer never sees. An optional hand score is compared item by item.
 - **Rule 10, report.** Per run: times, model, status, tool calls, pages read, read check, valid or void with reasons, item scores. Per round: item totals, additions beyond the key, what runs said the brief lacked, leak scan of everything sent, cost from token counts.
 
+## Protocol v0.5: answers as Surrogate REMIT
+
+A round whose `prereg.json` has `"answer": {"format": "remit", ...}` changes three things. The brief adds the owner's part of REMIT that a reviewer needs (`remit-owner.json`: data columns, inputs, tolerance, at-use statements; never the population or the solver error). `submit_answer` takes the reviewer's part of REMIT as typed JSON (`uofa_cli.remit.reviewer_schema()`). The harness merges and checks it with `uofa_cli.remit.check`; errors go back to the run while submissions remain, and a REMIT that still fails is scored as failed. Each run's merged REMIT is written to `remit/<run>.remit.json` and copied into the round's `results/`, where `studies/rq1-throwaway/steps4to7/run_rounds.py` reads it. Needs a uofa with `uofa_cli.remit` (cloudronin/uofa#159).
+
 ## How to run the sphere round (on your own machine)
 
 1. Install, once. You need Python 3.12 or later and `pdftotext`, which comes with poppler. Check with `pdftotext -v`; if it is missing, install poppler first:

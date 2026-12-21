@@ -77,6 +77,22 @@ def audit_run(log_path, round_dir, prereg, pages):
     if not hashes_ok:
         void.append("a request rebuilt from the log does not match its logged SHA-256")
 
+    remit_round = core.answer_format(prereg) == core.REMIT
+    if remit_round:
+        # The harness's REMIT check is a tool result the run saw: recompute each one from the logged
+        # submission and the committed owner part, so a result the check would not give voids the run.
+        owner = core.load_remit_owner(round_dir, prereg)
+        logged = {r["tool_use_id"]: r for r in records if r["kind"] == "tool_result"}
+        n = 0
+        for c in calls:
+            if c["name"] != core.SUBMIT or logged.get(c["tool_use_id"], {}).get("result", "").startswith("invalid input"):
+                continue
+            n += 1
+            text, *_ = core.remit_submission(owner, c["input"], n, prereg["answer"]["max_submissions"],
+                                            start["run_id"], prereg["run"]["model"], prereg["protocol_version"])
+            if logged.get(c["tool_use_id"], {}).get("result") != text:
+                void.append(f"submission {n}: the logged REMIT check result is not what the check gives")
+
     off_list = [c["name"] for c in calls if c["name"] not in allowed]
     if off_list:
         void.append(f"tool calls outside the allowed list: {sorted(set(off_list))}")
@@ -116,6 +132,7 @@ def audit_run(log_path, round_dir, prereg, pages):
         "void_reasons": sorted(set(void)), "notes": notes, "usage": usage,
         "cost_usd": cost(usage, prereg["prices_usd_per_mtok"]),
         "has_answer": bool(answer.get("declaration")), "answer_source": answer.get("source"),
+        "remit_check": answer.get("remit_check") if remit_round else None,
     }
 
 
@@ -221,7 +238,20 @@ def report(out_dir, round_dir, paper_text, hand=None):
     disagreements = [{"run": run, "item": i, "scorer": scores.get(run, {}).get("items", {}).get(i), "hand": verdict}
                      for run, items in hand.items() for i, verdict in items.items()
                      if scores.get(run, {}).get("items", {}).get(i) not in (None, verdict)]
-    totals = {i: sum(1 for r in runs if scores.get(r["run"], {}).get("items", {}).get(i) == "Y") for i in ids}
+    remit_round = core.answer_format(prereg) == core.REMIT
+
+    def remit_passed(r):
+        return bool((r.get("remit_check") or {}).get("passed"))
+
+    def counted(r):
+        """v0.5: an answer whose REMIT fails the check is scored as failed (every item N). The scorer's own
+        reading is kept in scores.json and listed below, never in the totals."""
+        items = scores.get(r["run"], {}).get("items", {})
+        if remit_round and not remit_passed(r):
+            return {i: "N" for i in items} if items else {}
+        return items
+
+    totals = {i: sum(1 for r in runs if counted(r).get(i) == "Y") for i in ids}
     scored = sum(1 for r in runs if r["run"] in scores)
     ran = sum(1 for r in runs if r["ran"])
     status = "not run" if ran == 0 else ("complete" if ran == len(runs) else "partial")
@@ -231,6 +261,10 @@ def report(out_dir, round_dir, paper_text, hand=None):
               "round_status": status, "runs_with_reply": ran, "earlier_attempts_without_reply": attempts,
               "prereg_commit": runs[0]["prereg_commit"] if runs else None, "runs": runs, "scores": scores,
               "item_totals": totals, "scored_runs": scored, "hand_disagreements": disagreements,
+              "remit": ({"passed": sum(1 for r in runs if remit_passed(r)),
+                         "first_submission_passed": sum(1 for r in runs if (r.get("remit_check") or {}).get(
+                             "first_submission_passed")),
+                         "runs": len(runs)} if remit_round else None),
               "cost_usd": {"runs": run_cost, "scorer": scorer_cost, "round": round(run_cost + scorer_cost, 4)}}
     (out_dir / "results.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
 
@@ -256,16 +290,38 @@ def report(out_dir, round_dir, paper_text, hand=None):
     if any(set(r["models"]) & FAKE_MODELS for r in runs):
         L += ["**DRY RUN: a scripted fake model answered. No API call was made; the tokens and cost below are not real, "
               "and the scores say nothing about any model.**", ""]
+    if remit_round:
+        rm = result["remit"]
+        L += [f"REMIT check (uofa_cli.remit): {rm['passed']} of {rm['runs']} runs passed; "
+              f"{rm['first_submission_passed']} passed on the first submission. A run whose REMIT fails is scored "
+              "as failed: every item N in the table and totals below.", ""]
+    remit_head = " REMIT |" if remit_round else ""
     L += [
          "## Per run", "",
-         "| Run | Start (UTC) | Minutes | Model | Status | Tool calls | Pages read | Read check | Valid | " + " | ".join(ids) + " | Total |",
-         "|" + "---|" * (9 + len(ids) + 1)]
+         "| Run | Start (UTC) | Minutes | Model | Status | Tool calls | Pages read | Read check | Valid |" + remit_head
+         + " " + " | ".join(ids) + " | Total |",
+         "|" + "---|" * (9 + (1 if remit_round else 0) + len(ids) + 1)]
     for r in runs:
-        items = scores.get(r["run"], {}).get("items", {})
+        items = counted(r)
         calls = ", ".join(f"{k} {v}" for k, v in sorted(r["tool_calls"].items()))
+        rc = r.get("remit_check") or {}
+        remit_cell = (f" {'pass' if rc.get('passed') else 'FAIL'} ({rc.get('submissions', 0)} submitted) |"
+                      if remit_round else "")
         L.append(f"| {r['run']} | {r['start'][:19]} | {r['minutes']} | {', '.join(r['models'])} | {r['status']} | {calls} | "
-                 f"{len(r['pages_read'])} | {r['read_check']} | {r['verdict']} | "
+                 f"{len(r['pages_read'])} | {r['read_check']} | {r['verdict']} |{remit_cell} "
                  + " | ".join(_yn(items.get(i)) for i in ids) + f" | {sum(1 for i in ids if items.get(i) == 'Y')} |")
+    if remit_round:
+        failed = [r for r in runs if r["ran"] and not remit_passed(r)]
+        if failed:
+            L += ["", "## REMIT check failures (scored as failed)", ""]
+            for r in failed:
+                rc = r.get("remit_check") or {}
+                errs = [f for f in rc.get("findings", []) if f["severity"] == "error"]
+                own = scores.get(r["run"], {}).get("items", {})
+                L.append(f"- {r['run']}: {len(errs)} error(s) on its last submission: "
+                         + "; ".join(f"{f['code']} {f['path']}" for f in errs[:8])
+                         + (f". The scorer's own reading, not counted: {sum(1 for v in own.values() if v == 'Y')} Y."
+                            if own else "."))
     L += ["", "## Item totals (blind scorer)", "", "| Item | Runs scoring Y |", "|---|---|"]
     for i in key["items"]:
         L.append(f"| {i['id']} {i['text']} | {totals[i['id']]}/{scored} |")

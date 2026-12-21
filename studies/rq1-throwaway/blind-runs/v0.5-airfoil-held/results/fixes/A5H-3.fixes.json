@@ -1,0 +1,13 @@
+{
+ "run": "A5H-3",
+ "fixes": [
+  {
+   "path": "missing/variables[name=ncrit]/held/value",
+   "op": "set",
+   "agent": 9,
+   "fixed": "free",
+   "source": "case data: column transition holds 'free' or 'forced' (steps4to7/cases/airfoil.csv); held condition 'Free transition' in the brief",
+   "why": "The held value is not a value the bound column can hold, so no case can match it."
+  }
+ ]
+}

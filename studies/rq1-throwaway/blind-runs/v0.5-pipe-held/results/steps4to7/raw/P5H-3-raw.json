@@ -1,0 +1,521 @@
+{
+ "contract": "P5H-3-raw",
+ "example": "pipe",
+ "tolerance": 0.15,
+ "error": "rel",
+ "router_reads": [
+  [
+   "Re",
+   "input",
+   "Re",
+   [
+    200,
+    2300,
+    10000,
+    50000
+   ]
+  ],
+  [
+   "Pr",
+   "input",
+   "Pr",
+   [
+    0.5,
+    0.7,
+    7
+   ]
+  ],
+  [
+   "wall",
+   "guard",
+   "wall",
+   "uniform_heat_flux"
+  ],
+  [
+   "Pe",
+   "group",
+   "Re * Pr",
+   [
+    140,
+    350000
+   ]
+  ]
+ ],
+ "router_may_not_read": [
+  [
+   "L_D",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "inlet_disturbance",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "Gr",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "mu_ratio",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "e_D",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "D_Dc",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "Br",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "Gz",
+   "group needs L_D, not known at use"
+  ],
+  [
+   "Ri",
+   "group needs Gr, not known at use"
+  ]
+ ],
+ "defaults": {
+  "leaf error statistic": "90th percentile of the leaf's build-case errors (numpy 'higher' quantile)",
+  "leaf over the tolerance": "goes to the full calculation; it does not merge (README allows merge or CFD)",
+  "merge": "only leaves under the tolerance but short of 29 bound cases merge, with the neighbour one cut step away",
+  "kept-back check": "one-sided binomial test of 90% coverage at the 5% level",
+  "group readable": "a group is readable when every variable it needs is known at use",
+  "CART baseline": "sklearn DecisionTreeRegressor on the surrogate's inputs (log10 for positive scales), max_leaf_nodes 8, min_samples_leaf max(3, build/20), random_state 0"
+ },
+ "case_counts": {
+  "plenty": {
+   "build": 500,
+   "bound": 600,
+   "kept_back": 350
+  },
+  "audit": 3000
+ },
+ "budgets": {
+  "plenty": {
+   "derived": {
+    "routes": {
+     "0": {
+      "n_bound": 2,
+      "n_kept": 1,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "2 bound cases support 22% coverage at 95% confidence",
+      "route": "Re -inf to 200, Pr 0.7 to 7, wall at held, Pe -inf to 140",
+      "cells": [
+       "Re [-inf, 200), Pr [0.7, 7), wall at held, Pe [-inf, 140)"
+      ]
+     },
+     "1": {
+      "n_bound": 61,
+      "n_kept": 30,
+      "bound": 0.360505980751604,
+      "rank": 59,
+      "status": "bound over tolerance",
+      "route": "Re -inf to 2300, Pr 7 to inf, wall at held, Pe 140 to 350000",
+      "cells": [
+       "Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000)",
+       "Re [200, 2300), Pr [7, inf), wall at held, Pe [140, 350000)"
+      ]
+     },
+     "2": {
+      "n_bound": 90,
+      "n_kept": 52,
+      "bound": 0.10609491292392309,
+      "rank": 86,
+      "kept_coverage": 0.9807692307692307,
+      "kept_p": 0.9958254420820707,
+      "status": "accepted",
+      "total": 0.10609491292392309,
+      "route": "Re 200 to 2300, Pr 0.7 to 7, wall at held, Pe 140 to 350000",
+      "cells": [
+       "Re [200, 2300), Pr [0.7, 7), wall at held, Pe [140, 350000)"
+      ]
+     },
+     "3": {
+      "n_bound": 46,
+      "n_kept": 25,
+      "bound": 0.12326234715034352,
+      "rank": 45,
+      "kept_coverage": 1.0,
+      "kept_p": 1.0,
+      "status": "accepted",
+      "total": 0.12326234715034352,
+      "route": "Re 2300 to 10000, Pr 0.7 to 7, wall at held, Pe 140 to 350000",
+      "cells": [
+       "Re [2300, 10000), Pr [0.7, 7), wall at held, Pe [140, 350000)"
+      ]
+     },
+     "4": {
+      "n_bound": 55,
+      "n_kept": 25,
+      "bound": 0.3712828289849788,
+      "rank": 54,
+      "status": "bound over tolerance",
+      "route": "Re 2300 to 10000, Pr 0.7 to 7, wall not at held, Pe 140 to 350000",
+      "cells": [
+       "Re [2300, 10000), Pr [0.7, 7), wall not at held, Pe [140, 350000)"
+      ]
+     },
+     "5": {
+      "n_bound": 96,
+      "n_kept": 59,
+      "bound": 0.15419789809043338,
+      "rank": 92,
+      "status": "bound over tolerance",
+      "route": "Re 2300 to 10000, Pr 7 to inf, wall at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to inf, wall at held, Pe 140 to 350000",
+      "cells": [
+       "Re [2300, 10000), Pr [7, inf), wall at held, Pe [140, 350000)",
+       "Re [2300, 10000), Pr [7, inf), wall at held, Pe [350000, inf)",
+       "Re [10000, 50000), Pr [0.7, 7), wall at held, Pe [140, 350000)",
+       "Re [10000, 50000), Pr [7, inf), wall at held, Pe [140, 350000)"
+      ]
+     },
+     "6": {
+      "n_bound": 45,
+      "n_kept": 27,
+      "bound": 0.01767590800998482,
+      "rank": 45,
+      "kept_coverage": 1.0,
+      "kept_p": 1.0,
+      "status": "accepted",
+      "total": 0.01767590800998482,
+      "route": "Re 10000 to 50000, Pr 0.7 to 7, wall not at held, Pe 140 to 350000",
+      "cells": [
+       "Re [10000, 50000), Pr [0.7, 7), wall not at held, Pe [140, 350000)"
+      ]
+     }
+    },
+    "accepted": [
+     2,
+     3,
+     6
+    ],
+    "log": [
+     "leaf Re [-inf, 200), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.233 over 0.15, to the full calculation",
+     "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.208 over 0.15, to the full calculation",
+     "leaf Re [10000, 50000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.208 over 0.15, to the full calculation",
+     "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.961 over 0.15, to the full calculation",
+     "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.99 over 0.15, to the full calculation",
+     "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.994 over 0.15, to the full calculation",
+     "merged a leaf with 24 bound cases after merge (build q90 0.127)",
+     "merged a leaf with 72 bound cases after merge (build q90 0.0166)",
+     "merged a leaf with 61 bound cases after merge (build q90 0.0511)",
+     "merged a leaf with 96 bound cases after merge (build q90 0.0903)"
+    ],
+    "leaves_over_tolerance_at_step5": 6,
+    "kept_back": {
+     "n": 350,
+     "to_full_calculation": 0.7028571428571428,
+     "accepted_over_tolerance": 1,
+     "oracle_share_under_tolerance": 0.6714285714285714,
+     "coverage_by_route": {
+      "2": {
+       "n": 52,
+       "coverage": 0.9807692307692307,
+       "share_under_tolerance": 0.9807692307692307
+      },
+      "3": {
+       "n": 25,
+       "coverage": 1.0,
+       "share_under_tolerance": 1.0
+      },
+      "6": {
+       "n": 27,
+       "coverage": 1.0,
+       "share_under_tolerance": 1.0
+      }
+     }
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 0.6613333333333333,
+     "accepted_over_tolerance": 17,
+     "oracle_share_under_tolerance": 0.6953333333333334,
+     "coverage_by_route": {
+      "2": {
+       "n": 454,
+       "coverage": 0.9625550660792952,
+       "share_under_tolerance": 0.986784140969163
+      },
+      "3": {
+       "n": 266,
+       "coverage": 0.9548872180451128,
+       "share_under_tolerance": 0.9586466165413534
+      },
+      "6": {
+       "n": 296,
+       "coverage": 0.9966216216216216,
+       "share_under_tolerance": 1.0
+      }
+     }
+    }
+   },
+   "one_entry": {
+    "routes": {
+     "0": {
+      "n_bound": 406,
+      "n_kept": 215,
+      "bound": 0.20233541153951318,
+      "rank": 376,
+      "status": "bound over tolerance",
+      "route": "inside the training box on Re, Pr"
+     }
+    },
+    "accepted": [],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 350,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6714285714285714,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6953333333333334,
+     "coverage_by_route": {}
+    }
+   },
+   "cart": {
+    "routes": {
+     "8": {
+      "n_bound": 73,
+      "n_kept": 33,
+      "bound": 0.360505980751604,
+      "rank": 71,
+      "status": "bound over tolerance",
+      "route": "CART leaf 8"
+     },
+     "11": {
+      "n_bound": 188,
+      "n_kept": 114,
+      "bound": 0.046938986050863905,
+      "rank": 177,
+      "kept_coverage": 0.9298245614035088,
+      "kept_p": 0.8933756791879108,
+      "status": "accepted",
+      "total": 0.046938986050863905,
+      "route": "CART leaf 11"
+     }
+    },
+    "accepted": [
+     11
+    ],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 350,
+     "to_full_calculation": 0.6742857142857143,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6714285714285714,
+     "coverage_by_route": {
+      "11": {
+       "n": 114,
+       "coverage": 0.9298245614035088,
+       "share_under_tolerance": 1.0
+      }
+     }
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 0.6716666666666666,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6953333333333334,
+     "coverage_by_route": {
+      "11": {
+       "n": 985,
+       "coverage": 0.9431472081218274,
+       "share_under_tolerance": 1.0
+      }
+     }
+    }
+   }
+  },
+  "drivaerml": {
+   "derived": {
+    "routes": {
+     "0": {
+      "n_bound": 31,
+      "n_kept": 22,
+      "bound": 0.3712828289849788,
+      "rank": 31,
+      "status": "bound over tolerance",
+      "route": "Re -inf to 2300, Pr 7 to inf, wall at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall any, Pe 140 to 350000",
+      "cells": [
+       "Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000)",
+       "Re [200, 2300), Pr [7, inf), wall at held, Pe [140, 350000)",
+       "Re [2300, 10000), Pr [0.7, 7), wall at held, Pe [140, 350000)",
+       "Re [2300, 10000), Pr [0.7, 7), wall not at held, Pe [140, 350000)",
+       "Re [2300, 10000), Pr [7, inf), wall at held, Pe [140, 350000)",
+       "Re [10000, 50000), Pr [0.7, 7), wall at held, Pe [140, 350000)",
+       "Re [10000, 50000), Pr [0.7, 7), wall not at held, Pe [140, 350000)",
+       "Re [10000, 50000), Pr [7, inf), wall at held, Pe [140, 350000)"
+      ]
+     }
+    },
+    "accepted": [],
+    "log": [
+     "leaf Re [200, 2300), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.186 over 0.15, to the full calculation",
+     "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.208 over 0.15, to the full calculation",
+     "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.984 over 0.15, to the full calculation",
+     "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.816 over 0.15, to the full calculation",
+     "merged a leaf with 7 bound cases after merge (build q90 0.0145)",
+     "merged a leaf with 7 bound cases after merge (build q90 0.0282)",
+     "merged a leaf with 9 bound cases after merge (build q90 0.0831)",
+     "merged a leaf with 10 bound cases after merge (build q90 0.0145)",
+     "merged a leaf with 15 bound cases after merge (build q90 0.0145)",
+     "merged a leaf with 22 bound cases after merge (build q90 0.0483)",
+     "merged a leaf with 31 bound cases after merge (build q90 0.0483)"
+    ],
+    "leaves_over_tolerance_at_step5": 4,
+    "kept_back": {
+     "n": 35,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6285714285714286,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6953333333333334,
+     "coverage_by_route": {}
+    }
+   },
+   "one_entry": {
+    "routes": {
+     "0": {
+      "n_bound": 38,
+      "n_kept": 24,
+      "bound": 0.3712828289849788,
+      "rank": 38,
+      "status": "bound over tolerance",
+      "route": "inside the training box on Re, Pr"
+     }
+    },
+    "accepted": [],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 35,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6285714285714286,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6953333333333334,
+     "coverage_by_route": {}
+    }
+   },
+   "cart": {
+    "routes": {
+     "11": {
+      "n_bound": 7,
+      "n_kept": 2,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "7 bound cases support 65% coverage at 95% confidence",
+      "route": "CART leaf 11"
+     },
+     "12": {
+      "n_bound": 4,
+      "n_kept": 4,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "4 bound cases support 47% coverage at 95% confidence",
+      "route": "CART leaf 12"
+     },
+     "13": {
+      "n_bound": 7,
+      "n_kept": 4,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "7 bound cases support 65% coverage at 95% confidence",
+      "route": "CART leaf 13"
+     },
+     "14": {
+      "n_bound": 14,
+      "n_kept": 13,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "14 bound cases support 81% coverage at 95% confidence",
+      "route": "CART leaf 14"
+     }
+    },
+    "accepted": [],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 35,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6285714285714286,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.6953333333333334,
+     "coverage_by_route": {}
+    }
+   }
+  }
+ },
+ "drivaerml_spread": {
+  "derived": {
+   "draws": 500,
+   "seeds": [
+    2,
+    501
+   ],
+   "draws_with_any_route_accepted": 73,
+   "median_audit_to_full_calculation": 1.0,
+   "mean_audit_accepted_over_tolerance_share": 0.0031533333333333335,
+   "accepted_routes": 73,
+   "accepted_routes_with_audit_coverage_under_90": 0
+  },
+  "one_entry": {
+   "draws": 500,
+   "seeds": [
+    2,
+    501
+   ],
+   "draws_with_any_route_accepted": 0,
+   "median_audit_to_full_calculation": 1.0,
+   "mean_audit_accepted_over_tolerance_share": 0.0,
+   "accepted_routes": 0,
+   "accepted_routes_with_audit_coverage_under_90": 0
+  },
+  "cart": {
+   "draws": 500,
+   "seeds": [
+    2,
+    501
+   ],
+   "draws_with_any_route_accepted": 4,
+   "median_audit_to_full_calculation": 1.0,
+   "mean_audit_accepted_over_tolerance_share": 0.00015066666666666668,
+   "accepted_routes": 4,
+   "accepted_routes_with_audit_coverage_under_90": 0
+  }
+ }
+}

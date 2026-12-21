@@ -1,0 +1,42 @@
+[
+ {
+  "run": "A5H-1",
+  "example": "airfoil",
+  "fixes": 0,
+  "base": "fixes/A5H-1.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "A5H-2",
+  "example": "airfoil",
+  "fixes": 1,
+  "base": "fixes/A5H-2.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "A5H-3",
+  "example": "airfoil",
+  "fixes": 1,
+  "base": "fixes/A5H-3.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "A5H-4",
+  "example": "airfoil",
+  "fixes": 1,
+  "base": "fixes/A5H-4.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "A5H-5",
+  "example": "airfoil",
+  "fixes": 2,
+  "base": "fixes/A5H-5.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ }
+]

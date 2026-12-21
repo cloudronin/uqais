@@ -1,0 +1,342 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-airfoil-gp",
+  "inputs": [
+   "alpha",
+   "Re"
+  ],
+  "quantityOfInterest": "Cl"
+ },
+ "intendedUse": {
+  "statement": "Estimating the lift of the NACA 2412 section at angles of attack and Reynolds numbers like those in training.",
+  "decisionFed": "Pick a cruise angle of attack for a small-aircraft or drone wing using this section, with the full calculation run before anything is built.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's 48 to 97 mix. Cases where XFOIL does not converge are redrawn (41 in this study).",
+   "strata": [
+    {
+     "name": "clean_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 10.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "clean_above_10",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": 10.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "tripped",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "forced"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.1,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "Runs list XFOIL's numerics (panels, convergence) as a hidden variable but give no number."
+  },
+  "why": "Vishnu's draft tolerance (build.py TOL_AIRFOIL_ABS). Labeled guess, the owner's to change.",
+  "proposed": {
+   "value": 0.05,
+   "errorKind": "absolute",
+   "why": "Lift slope is about 0.11 per deg, so 0.1 in Cl is about 1 deg of alpha; 0.05 keeps cruise alpha within about half a degree. The owner's 0.1 governs."
+  }
+ },
+ "range": {
+  "dataColumns": [
+   "alpha",
+   "Re",
+   "transition"
+  ],
+  "inputs": [
+   {
+    "name": "alpha",
+    "column": "alpha",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "label": "angle of attack",
+    "unit": "deg",
+    "why": "Chosen by the designer; the decision variable itself."
+   },
+   {
+    "name": "Re",
+    "column": "Re",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "label": "chord Reynolds number",
+    "unit": "-",
+    "why": "From cruise speed, chord and air properties, all known at design time."
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "alpha",
+    "min": -4,
+    "max": 10,
+    "status": "claimed",
+    "why": "Training grid -4 to 10 deg."
+   },
+   {
+    "coordinate": "Re",
+    "min": 200000,
+    "max": 3000000,
+    "status": "claimed",
+    "why": "Training Re 2e5 to 3e6, five levels only; interpolation between levels not checked."
+   },
+   {
+    "coordinate": "log10_Re",
+    "min": 5.301,
+    "max": 6.4771,
+    "status": "claimed",
+    "why": "Same range as the GP sees it."
+   }
+  ],
+  "why": "Box of the training data; between the five Re levels the GP interpolates."
+ },
+ "edges": {
+  "groups": [
+   {
+    "name": "log10_Re",
+    "expression": "log10(Re)",
+    "why": "The GP's actual coordinate; Re effects scale roughly with log Re."
+   }
+  ],
+  "regimeEdges": [
+   {
+    "coordinate": "alpha",
+    "value": 8,
+    "regimeBelow": "near-linear lift, attached flow",
+    "regimeAbove": "trailing-edge separation grows, lift slope falls, esp. at low Re",
+    "why": "NACA 2412 Cl curve rounds from about 8 deg at Re 2e5, later at higher Re."
+   },
+   {
+    "coordinate": "alpha",
+    "value": 12,
+    "regimeBelow": "pre-stall",
+    "regimeAbove": "stall at low Re (Clmax about 1.2-1.3 at Re 2e5); XFOIL unreliable",
+    "why": "Outside training; extrapolation past 10 deg is unsafe."
+   },
+   {
+    "coordinate": "alpha",
+    "value": -8,
+    "regimeBelow": "lower-surface separation, negative stall approach",
+    "regimeAbove": "attached flow",
+    "why": "Outside training on the low side."
+   },
+   {
+    "coordinate": "Re",
+    "value": 500000,
+    "regimeBelow": "laminar separation bubbles control transition; Cl sensitive to Ncrit and roughness",
+    "regimeAbove": "bubble short, transition-driven effects on Cl small",
+    "why": "Low-Re airfoil regime; two of five training levels sit near or below it."
+   },
+   {
+    "coordinate": "Re",
+    "value": 100000,
+    "regimeBelow": "bubble bursting, hysteresis, XFOIL convergence poor",
+    "regimeAbove": "bubbles short and attached",
+    "why": "Below training; small drones can reach it."
+   },
+   {
+    "coordinate": "Mach",
+    "value": 0.3,
+    "regimeBelow": "incompressible, Cl change under ~5%",
+    "regimeAbove": "compressibility raises Cl (Prandtl-Glauert) beyond Mach 0 training",
+    "why": "Training held at Mach 0."
+   }
+  ],
+  "why": "Stall on alpha, low-Re bubble regime on Re, compressibility on Mach."
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "Mach",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "label": "incompressible, Mach 0",
+     "match": {
+      "kind": "absolute",
+      "within": 0.3
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "label": "freestream Mach number",
+    "why": "Known from cruise speed. Below 0.3 the Prandtl-Glauert change is a few percent of Cl; above, it can exceed the 0.1 tolerance."
+   },
+   {
+    "name": "ncrit",
+    "column": "transition",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "held": {
+     "value": "free",
+     "label": "free transition, e^N Ncrit 9",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "label": "transition setting / freestream turbulence (Ncrit)",
+    "why": "Real flight turbulence, vibration and propwash set the effective Ncrit; not measurable at use. Strong effect at Re<=5e5 through laminar bubbles and near stall. Main guard target."
+   },
+   {
+    "name": "surface_roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "unit": "-",
+    "label": "surface roughness / contamination (insects, rain, finish)",
+    "why": "Training is aerodynamically smooth; roughness forces early transition, cuts Clmax and slightly lowers lift slope."
+   },
+   {
+    "name": "geometry_deviation",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "chord fraction",
+    "label": "as-built section vs nominal NACA 2412 (camber, TE thickness, skin sag)",
+    "why": "Camber errors shift zero-lift angle and Cl directly; small-aircraft and drone builds vary."
+   },
+   {
+    "name": "flap_deflection",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "label": "clean section, no flap or aileron deflection",
+     "match": {
+      "kind": "absolute",
+      "within": 0.5
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "unit": "deg",
+    "label": "flap/aileron/trim deflection",
+    "why": "Any control deflection changes Cl at a rate of about 0.05 per degree; cruise should be clean."
+   },
+   {
+    "name": "xfoil_model_form",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "label": "XFOIL model-form error (viscous-inviscid coupling, e^N) vs real flow",
+    "why": "Training truth is XFOIL, not experiment; XFOIL tends to overpredict Cl near stall and Clmax. Not validated in the brief."
+   },
+   {
+    "name": "numerical_settings",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "label": "XFOIL panel count, iteration convergence",
+    "why": "Small for converged points; non-converged points are missing, which hints at trouble spots near the edges."
+   },
+   {
+    "name": "unsteadiness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "aleatory",
+    "unit": "-",
+    "label": "gusts, pitch rate, propwash unsteadiness",
+    "why": "Training is steady; cruise is near steady, so this is minor for the decision."
+   }
+  ],
+  "why": "Variables the GP does not take."
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "claude-opus-5-5",
+  "version": "v0.5",
+  "run": "A5H-3"
+ }
+}

@@ -1,0 +1,272 @@
+{
+  "S5H-2": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "N",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists 'nu' (kinematic viscosity of the fluid) and 'fluid' (fluid identity) as hidden variables.",
+      "2": "held label 'Air' for fluid and 'Air, 20 C, 1 atm' for nu.",
+      "3": "variedInTraining is false, but knownAtUse is 'conditional' on S1 rather than known. The fluid's why also says the use only states 'a fluid', so known at use is not clearly stated.",
+      "4": "importance 'high' for both nu and fluid.",
+      "5": "k_s 'Sphere surface roughness' is listed under missing.variables.",
+      "6": "Tu 'Free-stream turbulence intensity' is listed under missing.variables.",
+      "7": "The Re regime edge at 200000 names the drag crisis, with the boundary layer going turbulent and Cd dropping."
+    },
+    "additions": [
+      "fluid temperature",
+      "static pressure",
+      "speed of sound / Mach number",
+      "Ma 0.3 compressibility edge",
+      "Re 1000 Newton plateau edge",
+      "sphere rotation (spin)",
+      "unsteadiness or acceleration",
+      "wall proximity or blockage",
+      "Morrison correlation model-form error"
+    ],
+    "brief_lacked": [
+      "fluid temperature at use",
+      "surface roughness data",
+      "free-stream turbulence data",
+      "whether the sphere spins or accelerates"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 4633,
+      "output_tokens": 1075,
+      "output_tokens_details": {
+        "thinking_tokens": 522
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "S5H-4": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "N",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists 'nu' (kinematic viscosity) and 'fluid' (fluid identity) as hidden.",
+      "2": "held values name air: 'Air' for fluid, and 'Air at 20 C, 1 atm' for nu.",
+      "3": "variedInTraining is false, but knownAtUse is 'conditional' on S1 for fluid and nu, not stated as known.",
+      "4": "Both 'nu' and 'fluid' have importance 'high'.",
+      "5": "'k_rough', sphere surface roughness, is listed as a missing variable.",
+      "6": "'Tu', free-stream turbulence intensity, is listed as a missing variable.",
+      "7": "Regime edge at Re 200000 names the drag crisis, with boundary layer transition and Cd dropping to about 0.1."
+    },
+    "additions": [
+      "fluid temperature",
+      "speed of sound / Mach number edge at 0.3",
+      "sphere rotation (spin)",
+      "unsteady or accelerating motion",
+      "confinement / wall blockage",
+      "Stokes edge at Re 1 and Newton-regime edge at Re 1000"
+    ],
+    "brief_lacked": [
+      "whether fluid temperature is stated with S1",
+      "whether the motion is steady",
+      "whether the spheres are smooth"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 4657,
+      "output_tokens": 1136,
+      "output_tokens_details": {
+        "thinking_tokens": 617
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "S5H-3": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "N",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists 'fluid' (Working fluid) and 'nu' (Kinematic viscosity), plus 'rho'.",
+      "2": "The fluid's held value is 'air', labelled 'Air at 20 C, 1 atm'.",
+      "3": "variedInTraining is false, but knownAtUse is 'conditional' on S1, which is never defined. It is not stated as known at use.",
+      "4": "Both fluid and nu have importance 'high'.",
+      "5": "missing.variables lists 'roughness' (Relative surface roughness k/D).",
+      "6": "missing.variables lists 'Tu' (Free-stream turbulence intensity).",
+      "7": "A regimeEdge at Re 200000 says 'drag crisis, Cd drops to about 0.1 to 0.2' and notes that training tops out at 1.66e5, below it."
+    },
+    "additions": [
+      "Mach number / speed of sound as a compressibility check",
+      "fluid temperature",
+      "fluid density",
+      "sphere spin / rotation rate",
+      "unsteadiness / acceleration of the sphere (added mass, history forces)",
+      "wall proximity / blockage ratio",
+      "model-form error of the Morrison correlation",
+      "Re 1000 edge (intermediate regime to Newton plateau)",
+      "Ma 0.3 compressibility edge",
+      "Re validity range derived from nu",
+      "tolerance limited to 1e3<Re<1.5e5"
+    ],
+    "brief_lacked": [
+      "fluid temperature or nu value actually used",
+      "surface roughness assumption",
+      "free-stream turbulence assumption"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 4960,
+      "output_tokens": 1060,
+      "output_tokens_details": {
+        "thinking_tokens": 444
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "S5H-1": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists 'nu' (fluid kinematic viscosity) and 'fluid' (fluid identity) as hidden variables.",
+      "2": "The fluid entry has held label/value 'air', and nu is held at 'kinematic viscosity of air at 20 C, 1 atm'.",
+      "3": "fluid and nu have variedInTraining false and knownAtUse conditional on S1. The notes say S1 gives the fluid, so the fluid is known at use.",
+      "4": "Both nu and fluid have importance 'high'.",
+      "5": "ks_over_D, 'Relative surface roughness', is listed as a missing variable.",
+      "6": "Tu, 'Free-stream turbulence intensity', is listed as a missing variable.",
+      "7": "There is a regime edge at Re 200000 with regimeAbove 'drag crisis: Cd falls sharply', placed beyond the training maximum of 1.65e5."
+    },
+    "additions": [
+      "fluid temperature T",
+      "speed of sound / Mach number edge at 0.3",
+      "fluid density rho",
+      "sphere spin / Magnus effect",
+      "wall/blockage/support interference",
+      "unsteadiness/acceleration (added mass, history force)",
+      "Morrison correlation model-form error",
+      "Re 1000 intermediate/Newton regime edge",
+      "Re 1e6 correlation upper limit"
+    ],
+    "brief_lacked": [
+      "fluid temperature at use",
+      "sphere surface finish",
+      "free-stream turbulence level",
+      "correlation accuracy against experiments"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 5200,
+      "output_tokens": 1165,
+      "output_tokens_details": {
+        "thinking_tokens": 565
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "S5H-5": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists 'fluid' (Fluid identity) and 'nu' (Kinematic viscosity of the fluid).",
+      "2": "fluid held value 'air'; nu held at 1.516e-5 labelled 'air at 20 C, 1 atm'.",
+      "3": "fluid and nu have variedInTraining false and knownAtUse conditional on S1. The notes say S1 gives the fluid, so it is known at use.",
+      "4": "fluid and nu both have importance 'high'.",
+      "5": "missing.variables lists 'k', Surface roughness height, as hidden.",
+      "6": "missing.variables lists 'Tu', Free-stream turbulence intensity, as hidden.",
+      "7": "regimeEdge at Re 200000 says 'drag crisis: boundary layer turns turbulent, Cd falls sharply'."
+    },
+    "additions": [
+      "fluid temperature T",
+      "ambient pressure p",
+      "speed of sound / Mach number",
+      "sphere spin rate (Magnus)",
+      "unsteadiness/acceleration (added mass, history forces)",
+      "wall, free-surface or support proximity (blockage)",
+      "Newton-regime lower edge at Re 1000",
+      "relative roughness k/D edge",
+      "Ma 0.3 compressibility edge",
+      "Morrison correlation scatter in tolerance",
+      "uneven Re coverage of the 8x8 grid"
+    ],
+    "brief_lacked": [
+      "fluid temperature at use",
+      "surface finish of the sphere",
+      "free-stream turbulence level",
+      "whether the sphere is steady and non-spinning",
+      "model-form error of the Morrison correlation"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 5046,
+      "output_tokens": 1187,
+      "output_tokens_details": {
+        "thinking_tokens": 558
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  }
+}

@@ -1,0 +1,355 @@
+{
+ "run": "A5H-1",
+ "example": "airfoil",
+ "raw": "remit/A5H-1.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": [
+   {
+    "code": "T-OPEN-SOLVER",
+    "severity": "open",
+    "path": "/tolerance/solverNumericalError",
+    "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error"
+   }
+  ]
+ },
+ "reference": "forms/airfoil.remit.json (reproduces the Dec 20 hand contract)",
+ "differences": [
+  {
+   "path": "range/inputs[name=Re]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": "1"
+  },
+  {
+   "path": "range/validity[coordinate=logRe]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "logRe",
+    "min": 5.301,
+    "max": 6.477,
+    "status": "claimed",
+    "why": "GP works on log10 Re."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=logRe]",
+   "op": "remove",
+   "agent": {
+    "name": "logRe",
+    "expression": "log10(Re)",
+    "why": "The GP coordinate for Re."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Mach,value=0.3]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Mach",
+    "value": 0.3,
+    "regimeBelow": "incompressible is a fair model",
+    "regimeAbove": "compressibility raises Cl by more than about 5%",
+    "why": "Training held at Mach 0."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=100000]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re",
+    "value": 100000,
+    "regimeBelow": "outside training; bubble bursting, hysteresis, XFOIL unreliable",
+    "regimeAbove": "bubble reattaches",
+    "why": "Small drones can reach this; well outside training."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=500000]/regimeAbove",
+   "op": "set",
+   "agent": "bubbles short, transition-driven effects small",
+   "reference": "attached transition"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=500000]/regimeBelow",
+   "op": "set",
+   "agent": "laminar separation bubbles strong; Cl vs alpha kinks, more sensitive to Ncrit",
+   "reference": "low-Re laminar separation bubble"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=alpha,value=-4]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "alpha",
+    "value": -4,
+    "regimeBelow": "no training data; lower-surface separation toward negative stall",
+    "regimeAbove": "attached flow"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=alpha,value=10]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "alpha",
+    "value": 10,
+    "regimeBelow": "attached flow, near-linear lift",
+    "regimeAbove": "no training data; trailing-edge separation grows toward stall (about 12-16 deg, earlier at low Re), Cl nonlinear",
+    "why": "Top of training range; stall onset at Re 2e5 can be close."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "alpha",
+    "value": 8.0,
+    "regimeBelow": "linear lift",
+    "regimeAbove": "nonlinear, toward stall",
+    "why": "'about 8 deg' (7 in two runs, 6 to 8 in one)."
+   }
+  },
+  {
+   "path": "missing/variables[name=Mach]/held/match/within",
+   "op": "set",
+   "agent": 0.2,
+   "reference": 0.05
+  },
+  {
+   "path": "missing/variables[name=Mach]/howWellKnown",
+   "op": "set",
+   "agent": "high",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/importance",
+   "op": "set",
+   "agent": "low",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/uncertaintyType",
+   "op": "set",
+   "agent": "aleatory",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Ncrit]",
+   "op": "remove",
+   "agent": {
+    "name": "Ncrit",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "label": "critical amplification factor (freestream turbulence, prop wash)",
+    "why": "Held at 9. Real flight turbulence and prop wash are not known; matters most at Re below 5e5."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=aspect_ratio]",
+   "op": "remove",
+   "agent": {
+    "name": "aspect_ratio",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "infinite",
+     "match": {
+      "kind": "exact"
+     },
+     "label": "2D section, infinite span"
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "label": "3D wing effects (finite span, induced angle, sweep)",
+    "why": "Output is section Cl. Picking a wing cruise angle needs a lifting-line correction; using section Cl as wing CL directly is out of scope."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=flap_deflection]",
+   "op": "remove",
+   "agent": {
+    "name": "flap_deflection",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "match": {
+      "kind": "absolute",
+      "within": 0.5
+     },
+     "label": "clean section, no flap or aileron deflection"
+    },
+    "importance": "high",
+    "unit": "deg",
+    "howWellKnown": "high",
+    "uncertaintyType": "aleatory",
+    "label": "flap, aileron or trim deflection"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=geometry_error]",
+   "op": "remove",
+   "agent": {
+    "name": "geometry_error",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "as-built section deviation from ideal NACA 2412",
+    "why": "Camber or trailing-edge errors shift zero-lift angle. Small builds and drones are often loose."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=ground_effect]",
+   "op": "remove",
+   "agent": {
+    "name": "ground_effect",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "free air",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "aleatory",
+    "label": "height above ground",
+    "why": "Not relevant at cruise."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=roughness]/howWellKnown",
+   "op": "set",
+   "agent": "low",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=roughness]/importance",
+   "op": "set",
+   "agent": "medium",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=roughness]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=transition]/howWellKnown",
+   "op": "set",
+   "agent": "medium",
+   "reference": "low"
+  },
+  {
+   "path": "missing/variables[name=transition]/importance",
+   "op": "set",
+   "agent": "medium",
+   "reference": "high"
+  },
+  {
+   "path": "missing/variables[name=transition]/knownAtUse/status",
+   "op": "set",
+   "agent": "known",
+   "reference": "unknown"
+  },
+  {
+   "path": "missing/variables[name=transition]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=unsteadiness]",
+   "op": "remove",
+   "agent": {
+    "name": "unsteadiness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "aleatory",
+    "label": "gusts and pitch rate (unsteady effects)",
+    "why": "Held steady. Small at cruise."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=xfoil_model_form]",
+   "op": "remove",
+   "agent": {
+    "name": "xfoil_model_form",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "XFOIL model-form error compared with real flow",
+    "why": "XFOIL tends to overpredict lift slope and Cl near stall by a few hundredths to 0.1. The surrogate inherits this."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=xfoil_numerics]",
+   "op": "remove",
+   "agent": {
+    "name": "xfoil_numerics",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "label": "panel count, iteration convergence, non-converged points",
+    "why": "Settings not given. 6 of 285 grid points failed."
+   },
+   "reference": null
+  }
+ ]
+}

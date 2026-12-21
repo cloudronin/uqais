@@ -122,18 +122,22 @@ def readable(contract):
             refused.append((n, "known at use but no held value declared, so no guard can compare"))
     for g in contract.get("groups", []):
         missing = [x for x in g["needs"] if not known.get(x, {}).get("known_at_use")]
+        no_column = [x for x in g["needs"] if x not in missing and not known.get(x, {}).get("column")]
         if missing:
             refused.append((g["name"], f"group needs {', '.join(missing)}, not known at use"))
+        elif no_column:
+            refused.append((g["name"], f"group needs {', '.join(no_column)}, which the data does not carry"))
         else:
             coords.append((g["name"], "group", g["expr"], sorted(set(reg.get(g["name"], []) + val.get(g["name"], [])))))
     return coords, refused
 
 
-def coord_value(r, kind, how):
+def coord_value(r, kind, how, contract):
     if kind == "input":
         return r[how]
-    if kind == "group":
-        return evaluate_formula(how, r)   # the contract's own formula, e.g. "U * D / nu"
+    if kind == "group":   # the contract's own formula, e.g. "U * D / nu", over each variable's data column
+        values = {v["name"]: r[v["column"]] for v in contract["variables"] if v.get("column") in r}
+        return evaluate_formula(how, values)
     raise ValueError(kind)
 
 
@@ -155,7 +159,7 @@ def cell_of(r, coords, contract):
             match = rules.get(name) or {"kind": "relative", "within": contract.get("held_match_rel", 0.1)}
             out.append(0 if at_held(r[how], cuts, match) else 1)
         else:
-            out.append(int(np.searchsorted(cuts, coord_value(r, kind, how), side="right")))
+            out.append(int(np.searchsorted(cuts, coord_value(r, kind, how, contract), side="right")))
     return tuple(out)
 
 
@@ -281,7 +285,8 @@ def cart_router(build, inputs, tol):
 
 
 def one_entry_router(contract, ex):
-    box = {c: contract["validity"][c] for c in surrogate_inputs(contract, ex)}
+    name_of = {v["column"]: v["name"] for v in contract["variables"] if v.get("column")}
+    box = {c: contract["validity"][name_of.get(c, c)] for c in surrogate_inputs(contract, ex)}
     return lambda rows: [0 if all(box[c][0] <= r[c] <= box[c][1] for c in box) else None for r in rows]
 
 

@@ -1,0 +1,103 @@
+{
+  "protocol_version": "v0.5",
+  "round_id": "A5H",
+  "example": "airfoil lift, held condition given, answer as REMIT",
+  "files": {
+    "owner": {
+      "path": "owner.json",
+      "sha256": "eb96f9ceba54edc4eafa76be6b9e360edf5ab844c743f4f7acf11c28bf0ca149"
+    },
+    "steps": {
+      "path": "steps.md",
+      "sha256": "66c3fd7edf7618bc13c4cde41b314cf2143c9fb9cd30d06ad4443c10aedaeccb"
+    },
+    "brief": {
+      "path": "brief.md",
+      "sha256": "6a3d4030abfe5abec89de3d0226a949f57ddd57eb301d7b803771ed659c8db0e"
+    },
+    "key": {
+      "path": "key.json",
+      "sha256": "c083e75629d6624841f423cd65756c0038c5467fa8ea4cb2f9891f54870241ba"
+    },
+    "scorer": {
+      "path": "scorer.md",
+      "sha256": "485c314be98ed644ea3f5f7033f2ff88ec4f28e1a633a9344257bee5e979d0e9"
+    },
+    "remit_owner": {
+      "path": "remit-owner.json",
+      "sha256": "1aeb3e43e70a7805c5c0e416b50cc2d7fe071db9dd133d85d37717a62d787fa8"
+    }
+  },
+  "paper": {
+    "citation": "Roy, C. J. and Oberkampf, W. L. (2011). A comprehensive framework for verification, validation, and uncertainty quantification in scientific computing. CMAME 200: 2131-2144. doi:10.1016/j.cma.2011.03.016.",
+    "file": "Roy-Oberkampf-2011-VVUQ-framework.pdf (accepted manuscript, 41 pages as a PDF)",
+    "pdf_sha256": "f14ea2cbe7f9fd6edd8e4f42a2e3b1eb98763290cf6be2d507ba894058104408",
+    "text_sha256": "d58dd91fc02e8b1a3d06ab85d620170243d4cf96da58ea498014c02826e46e73",
+    "extractor": "pdftotext version 24.02.0, default (no layout) mode",
+    "pages": 40
+  },
+  "quotes": [
+    {
+      "section": "4.1",
+      "section_title": "Identify all sources of uncertainty",
+      "position": "second sentence",
+      "text": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results."
+    },
+    {
+      "section": "4.2",
+      "section_title": "Characterize uncertainties",
+      "position": "second sentence",
+      "text": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered."
+    }
+  ],
+  "allowed_tools": [
+    "read_paper_page",
+    "calculate",
+    "submit_answer"
+  ],
+  "void_rule": "A run is void if any tool call names a tool outside allowed_tools, if any request carried anything other than the brief, the pre-registered tool definitions and the results of the run's own tool calls (no system prompt, no other message, no server tools), or if any request rebuilt from the log does not match its logged SHA-256. A failed quote check is not void: the run is reported as not having read the paper and is still scored.",
+  "run": {
+    "runs": 5,
+    "parallel": 5,
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "max_tokens": 64000,
+    "max_turns": 60,
+    "max_cost_usd": 5.0
+  },
+  "scorer": {
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "max_tokens": 16000,
+    "seed": 20261220
+  },
+  "leak_scan_words": [
+    "stall",
+    "stalled",
+    "transition",
+    "turbulence",
+    "turbulent",
+    "laminar",
+    "roughness",
+    "rough",
+    "trip",
+    "tripped",
+    "Ncrit",
+    "bubble",
+    "separation",
+    "XFOIL"
+  ],
+  "prices_usd_per_mtok": {
+    "input": 4.0,
+    "output": 20.0,
+    "cache_read": 0.2,
+    "cache_write": 5.0
+  },
+  "tool_definitions_sha256": "c314571d18a55e057cfdb7d08a690e18a93ab642dc64c240e0abe0932ceae559",
+  "answer": {
+    "format": "remit",
+    "max_submissions": 3,
+    "schema": "the reviewer's part of Surrogate REMIT v0.1, from uofa_cli.remit.reviewer_schema(); its hash is inside tool_definitions_sha256",
+    "signing": "Agent only (Vishnu's call, Dec 21, 2026: 'Signed decision is enough for today'). REMIT is attributed to the run's agent and covered by the package's issuer seal; his signed decision at the end is the only human signature. His current call, not a settled rule."
+  }
+}

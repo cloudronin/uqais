@@ -28,6 +28,30 @@ TEMPLATE_FIELDS = [  # (key, label, required), from v0.3 rule 4
 ]
 
 
+REMIT = "remit"   # protocol v0.5: the run's answer is the reviewer's part of a Surrogate REMIT
+
+
+def answer_format(prereg):
+    """markdown (v0.3, v0.4) or remit (v0.5)."""
+    return (prereg.get("answer") or {}).get("format", "markdown")
+
+
+def remit_module():
+    """uofa_cli.remit, which checks REMIT. v0.5 rounds need it; v0.3 and v0.4 rounds do not."""
+    try:
+        from uofa_cli import remit
+    except ImportError as exc:
+        raise SystemExit("a v0.5 round needs a uofa with uofa_cli.remit (Surrogate REMIT, cloudronin/uofa#159); "
+                         "the installed uofa has none. Install uofa from that branch.") from exc
+    return remit
+
+
+def load_remit_owner(round_dir, prereg):
+    """The owner's part of REMIT, filled ahead of the run (formVersion, surrogate, range.dataColumns,
+    intendedUse, tolerance)."""
+    return json.loads((Path(round_dir) / prereg["files"]["remit_owner"]["path"]).read_text())
+
+
 def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -145,6 +169,8 @@ def render_brief(round_dir, prereg):
         if PLACEHOLDER.search(value):
             value = ""
         lines.append(f"- {label}: {value if value else '(left blank by the owner)'}")
+    if answer_format(prereg) == REMIT:
+        lines += [""] + remit_owner_lines(load_remit_owner(round_dir, prereg))
     steps = (round_dir / prereg["files"]["steps"]["path"]).read_text().strip()
     paper = prereg["paper"]
     quotes = prereg["quotes"]
@@ -160,6 +186,64 @@ def render_brief(round_dir, prereg):
             "model. This is a blind test: work only from this brief, the paper and your own engineering "
             "knowledge.\n\n"
             + "\n".join(lines) + "\n\n" + paper_block + "\n\n" + steps + "\n")
+
+
+def remit_owner_lines(owner):
+    """What the run sees of the owner's REMIT part. Shown: the data columns, the surrogate's inputs and
+    quantity, the at-use statements a reviewer can cite, and the tolerance. Never shown: the use-case
+    population (it names the out-of-range families the key asks about) and the solver's numerical error
+    (the reviewer has no use for it). Whether each statement holds is the owner's answer and is not shown."""
+    sur, tol = owner["surrogate"], owner["tolerance"]
+    out = ["THE OWNER'S PART OF THE REMIT FORM (fixed: you fill the reviewer's part, not this)",
+           f"- Data columns the owner's case data carries: {', '.join(owner['range']['dataColumns'])}",
+           f"- Surrogate inputs (data columns): {', '.join(sur['inputs'])}",
+           f"- Quantity of interest: {sur['quantityOfInterest']}",
+           f"- Tolerance, set by the owner (it governs; you may propose another): {tol['value']:g}, "
+           f"{tol['errorKind']} error on {sur['quantityOfInterest']}"]
+    stmts = owner["intendedUse"]["atUseStatements"]
+    if stmts:
+        out.append("- At-use statements (what the user will state at use; cite one by its id to answer "
+                   "\"known if ...\"):")
+        out += [f"  - {st['id']}: {st['text']}" for st in stmts]
+    else:
+        out.append("- At-use statements: none. Answer every \"known at use\" as known or unknown.")
+    return out
+
+
+def remit_submission(owner, data, submission, max_submissions, run_id, model, protocol_version):
+    """The harness's answer to one submit_answer call in a v0.5 round, and what it decided.
+
+    The run's `remit` is merged with the owner's part and checked by uofa_cli.remit.check, the only check
+    that counts. Returns (result_text, is_error, form, findings, final). While submissions remain, a form with
+    an error goes back to the run as a tool error listing the findings, and the run may fix it. The last
+    submission is final whatever the check says; a form that still fails is scored as failed."""
+    remit = remit_module()
+    import jsonschema
+    reviewer = data.get("remit")
+    form = None
+    shape = jsonschema.Draft202012Validator(remit.reviewer_schema())
+    findings = [{"code": "R-SCHEMA", "severity": "error",
+                 "path": "/remit" + "".join(f"/{p}" for p in e.absolute_path), "message": e.message}
+                for e in sorted(shape.iter_errors(reviewer), key=lambda e: list(e.absolute_path))]
+    if not findings:   # the reviewer's part has its shape, so the two parts merge; the full check decides
+        form = remit.merge(owner, reviewer, {"kind": "agent", "name": model, "version": protocol_version,
+                                             "run": run_id})
+        findings = [f.as_dict() for f in remit.check(form)]
+    errs = [f for f in findings if f["severity"] == "error"]
+    listing = "\n".join(f"- {f['code']} {f['path']}: {f['message']}" for f in errs)
+    if not errs:
+        return "Received. The REMIT check passed. The run is over.", False, form, findings, True
+    if submission < max_submissions:
+        return (f"The REMIT check found {len(errs)} error(s). Fix them and call submit_answer again "
+                f"(this was submission {submission} of {max_submissions}).\n{listing}"), True, form, findings, False
+    return (f"Received. The REMIT check found {len(errs)} error(s) and no submissions are left, so this answer is "
+            f"scored as failed. The run is over.\n{listing}"), False, form, findings, True
+
+
+def render_remit_answer(data):
+    """The text the blind scorer reads for a v0.5 answer: the reviewer's REMIT part and the notes."""
+    body = json.dumps(data.get("remit"), indent=1, ensure_ascii=False)
+    return f"REMIT, reviewer's part (JSON):\n{body}\n\nNotes:\n{data.get('notes', '')}"
 
 
 def git(args, cwd):
@@ -326,6 +410,30 @@ def tool_definitions(prereg):
             },
         },
     }
+    if answer_format(prereg) == REMIT:
+        cap = prereg["answer"]["max_submissions"]
+        defs[SUBMIT] = {
+            "name": SUBMIT,
+            "description": ("Submit your finished answer: the reviewer's part of the REMIT form, typed, plus short "
+                            "notes, the two quotes, the pages you read and the tools you used. The harness merges "
+                            "it with the owner's part and checks it. If the check finds errors it returns them and "
+                            f"you may fix them and submit again, up to {cap} submissions in all; the run ends when "
+                            "a submission passes or the last one is made."),
+            "input_schema": {
+                "type": "object", "additionalProperties": False,
+                "required": ["remit", "notes", *quote_props, "pages_read", "tools_used"],
+                "properties": {
+                    "remit": {**remit_module().reviewer_schema(),
+                              "description": "The reviewer's part of REMIT: R (inputs and validity), E (groups and "
+                                             "regime edges), M (missing inputs), and an optional proposed tolerance."},
+                    "notes": {"type": "string", "description": "2 to 4 sentences: which variables the method most "
+                                                               "needs to guard, and anything the brief did not give you."},
+                    **quote_props,
+                    "pages_read": {"type": "string", "description": "Which pages of the paper you read."},
+                    "tools_used": {"type": "string", "description": "Every tool you called, by name, and how many times."},
+                },
+            },
+        }
     unknown = set(prereg["allowed_tools"]) - set(defs)
     if unknown:
         raise ValueError(f"allowed_tools names tools the harness does not define: {sorted(unknown)}")
@@ -350,6 +458,8 @@ def validate_input(schema, data):
             return f"{key} must be an integer"
         if want == "string" and not isinstance(value, str):
             return f"{key} must be a string"
+        if want == "object" and not isinstance(value, dict):
+            return f"{key} must be a JSON object, not {type(value).__name__}"
     return None
 
 

@@ -1,0 +1,351 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-airfoil-gp",
+  "inputs": [
+   "alpha",
+   "Re"
+  ],
+  "quantityOfInterest": "Cl"
+ },
+ "intendedUse": {
+  "statement": "Estimating the lift of the NACA 2412 section at angles of attack and Reynolds numbers like those in training.",
+  "decisionFed": "Pick a cruise angle of attack for a small-aircraft or drone wing using this section, with the full calculation run before anything is built.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's 48 to 97 mix. Cases where XFOIL does not converge are redrawn (41 in this study).",
+   "strata": [
+    {
+     "name": "clean_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 10.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "clean_above_10",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": 10.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "tripped",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "forced"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.1,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "Runs list XFOIL's numerics (panels, convergence) as a hidden variable but give no number."
+  },
+  "why": "Vishnu's draft tolerance (build.py TOL_AIRFOIL_ABS). Labeled guess, the owner's to change.",
+  "proposed": {
+   "value": 0.05,
+   "errorKind": "absolute",
+   "why": "With a lift slope of about 0.11 per deg, an error of 0.1 is about 1 deg of alpha, which is coarse for picking cruise alpha. 0.05 is about 0.5 deg."
+  }
+ },
+ "range": {
+  "dataColumns": [
+   "alpha",
+   "Re",
+   "transition"
+  ],
+  "inputs": [
+   {
+    "name": "alpha",
+    "column": "alpha",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "label": "angle of attack",
+    "unit": "deg",
+    "why": "The designer chooses it, so it is known."
+   },
+   {
+    "name": "Re",
+    "column": "Re",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "label": "chord Reynolds number",
+    "unit": "-",
+    "why": "Set by speed, chord and altitude, which are known at design."
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "alpha",
+    "min": -4,
+    "max": 10,
+    "status": "claimed",
+    "why": "Training span."
+   },
+   {
+    "coordinate": "Re",
+    "min": 200000,
+    "max": 3000000,
+    "status": "claimed",
+    "why": "Training span. Only 5 Re levels were run, so between them the model interpolates."
+   },
+   {
+    "coordinate": "log10Re",
+    "min": 5.30103,
+    "max": 6.47712,
+    "status": "claimed",
+    "why": "The GP coordinate, same span."
+   }
+  ],
+  "why": "The ranges are the training box. Nothing is confirmed against independent data."
+ },
+ "edges": {
+  "groups": [
+   {
+    "name": "log10Re",
+    "expression": "log10(Re)",
+    "why": "The GP works in log10 Re."
+   }
+  ],
+  "regimeEdges": [
+   {
+    "coordinate": "alpha",
+    "value": 10,
+    "regimeAbove": "lift curve bends toward stall (trailing-edge separation); outside training",
+    "regimeBelow": "mostly linear attached flow",
+    "why": "At low Re the NACA 2412 departs from linear lift by about 10-12 deg. Missing non-converged points point the same way."
+   },
+   {
+    "coordinate": "alpha",
+    "value": -4,
+    "regimeAbove": "attached, near-linear lift",
+    "regimeBelow": "toward negative stall / lower-surface separation; outside training"
+   },
+   {
+    "coordinate": "log10Re",
+    "value": 5.30103,
+    "regimeAbove": "thin laminar bubbles, XFOIL reasonably reliable",
+    "regimeBelow": "large laminar separation bubbles, possible bursting and hysteresis; Cl nonlinear and Ncrit-sensitive"
+   },
+   {
+    "coordinate": "log10Re",
+    "value": 6.47712,
+    "regimeAbove": "outside training; transition moves forward, mild Re effect",
+    "regimeBelow": "trained range"
+   },
+   {
+    "coordinate": "Mach",
+    "value": 0.3,
+    "regimeAbove": "compressibility raises lift slope by more than about 5%; held Mach 0 is invalid",
+    "regimeBelow": "effectively incompressible"
+   }
+  ]
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "Ncrit",
+    "column": "transition",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "free",
+     "label": "free transition, e^N Ncrit 9",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "transition setting / amplification factor",
+    "why": "The user picks the setting for the calculation, but the real flight Ncrit (turbulence, vibration) is poorly known. Cl is sensitive to it at low Re."
+   },
+   {
+    "name": "Mach",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "label": "incompressible",
+     "match": {
+      "kind": "absolute",
+      "within": 0.2
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "unit": "-",
+    "why": "Prandtl-Glauert is about 2% at M 0.2. Small aircraft can reach M 0.2-0.3."
+   },
+   {
+    "name": "aspect_ratio",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "2D section (infinite span)",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "The decision is a wing cruise alpha. Finite-wing downwash cuts the lift slope a lot, so section Cl is not wing CL."
+   },
+   {
+    "name": "flap_deflection",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "label": "clean, no flap or aileron deflection",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "unit": "deg"
+   },
+   {
+    "name": "surface_roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "label": "surface roughness / contamination (bugs, rain, print lines)",
+    "why": "It forces early transition and shifts Cl at low Re and near stall. XFOIL assumed a smooth surface."
+   },
+   {
+    "name": "freestream_turbulence",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "aleatory",
+    "label": "atmospheric turbulence / gusts",
+    "why": "Sets the real Ncrit and unsteady alpha in flight."
+   },
+   {
+    "name": "geometry_deviation",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "label": "as-built camber, thickness and trailing-edge deviation from the NACA 2412",
+    "why": "Camber errors shift zero-lift alpha directly."
+   },
+   {
+    "name": "xfoil_model_form",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "XFOIL viscous-inviscid model-form error vs real flow",
+    "why": "Small in the linear range. Large near stall and at low Re, and no validation data were given."
+   },
+   {
+    "name": "numerical_convergence",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "label": "panel count / iteration convergence",
+    "why": "Some cases did not converge. Neighbouring converged cases may be marginal."
+   },
+   {
+    "name": "pitch_rate",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "aleatory",
+    "label": "unsteadiness / alpha history (hysteresis)",
+    "why": "Training was steady. It matters near stall and for low-Re bubble hysteresis."
+   }
+  ],
+  "why": "Everything except alpha and Re was held fixed or never recorded."
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "claude-opus-5-5",
+  "version": "v0.5",
+  "run": "A5H-5"
+ }
+}
