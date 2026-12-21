@@ -99,3 +99,23 @@ class Command(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitAlpha(unittest.TestCase):
+    """--candidates and --routes: the v0.6 rule's split miss chance (keep the one-entry table as a candidate)."""
+
+    def test_split_counts(self):
+        self.assertIn("per route   36 bound cases", run_cli("--candidates", "2"))
+        for routes, n in ((2, 42), (3, 46), (4, 49)):
+            self.assertIn(f"per route   {n} bound cases", run_cli("--candidates", "2", "--routes", str(routes)))
+
+    def test_default_output_unchanged(self):
+        out = run_cli()
+        self.assertNotIn("split", out)
+        self.assertIn("per route   29 bound cases", out)
+
+    def test_budget_uses_split_confidence(self):
+        out = run_cli("--candidates", "2", "--budget", "72", "--share", "0.5")
+        self.assertIn("smallest    36 cases at a 50% share: bounded", out)
+        out = run_cli("--candidates", "2", "--budget", "70", "--share", "0.5")
+        self.assertIn("unbounded", out)

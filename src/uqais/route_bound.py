@@ -62,6 +62,23 @@ def cases_needed(coverage=COVERAGE, confidence=CONFIDENCE, over=0):
     return hi
 
 
+def split_confidence(confidence=CONFIDENCE, candidates=1, routes=1):
+    """The confidence each route's bound needs when the miss chance 1 - confidence is shared evenly.
+
+    Selection rule v0.6 (keep the one-entry table as a candidate) learns a bound for two candidate routers on the
+    same bound cases and keeps the cheaper one. To keep every bound of both honest at once, the miss chance is
+    split in two, one half per candidate, and each candidate's half is split again across its routes (a union,
+    or Bonferroni, bound). So each route is bounded at 1 - (1 - confidence) / (candidates * routes): 97.5 % for
+    the one-entry table and for a one-route router, 98.75 % for each route of a two-route router, and so on.
+    With candidates = routes = 1 this is the confidence itself (the v0.5 rule).
+    """
+    if not 0 < confidence < 1:
+        raise ValueError("confidence must be strictly between 0 and 1")
+    if candidates < 1 or routes < 1:
+        raise ValueError("candidates and routes must each be 1 or more")
+    return 1 - (1 - confidence) / (candidates * routes)
+
+
 def strongest_coverage(n, confidence=CONFIDENCE, over=0):
     """The largest coverage that n bound cases support at `confidence`, with `over` of them above the bound.
 

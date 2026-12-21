@@ -3,7 +3,12 @@
     python -I studies/drivaerml/remit-v05/steps4to7.py ROUND_RESULTS [--report FILE]
     python -I studies/drivaerml/remit-v05/steps4to7.py --reference-only            # the dry run's reference REMIT
     options: --cases CSV (default cases/drivaerml.csv)  --reference REMIT (default reference.remit.json)
-             --resplits N (default 500)
+             --resplits N (default 500)  --selection fill-in|table-first|keep-cheaper|derived-only
+
+--selection picks step 6's rule (studies/rq1-throwaway/steps4to7/run.py select_router). The v0.6 rules keep the
+one-entry table as a candidate; fill-in is the default and writes steps4to7-v0.6/ (steps4to7-reference-v0.6/),
+the others steps4to7-v0.6-<rule>/. derived-only is v0.5 and writes steps4to7/ (steps4to7-reference/),
+reproducing the committed numbers.
 
 The same steps 4 to 7 as the worked examples (studies/rq1-throwaway/steps4to7/run.py: its router, bound and
 check are imported, not copied). What differs is the cases. DrivAerML has no free cases: the 145 held-out cars
@@ -81,11 +86,27 @@ def fixed_parts(rows):
     return {p: [r for r in rows if r["part"] == p] for p in ("build", "bound", "kept_back")}
 
 
-def method(name, contract, parts, rows, coords):
-    """One method on one cut: routes, bounds, kept-back check, cost over all 145 cars."""
+def method(name, contract, parts, rows, coords, selection=RUN.DEFAULT_SELECTION):
+    """One method on one cut: routes, bounds, kept-back check, cost over all 145 cars. selection applies to the
+    derived method only; the one-entry table and CART stay the v0.5 reference methods at 95 %."""
     tol = contract["tolerance"]
     build, bound, kept = parts["build"], parts["bound"], parts["kept_back"]
     log, names = [], {}
+    if name == "derived" and selection != "derived-only":
+        route_of, results, accepted, names, log, sel = RUN.select_router(build, bound, kept, contract, EX, coords,
+                                                                         selection)
+        for rid in results:
+            results[rid]["route"] = names.get(rid, f"route {rid}")
+        t_acc = set(sel["table"]["accepted"])
+        t_of = lambda rs: [None if x is None else RUN.TABLE for x in RUN.one_entry_router(contract, EX)(rs)]  # noqa
+        outside = build + kept
+        sel["table"].update(to_full_cfd_145=RUN.cost(t_of, t_acc, rows),
+                            outside_judged_to_full_cfd=RUN.cost(t_of, t_acc, outside))
+        return {"routes": results, "accepted": sorted(accepted), "log": log, "selection": sel,
+                "leaves_over_tolerance_at_step5": sum("to the full calculation" in x for x in log),
+                "to_full_cfd_145": RUN.cost(route_of, accepted, rows),
+                "outside_judged_to_full_cfd": RUN.cost(route_of, accepted, outside),
+                "kept_back": RUN.evaluate(route_of, accepted, results, kept, tol)}
     if name == "derived":
         bc = {}
         for r in bound:
@@ -118,7 +139,7 @@ def prepare(contract, rows):
     return coords, refused
 
 
-def run_form(form, label, rows, resplits):
+def run_form(form, label, rows, resplits, selection=RUN.DEFAULT_SELECTION):
     """Everything for one REMIT. Returns a dict; on a failed check, says so and runs nothing."""
     found = remit.check(form)
     errs = remit.errors(found)
@@ -134,19 +155,34 @@ def run_form(form, label, rows, resplits):
                     "router_reads": [(n, k, str(h), c) for n, k, h, c in coords],
                     "router_may_not_read": refused, "open": contract.get("open"),
                     "solver_numerical_error": contract.get("solver_numerical_error")})
-        out["split_v1"] = {m: method(m, contract, fixed_parts(rows), rows, coords) for m in METHODS}
+        if selection != "derived-only":
+            out["selection"] = selection
+        out["split_v1"] = {m: method(m, contract, fixed_parts(rows), rows, coords, selection) for m in METHODS}
         out["sweep"] = {}
+        sweep_spread = {}
         for tol in SWEEP:
             c2 = dict(contract, tolerance=tol)
-            out["sweep"][f"{tol:g}"] = {m: method(m, c2, fixed_parts(rows), rows, coords)["to_full_cfd_145"]
-                                        for m in METHODS}
+            runs = {m: method(m, c2, fixed_parts(rows), rows, coords, selection) for m in METHODS}
+            out["sweep"][f"{tol:g}"] = {m: runs[m]["to_full_cfd_145"] for m in METHODS}
+            if selection != "derived-only":
+                out.setdefault("sweep_selection", {})[f"{tol:g}"] = _sel_summary(runs)
+                sweep_spread[f"{tol:g}"] = (c2, _worse_counter())
         spread = {m: {"any": 0, "cost": []} for m in METHODS}
+        worse = _worse_counter()
         for s in range(1, resplits + 1):
             parts = resplit(rows, s)
+            runs = {}
             for m in METHODS:
-                res = method(m, contract, parts, rows, coords)
+                res = runs[m] = method(m, contract, parts, rows, coords, selection)
                 spread[m]["any"] += bool(res["accepted"])
                 spread[m]["cost"].append(res["to_full_cfd_145"])
+            if selection != "derived-only":
+                _count_worse(worse, runs)
+                for key, (c2, w) in sweep_spread.items():
+                    _count_worse(w, {m: method(m, c2, parts, rows, coords, selection) for m in ("derived", "one_entry")})
+        if selection != "derived-only":
+            out["never_worse"] = worse
+            out["sweep_never_worse"] = {k: w for k, (_, w) in sweep_spread.items()}
         out["spread"] = {m: {"cuts": resplits, "cuts_with_a_route_accepted": v["any"],
                              "median_to_full_cfd_145": float(np.median(v["cost"])) if v["cost"] else None,
                              "share_of_cuts_payoff": (sum(c <= (1 - PAYOFF_MARGIN) * o for c, o in
@@ -157,6 +193,45 @@ def run_form(form, label, rows, resplits):
     except Exception as e:  # noqa: BLE001  a REMIT that passes the check but breaks a step is a finding
         out["steps"] = f"failed: {type(e).__name__}: {e}"
     return out
+
+
+def _worse_counter():
+    return {"cuts": 0, "chose_table": 0, "chose_derived": 0, "judged_worse_than_table_candidate": 0,
+            "outside_judged_worse_than_table_candidate": 0, "all_145_worse_than_table_candidate": 0,
+            "all_145_worse_than_one_entry_at_95": 0, "all_145_better_than_one_entry_at_95": 0,
+            "derived_cost": [], "table_candidate_cost": [], "one_entry_cost": []}
+
+
+def _count_worse(w, runs):
+    """One re-cut's never-worse tallies under a v0.6 rule. Judged cars are the bound cars; outside are build and
+    kept back. "Table candidate" is the table at its split confidence (97.5 %); one-entry at 95 % is v0.5's."""
+    d, o, sel = runs["derived"], runs["one_entry"], runs["derived"]["selection"]
+    t = sel["table"]
+    w["cuts"] += 1
+    w["chose_table"] += sel["chosen"].startswith("table")
+    w["chose_derived"] += sel["chosen"].startswith("derived")
+    w["outside_routes_used"] = w.get("outside_routes_used", 0) + bool(sel.get("outside_routes_accepted"))
+    w["judged_worse_than_table_candidate"] += sel["judged_cost"]["kept"] > sel["judged_cost"]["table"]
+    w["outside_judged_worse_than_table_candidate"] += d["outside_judged_to_full_cfd"] > t["outside_judged_to_full_cfd"]
+    w["all_145_worse_than_table_candidate"] += d["to_full_cfd_145"] > t["to_full_cfd_145"]
+    w["all_145_worse_than_one_entry_at_95"] += d["to_full_cfd_145"] > o["to_full_cfd_145"]
+    w["all_145_better_than_one_entry_at_95"] += d["to_full_cfd_145"] < o["to_full_cfd_145"]
+    w["derived_cost"].append(d["to_full_cfd_145"])
+    w["table_candidate_cost"].append(t["to_full_cfd_145"])
+    w["one_entry_cost"].append(o["to_full_cfd_145"])
+
+
+def _sel_summary(runs):
+    sel = runs["derived"]["selection"]
+    return {"chosen": sel["chosen"], "judged_cost": sel["judged_cost"],
+            "outside_routes_accepted": sel.get("outside_routes_accepted"),
+            "derived_routes_split_over": sel["derived"]["routes_split_over"],
+            "derived_cases_needed": sel["derived"]["cases_needed"],
+            "derived_accepted": len(sel["derived"]["accepted"]),
+            "derived_unbounded_with_29_or_more": sel["derived"]["unbounded_with_29_or_more"],
+            "table_accepted": len(sel["table"]["accepted"]),
+            "table_candidate_to_full_cfd_145": sel["table"]["to_full_cfd_145"],
+            "to_full_cfd_145": {m: runs[m]["to_full_cfd_145"] for m in METHODS}}
 
 
 def pct(x):
@@ -245,16 +320,19 @@ def main(argv=None):
     ap.add_argument("--reference-only", action="store_true")
     ap.add_argument("--resplits", type=int, default=500)
     ap.add_argument("--report", type=Path, help="also write the DrivAerML write-up here")
+    ap.add_argument("--selection", choices=RUN.SELECTIONS, default=RUN.DEFAULT_SELECTION,
+                    help="step 6's rule: a v0.6 rule (fill-in, the default; table-first; keep-cheaper) or derived-only (v0.5)")
     args = ap.parse_args(argv)
+    sfx = "" if args.selection == "derived-only" else "-" + RUN.VERSION[args.selection]
     if not args.cases.exists():
         raise SystemExit(f"no case file at {args.cases}: run build_cases.py first")
     rows = load_cases(args.cases)
     synthetic = any(r.get("synthetic") for r in rows)
     tag = "SYNTHETIC case file (made-up shape values; real errors, strata and parts). " if synthetic else ""
-    ref = run_form(json.loads(args.reference.read_text()), "reference", rows, args.resplits) \
+    ref = run_form(json.loads(args.reference.read_text()), "reference", rows, args.resplits, args.selection) \
         if args.reference.exists() else None
     if args.reference_only:
-        out = args.cases.parent / "steps4to7-reference"
+        out = args.cases.parent / ("steps4to7-reference" + sfx)
         out.mkdir(exist_ok=True)
         (out / "reference.json").write_text(json.dumps(ref, indent=1, default=str) + "\n")
         (out / "summary.md").write_text(tag + "\n\n" + summary_md([ref], "Steps 4 to 7 on DrivAerML: dry-run reference REMIT"))
@@ -262,15 +340,16 @@ def main(argv=None):
         return
     if not args.results:
         raise SystemExit("give the round's results folder, or --reference-only")
-    out = args.results / "steps4to7"
+    out = args.results / ("steps4to7" + sfx)
     (out / "raw").mkdir(parents=True, exist_ok=True)
     (out / "fixed").mkdir(exist_ok=True)
     per_run = []
     for p in sorted((args.results / "remit").glob("*.remit.json")):
         run_id = p.name.removesuffix(".remit.json")
-        raw = run_form(json.loads(p.read_text()), f"{run_id} raw", rows, args.resplits)
+        raw = run_form(json.loads(p.read_text()), f"{run_id} raw", rows, args.resplits, args.selection)
         fp = args.results / "fixes" / f"{run_id}.remit.json"
-        fixed = run_form(json.loads(fp.read_text()), f"{run_id} fixed", rows, args.resplits) if fp.exists() else None
+        fixed = (run_form(json.loads(fp.read_text()), f"{run_id} fixed", rows, args.resplits, args.selection)
+                 if fp.exists() else None)
         for kind, res in (("raw", raw), ("fixed", fixed)):
             if res:
                 (out / kind / f"{run_id}.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
