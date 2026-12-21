@@ -9,7 +9,7 @@
   "yellow": 0.1,
   "green": 0.2
  },
- "primary_tier": null,
+ "primary_tier": "yellow",
  "hidden": [
   {
    "name": "freestream_speed",
@@ -24,7 +24,8 @@
  "predicted_by": "not trained yet",
  "notes": {
   "quantity": "adopted Dec 20, 2026 (docs/race-car-experiment-design.md)",
-  "tiers": "Vishnu's Dec 19, 2026 defaults (tracker row 270): red 0.05, yellow 0.10, green 0.20 m^2, rescaled from the Jan 6 pilot and confirmed on Jan 10, 2027. The tier and T are signed before the freeze; the freeze record checks its T against the primary tier once one is named",
+  "tiers": "Vishnu's Dec 19, 2026 defaults (tracker row 270): red 0.05, yellow 0.10, green 0.20 m^2, rescaled from the Jan 6 pilot and confirmed on Jan 10, 2027. The tier and T are signed before the freeze; the freeze record checks its T against the primary tier",
+  "primary_tier": "Labeled default, set Dec 20, 2026: a guess fixed before scoring that Vishnu may change. It stands in for the tier he names from the NASA-STD-7009B risk matrix; change primary_tier here to change it. Yellow, T = 0.10 m^2: the middle tier, the same choice as DrivAerML. The freeze record's signed T must equal it, so a different T means changing this file before the Jan 30 freeze",
   "guards": "none declared until the surrogate is trained"
  }
 }
