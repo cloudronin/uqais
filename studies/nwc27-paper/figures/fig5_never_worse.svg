@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="468pt" height="266.4pt" viewBox="0 0 468 266.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 266.4 
+L 468 266.4 
+L 468 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 70.2 26 
+L 313.56 26 
+L 313.56 66 
+L 70.2 66 
+z
+" clip-path="url(#pe7ec2c041c)" style="fill: #ededed; stroke: #333333; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 70.2 94 
+L 313.56 94 
+L 313.56 134 
+L 70.2 134 
+z
+" clip-path="url(#pe7ec2c041c)" style="fill: #ededed; stroke: #333333; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 70.2 162 
+L 313.56 162 
+L 313.56 202 
+L 70.2 202 
+z
+" clip-path="url(#pe7ec2c041c)" style="fill: #ededed; stroke: #333333; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 355.68 94 
+L 463.32 94 
+L 463.32 134 
+L 355.68 134 
+z
+" clip-path="url(#pe7ec2c041c)" style="fill: #2b2b2b; stroke: #333333; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 355.68 162 
+L 463.32 162 
+L 463.32 202 
+L 355.68 202 
+z
+" clip-path="url(#pe7ec2c041c)" style="fill: #2b2b2b; stroke: #333333; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 70.2 230 
+L 313.56 230 
+L 313.56 260 
+L 70.2 260 
+z
+" clip-path="url(#pe7ec2c041c)" style="fill: #ffffff; stroke: #333333; stroke-width: 0.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 70.2 46 
+L 23.4 46 
+L 23.4 182 
+" clip-path="url(#pe7ec2c041c)" style="fill: none; stroke: #1a1a1a; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="234" y="13.2075" transform="rotate(-0 234 13.2075)">DRAFT   /   One new case</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #141414" transform="translate(114.6825 43.667587)">Does the table have a valid bound</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #141414" transform="translate(152.77375 52.747412)">within tolerance?</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="191.88" y="116.17625" transform="rotate(-0 191.88 116.17625)">Is the case inside the table’s range?</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #141414" transform="translate(115.308125 179.667587)">Is the case on a route with a valid</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #141414" transform="translate(137.211875 188.747412)">bound within tolerance?</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 191.88 66 
+Q 191.88 80 191.88 92.881966 
+" style="fill: none; stroke: #1a1a1a; stroke-linecap: round"/>
+    <path d="M 193.48 89.681966 
+L 191.88 92.881966 
+L 190.28 89.681966 
+z
+" style="fill: #1a1a1a; stroke: #1a1a1a; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="210.6" y="82.2075" transform="rotate(-0 210.6 82.2075)">Yes</text>
+   </g>
+   <g id="patch_9">
+    <path d="M 191.88 134 
+Q 191.88 148 191.88 160.881966 
+" style="fill: none; stroke: #1a1a1a; stroke-linecap: round"/>
+    <path d="M 193.48 157.681966 
+L 191.88 160.881966 
+L 190.28 157.681966 
+z
+" style="fill: #1a1a1a; stroke: #1a1a1a; stroke-linecap: round"/>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="210.6" y="150.2075" transform="rotate(-0 210.6 150.2075)">No</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 191.88 202 
+Q 191.88 216 191.88 228.881966 
+" style="fill: none; stroke: #1a1a1a; stroke-linecap: round"/>
+    <path d="M 193.48 225.681966 
+L 191.88 228.881966 
+L 190.28 225.681966 
+z
+" style="fill: #1a1a1a; stroke: #1a1a1a; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="210.6" y="218.2075" transform="rotate(-0 210.6 218.2075)">No</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 23.4 182 
+Q 46.8 182 69.081966 182 
+" style="fill: none; stroke: #1a1a1a; stroke-linecap: round"/>
+    <path d="M 65.881966 180.4 
+L 69.081966 182 
+L 65.881966 183.6 
+z
+" style="fill: #1a1a1a; stroke: #1a1a1a; stroke-linecap: round"/>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="46.8" y="38.2075" transform="rotate(-0 46.8 38.2075)">No</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 313.56 114 
+Q 334.62 114 354.561966 114 
+" style="fill: none; stroke: #1a1a1a; stroke-linecap: round"/>
+    <path d="M 351.361966 112.4 
+L 354.561966 114 
+L 351.361966 115.6 
+z
+" style="fill: #1a1a1a; stroke: #1a1a1a; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="334.62" y="106.2075" transform="rotate(-0 334.62 106.2075)">Yes</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #ffffff" transform="translate(377.656875 111.605087)">Use surrogate</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #ffffff" transform="translate(389.870625 120.747412)">via table</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 313.56 182 
+Q 334.62 182 354.561966 182 
+" style="fill: none; stroke: #1a1a1a; stroke-linecap: round"/>
+    <path d="M 351.361966 180.4 
+L 354.561966 182 
+L 351.361966 183.6 
+z
+" style="fill: #1a1a1a; stroke: #1a1a1a; stroke-linecap: round"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="334.62" y="174.2075" transform="rotate(-0 334.62 174.2075)">Yes</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #ffffff" transform="translate(377.656875 179.605087)">Use surrogate</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #ffffff" transform="translate(389.23625 188.747412)">via route</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #141414" x="191.88" y="247.2075" transform="rotate(-0 191.88 247.2075)">Run the solver</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe7ec2c041c">
+   <rect x="0" y="0" width="468" height="266.4"/>
+  </clipPath>
+ </defs>
+</svg>
