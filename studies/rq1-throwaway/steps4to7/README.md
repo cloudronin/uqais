@@ -79,6 +79,17 @@ Each is a place the code needed something the declarations did not give in a usa
    (end of `heat/note.md`), which does not say whether the wall condition is known at use. Both readings were
    run: 62% against 81% to full calc with plenty of cases.
 
+## Reading the declarations from REMIT instead of by hand
+
+The eight gaps above now each have a typed field in Surrogate REMIT, UofA's form for steps 1 to 3 (Range,
+Edges, Missing inputs, Intended use, Tolerance). `forms/` holds the three examples as REMIT files, and
+`run.py --forms` builds all five contracts from them with no hand step. The results in `results-from-forms/`
+match `results/` on every route and number. `forms/fill-report.md` lists which fields today's declarations
+could fill in a form code reads, and which a v0.5 round has to produce. See `forms/README.md`.
+
+Group formulas are now evaluated in UofA's formula grammar (`uofa_cli.expr`) instead of Python's `eval`, so
+`run.py` needs a uofa that has it.
+
 ## What the steps do here
 
 - **4 Estimate:** per-case error against the truth, relative or absolute as the tolerance says.
@@ -125,6 +136,9 @@ draws new random cases with fixed seeds (sphere 20261221, airfoil 20261222, pipe
 | `draw.py` | Draws the cases and their truth; writes `cases/<example>.csv` |
 | `run.py` | Steps 4 to 7, the one-entry table and plain CART; writes `results/` |
 | `check_coverage.py` | The fresh-draw check of the bound; writes `results/coverage-check.json` |
+| `forms/` | The three examples as Surrogate REMIT, with where each field came from |
+| `fill_report.py` | Writes `forms/fill-report.md`: what today's declarations can fill |
+| `results-from-forms/` | `run.py --forms`: the same runs, contracts built from REMIT |
 | `results/results.md` | Every route, budget and method, in tables |
 | `results/<contract>.json` | The same, with every cell of every route |
 
@@ -136,6 +150,8 @@ From the repo root, after `pip install -e .` and `pip install -r studies/rq1-thr
 python -I studies/rq1-throwaway/steps4to7/draw.py sphere pipe   # seconds
 python -I studies/rq1-throwaway/steps4to7/draw.py airfoil        # needs xfoil on PATH; about 10 minutes on 4 cores
 python -I studies/rq1-throwaway/steps4to7/run.py                 # about 30 seconds
+python -I studies/rq1-throwaway/steps4to7/run.py --forms         # the same, contracts built from REMIT
+python -I studies/rq1-throwaway/steps4to7/fill_report.py         # seconds
 python studies/rq1-throwaway/steps4to7/check_coverage.py         # about 20 seconds
 ```
 
