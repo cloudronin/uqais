@@ -23,13 +23,14 @@ def _load(name, path):
 
 
 def test_synthetic_build_and_steps(tmp_path):
+    repo_owner = (D / "round" / "owner.json").read_bytes()
     subprocess.run([sys.executable, "-I", str(D / "build_cases.py"), "--synthetic", "--root", str(tmp_path)],
                    check=True, capture_output=True)
     rows = (tmp_path / "cases" / "drivaerml.csv").read_text().splitlines()
     assert len(rows) == 146 and rows[1].endswith(",1")          # header + 145 cars, all marked synthetic
     owner = json.loads((tmp_path / "round" / "owner.json").read_text())
     assert "<<OWNER" not in owner["training_ranges"]
-    assert "<<OWNER" in json.loads((D / "round" / "owner.json").read_text())["training_ranges"]  # repo untouched
+    assert (D / "round" / "owner.json").read_bytes() == repo_owner   # the repo's pre-registered file is untouched
     s = _load("d_steps", D / "steps4to7.py")
     res = s.run_form(json.loads((tmp_path / "reference.remit.json").read_text()), "reference",
                      s.load_cases(tmp_path / "cases" / "drivaerml.csv"), resplits=5)
