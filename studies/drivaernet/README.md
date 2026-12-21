@@ -111,3 +111,16 @@ The three split source hashes and sizes in sources.json are from the author's Hu
 selection.json freezes 300 training and 150 validation fastbacks by the same salted order. All pools require an ID in both updated truth and frontal-area files. See prereg.md for the amendment. To reproduce the list, run python build_selection.py INPUT_DIRECTORY from this folder with train.txt, val.txt, test.txt, drag.csv and areas.csv matching sources.json. For F_D use the official test pool. For F_S, E_S and N_S use the union of train and validation excluding official test IDs. Within each type sort by SHA-256 of UTF-8 `uqais-nwc27-drivaernet-v1:` followed immediately by the prefix-stripped ID with its original zero padding. Take 220 method then 150 audit cars. The selected F_D test cars are no longer untouched for CarBench. Other types' official test IDs stay reserved.
 
 Each STL is read individually. The seed is the first eight bytes (big endian) of SHA-256 of `uqais-stl-5000-v1:` plus the ID. NumPy default_rng selects up to 100,000 vertices without replacement, then 5,000 from that cloud with the same generator. A local .cloud.npy file retains the larger sample. Only 5,000 points per car are published with --push. The length, width and height are full mesh spans along X, Y and Z. A per-car JSON checkpoint records member path, size, SHA-256 and array hashes. Reruns verify completed cars before skipping them. No raw STL persists. The signed download archives have no usable Harvard checksum where marked unavailable. Size, SHA-256, ZIP member CRC and array hashes are recorded or checked. The upload has 8 float32 NPY shards of up to 250 cars, in manifest.shards order. Use `np.load(path, allow_pickle=False)[i]` for the corresponding shard ID at index i. See NOTICE.md for attribution.
+
+## Returning samples from a temporary Linux machine
+
+The Mac can retrieve the finished 5,000-point package with its own Globus and Git logins. The Linux collection must be named `uqais-nyc` or specified with `--source-id UUID`. It must allow reads from `/home/sampler/DrivAerNet-v2-cache/upload`. Keep both collections online. After the Linux transfer starts, stop the original Mac sampler with Ctrl-C while it is polling so it won't queue more downloads. Already submitted Globus jobs continue independently.
+
+Run on the Mac from this checkout. The receiver can wait for the package to appear or run after sampling. It checks for NOTICE.md, which the sampler writes last. The transfer requests only the eight shards, manifest and attribution. The 100,000-vertex clouds stay on the temporary host and will be lost when it is deleted unless copied separately.
+
+```sh
+git pull --ff-only
+caffeinate -i .venv/bin/python studies/drivaernet/receive.py --push
+```
+
+The receiver stores the files under `~/DrivAerNet-v2-cache/cloud-return/studies/drivaernet/samples`, checks the selected IDs, source list, seeds, array shape, finite values, per-car and shard hashes, and attribution before calling the same publication function. Omit `--push` for local copies only. Rerun after a network interruption to resume. With a verified local copy or files copied manually to that exact path, `--verify-only` skips Globus. Add `--push` to publish after verification. Confirm success before destroying temporary storage. A powered-off Droplet continues to incur charges.
