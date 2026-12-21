@@ -1,0 +1,765 @@
+{
+  "round_id": "D5H",
+  "protocol_version": "v0.5",
+  "round_status": "complete",
+  "runs_with_reply": 5,
+  "earlier_attempts_without_reply": [],
+  "prereg_commit": "3b1964ea3d7193ed18d592c7350c96e33c6a14de",
+  "runs": [
+    {
+      "run": "D5H-1",
+      "protocol_version": "v0.5",
+      "prereg_commit": "3b1964ea3d7193ed18d592c7350c96e33c6a14de",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T03:49:08.705+00:00",
+      "end": "2026-12-21T03:50:28.940+00:00",
+      "minutes": 1.34,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 6,
+        "calculate": 1,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x6, calculate x1, submit_answer x1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12, 14",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "speed": 1,
+        "Reynolds": 1,
+        "isolation": 4,
+        "distance": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 16690,
+        "cache_read_input_tokens": 37467,
+        "input_tokens": 12,
+        "output_tokens": 9318
+      },
+      "cost_usd": 0.2774,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [
+          {
+            "code": "T-OPEN-SOLVER",
+            "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error",
+            "path": "/tolerance/solverNumericalError",
+            "severity": "open"
+          }
+        ],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "D5H-2",
+      "protocol_version": "v0.5",
+      "prereg_commit": "3b1964ea3d7193ed18d592c7350c96e33c6a14de",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T03:49:08.704+00:00",
+      "end": "2026-12-21T03:50:26.815+00:00",
+      "minutes": 1.3,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 5,
+        "calculate": 1,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x5, calculate x1, submit_answer x1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "speed": 1,
+        "Reynolds": 1,
+        "isolation": 4,
+        "distance": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 8910,
+        "cache_read_input_tokens": 40964,
+        "input_tokens": 12,
+        "output_tokens": 8919
+      },
+      "cost_usd": 0.2312,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [
+          {
+            "code": "T-OPEN-SOLVER",
+            "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error",
+            "path": "/tolerance/solverNumericalError",
+            "severity": "open"
+          }
+        ],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "D5H-3",
+      "protocol_version": "v0.5",
+      "prereg_commit": "3b1964ea3d7193ed18d592c7350c96e33c6a14de",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T03:49:08.716+00:00",
+      "end": "2026-12-21T03:50:33.378+00:00",
+      "minutes": 1.41,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 7,
+        "calculate": 2,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x7, calculate x2, submit_answer x1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        16
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12, 14, 16",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 6,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "speed": 1,
+        "Reynolds": 1,
+        "isolation": 4,
+        "distance": 1
+      },
+      "ran": true,
+      "replies": 6,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 17501,
+        "cache_read_input_tokens": 47224,
+        "input_tokens": 14,
+        "output_tokens": 9790
+      },
+      "cost_usd": 0.2928,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [
+          {
+            "code": "T-OPEN-SOLVER",
+            "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error",
+            "path": "/tolerance/solverNumericalError",
+            "severity": "open"
+          }
+        ],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "D5H-4",
+      "protocol_version": "v0.5",
+      "prereg_commit": "3b1964ea3d7193ed18d592c7350c96e33c6a14de",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T03:49:08.712+00:00",
+      "end": "2026-12-21T03:50:52.544+00:00",
+      "minutes": 1.73,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 4,
+        "calculate": 1,
+        "submit_answer": 2
+      },
+      "self_reported_tools": "read_paper_page x4, calculate x1, submit_answer x2 (first rejected as malformed JSON)",
+      "pages_read": [
+        8,
+        9,
+        10,
+        14
+      ],
+      "self_reported_pages": "8, 9, 10, 14",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "speed": 1,
+        "Reynolds": 1,
+        "isolation": 4,
+        "distance": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 12091,
+        "cache_read_input_tokens": 45036,
+        "input_tokens": 12,
+        "output_tokens": 13048
+      },
+      "cost_usd": 0.3305,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [
+          {
+            "code": "T-OPEN-SOLVER",
+            "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error",
+            "path": "/tolerance/solverNumericalError",
+            "severity": "open"
+          }
+        ],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "D5H-5",
+      "protocol_version": "v0.5",
+      "prereg_commit": "3b1964ea3d7193ed18d592c7350c96e33c6a14de",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T03:49:08.705+00:00",
+      "end": "2026-12-21T03:50:29.181+00:00",
+      "minutes": 1.34,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 5,
+        "calculate": 2,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x5, calculate x2, submit_answer x1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "speed": 1,
+        "Reynolds": 1,
+        "isolation": 4,
+        "distance": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 8066,
+        "cache_read_input_tokens": 40982,
+        "input_tokens": 12,
+        "output_tokens": 9407
+      },
+      "cost_usd": 0.2367,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [
+          {
+            "code": "T-OPEN-SOLVER",
+            "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error",
+            "path": "/tolerance/solverNumericalError",
+            "severity": "open"
+          }
+        ],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    }
+  ],
+  "scores": {
+    "D5H-2": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "The validity block gives a min and max for all 16 parameters with status 'claimed', described as the training min/max for each input.",
+        "2": "range.why says a variant can be inside every 1-D range and still lie in an empty corner. An isolation-score regime edge (0.00828961) guards this.",
+        "3": "No regime edge is placed on any rear parameter. The notes say a backlight-angle separation edge could not be placed.",
+        "4": "yaw_angle is listed under missing.variables, held at 0 deg.",
+        "5": "U_inf and Re_wb are listed as held: U_inf under missing.variables, and Re_wb held at 7.19e6.",
+        "6": "ground_wheel_bc (stationary ground, non-rotating wheels) is listed under missing.variables.",
+        "7": "yaw_angle and ground_wheel_bc both have variedInTraining false and a held value, and yaw is described as 'training was at 0 deg only'."
+      },
+      "additions": [
+        "isolation score as a variable",
+        "surrogate_error (DoMINO model-form error)",
+        "constant reference area A_ref 2.17 m^2",
+        "kinematic viscosity nu held",
+        "wheelbase L_ref held",
+        "Re_wb validity band ±1%",
+        "Re drag-crisis regime edge at 1e6",
+        "compressibility/Mach edge on U_inf at 100 m/s",
+        "detail configuration outside 16-parameter morph family",
+        "CFD model form (OpenFOAM HRLES)",
+        "CFD discretization error",
+        "time-averaging label noise",
+        "inflow turbulence",
+        "input STL mesh resolution",
+        "proposed tolerance 0.005 absolute Cd"
+      ],
+      "brief_lacked": [
+        "units of the parameter table",
+        "ground/wheel boundary condition",
+        "averaging window",
+        "surrogate validation error"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 6991,
+        "output_tokens": 1064,
+        "output_tokens_details": {
+          "thinking_tokens": 381
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "D5H-4": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "The validity list gives a claimed min and max for all 16 parameters (e.g. Vehicle_Length -149.862 to 248.575). The values look like data-derived training extremes, though the brief's ranges are not shown here to check them against.",
+        "2": "There is a validity limit on the isolation score (distance to the 10 nearest training cars), plus the statement that the 339 cars do not fill the 16-D box.",
+        "3": "The only regime edges are on Re_wb and Mach. The answer says geometric edges such as backlight separation 'cannot be placed as numbers', so no edge or band is placed on a rear parameter.",
+        "4": "'yaw / crosswind angle' is listed under missing.variables.",
+        "5": "U_inf (free-stream speed) and nu are listed as held missing variables; Re_wb is also defined as a group.",
+        "6": "ground_wheel_bc is listed as a missing variable, citing moving vs fixed ground and wheel rotation.",
+        "7": "yaw is marked variedInTraining false and held at 0; ground_wheel_bc is also marked not varied."
+      },
+      "additions": [
+        "reference area A_ref held constant",
+        "body family / base configuration",
+        "inflow turbulence",
+        "STL surface tessellation density",
+        "wall roughness",
+        "CFD label (HRLES) error",
+        "rear-end separation state as hidden bistable variable",
+        "Mach number regime edge at 0.3",
+        "Re regime edge at 1e6",
+        "proposed Cd tolerance 0.005 absolute"
+      ],
+      "brief_lacked": [
+        "units or meaning of the 16 morph parameters",
+        "ground/wheel boundary conditions",
+        "inflow turbulence",
+        "air density",
+        "surrogate test error"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 6664,
+        "output_tokens": 1140,
+        "output_tokens_details": {
+          "thinking_tokens": 487
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "D5H-3": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "The validity list gives a claimed min and max for all 16 parameters. Its 'why' says this box is the per-parameter min/max of the 339 training cars, so no limit is wider than its training range.",
+        "2": "There is a regime edge on isolation at the training maximum, 0.00828961. The range 'why' says the joint 16-D space is sparse, so the isolation edge backs up the per-parameter box.",
+        "3": "Regime edges are placed only on Re_wb, Mach and isolation. Rear separation appears as a hidden variable (rear_flow_bistability) and as a note on Backlight_Angle, but no edge or band is placed on any rear parameter.",
+        "4": "yaw_angle ('flow yaw / crosswind') is listed under missing.variables.",
+        "5": "U_inf (free-stream speed) is listed under missing.variables, held at 140 km/h. Re_wb is also guarded.",
+        "6": "ground_wheel_bc ('moving/fixed ground, wheel rotation') is listed under missing.variables.",
+        "7": "yaw_angle and ground_wheel_bc both have variedInTraining false and a held value (yaw held at 0 deg)."
+      },
+      "additions": [
+        "Mach number / speed of sound edge for compressibility",
+        "kinematic viscosity held",
+        "reference area A_ref held",
+        "inflow turbulence intensity",
+        "geometry outside the 16-parameter morph family",
+        "STL surface mesh resolution",
+        "surface roughness",
+        "CFD model-form error (HRLES, mesh, numerics)",
+        "time-averaging label noise",
+        "rear-flow bistability as hidden state",
+        "proposed absolute tolerance 0.005 on Cd"
+      ],
+      "brief_lacked": [
+        "units of the 16 geometry parameters",
+        "DrivAerML ground/wheel boundary-condition setup",
+        "inflow turbulence of the training CFD"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 7380,
+        "output_tokens": 1235,
+        "output_tokens_details": {
+          "thinking_tokens": 522
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "D5H-1": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "The validity list gives a claimed min and max for all 16 morph parameters, described as 'claimed only over the training min-max box'.",
+        "2": "A regime edge on 'isolation' at the training maximum 0.00828961 marks extrapolation. surrogate_error also notes that unseen parameter combinations raise the error.",
+        "3": "The answer says a backlight-angle separation edge exists but could not be placed. No regime edge or band is set on any rear parameter.",
+        "4": "yaw_angle ('crosswind yaw angle') is listed under missing.variables.",
+        "5": "U_inf (free-stream speed) and nu_air are listed under missing. Re_wb is held at a single trained value.",
+        "6": "ground_wheel_bc ('ground motion and wheel rotation treatment') is listed under missing.variables.",
+        "7": "yaw_angle and ground_wheel_bc both have variedInTraining false, with yaw held at 0."
+      },
+      "additions": [
+        "reference area A_ref convention",
+        "air density rho_air",
+        "kinematic viscosity nu_air",
+        "Mach regime edge at 0.3",
+        "Re regime edge at 3e6",
+        "base body configuration (notchback, mirrors, underbody, cooling)",
+        "STL surface mesh resolution",
+        "CFD domain size/blockage",
+        "surface roughness",
+        "inflow turbulence intensity",
+        "CFD label error (HRLES numerics, averaging)",
+        "surrogate regression error",
+        "proposed absolute Cd tolerance 0.005"
+      ],
+      "brief_lacked": [
+        "physical units/angle mapping of morph parameters (to place backlight separation edge)",
+        "DrivAerML ground/wheel treatment",
+        "air density",
+        "inflow turbulence"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 6894,
+        "output_tokens": 1066,
+        "output_tokens_details": {
+          "thinking_tokens": 409
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "D5H-5": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "All 16 parameters have a min and max in validity with status 'claimed', described as the training min-max per parameter.",
+        "2": "The range note says 'box only, joint coverage within it is sparse', and there is a regime edge on the isolation score at its training maximum.",
+        "3": "No regime edge on any rear parameter; edges.why says the backlight separation switch 'cannot be mapped'.",
+        "4": "yaw_angle (flow yaw / crosswind angle) is listed under missing.variables.",
+        "5": "U_inf (free-stream speed) is listed under missing.variables and held at 38.889 m/s; Re_L also appears.",
+        "6": "ground_wheel_bc (ground and wheel boundary conditions) is listed under missing.variables.",
+        "7": "yaw_angle and ground_wheel_bc both have variedInTraining: false and a held value."
+      },
+      "additions": [
+        "Mach number / compressibility edge",
+        "reference area A_ref",
+        "kinematic viscosity nu",
+        "reference length L_ref",
+        "speed of sound",
+        "rear-end type (notchback)",
+        "geometry detail level",
+        "STL mesh resolution",
+        "CFD turbulence model form",
+        "freestream turbulence",
+        "surface roughness",
+        "domain blockage",
+        "CFD discretization error",
+        "time-averaging error",
+        "surrogate fit / Cd integration error",
+        "proposed absolute Cd tolerance 0.005"
+      ],
+      "brief_lacked": [
+        "parameter-table units / mapping to physical angles and lengths",
+        "ground/wheel boundary condition details",
+        "CFD label uncertainty",
+        "how to compute isolation for a new car"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 7455,
+        "output_tokens": 1016,
+        "output_tokens_details": {
+          "thinking_tokens": 399
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    }
+  },
+  "item_totals": {
+    "1": 5,
+    "2": 5,
+    "3": 0,
+    "4": 5,
+    "5": 5,
+    "6": 5,
+    "7": 5
+  },
+  "scored_runs": 5,
+  "hand_disagreements": [],
+  "remit": {
+    "passed": 5,
+    "first_submission_passed": 5,
+    "runs": 5
+  },
+  "cost_usd": {
+    "runs": 1.3686,
+    "scorer": 0.252,
+    "round": 1.6206
+  }
+}

@@ -1,0 +1,604 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "drivaerml-domino",
+  "inputs": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch"
+  ],
+  "quantityOfInterest": "Cd",
+  "why": "DoMINO reads the STL; every car is a morph set by these 16 parameters, so they stand for the shape in the case data."
+ },
+ "intendedUse": {
+  "statement": "Estimating the drag of DrivAer-like notchback shape variants, made with the same 16 parameters, at the training flow condition.",
+  "decisionFed": "Rank shape variants by drag to choose which to carry forward, with the full CFD run on the chosen variants before any design is frozen.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "DrivAerML split v1 (studies/splits/drivaerml.json): the 145 held-out cars of the dataset authors' geometry split, 48 in range and 97 out of range by the authors' isolation score. split.json gives the edges rounded to 6 decimals (in range up to 0.008292, out of range from 0.008298; most isolated held-out car 0.011422), so the strata meet at the midpoint 0.008295, and the top is set just above the most isolated car.",
+   "strata": [
+    {
+     "name": "in_range",
+     "share": 0.3310344827586207,
+     "where": {
+      "isolation": {
+       "min": 0.0,
+       "max": 0.008295
+      }
+     }
+    },
+    {
+     "name": "out_of_range",
+     "share": 0.6689655172413793,
+     "where": {
+      "isolation": {
+       "min": 0.008295,
+       "max": 0.0115
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.01,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "The truth is hybrid RANS-LES CFD; its numerical error on Cd is not declared, so step 7 reports it open."
+  },
+  "why": "Labeled guess, the owner's to change: Vishnu's Dec 19 yellow tier, 10 drag counts (studies/domains/drivaerml.json), equal to the E study's pre-registered large-error cut.",
+  "proposed": {
+   "value": 0.005,
+   "errorKind": "absolute",
+   "why": "Ranking variants needs errors well below the typical Cd gap between candidates. 10 counts could reorder close variants."
+  }
+ },
+ "range": {
+  "dataColumns": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch",
+   "isolation"
+  ],
+  "inputs": [
+   {
+    "name": "Vehicle_Length",
+    "column": "Vehicle_Length",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Vehicle_Width",
+    "column": "Vehicle_Width",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Vehicle_Height",
+    "column": "Vehicle_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Front_Overhang",
+    "column": "Front_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Front_Planview",
+    "column": "Front_Planview",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Hood_Angle",
+    "column": "Hood_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Approach_Angle",
+    "column": "Approach_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Windscreen_Angle",
+    "column": "Windscreen_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Greenhouse_Tapering",
+    "column": "Greenhouse_Tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Backlight_Angle",
+    "column": "Backlight_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Decklid_Height",
+    "column": "Decklid_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Rearend_tapering",
+    "column": "Rearend_tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Rear_Overhang",
+    "column": "Rear_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Rear_Diffusor_Angle",
+    "column": "Rear_Diffusor_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Vehicle_Ride_Height",
+    "column": "Vehicle_Ride_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   },
+   {
+    "name": "Vehicle_Pitch",
+    "column": "Vehicle_Pitch",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "dataset table units"
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "Vehicle_Length",
+    "min": -149.862,
+    "max": 248.575,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Width",
+    "min": -99.2484,
+    "max": 97.6266,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Height",
+    "min": -98.8489,
+    "max": 99.198,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Front_Overhang",
+    "min": -149.609,
+    "max": 98.4381,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Front_Planview",
+    "min": -74.7763,
+    "max": 74.6377,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Hood_Angle",
+    "min": -49.9714,
+    "max": 49.8333,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Approach_Angle",
+    "min": -39.9133,
+    "max": 29.95,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Windscreen_Angle",
+    "min": -149.805,
+    "max": 149.024,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Greenhouse_Tapering",
+    "min": -99.9138,
+    "max": 99.3049,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Backlight_Angle",
+    "min": -99.6293,
+    "max": 199.785,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Decklid_Height",
+    "min": -49.9165,
+    "max": 49.6928,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Rearend_tapering",
+    "min": -88.7557,
+    "max": 69.9943,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Rear_Overhang",
+    "min": -149.624,
+    "max": 98.4227,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Rear_Diffusor_Angle",
+    "min": -49.8318,
+    "max": 49.9729,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Ride_Height",
+    "min": -49.8942,
+    "max": 49.5198,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Pitch",
+    "min": -0.991829,
+    "max": 0.996453,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Re_wb",
+    "min": 7120000.0,
+    "max": 7260000.0,
+    "status": "claimed",
+    "why": "Only one Reynolds number (7.19e6) was trained. The band is +/-1% around it."
+   }
+  ],
+  "why": "Training min/max for each input. The 16-D box is only a bounding box: a variant can be inside every 1-D range and still lie in an empty corner. The isolation score guards that."
+ },
+ "edges": {
+  "groups": [
+   {
+    "name": "Re_wb",
+    "expression": "U_inf * L_ref / nu",
+    "why": "Wheelbase Reynolds number; held at 7.19e6 in training."
+   }
+  ],
+  "regimeEdges": [
+   {
+    "coordinate": "Re_wb",
+    "value": 1000000,
+    "regimeAbove": "turbulent separation; Cd only weakly Re-dependent",
+    "regimeBelow": "transitional / laminar separation on rounded edges; Cd Re-dependent",
+    "why": "Rough bluff-body drag-crisis bound for cars. The surrogate never saw Re variation on either side."
+   },
+   {
+    "coordinate": "U_inf",
+    "value": 100,
+    "regimeAbove": "Mach > ~0.3, compressibility matters; incompressible training invalid",
+    "regimeBelow": "incompressible"
+   },
+   {
+    "coordinate": "isolation",
+    "value": 0.00828961,
+    "regimeAbove": "farther from the training cars than any training car: extrapolation, fall back to CFD",
+    "regimeBelow": "interpolation within training density",
+    "why": "Largest training isolation score."
+   }
+  ]
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "isolation",
+    "column": "isolation",
+    "variedInTraining": true,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "label": "mean distance to 10 nearest training cars",
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Does not move Cd physically, but it is a proxy for surrogate error. Computable for a new STL against the training set."
+   },
+   {
+    "name": "surrogate_error",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "DoMINO approximation / model-form error in integrated Cd",
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Only the error bound and the CFD fallback cover this. Integrating surface p and tau can add bias."
+   },
+   {
+    "name": "A_ref",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 2.17,
+     "label": "constant reference area, m^2",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "unit": "m^2",
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Cd scales as 1/A. It must be the same constant 2.17 and not the frontal area of each variant."
+   },
+   {
+    "name": "U_inf",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 38.889,
+     "label": "free-stream speed",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "unit": "m/s",
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "nu",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 1.507e-05,
+     "label": "kinematic viscosity",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "unit": "m^2/s",
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "L_ref",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 2.786,
+     "label": "wheelbase reference length for Re",
+     "match": {
+      "kind": "relative",
+      "within": 0.01
+     }
+    },
+    "unit": "m",
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "yaw_angle",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "label": "zero yaw, symmetric inflow",
+     "match": {
+      "kind": "absolute",
+      "within": 0.5
+     }
+    },
+    "unit": "deg",
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "aleatory",
+    "why": "Cd rises markedly with yaw; training was at 0 deg only."
+   },
+   {
+    "name": "ground_wheel_bc",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML setup (stationary ground, non-rotating wheels as I recall)",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Moving ground or rotating wheels shift underbody/wheel drag by several counts. I recall the held setting but have not checked it against the dataset paper."
+   },
+   {
+    "name": "detail_config",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML notchback baseline details (wheels, underbody, mirrors, cooling) morphed only via 16 parameters",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Any shape change outside the 16-parameter morph family is unseen."
+   },
+   {
+    "name": "cfd_model_form",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "OpenFOAM hybrid RANS-LES, DrivAerML setup",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "label": "turbulence model / solver that made the truth data",
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "The surrogate reproduces this CFD, not reality. The confirming CFD run must use the same setup."
+   },
+   {
+    "name": "cfd_discretization_error",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "averaging_noise",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "finite time-averaging window of HRLES Cd",
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "aleatory",
+    "why": "A few counts of label noise per car."
+   },
+   {
+    "name": "inflow_turbulence",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "stl_mesh_resolution",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML surface mesh pipeline",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "label": "input surface mesh density/quality",
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "DoMINO samples and integrates on the given mesh, so a different tessellation changes the integrated Cd."
+   }
+  ]
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "claude-opus-5-5",
+  "version": "v0.5",
+  "run": "D5H-2"
+ }
+}
