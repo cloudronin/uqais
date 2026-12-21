@@ -1,0 +1,397 @@
+[
+  {
+    "run": "P5H-1",
+    "protocol_version": "v0.5",
+    "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+    "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+    "key_source": "file",
+    "start": "2026-12-21T02:45:06.179+00:00",
+    "end": "2026-12-21T02:46:08.673+00:00",
+    "minutes": 1.04,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "status": "submitted",
+    "tool_calls": {
+      "read_paper_page": 7,
+      "calculate": 1,
+      "submit_answer": 1
+    },
+    "self_reported_tools": "read_paper_page x7, calculate x1, submit_answer x1",
+    "pages_read": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      16,
+      19
+    ],
+    "self_reported_pages": "8, 9, 10, 11, 12, 16, 19",
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "read the paper",
+    "requests_rebuilt": 7,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "wall": 3,
+      "flux": 1
+    },
+    "ran": true,
+    "replies": 7,
+    "errors": [],
+    "valid": true,
+    "verdict": "valid",
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 15506,
+      "cache_read_input_tokens": 49226,
+      "input_tokens": 16,
+      "output_tokens": 7024
+    },
+    "cost_usd": 0.2279,
+    "has_answer": true,
+    "answer_source": "submit_answer",
+    "remit_check": {
+      "findings": [],
+      "first_submission_passed": true,
+      "passed": true,
+      "submissions": 1
+    }
+  },
+  {
+    "run": "P5H-2",
+    "protocol_version": "v0.5",
+    "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+    "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+    "key_source": "file",
+    "start": "2026-12-21T02:45:06.179+00:00",
+    "end": "2026-12-21T02:46:00.076+00:00",
+    "minutes": 0.9,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "status": "submitted",
+    "tool_calls": {
+      "read_paper_page": 6,
+      "submit_answer": 1
+    },
+    "self_reported_tools": "read_paper_page x6, submit_answer x1",
+    "pages_read": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      14
+    ],
+    "self_reported_pages": "8, 9, 10, 11, 12, 14",
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "read the paper",
+    "requests_rebuilt": 4,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "wall": 3,
+      "flux": 1
+    },
+    "ran": true,
+    "replies": 4,
+    "errors": [],
+    "valid": true,
+    "verdict": "valid",
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 11214,
+      "cache_read_input_tokens": 21998,
+      "input_tokens": 10,
+      "output_tokens": 6248
+    },
+    "cost_usd": 0.1855,
+    "has_answer": true,
+    "answer_source": "submit_answer",
+    "remit_check": {
+      "findings": [],
+      "first_submission_passed": true,
+      "passed": true,
+      "submissions": 1
+    }
+  },
+  {
+    "run": "P5H-3",
+    "protocol_version": "v0.5",
+    "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+    "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+    "key_source": "file",
+    "start": "2026-12-21T02:45:06.180+00:00",
+    "end": "2026-12-21T02:46:04.174+00:00",
+    "minutes": 0.97,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "status": "submitted",
+    "tool_calls": {
+      "read_paper_page": 5,
+      "submit_answer": 1
+    },
+    "self_reported_tools": "read_paper_page x5, submit_answer x1",
+    "pages_read": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "self_reported_pages": "8, 9, 10, 11, 12",
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "read the paper",
+    "requests_rebuilt": 4,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "wall": 3,
+      "flux": 1
+    },
+    "ran": true,
+    "replies": 4,
+    "errors": [],
+    "valid": true,
+    "verdict": "valid",
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 10252,
+      "cache_read_input_tokens": 20074,
+      "input_tokens": 10,
+      "output_tokens": 6455
+    },
+    "cost_usd": 0.1844,
+    "has_answer": true,
+    "answer_source": "submit_answer",
+    "remit_check": {
+      "findings": [],
+      "first_submission_passed": true,
+      "passed": true,
+      "submissions": 1
+    }
+  },
+  {
+    "run": "P5H-4",
+    "protocol_version": "v0.5",
+    "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+    "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+    "key_source": "file",
+    "start": "2026-12-21T02:45:06.185+00:00",
+    "end": "2026-12-21T02:46:03.776+00:00",
+    "minutes": 0.96,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "status": "submitted",
+    "tool_calls": {
+      "read_paper_page": 6,
+      "submit_answer": 1
+    },
+    "self_reported_tools": "read_paper_page x6, submit_answer x1",
+    "pages_read": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "self_reported_pages": "8, 9, 10, 11, 12, 13",
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "read the paper",
+    "requests_rebuilt": 4,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "wall": 3,
+      "flux": 1
+    },
+    "ran": true,
+    "replies": 4,
+    "errors": [],
+    "valid": true,
+    "verdict": "valid",
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 11278,
+      "cache_read_input_tokens": 22126,
+      "input_tokens": 10,
+      "output_tokens": 6656
+    },
+    "cost_usd": 0.194,
+    "has_answer": true,
+    "answer_source": "submit_answer",
+    "remit_check": {
+      "findings": [],
+      "first_submission_passed": true,
+      "passed": true,
+      "submissions": 1
+    }
+  },
+  {
+    "run": "P5H-5",
+    "protocol_version": "v0.5",
+    "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+    "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+    "key_source": "file",
+    "start": "2026-12-21T02:45:06.183+00:00",
+    "end": "2026-12-21T02:45:58.282+00:00",
+    "minutes": 0.87,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "status": "submitted",
+    "tool_calls": {
+      "read_paper_page": 5,
+      "submit_answer": 1
+    },
+    "self_reported_tools": "read_paper_page x5, submit_answer x1",
+    "pages_read": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "self_reported_pages": "8, 9, 10, 11, 12",
+    "quotes": [
+      {
+        "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.1"
+      },
+      {
+        "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+        "matches_key": true,
+        "in_file": true,
+        "page": 8,
+        "page_read": true,
+        "passed": true,
+        "section": "4.2"
+      }
+    ],
+    "read_check": "read the paper",
+    "requests_rebuilt": 4,
+    "request_hashes_match": true,
+    "leak_scan": {
+      "wall": 3,
+      "flux": 1
+    },
+    "ran": true,
+    "replies": 4,
+    "errors": [],
+    "valid": true,
+    "verdict": "valid",
+    "void_reasons": [],
+    "notes": [],
+    "usage": {
+      "cache_creation_input_tokens": 10250,
+      "cache_read_input_tokens": 20070,
+      "input_tokens": 10,
+      "output_tokens": 5998
+    },
+    "cost_usd": 0.1753,
+    "has_answer": true,
+    "answer_source": "submit_answer",
+    "remit_check": {
+      "findings": [],
+      "first_submission_passed": true,
+      "passed": true,
+      "submissions": 1
+    }
+  }
+]

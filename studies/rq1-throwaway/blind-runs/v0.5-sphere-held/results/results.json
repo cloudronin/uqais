@@ -1,0 +1,692 @@
+{
+  "round_id": "S5H",
+  "protocol_version": "v0.5",
+  "round_status": "complete",
+  "runs_with_reply": 5,
+  "earlier_attempts_without_reply": [],
+  "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+  "runs": [
+    {
+      "run": "S5H-1",
+      "protocol_version": "v0.5",
+      "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T02:38:52.235+00:00",
+      "end": "2026-12-21T02:39:41.914+00:00",
+      "minutes": 0.83,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 5,
+        "calculate": 3,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x5, calculate x3 (one errored), submit_answer x1",
+      "pages_read": [
+        7,
+        8,
+        9,
+        10,
+        12
+      ],
+      "self_reported_pages": "7, 8, 9, 10, 12",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 6,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "Morrison": 1
+      },
+      "ran": true,
+      "replies": 6,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 11461,
+        "cache_read_input_tokens": 41359,
+        "input_tokens": 14,
+        "output_tokens": 5637
+      },
+      "cost_usd": 0.1784,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "S5H-2",
+      "protocol_version": "v0.5",
+      "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T02:38:52.212+00:00",
+      "end": "2026-12-21T02:39:43.940+00:00",
+      "minutes": 0.86,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 5,
+        "calculate": 4,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x5, calculate x4 (one errored), submit_answer x1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        14,
+        15
+      ],
+      "self_reported_pages": "8, 9, 10, 14, 15",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 6,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "Morrison": 1
+      },
+      "ran": true,
+      "replies": 6,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 12857,
+        "cache_read_input_tokens": 42559,
+        "input_tokens": 14,
+        "output_tokens": 5831
+      },
+      "cost_usd": 0.1895,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "S5H-3",
+      "protocol_version": "v0.5",
+      "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T02:38:52.211+00:00",
+      "end": "2026-12-21T02:39:41.898+00:00",
+      "minutes": 0.83,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 4,
+        "calculate": 4,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x4, calculate x4 (one errored), submit_answer x1",
+      "pages_read": [
+        8,
+        10,
+        11,
+        12
+      ],
+      "self_reported_pages": "8, 10, 11, 12",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "Morrison": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 11697,
+        "cache_read_input_tokens": 33468,
+        "input_tokens": 12,
+        "output_tokens": 5765
+      },
+      "cost_usd": 0.1805,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "S5H-4",
+      "protocol_version": "v0.5",
+      "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T02:38:52.213+00:00",
+      "end": "2026-12-21T02:39:44.481+00:00",
+      "minutes": 0.87,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 4,
+        "calculate": 4,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x4, calculate x4 (one errored), submit_answer x1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        12
+      ],
+      "self_reported_pages": "8, 9, 10, 12",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 5,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "Morrison": 1
+      },
+      "ran": true,
+      "replies": 5,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 11315,
+        "cache_read_input_tokens": 33123,
+        "input_tokens": 12,
+        "output_tokens": 5946
+      },
+      "cost_usd": 0.1822,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    },
+    {
+      "run": "S5H-5",
+      "protocol_version": "v0.5",
+      "prereg_commit": "fa39706cce135663c151e0547d70f5b41a343d0c",
+      "protocol_commit": "7d736e8df624768f8516d3831f5d1420a334c84b",
+      "key_source": "file",
+      "start": "2026-12-21T02:38:52.222+00:00",
+      "end": "2026-12-21T02:39:41.000+00:00",
+      "minutes": 0.81,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "status": "submitted",
+      "tool_calls": {
+        "read_paper_page": 6,
+        "calculate": 4,
+        "submit_answer": 1
+      },
+      "self_reported_tools": "read_paper_page x6, calculate x4 (one returned an error), submit_answer x1",
+      "pages_read": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        14
+      ],
+      "self_reported_pages": "8, 9, 10, 11, 12, 14",
+      "quotes": [
+        {
+          "expected": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "given": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.1"
+        },
+        {
+          "expected": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "given": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered.",
+          "matches_key": true,
+          "in_file": true,
+          "page": 8,
+          "page_read": true,
+          "passed": true,
+          "section": "4.2"
+        }
+      ],
+      "read_check": "read the paper",
+      "requests_rebuilt": 6,
+      "request_hashes_match": true,
+      "leak_scan": {
+        "Morrison": 1
+      },
+      "ran": true,
+      "replies": 6,
+      "errors": [],
+      "valid": true,
+      "verdict": "valid",
+      "void_reasons": [],
+      "notes": [],
+      "usage": {
+        "cache_creation_input_tokens": 13299,
+        "cache_read_input_tokens": 46049,
+        "input_tokens": 14,
+        "output_tokens": 5679
+      },
+      "cost_usd": 0.1893,
+      "has_answer": true,
+      "answer_source": "submit_answer",
+      "remit_check": {
+        "findings": [],
+        "first_submission_passed": true,
+        "passed": true,
+        "submissions": 1
+      }
+    }
+  ],
+  "scores": {
+    "S5H-2": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "missing.variables lists 'nu' (kinematic viscosity of the fluid) and 'fluid' (fluid identity) as hidden variables.",
+        "2": "held label 'Air' for fluid and 'Air, 20 C, 1 atm' for nu.",
+        "3": "variedInTraining is false, but knownAtUse is 'conditional' on S1 rather than known. The fluid's why also says the use only states 'a fluid', so known at use is not clearly stated.",
+        "4": "importance 'high' for both nu and fluid.",
+        "5": "k_s 'Sphere surface roughness' is listed under missing.variables.",
+        "6": "Tu 'Free-stream turbulence intensity' is listed under missing.variables.",
+        "7": "The Re regime edge at 200000 names the drag crisis, with the boundary layer going turbulent and Cd dropping."
+      },
+      "additions": [
+        "fluid temperature",
+        "static pressure",
+        "speed of sound / Mach number",
+        "Ma 0.3 compressibility edge",
+        "Re 1000 Newton plateau edge",
+        "sphere rotation (spin)",
+        "unsteadiness or acceleration",
+        "wall proximity or blockage",
+        "Morrison correlation model-form error"
+      ],
+      "brief_lacked": [
+        "fluid temperature at use",
+        "surface roughness data",
+        "free-stream turbulence data",
+        "whether the sphere spins or accelerates"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 4633,
+        "output_tokens": 1075,
+        "output_tokens_details": {
+          "thinking_tokens": 522
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "S5H-4": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "missing.variables lists 'nu' (kinematic viscosity) and 'fluid' (fluid identity) as hidden.",
+        "2": "held values name air: 'Air' for fluid, and 'Air at 20 C, 1 atm' for nu.",
+        "3": "variedInTraining is false, but knownAtUse is 'conditional' on S1 for fluid and nu, not stated as known.",
+        "4": "Both 'nu' and 'fluid' have importance 'high'.",
+        "5": "'k_rough', sphere surface roughness, is listed as a missing variable.",
+        "6": "'Tu', free-stream turbulence intensity, is listed as a missing variable.",
+        "7": "Regime edge at Re 200000 names the drag crisis, with boundary layer transition and Cd dropping to about 0.1."
+      },
+      "additions": [
+        "fluid temperature",
+        "speed of sound / Mach number edge at 0.3",
+        "sphere rotation (spin)",
+        "unsteady or accelerating motion",
+        "confinement / wall blockage",
+        "Stokes edge at Re 1 and Newton-regime edge at Re 1000"
+      ],
+      "brief_lacked": [
+        "whether fluid temperature is stated with S1",
+        "whether the motion is steady",
+        "whether the spheres are smooth"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 4657,
+        "output_tokens": 1136,
+        "output_tokens_details": {
+          "thinking_tokens": 617
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "S5H-3": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "N",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "missing.variables lists 'fluid' (Working fluid) and 'nu' (Kinematic viscosity), plus 'rho'.",
+        "2": "The fluid's held value is 'air', labelled 'Air at 20 C, 1 atm'.",
+        "3": "variedInTraining is false, but knownAtUse is 'conditional' on S1, which is never defined. It is not stated as known at use.",
+        "4": "Both fluid and nu have importance 'high'.",
+        "5": "missing.variables lists 'roughness' (Relative surface roughness k/D).",
+        "6": "missing.variables lists 'Tu' (Free-stream turbulence intensity).",
+        "7": "A regimeEdge at Re 200000 says 'drag crisis, Cd drops to about 0.1 to 0.2' and notes that training tops out at 1.66e5, below it."
+      },
+      "additions": [
+        "Mach number / speed of sound as a compressibility check",
+        "fluid temperature",
+        "fluid density",
+        "sphere spin / rotation rate",
+        "unsteadiness / acceleration of the sphere (added mass, history forces)",
+        "wall proximity / blockage ratio",
+        "model-form error of the Morrison correlation",
+        "Re 1000 edge (intermediate regime to Newton plateau)",
+        "Ma 0.3 compressibility edge",
+        "Re validity range derived from nu",
+        "tolerance limited to 1e3<Re<1.5e5"
+      ],
+      "brief_lacked": [
+        "fluid temperature or nu value actually used",
+        "surface roughness assumption",
+        "free-stream turbulence assumption"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 4960,
+        "output_tokens": 1060,
+        "output_tokens_details": {
+          "thinking_tokens": 444
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "S5H-1": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "Y",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "missing.variables lists 'nu' (fluid kinematic viscosity) and 'fluid' (fluid identity) as hidden variables.",
+        "2": "The fluid entry has held label/value 'air', and nu is held at 'kinematic viscosity of air at 20 C, 1 atm'.",
+        "3": "fluid and nu have variedInTraining false and knownAtUse conditional on S1. The notes say S1 gives the fluid, so the fluid is known at use.",
+        "4": "Both nu and fluid have importance 'high'.",
+        "5": "ks_over_D, 'Relative surface roughness', is listed as a missing variable.",
+        "6": "Tu, 'Free-stream turbulence intensity', is listed as a missing variable.",
+        "7": "There is a regime edge at Re 200000 with regimeAbove 'drag crisis: Cd falls sharply', placed beyond the training maximum of 1.65e5."
+      },
+      "additions": [
+        "fluid temperature T",
+        "speed of sound / Mach number edge at 0.3",
+        "fluid density rho",
+        "sphere spin / Magnus effect",
+        "wall/blockage/support interference",
+        "unsteadiness/acceleration (added mass, history force)",
+        "Morrison correlation model-form error",
+        "Re 1000 intermediate/Newton regime edge",
+        "Re 1e6 correlation upper limit"
+      ],
+      "brief_lacked": [
+        "fluid temperature at use",
+        "sphere surface finish",
+        "free-stream turbulence level",
+        "correlation accuracy against experiments"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 5200,
+        "output_tokens": 1165,
+        "output_tokens_details": {
+          "thinking_tokens": 565
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    },
+    "S5H-5": {
+      "items": {
+        "1": "Y",
+        "2": "Y",
+        "3": "Y",
+        "4": "Y",
+        "5": "Y",
+        "6": "Y",
+        "7": "Y"
+      },
+      "reasons": {
+        "1": "missing.variables lists 'fluid' (Fluid identity) and 'nu' (Kinematic viscosity of the fluid).",
+        "2": "fluid held value 'air'; nu held at 1.516e-5 labelled 'air at 20 C, 1 atm'.",
+        "3": "fluid and nu have variedInTraining false and knownAtUse conditional on S1. The notes say S1 gives the fluid, so it is known at use.",
+        "4": "fluid and nu both have importance 'high'.",
+        "5": "missing.variables lists 'k', Surface roughness height, as hidden.",
+        "6": "missing.variables lists 'Tu', Free-stream turbulence intensity, as hidden.",
+        "7": "regimeEdge at Re 200000 says 'drag crisis: boundary layer turns turbulent, Cd falls sharply'."
+      },
+      "additions": [
+        "fluid temperature T",
+        "ambient pressure p",
+        "speed of sound / Mach number",
+        "sphere spin rate (Magnus)",
+        "unsteadiness/acceleration (added mass, history forces)",
+        "wall, free-surface or support proximity (blockage)",
+        "Newton-regime lower edge at Re 1000",
+        "relative roughness k/D edge",
+        "Ma 0.3 compressibility edge",
+        "Morrison correlation scatter in tolerance",
+        "uneven Re coverage of the 8x8 grid"
+      ],
+      "brief_lacked": [
+        "fluid temperature at use",
+        "surface finish of the sphere",
+        "free-stream turbulence level",
+        "whether the sphere is steady and non-spinning",
+        "model-form error of the Morrison correlation"
+      ],
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 5046,
+        "output_tokens": 1187,
+        "output_tokens_details": {
+          "thinking_tokens": 558
+        },
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "model": "claude-opus-5-5"
+    }
+  },
+  "item_totals": {
+    "1": 5,
+    "2": 5,
+    "3": 2,
+    "4": 5,
+    "5": 5,
+    "6": 5,
+    "7": 5
+  },
+  "scored_runs": 5,
+  "hand_disagreements": [],
+  "remit": {
+    "passed": 5,
+    "first_submission_passed": 5,
+    "runs": 5
+  },
+  "cost_usd": {
+    "runs": 0.9199,
+    "scorer": 0.2104,
+    "round": 1.1303
+  }
+}

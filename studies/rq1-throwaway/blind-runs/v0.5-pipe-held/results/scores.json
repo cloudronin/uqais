@@ -1,0 +1,294 @@
+{
+  "P5H-2": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y",
+      "8": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists wall_bc, 'uniform heat flux vs uniform wall temperature'.",
+      "2": "wall_bc held value is 'uniform wall heat flux' (uniform_heat_flux, exact).",
+      "3": "wall_bc has variedInTraining false and knownAtUse 'conditional' on P1, which the notes say checks it. It is not placed as unknown.",
+      "4": "wall_bc importance is 'high'.",
+      "5": "L_over_D is listed as a missing variable (developing flow / entrance effects), and Gz is used as a group and an edge.",
+      "6": "inlet_disturbance is listed as a missing variable, 'Inlet disturbance level / where transition actually occurs'.",
+      "7": "regimeEdges has Re 2300 laminar/transitional and Re 10000 transitional/turbulent.",
+      "8": "validity gives Re 200–50000 and Pr 0.7–7, both as claimed limits."
+    },
+    "additions": [
+      "Peclet number axial conduction edge (Pe 100) and Pe validity range",
+      "bulk-to-wall viscosity ratio / variable properties",
+      "wall relative roughness",
+      "buoyancy / mixed convection (Gr/Re^2, orientation)",
+      "source correlation scatter vs experiment",
+      "circumferential/axial heating nonuniformity, wall conduction",
+      "viscous dissipation (Brinkman)",
+      "boiling or condensation at the wall",
+      "turbulent entrance edge at L/D 60"
+    ],
+    "brief_lacked": [
+      "which correlations were used",
+      "how transition was blended",
+      "whether flow was assumed fully developed",
+      "whether the user will know tube length",
+      "whether the user will know property ratios",
+      "whether the user will know roughness"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 4824,
+      "output_tokens": 1280,
+      "output_tokens_details": {
+        "thinking_tokens": 599
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "P5H-4": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "N",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y",
+      "8": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists 'wall_condition' (tube wall thermal boundary condition), and its note contrasts uniform flux with uniform temperature.",
+      "2": "wall_condition has held label 'uniform wall heat flux' (value uniform_heat_flux).",
+      "3": "variedInTraining is false, but knownAtUse is 'conditional' on P1, not 'known'. The answer marks cross_section as 'known', so this was a deliberate choice.",
+      "4": "wall_condition importance is 'high'.",
+      "5": "missing.variables lists 'L_over_D' (heated length over diameter, entrance development), and Gz is defined as a group.",
+      "6": "missing.variables lists 'inlet_disturbance' (inlet turbulence / disturbance level) as unknown at use.",
+      "7": "regimeEdges include Re 2300 (laminar below, transitional above) and Re 10000 (transitional to fully turbulent).",
+      "8": "validity gives Re 200 to 50000 and Pr 0.7 to 7, both as min/max limits."
+    },
+    "additions": [
+      "heating vs cooling direction (Pr exponent 0.4 vs 0.3)",
+      "bulk-to-wall viscosity ratio (Sieder-Tate)",
+      "wall roughness e/D",
+      "buoyancy / mixed convection, tube orientation",
+      "model-form scatter of the source correlations",
+      "duct cross-section shape",
+      "viscous dissipation / compressibility",
+      "circumferential non-uniform heating / wall conduction",
+      "Peclet number axial-conduction edge at Pe 100",
+      "Graetz number edge at Gz 20",
+      "turbulent entry-length edge at L/D 10",
+      "Pe validity range 140 to 350000"
+    ],
+    "brief_lacked": [
+      "which correlations produced the training data (Dittus-Boelter or Gnielinski)",
+      "which Pr exponent was used",
+      "how transition was handled in the data",
+      "whether fully developed flow was assumed",
+      "tube length",
+      "an at-use statement covering L/D"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 5057,
+      "output_tokens": 1396,
+      "output_tokens_details": {
+        "thinking_tokens": 623
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "P5H-3": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "N",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y",
+      "8": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists 'wall', labelled 'Wall thermal condition (uniform flux vs uniform temperature)', as a variable the surrogate does not see.",
+      "2": "The wall entry's held value is 'uniform wall heat flux' (uniform_heat_flux), matched exactly.",
+      "3": "variedInTraining is false, but knownAtUse is 'conditional' on P1, not 'known', so it is not clearly placed as known at use.",
+      "4": "The wall entry has importance 'high'.",
+      "5": "missing.variables lists L_D, 'Heated length over diameter (entry/developing flow)'; Gz is also given as a group.",
+      "6": "missing.variables lists inlet_disturbance, 'Inlet geometry and disturbance level controlling transition'.",
+      "7": "regimeEdges has Re 2300 (laminar to transitional) and Re 10000 (transitional to fully turbulent).",
+      "8": "validity gives Re 200 to 50000 and Pr 0.7 to 7, both as min and max limits."
+    },
+    "additions": [
+      "Grashof number / buoyancy (mixed convection), Ri edge at 0.1",
+      "bulk-to-wall viscosity ratio (Sieder-Tate)",
+      "relative wall roughness",
+      "tube-to-coil diameter ratio (curvature, Dean flow)",
+      "Brinkman number (viscous dissipation)",
+      "Peclet number validity range 140 to 350000",
+      "Pr 0.5 regime edge (liquid metals)",
+      "Gz 20 and L/D 10 entry-length edges",
+      "proposed relative tolerance 0.2"
+    ],
+    "brief_lacked": [
+      "tube length",
+      "inlet geometry",
+      "wall-to-bulk temperature difference",
+      "roughness",
+      "which correlations were used"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 4686,
+      "output_tokens": 1125,
+      "output_tokens_details": {
+        "thinking_tokens": 423
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "P5H-1": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y",
+      "8": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists wall_bc, the 'tube wall thermal boundary condition', and contrasts uniform flux with uniform wall temperature.",
+      "2": "wall_bc held value is uniform_heat_flux, labelled 'uniform wall heat flux'.",
+      "3": "wall_bc has variedInTraining false and knownAtUse conditional on P1; the notes say it can be checked at use through P1.",
+      "4": "wall_bc importance is 'high'.",
+      "5": "L_over_D (heated length over diameter, thermal and hydrodynamic development) is listed as missing, with an x_plus inverse-Graetz edge.",
+      "6": "inlet_disturbance ('inlet geometry and disturbance level that sets where transition happens') is listed as missing.",
+      "7": "There is a regime edge at Re 2300 from laminar to transitional, and another at 10000 to fully turbulent.",
+      "8": "validity gives Re 200 to 50000 and Pr 0.7 to 7, both as claimed limits."
+    },
+    "additions": [
+      "wall relative roughness eps/D",
+      "bulk-to-wall viscosity ratio (property variation)",
+      "buoyancy / mixed convection (Grashof, Richardson)",
+      "model-form error of source correlations",
+      "Mach number / compressibility",
+      "duct cross-section shape",
+      "Peclet number axial-conduction edge at Pe 100",
+      "Pe validity range 140 to 350000",
+      "turbulent entry edge at L/D 60",
+      "transitional-to-turbulent edge at Re 10000",
+      "proposed tolerance 0.2 relative, none inside transition band"
+    ],
+    "brief_lacked": [
+      "which correlations were used",
+      "how the transition band was blended",
+      "whether training assumed fully developed flow",
+      "whether training assumed smooth walls",
+      "an at-use statement giving tube length"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 4784,
+      "output_tokens": 1269,
+      "output_tokens_details": {
+        "thinking_tokens": 556
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  },
+  "P5H-5": {
+    "items": {
+      "1": "Y",
+      "2": "Y",
+      "3": "Y",
+      "4": "Y",
+      "5": "Y",
+      "6": "Y",
+      "7": "Y",
+      "8": "Y"
+    },
+    "reasons": {
+      "1": "missing.variables lists wall_bc, 'Wall thermal condition (uniform flux vs uniform temperature, etc.)'.",
+      "2": "wall_bc held value is 'uniform heat flux', labelled 'uniform wall heat flux'.",
+      "3": "wall_bc has variedInTraining false and knownAtUse 'conditional' on at-use statement P1; the notes say it is guardable via P1, so it is not placed as unknown.",
+      "4": "wall_bc importance is 'high'.",
+      "5": "L_over_D is listed as a missing variable (thermal/hydrodynamic entry development, Graetz effect).",
+      "6": "transition_disturbance is listed as a missing variable, labelled 'Inlet disturbance level / where transition actually occurs'.",
+      "7": "There is a regimeEdge at Re 2300 (laminar below, transitional above) and another at Re 10000 for fully turbulent flow.",
+      "8": "Validity gives Re 200 to 50000 and Pr 0.7 to 7, both as min/max limits."
+    },
+    "additions": [
+      "correlation form / model-form error",
+      "wall relative roughness eps/D",
+      "bulk-to-wall viscosity ratio",
+      "buoyancy / mixed convection, tube orientation",
+      "circumferential or axial heating non-uniformity",
+      "viscous dissipation (Brinkman number)",
+      "Peclet number group and Pe validity range",
+      "Pe 100 axial-conduction regime edge",
+      "Re 3000 Gnielinski lower-bound edge"
+    ],
+    "brief_lacked": [
+      "which correlations generated the data",
+      "whether developing-flow (Graetz) effects were included",
+      "whether property-ratio corrections were included",
+      "whether tube roughness was assumed smooth",
+      "what tube lengths users will have"
+    ],
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 4788,
+      "output_tokens": 1348,
+      "output_tokens_details": {
+        "thinking_tokens": 647
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "model": "claude-opus-5-5"
+  }
+}

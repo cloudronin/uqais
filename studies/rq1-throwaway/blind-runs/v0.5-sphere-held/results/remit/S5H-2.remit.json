@@ -1,0 +1,380 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-sphere-gp",
+  "inputs": [
+   "D",
+   "U"
+  ],
+  "quantityOfInterest": "Cd"
+ },
+ "intendedUse": {
+  "statement": "Estimating the drag of a sphere moving through a fluid, at diameters and speeds like those in training.",
+  "decisionFed": "Pick a sphere size and speed for a drag-limited design, with the full calculation run before anything is built.",
+  "atUseStatements": [
+   {
+    "id": "S1",
+    "text": "The user states the fluid with each query.",
+    "holds": true,
+    "why": "Labeled guess, the owner's to change: matches the reading 9 of 10 v0.3 runs gave ('known if the user states the fluid')."
+   }
+  ],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's in-range to out-of-range mix (48 to 97). The air_wider stratum also rejects draws inside the training box and above Re 1e6; the form cannot state that rejection.",
+   "strata": [
+    {
+     "name": "air_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.1,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 25.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.516e-05
+      },
+      "fluid": {
+       "value": "air"
+      }
+     }
+    },
+    {
+     "name": "air_wider",
+     "share": 0.33448275862068966,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.5,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 30.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.516e-05
+      },
+      "fluid": {
+       "value": "air"
+      }
+     }
+    },
+    {
+     "name": "water_in_box",
+     "share": 0.33448275862068966,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.1,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 10.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.004e-06
+      },
+      "fluid": {
+       "value": "water"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.1,
+  "errorKind": "relative",
+  "solverNumericalError": {
+   "value": 0.0,
+   "why": "The truth is the Morrison formula evaluated exactly. Its model-form error against real spheres is outside step 7 as written."
+  },
+  "why": "Vishnu's draft tolerance (build.py TOL_SPHERE_REL). Labeled guess, the owner's to change.",
+  "proposed": {
+   "value": 0.1,
+   "errorKind": "relative",
+   "why": "I agree with the owner's value for the Newton plateau. Near the crisis no surrogate can meet it, so guard and fall back to the full calculation instead."
+  }
+ },
+ "range": {
+  "dataColumns": [
+   "D",
+   "U",
+   "nu",
+   "fluid"
+  ],
+  "inputs": [
+   {
+    "name": "D",
+    "column": "D",
+    "label": "Sphere diameter",
+    "unit": "m",
+    "knownAtUse": {
+     "status": "known"
+    }
+   },
+   {
+    "name": "U",
+    "column": "U",
+    "label": "Free-stream speed",
+    "unit": "m/s",
+    "knownAtUse": {
+     "status": "known"
+    }
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "D",
+    "min": 0.01,
+    "max": 0.1,
+    "status": "confirmed",
+    "why": "Training grid, 8 log-spaced values."
+   },
+   {
+    "coordinate": "U",
+    "min": 1,
+    "max": 25,
+    "status": "confirmed",
+    "why": "Training grid, 8 log-spaced values."
+   },
+   {
+    "coordinate": "Re",
+    "min": 660,
+    "max": 164900,
+    "status": "claimed",
+    "why": "U*D/nu with nu = 1.516e-5 m2/s (air, 20 C, 1 atm). Only covers this band if the fluid is the held one."
+   },
+   {
+    "coordinate": "Ma",
+    "min": 0.0029,
+    "max": 0.073,
+    "status": "claimed",
+    "why": "U/a with a = 343 m/s in air at 20 C."
+   }
+  ],
+  "why": "The physics depends on Re, not on D and U separately. The training only covers Re from about 660 to 1.65e5 in air."
+ },
+ "edges": {
+  "groups": [
+   {
+    "name": "Re",
+    "expression": "U * D / nu",
+    "why": "Reynolds number. It is the group Cd actually depends on."
+   },
+   {
+    "name": "Ma",
+    "expression": "U / a",
+    "why": "Mach number. Checks that compressibility can be ignored."
+   }
+  ],
+  "regimeEdges": [
+   {
+    "coordinate": "Re",
+    "value": 1000,
+    "regimeBelow": "Cd still falling with Re (subcritical, intermediate)",
+    "regimeAbove": "Newton plateau, Cd about 0.4 to 0.5",
+    "why": "Inside the training band; a mild change of slope."
+   },
+   {
+    "coordinate": "Re",
+    "value": 200000,
+    "regimeBelow": "Laminar separation, Cd about 0.4 to 0.5",
+    "regimeAbove": "Drag crisis: boundary layer goes turbulent and Cd drops to about 0.1 to 0.2",
+    "why": "Onset for smooth spheres in low-turbulence flow. The Morrison crisis term is centred at 2.63e5. Roughness or free-stream turbulence moves the crisis lower, to about 1e5 or less, which is inside the training band."
+   },
+   {
+    "coordinate": "Ma",
+    "value": 0.3,
+    "regimeBelow": "Incompressible",
+    "regimeAbove": "Compressibility raises Cd",
+    "why": "Far above training (Ma < 0.08)."
+   }
+  ]
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "nu",
+    "column": "nu",
+    "label": "Kinematic viscosity of the fluid",
+    "unit": "m2/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "label": "Air, 20 C, 1 atm",
+     "value": 1.516e-05,
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Sets Re. In water nu is about 1e-6, which puts Re up to 2.5e6, past the drag crisis. It follows from the fluid stated in S1, but temperature is not stated."
+   },
+   {
+    "name": "fluid",
+    "column": "fluid",
+    "label": "Fluid identity",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "label": "Air",
+     "value": "air",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "The intended use says 'a fluid', but training is air only."
+   },
+   {
+    "name": "T",
+    "column": null,
+    "label": "Fluid temperature",
+    "unit": "C",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "aleatory",
+    "why": "Held at 20 C. Changes nu by about 15% across 0 to 40 C in air and much more in liquids. The user does not state it."
+   },
+   {
+    "name": "p",
+    "column": null,
+    "label": "Static pressure",
+    "unit": "Pa",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "aleatory",
+    "why": "Held at 1 atm. Affects a gas's nu through density only."
+   },
+   {
+    "name": "k_s",
+    "column": null,
+    "label": "Sphere surface roughness",
+    "unit": "m",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "The correlation assumes a smooth sphere. Roughness brings the drag crisis down to Re around 1e5, inside the training range."
+   },
+   {
+    "name": "Tu",
+    "column": null,
+    "label": "Free-stream turbulence intensity",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Also moves the crisis to lower Re. It is not recorded and is unknown at use."
+   },
+   {
+    "name": "a",
+    "column": null,
+    "label": "Speed of sound",
+    "unit": "m/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Only enters through Ma, which stays below 0.08 here."
+   },
+   {
+    "name": "spin",
+    "column": null,
+    "label": "Sphere rotation rate",
+    "unit": "rad/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "The correlation assumes a non-rotating sphere. Spin changes drag and adds lift."
+   },
+   {
+    "name": "accel",
+    "column": null,
+    "label": "Unsteadiness or acceleration of the sphere",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "The correlation is for steady flow. Added mass and history forces are absent."
+   },
+   {
+    "name": "blockage",
+    "column": null,
+    "label": "Wall proximity or blockage ratio",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "The correlation assumes an unbounded fluid."
+   },
+   {
+    "name": "corr_err",
+    "column": null,
+    "label": "Model-form error of the Morrison correlation",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "A fit to scattered data, worst near the crisis. Treat it as an interval (Roy and Oberkampf, section 4.5)."
+   }
+  ]
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "claude-opus-5-5",
+  "version": "v0.5",
+  "run": "S5H-2"
+ }
+}
