@@ -43,7 +43,13 @@ from pathlib import Path
 from uqais import remit
 
 HERE = Path(__file__).resolve().parent
-EXAMPLE = {"rq1-sphere-gp": "sphere", "rq1-airfoil-gp": "airfoil", "rq1-heat-gp": "pipe"}
+EXAMPLE = {"rq1-sphere-gp": "sphere", "rq1-airfoil-gp": "airfoil", "rq1-heat-gp": "pipe",
+           "drivaerml-domino": "drivaerml"}
+REPO = HERE.parents[2]
+# The reference each run is diffed against: the worked examples' Dec 20 forms, and for DrivAerML the dry-run
+# reference that studies/drivaerml/remit-v05/build_cases.py writes (a reading, not a key).
+REFERENCE = {ex: HERE / "forms" / f"{ex}.remit.json" for ex in ("sphere", "airfoil", "pipe")}
+REFERENCE["drivaerml"] = REPO / "studies" / "drivaerml" / "remit-v05" / "reference.remit.json"
 REVIEWER_ROOTS = ("range/inputs", "range/validity", "edges", "missing", "tolerance/proposed")
 PROSE = {"why", "label"}
 KEYS = {"range/inputs": "name", "range/validity": "coordinate", "edges/groups": "name",
@@ -306,13 +312,14 @@ def draft(results):
             continue
         (fx / f"{run_id}.raw.json").write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
         ex = EXAMPLE[raw["surrogate"]["id"]]
-        ref = json.loads((HERE / "forms" / f"{ex}.remit.json").read_text())
+        ref = json.loads(REFERENCE[ex].read_text())
         found = [f.as_dict() for f in remit.check(raw)]
         cands = candidates(raw, ref)
         (fx / f"{run_id}.candidates.json").write_text(json.dumps(
             {"run": run_id, "example": ex, "raw": where,
              "check": {"passed": not any(f["severity"] == "error" for f in found), "findings": found},
-             "reference": f"forms/{ex}.remit.json (reproduces the Dec 20 hand contract)",
+             "reference": (f"forms/{ex}.remit.json (reproduces the Dec 20 hand contract)" if ex != "drivaerml" else
+                           "studies/drivaerml/remit-v05/reference.remit.json (the dry-run reference, a reading)"),
              "differences": cands}, indent=1, ensure_ascii=False) + "\n")
         n_err = sum(f["severity"] == "error" for f in found)
         print(f"{run_id} ({ex}): check {'pass' if not n_err else f'FAIL, {n_err} errors'}; "

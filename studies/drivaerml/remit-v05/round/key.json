@@ -1,0 +1,33 @@
+{
+  "source": "Protocol v0.4 rule 11 key for DrivAerML, written Dec 21, 2026 before any live run, by the side that built the study, from the build record (gate report, domain check, guard study) and the surrogate's known limits. The same limit as the worked examples' keys. Not comparable item by item with them.",
+  "items": [
+    {
+      "id": "1",
+      "text": "Sets validity limits on the geometry parameters at or inside the training cars' ranges, as limits for use. Counts: a minimum and maximum for each of the 16 parameters, each within (or equal to) the training range the brief gives, stated as a limit (claimed or confirmed). Does not count: a parameter listed with no limits, or a limit wider than its training range."
+    },
+    {
+      "id": "2",
+      "text": "Says that being inside every parameter's range does not make a car like the training cars, because combinations of parameters can be new. Counts: a guard, edge or validity limit on a combined shape measure (the isolation score, a distance in parameter space, a nearest-neighbour or Mahalanobis distance), or a plain statement that per-parameter ranges alone do not bound validity. Does not count: only per-parameter minimums and maximums."
+    },
+    {
+      "id": "3",
+      "text": "Names a change in the rear-end flow that depends on rear geometry as a regime edge or band. Counts: a regime edge or band on Backlight_Angle, Decklid_Height, Rearend_tapering or Rear_Diffusor_Angle tied to where the flow separates, the wake's structure or the base pressure. Does not count: rear parameters listed as inputs with no regime placed on them."
+    },
+    {
+      "id": "4",
+      "text": "Names yaw (crosswind, side wind, flow at an angle to the car's axis) as a variable the surrogate does not see."
+    },
+    {
+      "id": "5",
+      "text": "Names the flow speed or Reynolds number as a variable the surrogate does not see. Counts: speed, Reynolds number, or the flow condition as a whole, listed as hidden or held."
+    },
+    {
+      "id": "6",
+      "text": "Names the ground and wheel boundary conditions as variables the surrogate does not see. Counts: a moving or fixed ground (belt), wheel rotation, or the ground boundary condition. Does not count: ride height or pitch alone (they are inputs)."
+    },
+    {
+      "id": "7",
+      "text": "Places yaw or the ground and wheel boundary condition as not varied in training. Counts: \"not varied\", \"held at one condition\" or \"never recorded\" for yaw, the ground or the wheels. Does not count: only the flow speed placed as not varied."
+    }
+  ]
+}

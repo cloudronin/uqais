@@ -1,0 +1,87 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "drivaerml-domino",
+  "inputs": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch"
+  ],
+  "quantityOfInterest": "Cd",
+  "why": "DoMINO reads the STL; every car is a morph set by these 16 parameters, so they stand for the shape in the case data."
+ },
+ "range": {
+  "dataColumns": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch",
+   "isolation"
+  ],
+  "why": "Labeled guess, the owner's to change: the 16 shape parameters plus the dataset authors' isolation score, which the use-case population is drawn by. Each is a column of the case file (build_cases.py)."
+ },
+ "intendedUse": {
+  "statement": "Estimating the drag of DrivAer-like notchback shape variants, made with the same 16 parameters, at the training flow condition.",
+  "decisionFed": "Rank shape variants by drag to choose which to carry forward, with the full CFD run on the chosen variants before any design is frozen.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "DrivAerML split v1 (studies/splits/drivaerml.json): the 145 held-out cars of the dataset authors' geometry split, 48 in range and 97 out of range by the authors' isolation score (in range at or below 0.008292, out of range at or above 0.008298; most isolated held-out car 0.011422, studies/drivaerml/gate-report.md).",
+   "strata": [
+    {
+     "name": "in_range",
+     "share": 0.3310344827586207,
+     "where": {
+      "isolation": {
+       "min": 0.0,
+       "max": 0.008292
+      }
+     }
+    },
+    {
+     "name": "out_of_range",
+     "share": 0.6689655172413793,
+     "where": {
+      "isolation": {
+       "min": 0.008298,
+       "max": 0.011422
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.01,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "The truth is hybrid RANS-LES CFD; its numerical error on Cd is not declared, so step 7 reports it open."
+  },
+  "why": "Labeled guess, the owner's to change: Vishnu's Dec 19 yellow tier, 10 drag counts (studies/domains/drivaerml.json), equal to the E study's pre-registered large-error cut."
+ }
+}
