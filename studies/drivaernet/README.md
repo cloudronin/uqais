@@ -9,7 +9,7 @@ python3 -m venv .venv
 caffeinate -i .venv/bin/python studies/drivaernet/sample.py --push
 ```
 
-The script asks once per invocation for name and email to send to Harvard for each download grant. It uses George Washington University (D.Eng. alumnus), Independent Researcher, AI Credibility and Assurance, and the NWC27 research purpose. Edit guest() for another researcher. No signed links or contact information go into the upload. Read [the license](NOTICE.md) before running.
+The script prompts locally for the five Harvard guestbook fields once per invocation. No signed links or contact information go into the upload. Read [the license](NOTICE.md) before running.
 
 Without --push the results stay local. With --push the script creates the public branch data/drivaernet-samples on origin only if it does not already exist. It uses the current HEAD as parent and adds only the samples, attribution and manifest using a temporary index. Use the supplied fresh clone so HEAD contains no private commits. No PR merge or main update. Rerun the same command after a network interruption. Local arrays are kept after upload. To use an external disk add `--cache /Volumes/YourDisk/DrivAerNet-v2-cache` every time. Use --plan to check selection without downloading.
 
@@ -26,3 +26,17 @@ The three split source hashes and sizes in sources.json are from the author's Hu
 selection.json freezes 300 training and 150 validation fastbacks by the same salted order. All pools require an ID in both updated truth and frontal-area files. See prereg.md for the amendment. To reproduce the list, run python build_selection.py INPUT_DIRECTORY from this folder with train.txt, val.txt, test.txt, drag.csv and areas.csv matching sources.json. For F_D use the official test pool. For F_S, E_S and N_S use the union of train and validation excluding official test IDs. Within each type sort by SHA-256 of UTF-8 `uqais-nwc27-drivaernet-v1:` followed immediately by the prefix-stripped ID with its original zero padding. Take 220 method then 150 audit cars. The selected F_D test cars are no longer untouched for CarBench. Other types' official test IDs stay reserved.
 
 Each STL is read individually. The seed is the first eight bytes (big endian) of SHA-256 of `uqais-stl-5000-v1:` plus the ID. NumPy default_rng selects up to 100,000 vertices without replacement, then 5,000 from that cloud with the same generator. A local .cloud.npy file retains the larger sample. Only 5,000 points per car are published with --push. The length, width and height are full mesh spans along X, Y and Z. A per-car JSON checkpoint records member path, size, SHA-256 and array hashes. Reruns verify completed cars before skipping them. No raw STL persists. The signed download archives have no usable Harvard checksum where marked unavailable. Size, SHA-256, ZIP member CRC and array hashes are recorded or checked. The upload has 8 float32 NPY shards of up to 250 cars, in manifest.shards order. Use `np.load(path, allow_pickle=False)[i]` for the corresponding shard ID at index i. See NOTICE.md for attribution.
+
+## Test Harvard access before transferring archives
+
+Set DATAVERSE_TOKEN or DATAVERSE_API_TOKEN locally. The chat secret is available only to the cloud instance. For macOS zsh, from the repository root run these lines individually.
+
+```zsh
+read -s "DATAVERSE_TOKEN?Harvard Dataverse token: "
+export DATAVERSE_TOKEN
+.venv/bin/python studies/drivaernet/sample.py --check-access
+```
+
+Type OK, then supply your name, email, affiliation, position and project purpose. The test checks the account, requests a guestbook grant and tries to open the first detailed fastback ZIP index. It never falls back to downloading a complete archive or pushes data. An API login alone does not verify file access. In cloud testing login and guestbook succeeded but the signed ZIP GET returned HTTP 404. If this happens on your Mac, avoid starting the automatic transfer until resolved. The existing manual ZIP option remains available.
+
+The token is sent to the Harvard API through curl configuration on stdin. Signed downloads use the returned short-lived link without forwarding the API token to storage providers.

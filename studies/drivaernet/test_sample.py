@@ -79,3 +79,15 @@ class Preparation(unittest.TestCase):
         with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, raw)):
             with self.assertRaises(OSError):
                 s.RangeZip(len(raw), lambda: "https://example.org").read(10)
+
+    def test_token_scope(self):
+        import subprocess
+        with patch.dict(s.os.environ, {"DATAVERSE_TOKEN": "fake-test-key"}), patch.object(
+                subprocess, "run", return_value=subprocess.CompletedProcess([], 0, '{"data":{}}')) as run:
+            s.harvard(s.HOST + "1", "{}")
+            args, kwargs = run.call_args
+            self.assertNotIn("fake-test-key", str(args))
+            self.assertNotIn("-L", args[0])
+            self.assertIn("X-Dataverse-key: fake-test-key", kwargs["input"])
+            with self.assertRaises(ValueError):
+                s.harvard("https://example.org/api/access/datafile/1")

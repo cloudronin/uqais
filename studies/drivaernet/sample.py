@@ -106,15 +106,14 @@ def guest():
     # Never put contact details, guestbook responses or signed URLs in Git.
     name = input("Harvard guestbook full name: ").strip()
     email = getpass.getpass("Guestbook email (hidden): ").strip()
-    if not name or not email:
-        raise ValueError("Both name and email are required")
+    institution = input("Institution or affiliation: ").strip()
+    position = input("Position: ").strip()
+    purpose = input("Project purpose: ").strip()
+    if not all((name, email, institution, position, purpose)):
+        raise ValueError("All guestbook fields are required")
     return json.dumps({"guestbookResponse": {
-        "name": name, "email": email,
-        "institution": "George Washington University (D.Eng. alumnus)",
-        "position": "Independent Researcher, AI Credibility and Assurance",
-        "answers": [{"id": 559, "value": "Non-commercial research on surrogate model "
-                     "reliability and uncertainty quantification for automotive CFD, "
-                     "for the NAFEMS World Congress 2027 preprint."}]}})
+        "name": name, "email": email, "institution": institution,
+        "position": position, "answers": [{"id": 559, "value": purpose}]}})
 
 
 class RangeZip:
@@ -161,7 +160,9 @@ class RangeZip:
                 if not re.search(r"HTTP/\S+ (401|403|404)", headers):
                     break
                 self.url = None
-        raise OSError("Server did not return a verified byte range. Rerun to resume.")
+        status = re.findall(r"(?m)^HTTP/\S+ (\d+)", headers)
+        code = status[-1] if status else "unknown"
+        raise OSError(f"ZIP range request failed (HTTP {code}). No verified range returned.")
 
     def read(self, n=-1):
         end = self.size if n < 0 else min(self.size, self.pos+n)
@@ -177,19 +178,38 @@ class RangeZip:
         return b"".join(chunks)
 
 
-def probe(info, credentials):
+def harvard(url, body=None):
+    """Send credentials only to Harvard, without redirects, argv or log exposure."""
+    if not url.startswith("https://dataverse.harvard.edu/api/"):
+        raise ValueError("Unexpected API host")
+    token = (os.getenv("DATAVERSE_TOKEN") or os.getenv("DATAVERSE_API_TOKEN") or "").strip()
+    config = ""
+    if token:
+        if any(c.isspace() for c in token):
+            raise ValueError("Invalid Dataverse token format")
+        config += "header = " + json.dumps("X-Dataverse-key: " + token) + "\n"
+    if body is not None:
+        config += 'header = "Content-Type: application/json"\n'
+        config += "data = " + json.dumps(body) + "\n"
+    result = subprocess.run(["curl", "-q", "-fsS", "--max-time", "60", "--max-filesize",
+                             "1048576", "--config", "-", url],
+                            input=config, text=True, stdout=subprocess.PIPE, check=True)
+    return json.loads(result.stdout)["data"]
+
+
+def signed_link(info, credentials):
+    link = harvard(HOST + str(info["id"]), credentials[0])["signedUrl"]
+    if not link.startswith("https://dataverse.harvard.edu/"):
+        raise ValueError("Unexpected signed URL host")
+    return link
+
+
+def probe(info, credentials, strict=False):
     if not credentials:
         credentials.append(guest())
 
     def grant():
-        result = subprocess.run(["curl", "-q", "-fsS", "--max-time", "60", "-H",
-                                 "Content-Type: application/json", "-d", "@-",
-                                 HOST + str(info["id"])], input=credentials[0], text=True,
-                                stdout=subprocess.PIPE, check=True)
-        link = json.loads(result.stdout)["data"]["signedUrl"]
-        if not link.startswith("https://dataverse.harvard.edu/"):
-            raise ValueError("Unexpected host")
-        return link
+        return signed_link(info, credentials)
 
     remote = RangeZip(info["size"], grant)
     try:
@@ -199,6 +219,8 @@ def probe(info, credentials):
             if z.infolist():
                 return remote
     except (OSError, subprocess.CalledProcessError, ValueError, KeyError, zipfile.BadZipFile):
+        if strict:
+            raise
         print("Range/index check failed. Using whole ZIP fallback.", flush=True)
     return None
 
@@ -229,13 +251,7 @@ def download(info, cache, credentials):
             credentials.append(guest())
         print(f"{name}: resuming at {size:,} of {info['size']:,} bytes", flush=True)
         try:
-            response = subprocess.run(curl + ["-s", "--max-time", "60", "-H",
-                                      "Content-Type: application/json", "-d", "@-", url],
-                                      input=credentials[0], text=True, stdout=subprocess.PIPE,
-                                      check=True)
-            link = json.loads(response.stdout)["data"]["signedUrl"]
-            if not link.startswith("https://dataverse.harvard.edu/"):
-                raise ValueError("Unexpected signed URL host")
+            link = signed_link(info, credentials)
             # Feed the short-lived URL through stdin so it stays out of process listings.
             result = subprocess.run(curl + ["-L", "--speed-limit", "1024", "--speed-time", "120",
                                     "--progress-bar", "-C", "-", "-o", str(dest),
@@ -411,6 +427,8 @@ def main():
     parser.add_argument("--push", action="store_true", help="Publish samples on public data branch")
     parser.add_argument("--keep", action="store_true", help="Retain downloaded ZIPs")
     parser.add_argument("--plan", action="store_true", help="Show selection only")
+    parser.add_argument("--check-access", action="store_true",
+                        help="Test login and the first ZIP index only, without a full download")
     args = parser.parse_args()
     roles = select()
     print(len(roles), "cars across", len(SOURCES["archives"]), "archives")
@@ -420,11 +438,27 @@ def main():
     total = sum(i["size"] for i in SOURCES["archives"])
     print(f"Full archives: {total:,} bytes ({total / 1e9:.2f} GB). Range transfers may be smaller.")
     print(f"Free disk: {shutil.disk_usage(base).free / 1e9:.2f} GB. Allow 100 GB for fallback.")
-    if args.push:
+    if args.push and not args.check_access:
         print("Publish 5,000-point samples on the public data branch. Keep larger clouds local.")
     if args.plan:
         return
     if input("Type OK to proceed: ").strip() != "OK":
+        return
+    if os.getenv("DATAVERSE_TOKEN") or os.getenv("DATAVERSE_API_TOKEN"):
+        harvard("https://dataverse.harvard.edu/api/users/:me")
+        print("Harvard API login verified.", flush=True)
+    elif args.check_access:
+        raise SystemExit("Set DATAVERSE_TOKEN or DATAVERSE_API_TOKEN before testing.")
+    if args.check_access:
+        info = next(i for i in SOURCES["archives"] if i["name"] == "F_D_WM_WW_1.zip")
+        try:
+            remote = probe(info, [], strict=True)
+            if remote is None:
+                raise SystemExit("Empty ZIP index.")
+            with zipfile.ZipFile(remote) as z:
+                print(info["name"], len(z.infolist()), "entries, bytes read:", remote.received)
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
+            raise SystemExit(f"Access test stopped before full download: {exc}") from None
         return
     cache = args.cache.expanduser().resolve()
     cache.mkdir(parents=True, exist_ok=True)
