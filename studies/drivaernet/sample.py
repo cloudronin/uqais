@@ -43,10 +43,10 @@ def key(car):
 
 def select():
     path = HERE / "selection.json"
-    if sha(path) != "eb92ad6cbc3ec31666ac59d453e76e57c411689e11ab9f2f9c485fbf5d98a3c1":
+    if sha(path) != "08968ac4a14714104b7a71631b0f66b37f1bf9146773d9d6cdb30a6d2f25f66e":
         raise ValueError("Study selection checksum mismatch")
     roles = json.loads(path.read_text())
-    if len({key(car) for car in roles}) != 4851:
+    if len({key(car) for car in roles}) != 1930:
         raise ValueError("Unexpected or duplicate IDs")
     return roles
 
@@ -93,11 +93,13 @@ def points(stream, car):
     if len(xyz) < N or not np.isfinite(xyz).all():
         raise ValueError(f"Invalid vertices for {car}")
     seed = int.from_bytes(hashlib.sha256((SEED + car).encode()).digest()[:8], "big")
-    indices = np.random.default_rng(seed).choice(len(xyz), N, replace=False)
-    sample = xyz[indices]
-    if (np.ptp(sample, axis=0) <= 0).any():
-        raise ValueError(f"Degenerate sample for {car}")
-    return sample
+    rng = np.random.default_rng(seed)
+    cloud = xyz[rng.choice(len(xyz), min(len(xyz), 100000), replace=False)]
+    sample = cloud[rng.choice(len(cloud), N, replace=False)]
+    span = np.ptp(xyz, axis=0)
+    if (span <= 0).any():
+        raise ValueError(f"Degenerate mesh for {car}")
+    return cloud, sample, span
 
 
 def guest():
@@ -113,6 +115,92 @@ def guest():
         "answers": [{"id": 559, "value": "Non-commercial research on surrogate model "
                      "reliability and uncertainty quantification for automotive CFD, "
                      "for the NAFEMS World Congress 2027 preprint."}]}})
+
+
+class RangeZip:
+    """Seekable read-only remote archive. Never accept a 200 in place of a range."""
+    def __init__(self, size, grant):
+        self.size, self.grant = size, grant
+        self.url = None
+        self.pos = self.received = self.start = 0
+        self.buffer = b""
+
+    def tell(self):
+        return self.pos
+
+    def seekable(self):
+        return True
+
+    def seek(self, offset, whence=0):
+        pos = [0, self.pos, self.size][whence] + offset
+        if pos < 0:
+            raise OSError("Negative ZIP offset")
+        self.pos = pos
+        return pos
+
+    def fetch(self, start, end):
+        import re
+        for _ in range(2):
+            if self.url is None:
+                self.url = self.grant()
+            with tempfile.TemporaryDirectory() as tmp:
+                header = Path(tmp) / "headers"
+                n = end - start
+                cmd = ["curl", "-q", "-fsSL", "--proto", "=https", "--max-time", "300",
+                       "-D", str(header), "--max-filesize", str(n), "-r", f"{start}-{end-1}",
+                       "--config", "-"]
+                response = subprocess.run(cmd, input=("url = " + json.dumps(self.url) + "\n").encode(),
+                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                headers = header.read_bytes().decode("latin1") if header.exists() else ""
+                matches = re.findall(r"(?im)^content-range:\s*bytes (\d+)-(\d+)/(\d+)", headers)
+                if (not response.returncode and len(response.stdout) == n and matches
+                        and tuple(map(int, matches[-1])) == (start, end-1, self.size)
+                        and re.findall(r"(?m)^HTTP/\S+ (\d+)", headers)[-1:] == ["206"]):
+                    self.received += n
+                    return response.stdout
+                if not re.search(r"HTTP/\S+ (401|403|404)", headers):
+                    break
+                self.url = None
+        raise OSError("Server did not return a verified byte range. Rerun to resume.")
+
+    def read(self, n=-1):
+        end = self.size if n < 0 else min(self.size, self.pos+n)
+        chunks = []
+        while self.pos < end:
+            if not self.start <= self.pos < self.start + len(self.buffer):
+                self.start = self.pos
+                self.buffer = self.fetch(self.pos, min(self.size, self.pos + 8*1024**2))
+            offset = self.pos - self.start
+            part = self.buffer[offset:offset+end-self.pos]
+            chunks.append(part)
+            self.pos += len(part)
+        return b"".join(chunks)
+
+
+def probe(info, credentials):
+    if not credentials:
+        credentials.append(guest())
+
+    def grant():
+        result = subprocess.run(["curl", "-q", "-fsS", "--max-time", "60", "-H",
+                                 "Content-Type: application/json", "-d", "@-",
+                                 HOST + str(info["id"])], input=credentials[0], text=True,
+                                stdout=subprocess.PIPE, check=True)
+        link = json.loads(result.stdout)["data"]["signedUrl"]
+        if not link.startswith("https://dataverse.harvard.edu/"):
+            raise ValueError("Unexpected host")
+        return link
+
+    remote = RangeZip(info["size"], grant)
+    try:
+        remote.seek(-65536, 2)
+        remote.read(65536)
+        with zipfile.ZipFile(remote) as z:
+            if z.infolist():
+                return remote
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, zipfile.BadZipFile):
+        print("Range/index check failed. Using whole ZIP fallback.", flush=True)
+    return None
 
 
 def download(info, cache, credentials):
@@ -166,7 +254,7 @@ def write_json(path, value):
     tmp.replace(path)
 
 
-def extract(path, wanted, cache, previous):
+def extract(path, wanted, cache, previous, archive):
     rows = {}
     with zipfile.ZipFile(path) as z:
         for member in z.infolist():
@@ -181,20 +269,38 @@ def extract(path, wanted, cache, previous):
                 continue
             if car in previous or car in rows:
                 raise ValueError(f"Multiple geometries for {car}")
-            # Reading through EOF checks the ZIP member CRC. Never extract file paths.
-            with z.open(member) as src:
-                xyz = points(src, car)
-                while src.read(1048576):
-                    pass
+            stamp = cache / (car + ".json")
+            if stamp.exists():
+                row = json.loads(stamp.read_text())
+                if row["archive"] != archive or row["member"] != member.filename or row["crc32"] != member.CRC:
+                    raise ValueError(f"Source mismatch for {car}")
+                verify(cache, car, row)
+                rows[car] = row
+                continue
+            raw = z.read(member)
+            cloud, xyz, span = points(io.BytesIO(raw), car)
             target = cache / (car + ".npy")
+            full = cache / (car + ".cloud.npy")
+            np.save(full, cloud, allow_pickle=False)
             np.save(target, xyz, allow_pickle=False)
-            rows[car] = dict(member=member.filename, crc32=member.CRC,
-                             sha256=sha(target), span_xyz=np.ptp(xyz, axis=0).tolist())
+            rows[car] = dict(id=car, archive=archive, member=member.filename,
+                             crc32=member.CRC, stl_bytes=len(raw), stl_sha256=hashlib.sha256(raw).hexdigest(),
+                             cloud_size=len(cloud), cloud_sha256=sha(full), sha256=sha(target),
+                             span_xyz=span.tolist(), length=float(span[0]), width=float(span[1]),
+                             height=float(span[2]))
+            write_json(stamp, rows[car])
+            del raw
             if len(rows) % 25 == 0:
                 print(f"  {len(rows)} cars sampled", flush=True)
     if not rows:
         raise ValueError(f"No matching STL files in {path}. Archive retained.")
     return rows
+
+
+def verify(cache, car, row):
+    for ending, field in [(".npy", "sha256"), (".cloud.npy", "cloud_sha256")]:
+        if sha(cache / (car + ending)) != row[field]:
+            raise ValueError(f"Damaged checkpoint for {car}")
 
 
 def process(cache, roles, keep):
@@ -209,8 +315,18 @@ def process(cache, roles, keep):
         if name in progress:
             saved = progress[name]["cars"]
             for car, item in saved.items():
-                if sha(cache / (car + ".npy")) != item["sha256"]:
-                    raise ValueError(f"Damaged checkpoint for {car}")
+                verify(cache, car, item)
+            rows.update(saved)
+            continue
+        remote = None
+        if not any((cache / (name + suffix)).exists() for suffix in ("", ".part")):
+            remote = probe(info, credentials)
+        if remote is not None:
+            print("Reading selected members by range", name, flush=True)
+            saved = extract(remote, wanted, cache, rows, name)
+            progress[name] = dict(source=dict(info, url=HOST + str(info["id"]),
+                                              mode="ranges", bytes_read=remote.received), cars=saved)
+            write_json(state, progress)
             rows.update(saved)
             continue
         path, source = download(info, cache, credentials)
@@ -224,7 +340,7 @@ def process(cache, roles, keep):
                 sources.append(meta)
             path = Parts(paths)
         print("Sampling", name, flush=True)
-        saved = extract(path, wanted, cache, rows)
+        saved = extract(path, wanted, cache, rows, name)
         for car in saved:
             saved[car]["archive"] = name
         progress[name] = dict(source=source, cars=saved)
@@ -291,14 +407,24 @@ def push(stage, files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, default=Path.home() / "DrivAerNet-cache")
+    parser.add_argument("--cache", type=Path, default=Path.home() / "DrivAerNet-v2-cache")
     parser.add_argument("--push", action="store_true", help="Publish samples on public data branch")
     parser.add_argument("--keep", action="store_true", help="Retain downloaded ZIPs")
     parser.add_argument("--plan", action="store_true", help="Show selection only")
     args = parser.parse_args()
     roles = select()
     print(len(roles), "cars across", len(SOURCES["archives"]), "archives")
+    base = args.cache.expanduser().resolve()
+    while not base.exists():
+        base = base.parent
+    total = sum(i["size"] for i in SOURCES["archives"])
+    print(f"Full archives: {total:,} bytes ({total / 1e9:.2f} GB). Range transfers may be smaller.")
+    print(f"Free disk: {shutil.disk_usage(base).free / 1e9:.2f} GB. Allow 100 GB for fallback.")
+    if args.push:
+        print("Publish 5,000-point samples on the public data branch. Keep larger clouds local.")
     if args.plan:
+        return
+    if input("Type OK to proceed: ").strip() != "OK":
         return
     cache = args.cache.expanduser().resolve()
     cache.mkdir(parents=True, exist_ok=True)

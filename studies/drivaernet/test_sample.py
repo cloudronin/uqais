@@ -18,8 +18,8 @@ class Preparation(unittest.TestCase):
             for role, n in [("method", 220), ("audit", 150)]:
                 self.assertEqual(sum(c.startswith(kind) and r == role
                                      for c, r in roles.items()), n)
-        self.assertEqual(list(roles.values()).count("train_box"), 2776)
-        self.assertEqual(list(roles.values()).count("validation"), 595)
+        self.assertEqual(list(roles.values()).count("train_box"), 300)
+        self.assertEqual(list(roles.values()).count("validation"), 150)
 
     def test_prepare(self):
         with tempfile.TemporaryDirectory() as d:
@@ -39,13 +39,43 @@ class Preparation(unittest.TestCase):
                 array = np.load(stage / s.DATA / files[0])
                 self.assertEqual(array.shape, (1, 5000, 3))
                 self.assertTrue(path.exists())
+                self.assertEqual(rows[car]["stl_sha256"], hashlib.sha256(stl).hexdigest())
+                self.assertGreater(rows[car]["cloud_size"], 5000)
+                np.testing.assert_allclose(rows[car]["span_xyz"], [2, 2, 2])
+                with patch.object(s, "points", side_effect=AssertionError):
+                    self.assertEqual(s.extract(path, {s.key(car): car}, cache, {}, path.name), rows)
+                (cache / (car + ".json")).unlink()
                 parts = [cache / "one", cache / "two"]
                 parts[0].write_bytes(path.read_bytes()[:10000])
                 parts[1].write_bytes(path.read_bytes()[10000:])
-                self.assertEqual(s.extract(s.Parts(parts), {s.key(car): car}, cache, {})[car]["sha256"],
+                self.assertEqual(s.extract(s.Parts(parts), {s.key(car): car}, cache, {}, path.name)[car]["sha256"],
                                  rows[car]["sha256"])
                 with patch.object(s, "download", side_effect=AssertionError):
                     self.assertEqual(s.process(cache, roles, False)[0], rows)
                     (cache / (car + ".npy")).write_bytes(b"bad")
                     with self.assertRaises(ValueError):
                         s.process(cache, roles, False)
+
+    def test_ranges(self):
+        import io
+        import subprocess
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as z:
+            z.writestr("skip.stl", b"0"*100000)
+            z.writestr("target.stl", b"selected")
+        raw = data.getvalue()
+
+        def request(cmd, **kwargs):
+            a, b = map(int, cmd[cmd.index("-r")+1].split("-"))
+            Path(cmd[cmd.index("-D")+1]).write_text(
+                f"HTTP/2 206\nContent-Range: bytes {a}-{b}/{len(raw)}\n")
+            return subprocess.CompletedProcess(cmd, 0, raw[a:b+1])
+
+        with patch.object(subprocess, "run", request):
+            stream = s.RangeZip(len(raw), lambda: "https://example.org")
+            with zipfile.ZipFile(stream) as z:
+                self.assertEqual(z.read("target.stl"), b"selected")
+            self.assertLess(stream.received, len(raw))
+        with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, raw)):
+            with self.assertRaises(OSError):
+                s.RangeZip(len(raw), lambda: "https://example.org").read(10)

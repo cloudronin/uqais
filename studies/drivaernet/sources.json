@@ -152,5 +152,17 @@
       "bytes": 21976,
       "sha256": "6d466bcb7900f63e66522e4b986f6650c3bb93c12c28a994a0482d399d9b5e97"
     }
+  },
+  "truth": {
+    "drag": {
+      "url": "https://www.dropbox.com/scl/fi/2rtchqnpmzy90uwa9wwny/DrivAerNetPlusPlus_Cd_8k_Updated.csv?rlkey=vjnjurtxfuqr40zqgupnks8sn&st=6dx1mfct&dl=1",
+      "bytes": 273749,
+      "sha256": "0df89b29c5857218b3528663a977503fca9122fecc9cb84ff378df901eb09886"
+    },
+    "areas": {
+      "url": "https://www.dropbox.com/scl/fi/b7fenj0wmhzqx64bj82t1/DrivAerNetPlusPlus_CarDesign_Areas.csv?rlkey=usbunuupxwmx6g49r9r7dh8zk&st=xcmc3gm7&dl=1",
+      "bytes": 197291,
+      "sha256": "1b789ee3108b20570f53d671dc3754569691fe02ff4de5142a83efd8b813268f"
+    }
   }
 }
