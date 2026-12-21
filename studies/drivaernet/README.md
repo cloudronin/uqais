@@ -27,7 +27,7 @@ After OK, give the research purpose for [guestbook 601](https://dataverse.harvar
 
 The test checks all file records against sources.json, obtains the Globus redirect for F_D_WM_WW_1.zip and checks the source mapping. It does not start a transfer, download the archive, or push to Git. The check retries transient missing-list responses from the same Harvard callback. If the list remains unavailable, use the dataset page to request a fresh handoff.
 
-## Automatic sequential transfers on macOS
+## Automatic transfers on macOS
 
 Use this mode for one unattended run. The script discovers the [Globus Connect Personal](https://www.globus.org/globus-connect-personal) collection on the computer running the command. It uses the [Globus CLI](https://docs.globus.org/cli/) login for transfers and the separate Harvard API token for the guestbook, temporary read permission and [transfer monitoring](https://guides.dataverse.org/en/latest/developers/globus-api.html). No Globus credentials need to be sent to chat.
 
@@ -51,7 +51,24 @@ caffeinate -i .venv/bin/python studies/drivaernet/sample.py --auto-globus
 
 Confirm the plan and enter the project purpose once for this run. No per-file interaction is required during normal operation. The 15 ZIPs total 442.91 GB. Allow 100 GB free for sequential processing, including the possibility of eight fastback parts forming a single ZIP. Keep the default cleanup on unless you have space for all the archives.
 
-The script requests access for one file, submits one checksum-verified transfer, registers the task ID with Harvard and polls Globus. It checks the completed file size, records SHA-256, samples the selected members, saves a checkpoint and removes only its own verified incoming copies. Split parts are kept until the whole group is processed. Use --keep to retain automatic copies. Manually placed ZIPs are never deleted. Without --push the results stay local.
+The script requests each file separately, submits a checksum-verified transfer, registers its task ID with Harvard and polls Globus. It checks the completed file size, records SHA-256, samples the selected members, saves a checkpoint and removes only its own verified incoming copies. Split parts are kept until the whole group is processed. Use --keep to retain automatic copies. Manually placed ZIPs are never deleted. Without --push the results stay local.
+
+### Parallel downloads on one computer
+
+Use `--auto-globus --parallel 2` or `--auto-globus --parallel 3` for overlapping downloads. The default is one. [Globus allows three active transfer tasks per user](https://docs.globus.org/faq/transfer-sharing/), shared across machines. Actual throughput depends on the network and both endpoints. One Python process manages all submissions, handles the guestbook and samples one archive at a time. Never start two samplers on the same cache.
+
+To switch the running Mac sampler, press Ctrl-C once during polling, keep Globus Connect Personal running and use the same account, cache and publication choice. On the same machine it picks up existing task IDs, including the original single transfer.
+
+```sh
+git pull --ff-only
+caffeinate -i .venv/bin/python studies/drivaernet/sample.py --auto-globus --parallel 3
+```
+
+Before each submission the sampler checks current free space, reserves the full final sizes of other unconfirmed downloads and leaves 15 GB for sample files, packaging and other disk use. Partial downloads may count twice, making the check conservative. It waits for existing tasks, processes completed downloads and stops with a space message if the next file alone cannot fit. Keep other disk use low. Globus continues writing tasks already submitted even if Python stops.
+
+The first eight fastback parts total 82.67 GB and can form one ZIP. They stay in order, with no unrelated downloads until they are processed. With 100 GB free some later pairs fit and the largest files usually run individually. The script never automatically deletes manually supplied ZIPs or failed partial downloads.
+
+On a dedicated Linux machine install [Globus Connect Personal](https://docs.globus.org/globus-connect-personal/install/linux/) and use `.venv/bin/globus login --no-local-server` in a private terminal. Run the Python command without `caffeinate -i` inside tmux. A different collection requires a separate cache and starts its own transfers. Recover the verified samples before retiring any temporary server.
 
 ### If the Mac's collection cannot be found
 
@@ -63,7 +80,7 @@ If `.venv/bin/globus endpoint local-id` fails, the sampler prints the diagnostic
 
 Run the same command with the same cache and Globus account. Stopping Python does not cancel an active Globus transfer. Keep the `uqais-incoming` directory and JSON state in place. The saved submission ID guards against submitting a transfer twice if the reply was lost. A known task is monitored again without resubmitting it. If a task fails, processing stops. Inspect it with `.venv/bin/globus task show TASK_ID`, address the reported problem, then rerun. Failed partial files and their .failed.json records are retained for inspection. A new attempt uses a fresh destination.
 
-The Harvard source check has been verified live. The 15-file loop, interruption recovery and cleanup have been tested with simulated transfers. Real permissions, destination writes and throughput require the signed-in Mac.
+The Harvard source check and initial Mac transfer have been verified live. The full loop, parallel scheduling, interruption recovery and cleanup have been tested with simulated transfers. Throughput and completion on a new collection require a live check.
 
 ## Browser fallback
 

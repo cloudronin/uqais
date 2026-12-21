@@ -300,7 +300,7 @@ def require_globus_file(info, cache, credentials, open_globus):
     import webbrowser
     if not webbrowser.open(globus_page(info, credentials)):
         raise SystemExit("Could not open a browser. Use https://doi.org/10.7910/DVN/OYU2FG")
-    print("Select this Mac's Globus collection and the cache folder shown above.")
+    print("Select this computer's Globus collection and the cache folder shown above.")
     print("Wait for Globus to report success. Rename the ZIP to the name shown if necessary.")
     if input("Press Enter when complete, or type Q to pause: ").strip() or not path.is_file():
         raise SystemExit("Paused. Rerun the same command when the ZIP is ready.")
@@ -440,7 +440,10 @@ def process(cache, roles, keep, credentials=None, open_globus=False, auto=None):
             for car, item in saved.items():
                 verify(cache, car, item)
             rows.update(saved)
-            continue
+    pending = [i for i in archives if i["name"] not in progress]
+    queue = iter(auto.schedule(pending) if auto else pending)
+    for info in queue:
+        name = info["name"]
         remote = None
         if info.get("storage") != "globusNT" and not any(
                 (cache / (name + suffix)).exists() for suffix in ("", ".part")):
@@ -458,7 +461,10 @@ def process(cache, roles, keep, credentials=None, open_globus=False, auto=None):
         sources = [source]
         if name == "F_D_WM_WW_1.zip" and not zipfile.is_zipfile(path):
             # Some releases may split one ZIP at arbitrary byte boundaries.
-            for part in archives[1:8]:
+            for expected in archives[1:8]:
+                part = next(queue, None)
+                if part != expected:
+                    raise ValueError("Missing or out-of-order fastback ZIP part")
                 p, meta = download(part, cache, credentials, open_globus, auto)
                 paths.append(p)
                 sources.append(meta)
@@ -488,7 +494,7 @@ def process(cache, roles, keep, credentials=None, open_globus=False, auto=None):
     missing = roles.keys() - rows.keys()
     if missing:
         raise ValueError(f"Missing {len(missing)} geometries, including {sorted(missing)[:5]}")
-    return rows, [entry["source"] for entry in progress.values()]
+    return rows, [progress[i["name"]]["source"] for i in archives]
 
 
 def package(cache, roles, rows, sources):
@@ -549,13 +555,17 @@ def main():
                         help="Verify account, file metadata and transfer route without transferring a ZIP")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--auto-globus", action="store_true",
-                       help="Use the signed-in Globus CLI and this Mac's local collection")
+                       help="Use the signed-in Globus CLI and this computer's local collection")
     modes.add_argument("--open-globus", action="store_true",
                         help="Open Harvard's Globus transfer page for each missing ZIP")
-    parser.add_argument("--collection-id", help="This Mac's Globus Connect Personal collection UUID")
+    parser.add_argument("--parallel", type=int, choices=(1, 2, 3), default=1,
+                        help="Maximum managed Globus tasks, subject to a 15 GB free-space buffer")
+    parser.add_argument("--collection-id", help="This computer's Globus Connect Personal collection UUID")
     parser.add_argument("--manual-profile", action="store_true",
                         help="Override Harvard account details for this guestbook response")
     args = parser.parse_args()
+    if args.parallel != 1 and not args.auto_globus:
+        parser.error("--parallel requires --auto-globus")
     if args.collection_id is not None and not args.auto_globus:
         parser.error("--collection-id requires --auto-globus")
     roles = select()
@@ -565,7 +575,9 @@ def main():
         base = base.parent
     total = sum(i["size"] for i in SOURCES["archives"])
     print(f"Full archives: {total:,} bytes ({total / 1e9:.2f} GB). Globus transfers whole archives.")
-    print(f"Free disk: {shutil.disk_usage(base).free / 1e9:.2f} GB. Allow 100 GB when processing sequentially.")
+    print(f"Free disk: {shutil.disk_usage(base).free / 1e9:.2f} GB. Allow 100 GB for the split fastback archive and workspace.")
+    if args.auto_globus:
+        print(f"Up to {args.parallel} Globus task(s). Reserve 15 GB for samples and free space.")
     if args.push and not args.check_access:
         print("Publish 5,000-point samples on the public data branch. Keep larger clouds local.")
     if args.plan:
@@ -588,7 +600,7 @@ def main():
         elif args.keep:
             print("Keep all transferred ZIPs. Allow space for the full archive set.")
         else:
-            print("Automatically transfer one ZIP at a time and remove automatic copies after sampling.")
+            print("Remove verified automatic copies after sampling and checkpointing.")
     if input("Type OK to proceed: ").strip() != "OK":
         return
     credentials = Guestbook(None if args.manual_profile else profile)
@@ -597,7 +609,7 @@ def main():
     if args.auto_globus:
         cache.mkdir(parents=True, exist_ok=True)
         auto = AutoTransfers(cache, harvard, lambda item: check_globus(item, credentials),
-                             write_json, collection_id=args.collection_id)
+                             write_json, collection_id=args.collection_id, parallel=args.parallel)
     if args.check_access:
         info = next(i for i in SOURCES["archives"] if i["name"] == "F_D_WM_WW_1.zip")
         try:
