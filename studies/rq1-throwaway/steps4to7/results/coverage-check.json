@@ -1,0 +1,26 @@
+{
+ "sphere-fluid-known": {
+  "draws": 1000,
+  "seed": 20261224,
+  "audit_cases": 20000,
+  "draws_with_route_accepted": 838,
+  "accepted_routes": 838,
+  "routes_covering_under_90": 24,
+  "share_of_accepted_routes_under_90": 0.028639618138424822,
+  "share_of_draws_with_an_accepted_route_under_90": 0.024,
+  "accepted_routes_with_under_90_percent_of_cases_inside_tolerance": 0,
+  "median_route_coverage": 0.9767963571460649
+ },
+ "pipe-wall-known": {
+  "draws": 1000,
+  "seed": 20261224,
+  "audit_cases": 20000,
+  "draws_with_route_accepted": 228,
+  "accepted_routes": 228,
+  "routes_covering_under_90": 27,
+  "share_of_accepted_routes_under_90": 0.11842105263157894,
+  "share_of_draws_with_an_accepted_route_under_90": 0.027,
+  "accepted_routes_with_under_90_percent_of_cases_inside_tolerance": 0,
+  "median_route_coverage": 0.9453830419654352
+ }
+}

@@ -1,0 +1,27 @@
+{
+  "example": "airfoil",
+  "contract": "airfoil",
+  "about": "Transcribed by hand from blind rounds AF1 (held condition left out) and AFH1 (held condition given: Mach 0, free transition, Ncrit 9), protocol v0.3, ten runs. Both rounds give the same quadrant for every variable used here.",
+  "source": {"rounds": ["AF1", "AFH1"], "folder": "studies/rq1-throwaway/blind-runs/v0.3-airfoil, v0.3-airfoil-held"},
+  "qoi": "Cl",
+  "variables": [
+    {"name": "alpha", "column": "alpha", "varied_in_training": true, "known_at_use": true, "from": "10/10 runs"},
+    {"name": "Re", "column": "Re", "varied_in_training": true, "known_at_use": true, "from": "10/10 runs ('known roughly' in 8)"},
+    {"name": "Ncrit / transition", "column": "transition", "varied_in_training": false, "known_at_use": false,
+     "held_value": "free", "held_label": "free transition, Ncrit 9",
+     "from": "10/10 runs: not varied, not known at use. AFH1 names the held value (Ncrit 9)"},
+    {"name": "roughness", "column": null, "varied_in_training": false, "known_at_use": false, "from": "8/10 runs"},
+    {"name": "Mach", "column": null, "varied_in_training": false, "known_at_use": true, "held_value": 0.0,
+     "from": "10/10 runs. Every case drawn here is at Mach 0 (the truth is Mach 0), so the guard has nothing to catch and is left out"}
+  ],
+  "groups": [],
+  "regimes": {"alpha": [8.0], "Re": [500000]},
+  "regimes_from": "alpha: linear to about 8 deg (7 in two runs, 6 to 8 in one), then nonlinear to the 10 deg training edge. Re: low-Re laminar-bubble band below about 5e5 (10/10; AF1-4 also marks 5e5 to 1e6 as a gap). Numbers picked by hand",
+  "validity": {"alpha": [-4.0, 10.0], "Re": [200000, 3000000]},
+  "validity_from": "every run's validity table (training range from the brief)",
+  "error": "abs",
+  "tolerance": 0.10,
+  "tolerance_from": "Vishnu's draft tolerance (build.py TOL_AIRFOIL_ABS). The runs proposed tighter ones, 0.02 to 0.05 in Cl, which differ by alpha band; primary_tier is not set",
+  "solver_numerical_error": null,
+  "solver_numerical_error_from": "not declared. Runs list XFOIL numerics (panels, convergence) as a hidden variable but give no number. Step 7 cannot finish without one"
+}
