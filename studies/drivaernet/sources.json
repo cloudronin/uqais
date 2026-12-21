@@ -1,0 +1,156 @@
+{
+  "archives": [
+    {
+      "name": "E_S_WWC_WM.zip",
+      "id": 10816701,
+      "size": 52479451116,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "E_S_WW_WM.zip",
+      "id": 10816699,
+      "size": 67555023726,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_1.zip",
+      "id": 10816695,
+      "size": 10428001802,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_2.zip",
+      "id": 10816697,
+      "size": 10428001802,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_3.zip",
+      "id": 10816696,
+      "size": 10428001802,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_4.zip",
+      "id": 10816694,
+      "size": 10428001802,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_5.zip",
+      "id": 10816692,
+      "size": 10428001802,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_6.zip",
+      "id": 10816704,
+      "size": 10428001802,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_7.zip",
+      "id": 10816693,
+      "size": 10428001802,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_D_WM_WW_8.zip",
+      "id": 10816705,
+      "size": 9677185514,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_S_WWC_WM.zip",
+      "id": 10816700,
+      "size": 52030999328,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "F_S_WWS_WM.zip",
+      "id": 10816691,
+      "size": 63792785012,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "N_S_WWC_WM.zip",
+      "id": 10816698,
+      "size": 28699680892,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "N_S_WWS_WM.zip",
+      "id": 10816703,
+      "size": 31517438254,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    },
+    {
+      "name": "N_S_WW_WM.zip",
+      "id": 10816702,
+      "size": 64160851070,
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      }
+    }
+  ],
+  "splits": {
+    "train": {
+      "url": "https://huggingface.co/datasets/MoElrefaie/DrivAerNet/resolve/main/train_val_test_splits/train_design_ids.txt",
+      "bytes": 102400,
+      "sha256": "ce371f963dc37d23c480c95974ef4e3c73574f3ceb99aa23ee7367a71c13ad04"
+    },
+    "val": {
+      "url": "https://huggingface.co/datasets/MoElrefaie/DrivAerNet/resolve/main/train_val_test_splits/val_design_ids.txt",
+      "bytes": 21944,
+      "sha256": "23c04e1a5fd9ba0c1849c3338f8ab80f1368d31f965f75dd293a54dc73faedba"
+    },
+    "test": {
+      "url": "https://huggingface.co/datasets/MoElrefaie/DrivAerNet/resolve/main/train_val_test_splits/test_design_ids.txt",
+      "bytes": 21976,
+      "sha256": "6d466bcb7900f63e66522e4b986f6650c3bb93c12c28a994a0482d399d9b5e97"
+    }
+  }
+}
