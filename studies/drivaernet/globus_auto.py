@@ -34,6 +34,41 @@ def uuid(value):
     return str(UUID(str(value)))
 
 
+def local_collection(override=None):
+    """Use the explicit ID or local config first, then the user's personal collections."""
+    if override is not None:
+        try:
+            return uuid(override.strip())
+        except ValueError:
+            raise SystemExit("--collection-id requires a Globus collection UUID.") from None
+
+    try:
+        return uuid(cli("endpoint", "local-id", raw=True))
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as exc:
+        # local-id prints its missing-installation diagnostic on stdout.
+        reason = (getattr(exc, "stdout", None) or "").strip()
+        print(reason or "Globus CLI could not read the local collection ID.", file=sys.stderr)
+        print("Checking your account's Globus Connect Personal collections...", flush=True)
+
+    try:
+        result = cli("endpoint", "search", "--filter-scope", "my-gcp-endpoints")
+        records = result["DATA"]
+    except (subprocess.SubprocessError, ValueError, KeyError):
+        raise SystemExit("Could not list personal collections. Check Globus login or pass "
+                         "--collection-id with this Mac's collection UUID.") from None
+    if not records:
+        raise SystemExit(
+            "No personal collection found for this login. Install and open Globus Connect "
+            "Personal on this Mac, finish collection setup with the same account as globus "
+            "whoami, and keep the app running. Then rerun the preflight.")
+    if len(records) != 1:
+        for record in records:
+            print(record["id"], record.get("display_name") or record.get("canonical_name") or "")
+        raise SystemExit("Multiple personal collections found. Add --collection-id UUID "
+                         "for this Mac to both the preflight and transfer commands.")
+    return uuid(records[0]["id"])
+
+
 def transfer_args(source, destination, label):
     endpoint, sep, path = source.partition("/")
     if not sep or not path or ".." in path.split("/"):
@@ -54,10 +89,10 @@ def retry(call, attempts=5):
 
 
 class AutoTransfers:
-    def __init__(self, cache, api, source_for, save):
+    def __init__(self, cache, api, source_for, save, collection_id=None):
         self.api, self.source_for, self.save = api, source_for, save
         self.principal = uuid(cli("whoami")["sub"])
-        self.local = uuid(cli("endpoint", "local-id", raw=True))
+        self.local = local_collection(collection_id)
         self.folder = cache / "uqais-incoming"
         if self.folder.is_symlink():
             raise ValueError("Refusing a symlinked incoming folder")
@@ -66,9 +101,16 @@ class AutoTransfers:
         with tempfile.NamedTemporaryFile(dir=self.folder, prefix="verify-") as f:
             f.write(os.urandom(32))
             f.flush()
-            remote = cli("stat", self.destination(Path(f.name)))
-            if int(remote.get("size", -1)) != 32:
-                raise SystemExit("Globus cannot see the incoming folder. Check Mac folder access.")
+            try:
+                remote = cli("stat", self.destination(Path(f.name)))
+                visible = int(remote.get("size") or -1) == 32
+            except (subprocess.SubprocessError, TypeError, ValueError):
+                visible = False
+            if not visible:
+                raise SystemExit(
+                    f"Collection {self.local} cannot see the test file in {self.folder}. "
+                    "Keep Globus Connect Personal running, grant the cache folder read/write "
+                    "access in Preferences > Access, and verify the collection belongs to this Mac.")
         print("Globus login and local collection path verified:", self.folder, flush=True)
 
     def destination(self, path):

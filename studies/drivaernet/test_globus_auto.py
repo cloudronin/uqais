@@ -158,3 +158,43 @@ class Automation(unittest.TestCase):
             s.process(self.cache, {"F_D_WM_WW_0000": "audit"}, False, auto=self.new())
         self.assertFalse(self.tasks)
         self.assertTrue(path.exists())
+
+
+class CollectionDiscovery(unittest.TestCase):
+    def setUp(self):
+        self.local = str(uuid4())
+        self.missing = subprocess.CalledProcessError(
+            1, ["globus", "endpoint", "local-id"],
+            output="No Globus Connect Personal installation found.\n")
+
+    def test_missing_local_id_finds_personal_collection(self):
+        records = {"DATA": [{"id": self.local}]}
+        with patch.object(ga, "cli", side_effect=[self.missing, records]) as cli, \
+                patch("sys.stderr", new_callable=io.StringIO) as error:
+            self.assertEqual(ga.local_collection(), self.local)
+            self.assertIn("No Globus Connect Personal", error.getvalue())
+            cli.assert_called_with("endpoint", "search", "--filter-scope", "my-gcp-endpoints")
+
+    def test_no_personal_collection(self):
+        with patch.object(ga, "cli", side_effect=[self.missing, {"DATA": []}]), \
+                self.assertRaisesRegex(SystemExit, "finish collection setup"):
+            ga.local_collection()
+
+    def test_multiple_collections_stop(self):
+        records = {"DATA": [{"id": self.local}, {"id": str(uuid4())}]}
+        with patch.object(ga, "cli", side_effect=[self.missing, records]), \
+                self.assertRaisesRegex(SystemExit, "--collection-id"):
+            ga.local_collection()
+
+    def test_explicit_id_still_requires_local_path(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(
+                ga, "cli", side_effect=[{"sub": str(uuid4())}, {"code": "NotFound"}]) as cli:
+            with self.assertRaisesRegex(SystemExit, "cannot see the test file"):
+                ga.AutoTransfers(Path(d), None, None, None, collection_id=self.local)
+            self.assertEqual(cli.call_args.args[0], "stat")
+            self.assertTrue(cli.call_args.args[1].startswith(self.local + ":"))
+            self.assertFalse(list(Path(d).rglob("verify-*")))
+
+    def test_override_uuid_required(self):
+        with self.assertRaisesRegex(SystemExit, "UUID"):
+            ga.local_collection("MacBook")

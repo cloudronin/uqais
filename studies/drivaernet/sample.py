@@ -552,9 +552,12 @@ def main():
                        help="Use the signed-in Globus CLI and this Mac's local collection")
     modes.add_argument("--open-globus", action="store_true",
                         help="Open Harvard's Globus transfer page for each missing ZIP")
+    parser.add_argument("--collection-id", help="This Mac's Globus Connect Personal collection UUID")
     parser.add_argument("--manual-profile", action="store_true",
                         help="Override Harvard account details for this guestbook response")
     args = parser.parse_args()
+    if args.collection_id is not None and not args.auto_globus:
+        parser.error("--collection-id requires --auto-globus")
     roles = select()
     print(len(roles), "cars across", len(SOURCES["archives"]), "archives")
     base = args.cache.expanduser().resolve()
@@ -593,7 +596,8 @@ def main():
     auto = None
     if args.auto_globus:
         cache.mkdir(parents=True, exist_ok=True)
-        auto = AutoTransfers(cache, harvard, lambda item: check_globus(item, credentials), write_json)
+        auto = AutoTransfers(cache, harvard, lambda item: check_globus(item, credentials),
+                             write_json, collection_id=args.collection_id)
     if args.check_access:
         info = next(i for i in SOURCES["archives"] if i["name"] == "F_D_WM_WW_1.zip")
         try:

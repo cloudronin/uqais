@@ -53,6 +53,12 @@ Confirm the plan and enter the project purpose once for this run. No per-file in
 
 The script requests access for one file, submits one checksum-verified transfer, registers the task ID with Harvard and polls Globus. It checks the completed file size, records SHA-256, samples the selected members, saves a checkpoint and removes only its own verified incoming copies. Split parts are kept until the whole group is processed. Use --keep to retain automatic copies. Manually placed ZIPs are never deleted. Without --push the results stay local.
 
+### If the Mac's collection cannot be found
+
+The CLI login identifies you. The separate Globus Connect Personal app registers this Mac as a destination. Open the app, finish setup with the same account as `.venv/bin/globus whoami`, and leave it running. In the menu bar app, open **Preferences > Access** and allow read and write access to the cache folder.
+
+If `.venv/bin/globus endpoint local-id` fails, the sampler prints the diagnostic and checks your account's personal collections. You can also list them with `.venv/bin/globus endpoint search --filter-scope my-gcp-endpoints`. If several appear, append `--collection-id UUID` to both commands above, replacing `UUID` with this Mac's collection ID. Even with an explicit ID, the sampler stops if Globus cannot see the temporary file in the cache. Rerun the preflight before starting the transfers.
+
 ### Restarting
 
 Run the same command with the same cache and Globus account. Stopping Python does not cancel an active Globus transfer. Keep the `uqais-incoming` directory and JSON state in place. The saved submission ID guards against submitting a transfer twice if the reply was lost. A known task is monitored again without resubmitting it. If a task fails, processing stops. Inspect it with `.venv/bin/globus task show TASK_ID`, address the reported problem, then rerun. Failed partial files and their .failed.json records are retained for inspection. A new attempt uses a fresh destination.
