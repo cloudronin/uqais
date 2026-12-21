@@ -172,3 +172,12 @@ def test_derived_router_split_never_more_routes_than_k():
         routes, log, k, conf, need = RUN.derived_router_split(build, bc, contract, coords)
         assert len(routes) <= k
         assert need == rb.cases_needed(0.9, conf) and math.isclose(conf, 1 - 0.05 / (2 * k))
+
+
+def test_subsample_scale():
+    rows = RUN.load_cases("pipe")
+    pool = [r for r in rows if r["pool"] == "method"]
+    one, two = RUN.subsample(pool, 1), RUN.subsample(pool, 1, 2)
+    assert {p: len(v) for p, v in one.items()} == {"build": 50, "bound": 60, "kept_back": 35}
+    assert {p: len(v) for p, v in two.items()} == {"build": 100, "bound": 120, "kept_back": 70}
+    assert one == RUN.subsample(pool, 1, scale=1)      # scale 1 is the v0.5 and v0.6 cut

@@ -1,0 +1,253 @@
+{
+ "run": "A5H-3",
+ "example": "airfoil",
+ "selection": "fill-in",
+ "tolerance": 0.1,
+ "scales": {
+  "1": {
+   "cases": 145,
+   "fixed_cut": {
+    "fill_in": 1.0,
+    "table_95": 0.43000000000000005,
+    "table_candidate": 1.0,
+    "judged_kept": 1.0,
+    "judged_table": 1.0,
+    "kept_back_fill_in": 1.0,
+    "kept_back_table_candidate": 1.0,
+    "chosen": "table inside, derived outside",
+    "cases_needed": 42,
+    "table_cases_needed": 36,
+    "with_bound_cases": 2,
+    "short": 2,
+    "derived_accepted": 0,
+    "table_accepted": false,
+    "audit_over_tolerance_accepted": 0,
+    "audit_n": 1000,
+    "routes": {
+     "0-out": {
+      "n_bound": 13,
+      "bound": null,
+      "status": "unbounded",
+      "route": "alpha -4 to 12, Re 200000 to 3e+06, log10_Re 5.301 to 6.4771, outside the table's range"
+     },
+     "table": {
+      "n_bound": 35,
+      "bound": null,
+      "status": "unbounded",
+      "route": "the one-entry table: inside the training box on alpha, Re"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.28,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 353,
+    "audit_better_than_table_95": 0,
+    "payoff_vs_table_95": 0,
+    "cuts_with_a_short_piece": 500,
+    "median_fill_in": 1.0,
+    "median_table_95": 0.43000000000000005,
+    "mean_audit_over_tolerance_accepted_share": 0.000512
+   }
+  },
+  "2": {
+   "cases": 290,
+   "fixed_cut": {
+    "fill_in": 0.43000000000000005,
+    "table_95": 0.43000000000000005,
+    "table_candidate": 0.43000000000000005,
+    "judged_kept": 0.44166666666666665,
+    "judged_table": 0.44166666666666665,
+    "kept_back_fill_in": 0.5285714285714286,
+    "kept_back_table_candidate": 0.5285714285714286,
+    "chosen": "table inside, derived outside",
+    "cases_needed": 42,
+    "table_cases_needed": 36,
+    "with_bound_cases": 2,
+    "short": 1,
+    "derived_accepted": 1,
+    "table_accepted": true,
+    "audit_over_tolerance_accepted": 2,
+    "audit_n": 1000,
+    "routes": {
+     "0-out": {
+      "n_bound": 18,
+      "bound": null,
+      "status": "unbounded",
+      "route": "alpha -4 to 12, Re 200000 to 3e+06, log10_Re 5.301 to 6.4771, outside the table's range"
+     },
+     "table": {
+      "n_bound": 67,
+      "bound": 0.07779564,
+      "status": "accepted",
+      "route": "the one-entry table: inside the training box on alpha, Re"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.28,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 0,
+    "payoff_vs_table_95": 0,
+    "cuts_with_a_short_piece": 500,
+    "median_fill_in": 0.43000000000000005,
+    "median_table_95": 0.43000000000000005,
+    "mean_audit_over_tolerance_accepted_share": 0.002000000000000001
+   }
+  },
+  "3": {
+   "cases": 435,
+   "fixed_cut": {
+    "fill_in": 0.43000000000000005,
+    "table_95": 0.43000000000000005,
+    "table_candidate": 0.43000000000000005,
+    "judged_kept": 0.44999999999999996,
+    "judged_table": 0.44999999999999996,
+    "kept_back_fill_in": 0.4476190476190476,
+    "kept_back_table_candidate": 0.4476190476190476,
+    "chosen": "table inside, derived outside",
+    "cases_needed": 42,
+    "table_cases_needed": 36,
+    "with_bound_cases": 2,
+    "short": 1,
+    "derived_accepted": 1,
+    "table_accepted": true,
+    "audit_over_tolerance_accepted": 2,
+    "audit_n": 1000,
+    "routes": {
+     "0-out": {
+      "n_bound": 27,
+      "bound": null,
+      "status": "unbounded",
+      "route": "alpha -4 to 12, Re 200000 to 3e+06, log10_Re 5.301 to 6.4771, outside the table's range"
+     },
+     "table": {
+      "n_bound": 99,
+      "bound": 0.03826009000000001,
+      "status": "accepted",
+      "route": "the one-entry table: inside the training box on alpha, Re"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.28,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 0,
+    "payoff_vs_table_95": 0,
+    "cuts_with_a_short_piece": 499,
+    "median_fill_in": 0.43000000000000005,
+    "median_table_95": 0.43000000000000005,
+    "mean_audit_over_tolerance_accepted_share": 0.002000000000000001
+   }
+  },
+  "4": {
+   "cases": 580,
+   "fixed_cut": {
+    "fill_in": 0.43000000000000005,
+    "table_95": 0.43000000000000005,
+    "table_candidate": 0.43000000000000005,
+    "judged_kept": 0.42500000000000004,
+    "judged_table": 0.42500000000000004,
+    "kept_back_fill_in": 0.4714285714285714,
+    "kept_back_table_candidate": 0.4714285714285714,
+    "chosen": "table inside, derived outside",
+    "cases_needed": 42,
+    "table_cases_needed": 36,
+    "with_bound_cases": 2,
+    "short": 1,
+    "derived_accepted": 1,
+    "table_accepted": true,
+    "audit_over_tolerance_accepted": 2,
+    "audit_n": 1000,
+    "routes": {
+     "0-out": {
+      "n_bound": 33,
+      "bound": null,
+      "status": "unbounded",
+      "route": "alpha -4 to 12, Re 200000 to 3e+06, log10_Re 5.301 to 6.4771, outside the table's range"
+     },
+     "table": {
+      "n_bound": 138,
+      "bound": 0.07779564,
+      "status": "accepted",
+      "route": "the one-entry table: inside the training box on alpha, Re"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.28,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 1,
+    "payoff_vs_table_95": 1,
+    "cuts_with_a_short_piece": 500,
+    "median_fill_in": 0.43000000000000005,
+    "median_table_95": 0.43000000000000005,
+    "mean_audit_over_tolerance_accepted_share": 0.002000000000000001
+   }
+  },
+  "6": {
+   "cases": 870,
+   "fixed_cut": {
+    "fill_in": 0.43000000000000005,
+    "table_95": 0.43000000000000005,
+    "table_candidate": 0.43000000000000005,
+    "judged_kept": 0.4277777777777778,
+    "judged_table": 0.4277777777777778,
+    "kept_back_fill_in": 0.45238095238095233,
+    "kept_back_table_candidate": 0.45238095238095233,
+    "chosen": "table inside, derived outside",
+    "cases_needed": 49,
+    "table_cases_needed": 36,
+    "with_bound_cases": 4,
+    "short": 1,
+    "derived_accepted": 2,
+    "table_accepted": true,
+    "audit_over_tolerance_accepted": 2,
+    "audit_n": 1000,
+    "routes": {
+     "2-out": {
+      "n_bound": 50,
+      "bound": 0.1208172999999999,
+      "status": "bound over tolerance",
+      "route": "alpha 8 to 12, Re 200000 to 3e+06, log10_Re 5.301 to 6.4771, outside the table's range"
+     },
+     "table": {
+      "n_bound": 206,
+      "bound": 0.05217920000000004,
+      "status": "accepted",
+      "route": "the one-entry table: inside the training box on alpha, Re"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.386,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 22,
+    "payoff_vs_table_95": 22,
+    "cuts_with_a_short_piece": 494,
+    "median_fill_in": 0.43000000000000005,
+    "median_table_95": 0.43000000000000005,
+    "mean_audit_over_tolerance_accepted_share": 0.0023520000000000012
+   }
+  }
+ }
+}

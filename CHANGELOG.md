@@ -9,6 +9,8 @@
   keep a router that is never worse than the table candidate on the judged cases. Rules: fill-in (default),
   table-first, keep-cheaper; `--selection derived-only` reproduces v0.5. `route-cases` takes `--candidates`
   and `--routes`. Results: `studies/rq1-throwaway/blind-runs/v0.6-results.md`.
+- **v0.6 on grown worked examples.** `steps4to7/grow.py` reruns steps 4 to 7 under fill-in at 290 to 870
+  cases, cut from the drawn method pool, with 500 re-cuts. Results: `blind-runs/v0.6-grown-results.md`.
 
 ## 0.1.0 — first release
 

@@ -1,0 +1,277 @@
+{
+ "run": "P5H-1",
+ "example": "pipe",
+ "selection": "fill-in",
+ "tolerance": 0.15,
+ "scales": {
+  "1": {
+   "cases": 145,
+   "fixed_cut": {
+    "fill_in": 1.0,
+    "table_95": 1.0,
+    "table_candidate": 1.0,
+    "judged_kept": 1.0,
+    "judged_table": 1.0,
+    "kept_back_fill_in": 1.0,
+    "kept_back_table_candidate": 1.0,
+    "chosen": "table inside, derived outside",
+    "cases_needed": 42,
+    "table_cases_needed": 36,
+    "with_bound_cases": 2,
+    "short": 2,
+    "derived_accepted": 0,
+    "table_accepted": false,
+    "audit_over_tolerance_accepted": 0,
+    "audit_n": 3000,
+    "routes": {
+     "0-out": {
+      "n_bound": 10,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re -inf to 2300, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+     },
+     "table": {
+      "n_bound": 38,
+      "bound": 0.3712828289849788,
+      "status": "bound over tolerance",
+      "route": "the one-entry table: inside the training box on Re, Pr"
+     }
+    }
+   },
+   "v05_fixed_cut": 1.0,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 0,
+    "payoff_vs_table_95": 0,
+    "cuts_with_a_short_piece": 500,
+    "median_fill_in": 1.0,
+    "median_table_95": 1.0,
+    "mean_audit_over_tolerance_accepted_share": 0.0
+   }
+  },
+  "2": {
+   "cases": 290,
+   "fixed_cut": {
+    "fill_in": 0.4803333333333333,
+    "table_95": 1.0,
+    "table_candidate": 1.0,
+    "judged_kept": 0.475,
+    "judged_table": 1.0,
+    "kept_back_fill_in": 0.5,
+    "kept_back_table_candidate": 1.0,
+    "chosen": "derived inside, derived outside",
+    "cases_needed": 42,
+    "table_cases_needed": 36,
+    "with_bound_cases": 2,
+    "short": 1,
+    "derived_accepted": 1,
+    "table_accepted": false,
+    "audit_over_tolerance_accepted": 34,
+    "audit_n": 3000,
+    "routes": {
+     "0-in": {
+      "n_bound": 63,
+      "bound": 0.08376015123739698,
+      "status": "accepted",
+      "route": "Re -inf to 200, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 200 to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000; or Re 2300 to 10000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+     },
+     "0-out": {
+      "n_bound": 8,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re -inf to 200, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 200 to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000; or Re 2300 to 10000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.3886666666666667,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 219,
+    "payoff_vs_table_95": 219,
+    "cuts_with_a_short_piece": 500,
+    "median_fill_in": 1.0,
+    "median_table_95": 1.0,
+    "mean_audit_over_tolerance_accepted_share": 0.0036926666666666666
+   }
+  },
+  "3": {
+   "cases": 435,
+   "fixed_cut": {
+    "fill_in": 0.4803333333333333,
+    "table_95": 1.0,
+    "table_candidate": 1.0,
+    "judged_kept": 0.5222222222222221,
+    "judged_table": 1.0,
+    "kept_back_fill_in": 0.5333333333333333,
+    "kept_back_table_candidate": 1.0,
+    "chosen": "derived inside, derived outside",
+    "cases_needed": 42,
+    "table_cases_needed": 36,
+    "with_bound_cases": 2,
+    "short": 1,
+    "derived_accepted": 1,
+    "table_accepted": false,
+    "audit_over_tolerance_accepted": 34,
+    "audit_n": 3000,
+    "routes": {
+     "0-in": {
+      "n_bound": 86,
+      "bound": 0.1250911109791365,
+      "status": "accepted",
+      "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 350000; or Re -inf to 200, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 10000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+     },
+     "0-out": {
+      "n_bound": 27,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 350000; or Re -inf to 200, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 10000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.31933333333333336,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 394,
+    "payoff_vs_table_95": 394,
+    "cuts_with_a_short_piece": 496,
+    "median_fill_in": 0.5703333333333334,
+    "median_table_95": 1.0,
+    "mean_audit_over_tolerance_accepted_share": 0.006827333333333334
+   }
+  },
+  "4": {
+   "cases": 580,
+   "fixed_cut": {
+    "fill_in": 1.0,
+    "table_95": 1.0,
+    "table_candidate": 1.0,
+    "judged_kept": 1.0,
+    "judged_table": 1.0,
+    "kept_back_fill_in": 1.0,
+    "kept_back_table_candidate": 1.0,
+    "chosen": "table inside, derived outside",
+    "cases_needed": 51,
+    "table_cases_needed": 36,
+    "with_bound_cases": 5,
+    "short": 4,
+    "derived_accepted": 0,
+    "table_accepted": false,
+    "audit_over_tolerance_accepted": 0,
+    "audit_n": 3000,
+    "routes": {
+     "0-out": {
+      "n_bound": 1,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+     },
+     "1-out": {
+      "n_bound": 26,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re -inf to 200, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 10000, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, outside the table's range"
+     },
+     "2-out": {
+      "n_bound": 23,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to inf, outside the table's range"
+     },
+     "table": {
+      "n_bound": 165,
+      "bound": 0.20265351380913307,
+      "status": "bound over tolerance",
+      "route": "the one-entry table: inside the training box on Re, Pr"
+     }
+    }
+   },
+   "v05_fixed_cut": 1.0,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 368,
+    "payoff_vs_table_95": 368,
+    "cuts_with_a_short_piece": 438,
+    "median_fill_in": 0.6316666666666666,
+    "median_table_95": 1.0,
+    "mean_audit_over_tolerance_accepted_share": 0.005714
+   }
+  },
+  "6": {
+   "cases": 870,
+   "fixed_cut": {
+    "fill_in": 0.5703333333333334,
+    "table_95": 1.0,
+    "table_candidate": 1.0,
+    "judged_kept": 0.6,
+    "judged_table": 1.0,
+    "kept_back_fill_in": 0.5952380952380952,
+    "kept_back_table_candidate": 1.0,
+    "chosen": "derived inside, derived outside",
+    "cases_needed": 49,
+    "table_cases_needed": 36,
+    "with_bound_cases": 4,
+    "short": 2,
+    "derived_accepted": 2,
+    "table_accepted": false,
+    "audit_over_tolerance_accepted": 17,
+    "audit_n": 3000,
+    "routes": {
+     "0-in": {
+      "n_bound": 86,
+      "bound": 0.12326234715034352,
+      "status": "accepted",
+      "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 350000; or Re -inf to 200, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 10000, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, inside the table's range"
+     },
+     "0-out": {
+      "n_bound": 37,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 350000; or Re -inf to 200, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 10000, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, outside the table's range"
+     },
+     "1-in": {
+      "n_bound": 58,
+      "bound": 0.01767590800998482,
+      "status": "accepted",
+      "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+     },
+     "1-out": {
+      "n_bound": 22,
+      "bound": null,
+      "status": "unbounded",
+      "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to inf; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+     }
+    }
+   },
+   "v05_fixed_cut": 0.4093333333333333,
+   "recuts": {
+    "cuts": 500,
+    "judged_worse_than_table_candidate": 0,
+    "kept_back_worse_than_table_candidate": 0,
+    "audit_worse_than_table_candidate": 0,
+    "audit_worse_than_table_95": 0,
+    "audit_better_than_table_95": 486,
+    "payoff_vs_table_95": 486,
+    "cuts_with_a_short_piece": 436,
+    "median_fill_in": 0.6316666666666666,
+    "median_table_95": 1.0,
+    "mean_audit_over_tolerance_accepted_share": 0.005582666666666667
+   }
+  }
+ }
+}
