@@ -57,6 +57,11 @@ def main():
                        help=f"confidence over the draw of bound cases (default {route_bound.CONFIDENCE})")
     cases.add_argument("--over", type=int, default=0,
                        help="bound cases allowed above the bound: the bound drops the largest OVER errors (default 0)")
+    cases.add_argument("--candidates", type=int, default=1,
+                       help="routers bounded on the same cases with the miss chance split between them; 2 for the v0.6 "
+                            "rule that keeps the one-entry table as a candidate (default 1)")
+    cases.add_argument("--routes", type=int, default=1,
+                       help="routes in the router whose share of the miss chance is split across them (default 1)")
     cases.add_argument("--budget", type=int, help="total bound cases you can afford across all routes")
     cases.add_argument("--share", type=float, help="the smallest route's share of the budget, such as 0.1")
     args = parser.parse_args()
@@ -143,19 +148,24 @@ def main():
 def print_route_cases(args):
     if (args.budget is None) != (args.share is None):
         raise ValueError("--budget and --share go together")
-    needed = route_bound.cases_needed(args.coverage, args.confidence, args.over)
+    split = args.candidates > 1 or args.routes > 1
+    confidence = route_bound.split_confidence(args.confidence, args.candidates, args.routes)
+    needed = route_bound.cases_needed(args.coverage, confidence, args.over)
     print(f"rule        tolerance bound, {args.coverage * 100:g}% coverage at {args.confidence * 100:g}% confidence, "
           f"{args.over} case(s) allowed over the bound")
+    if split:
+        print(f"split       {args.confidence * 100:g}% shared over {args.candidates} candidate(s) and {args.routes} "
+              f"route(s): {confidence * 100:.4g}% for each route")
     print(f"per route   {needed} bound cases")
     if args.budget is None:
         return
-    b = route_bound.budget(args.budget, args.share, args.coverage, args.confidence, args.over)
+    b = route_bound.budget(args.budget, args.share, args.coverage, confidence, args.over)
     print(f"budget      {args.budget} bound cases bound at most {b['routes']} route(s) if split evenly")
     print(f"smallest    {b['smallest']} cases at a {args.share * 100:g}% share: "
           + ("bounded" if b["bounded"] else "unbounded, its cases go to the solver"))
     print(f"needs       a budget of {b['budget_needed']} for the smallest route to be bounded")
     c = b["strongest_coverage"]
-    print(f"strongest   " + (f"{c:.1%} coverage at {args.confidence * 100:g}% confidence from {b['smallest']} cases"
+    print(f"strongest   " + (f"{c:.1%} coverage at {confidence * 100:.4g}% confidence from {b['smallest']} cases"
                              if c is not None else "none: no case left to bound with"))
 
 

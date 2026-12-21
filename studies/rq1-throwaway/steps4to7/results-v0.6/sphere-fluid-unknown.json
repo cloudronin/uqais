@@ -1,0 +1,451 @@
+{
+ "contract": "sphere-fluid-unknown",
+ "example": "sphere",
+ "tolerance": 0.1,
+ "error": "rel",
+ "router_reads": [
+  [
+   "D",
+   "input",
+   "D",
+   [
+    0.01,
+    0.1
+   ]
+  ],
+  [
+   "U",
+   "input",
+   "U",
+   [
+    1.0,
+    25.0
+   ]
+  ]
+ ],
+ "router_may_not_read": [
+  [
+   "nu",
+   "not known at use: no route can split on it"
+  ],
+  [
+   "roughness",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "Tu",
+   "no case column: nothing to read (only the bound and the fallback cover it)"
+  ],
+  [
+   "Re",
+   "group needs nu, not known at use"
+  ]
+ ],
+ "defaults": {
+  "leaf error statistic": "90th percentile of the leaf's build-case errors (numpy 'higher' quantile)",
+  "leaf over the tolerance": "goes to the full calculation; it does not merge (README allows merge or CFD)",
+  "merge": "only leaves under the tolerance but short of 29 bound cases merge, with the neighbour one cut step away",
+  "kept-back check": "one-sided binomial test of 90% coverage at the 5% level",
+  "group readable": "a group is readable when every variable it needs is known at use",
+  "CART baseline": "sklearn DecisionTreeRegressor on the surrogate's inputs (log10 for positive scales), max_leaf_nodes 8, min_samples_leaf max(3, build/20), random_state 0"
+ },
+ "case_counts": {
+  "plenty": {
+   "build": 500,
+   "bound": 600,
+   "kept_back": 350
+  },
+  "audit": 3000
+ },
+ "budgets": {
+  "plenty": {
+   "derived": {
+    "routes": {
+     "0-out": {
+      "n_bound": 19,
+      "n_kept": 11,
+      "bound": null,
+      "rank": null,
+      "confidence": 0.975,
+      "status": "unbounded",
+      "supports": "19 bound cases support 82% coverage at 97.5% confidence",
+      "route": "D 0.01 to 0.1, U 25 to inf, outside the table's range"
+     },
+     "table": {
+      "n_bound": 394,
+      "n_kept": 249,
+      "bound": 0.834581152534417,
+      "rank": 367,
+      "confidence": 0.975,
+      "status": "bound over tolerance",
+      "route": "the one-entry table: inside the training box on D, U"
+     }
+    },
+    "accepted": [],
+    "log": [
+     "leaf D [0.01, 0.1), U [1, 25): build q90 0.238 over 0.1, to the full calculation",
+     "leaf D [0.1, inf), U [1, 25): build q90 1.51 over 0.1, to the full calculation",
+     "leaf D [0.1, inf), U [25, inf): build q90 3.5 over 0.1, to the full calculation"
+    ],
+    "leaves_over_tolerance_at_step5": 3,
+    "selection": {
+     "rule": "fill-in",
+     "version": "v0.6",
+     "judged_on": "bound cases",
+     "derived": {
+      "routes_split_over": 1,
+      "per_route_confidence": 0.975,
+      "cases_needed": 36,
+      "accepted": [],
+      "routes": {
+       "0-out": {
+        "n_bound": 19,
+        "n_kept": 11,
+        "bound": null,
+        "rank": null,
+        "confidence": 0.975,
+        "status": "unbounded",
+        "supports": "19 bound cases support 82% coverage at 97.5% confidence",
+        "route": "D 0.01 to 0.1, U 25 to inf, outside the table's range"
+       }
+      },
+      "unbounded_with_29_or_more": 0
+     },
+     "table": {
+      "per_route_confidence": 0.975,
+      "cases_needed": 36,
+      "accepted": [],
+      "routes": {
+       "table": {
+        "n_bound": 394,
+        "n_kept": 249,
+        "bound": 0.834581152534417,
+        "rank": 367,
+        "confidence": 0.975,
+        "status": "bound over tolerance",
+        "route": "the one-entry table: inside the training box on D, U"
+       }
+      },
+      "kept_back_to_full_calculation": 1.0,
+      "audit_to_full_calculation": 1.0
+     },
+     "chosen": "table inside, derived outside",
+     "inside_judged_cost": {
+      "derived": 1.0,
+      "table": 1.0
+     },
+     "outside_routes_accepted": 0,
+     "judged_cost": {
+      "derived": 1.0,
+      "table": 1.0,
+      "kept": 1.0
+     }
+    },
+    "kept_back": {
+     "n": 350,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8057142857142857,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    }
+   },
+   "one_entry": {
+    "routes": {
+     "0": {
+      "n_bound": 394,
+      "n_kept": 249,
+      "bound": 0.5503020852941832,
+      "rank": 365,
+      "status": "bound over tolerance",
+      "route": "inside the training box on D, U"
+     }
+    },
+    "accepted": [],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 350,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8057142857142857,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    }
+   },
+   "cart": {
+    "routes": {
+     "11": {
+      "n_bound": 64,
+      "n_kept": 38,
+      "bound": 1.3821078363480621,
+      "rank": 62,
+      "status": "bound over tolerance",
+      "route": "CART leaf 11"
+     },
+     "14": {
+      "n_bound": 215,
+      "n_kept": 109,
+      "bound": 0.10415954560368694,
+      "rank": 201,
+      "status": "bound over tolerance",
+      "route": "CART leaf 14"
+     }
+    },
+    "accepted": [],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 350,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8057142857142857,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    }
+   }
+  },
+  "drivaerml": {
+   "derived": {
+    "routes": {
+     "0-out": {
+      "n_bound": 2,
+      "n_kept": 1,
+      "bound": null,
+      "rank": null,
+      "confidence": 0.975,
+      "status": "unbounded",
+      "supports": "2 bound cases support 16% coverage at 97.5% confidence",
+      "route": "D 0.01 to 0.1, U 25 to inf, outside the table's range"
+     },
+     "table": {
+      "n_bound": 37,
+      "n_kept": 24,
+      "bound": 3.391609432774631,
+      "rank": 37,
+      "confidence": 0.975,
+      "status": "bound over tolerance",
+      "route": "the one-entry table: inside the training box on D, U"
+     }
+    },
+    "accepted": [],
+    "log": [
+     "leaf D [0.01, 0.1), U [1, 25): build q90 0.121 over 0.1, to the full calculation",
+     "leaf D [0.1, inf), U [1, 25): build q90 0.104 over 0.1, to the full calculation",
+     "leaf D [0.1, inf), U [25, inf): build q90 2.04 over 0.1, to the full calculation"
+    ],
+    "leaves_over_tolerance_at_step5": 3,
+    "selection": {
+     "rule": "fill-in",
+     "version": "v0.6",
+     "judged_on": "bound cases",
+     "derived": {
+      "routes_split_over": 1,
+      "per_route_confidence": 0.975,
+      "cases_needed": 36,
+      "accepted": [],
+      "routes": {
+       "0-out": {
+        "n_bound": 2,
+        "n_kept": 1,
+        "bound": null,
+        "rank": null,
+        "confidence": 0.975,
+        "status": "unbounded",
+        "supports": "2 bound cases support 16% coverage at 97.5% confidence",
+        "route": "D 0.01 to 0.1, U 25 to inf, outside the table's range"
+       }
+      },
+      "unbounded_with_29_or_more": 0
+     },
+     "table": {
+      "per_route_confidence": 0.975,
+      "cases_needed": 36,
+      "accepted": [],
+      "routes": {
+       "table": {
+        "n_bound": 37,
+        "n_kept": 24,
+        "bound": 3.391609432774631,
+        "rank": 37,
+        "confidence": 0.975,
+        "status": "bound over tolerance",
+        "route": "the one-entry table: inside the training box on D, U"
+       }
+      },
+      "kept_back_to_full_calculation": 1.0,
+      "audit_to_full_calculation": 1.0
+     },
+     "chosen": "table inside, derived outside",
+     "inside_judged_cost": {
+      "derived": 1.0,
+      "table": 1.0
+     },
+     "outside_routes_accepted": 0,
+     "judged_cost": {
+      "derived": 1.0,
+      "table": 1.0,
+      "kept": 1.0
+     }
+    },
+    "kept_back": {
+     "n": 35,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    }
+   },
+   "one_entry": {
+    "routes": {
+     "0": {
+      "n_bound": 37,
+      "n_kept": 24,
+      "bound": 3.391609432774631,
+      "rank": 37,
+      "status": "bound over tolerance",
+      "route": "inside the training box on D, U"
+     }
+    },
+    "accepted": [],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 35,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    }
+   },
+   "cart": {
+    "routes": {
+     "5": {
+      "n_bound": 5,
+      "n_kept": 3,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "5 bound cases support 55% coverage at 95% confidence",
+      "route": "CART leaf 5"
+     },
+     "10": {
+      "n_bound": 8,
+      "n_kept": 5,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "8 bound cases support 69% coverage at 95% confidence",
+      "route": "CART leaf 10"
+     },
+     "11": {
+      "n_bound": 2,
+      "n_kept": 1,
+      "bound": null,
+      "rank": null,
+      "status": "unbounded",
+      "supports": "2 bound cases support 22% coverage at 95% confidence",
+      "route": "CART leaf 11"
+     }
+    },
+    "accepted": [],
+    "log": [],
+    "leaves_over_tolerance_at_step5": 0,
+    "kept_back": {
+     "n": 35,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    },
+    "audit": {
+     "n": 3000,
+     "to_full_calculation": 1.0,
+     "accepted_over_tolerance": 0,
+     "oracle_share_under_tolerance": 0.8,
+     "coverage_by_route": {}
+    }
+   }
+  }
+ },
+ "selection": "fill-in",
+ "never_worse": {
+  "draws": 500,
+  "chose_table": 500,
+  "judged_worse_than_table_candidate": 0,
+  "kept_back_worse_than_table_candidate": 0,
+  "audit_worse_than_table_candidate": 0,
+  "audit_worse_than_one_entry_at_95": 0,
+  "audit_better_than_one_entry_at_95": 0
+ },
+ "drivaerml_spread": {
+  "derived": {
+   "draws": 500,
+   "seeds": [
+    2,
+    501
+   ],
+   "draws_with_any_route_accepted": 0,
+   "median_audit_to_full_calculation": 1.0,
+   "mean_audit_accepted_over_tolerance_share": 0.0,
+   "accepted_routes": 0,
+   "accepted_routes_with_audit_coverage_under_90": 0
+  },
+  "one_entry": {
+   "draws": 500,
+   "seeds": [
+    2,
+    501
+   ],
+   "draws_with_any_route_accepted": 0,
+   "median_audit_to_full_calculation": 1.0,
+   "mean_audit_accepted_over_tolerance_share": 0.0,
+   "accepted_routes": 0,
+   "accepted_routes_with_audit_coverage_under_90": 0
+  },
+  "cart": {
+   "draws": 500,
+   "seeds": [
+    2,
+    501
+   ],
+   "draws_with_any_route_accepted": 0,
+   "median_audit_to_full_calculation": 1.0,
+   "mean_audit_accepted_over_tolerance_share": 0.0,
+   "accepted_routes": 0,
+   "accepted_routes_with_audit_coverage_under_90": 0
+  }
+ }
+}

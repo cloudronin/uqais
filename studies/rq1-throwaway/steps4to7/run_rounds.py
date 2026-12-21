@@ -1,6 +1,11 @@
 """Steps 4 to 7 read each blind run's REMIT straight through, raw and hand-fixed, and the v0.5 verdict.
 
     python -I studies/rq1-throwaway/steps4to7/run_rounds.py ROUND_RESULTS [ROUND_RESULTS ...] [--report FILE]
+        [--selection fill-in|table-first|keep-cheaper|derived-only]
+
+--selection picks step 6's rule (run.py): a v0.6 rule (fill-in is the default) writes ROUND_RESULTS/steps4to7-<version>/
+and compares with run.py's results-<version>/ hand results; derived-only (v0.5) writes ROUND_RESULTS/steps4to7/
+and reproduces the committed v0.5 numbers.
 
 ROUND_RESULTS is a v0.5 round's results folder (the round's `results/` after `uqais-blind round`, or the --out
 folder). It holds `remit/<run>.remit.json`, each the owner's part merged with the run's reviewer part, exactly as
@@ -81,7 +86,7 @@ def full(result, budget, method="derived"):
     return result["budgets"][budget][method]["audit"]["to_full_calculation"]
 
 
-def one(form_path, out_dir, kind):
+def one(form_path, out_dir, kind, selection=RUN.DEFAULT_SELECTION):
     run_id = form_path.name.removesuffix(".remit.json")
     form = remit.load_form(form_path)
     found = remit.check(form)
@@ -93,14 +98,18 @@ def one(form_path, out_dir, kind):
                                  about=f"Built from the {kind} {form_path.name} by uqais.remit.to_contract.")
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
-        result = RUN.run_contract(contract, out_dir)
+        result = RUN.run_contract(contract, out_dir, selection)
     except Exception as e:  # noqa: BLE001  a REMIT that passes the check but breaks a step is a finding
         return {"run": run_id, "kind": kind, "remit_check": "pass", "example": ex, "contract": contract,
                 "steps_error": f"{type(e).__name__}: {e}"}
-    hand = json.loads((HERE / "results" / f"{HAND[ex]}.json").read_text())
+    hand = json.loads((HERE / results_folder(selection) / f"{HAND[ex]}.json").read_text())
     return {"run": run_id, "kind": kind, "remit_check": "pass", "example": ex, "contract": contract,
             "result": result, "hand": hand, "population": population_check(contract, RUN.load_cases(ex)),
             "open": [o["message"] for o in contract["open"]]}
+
+
+def results_folder(selection):
+    return "results" if selection == "derived-only" else "results-" + RUN.VERSION[selection]
 
 
 def ran(it):
@@ -119,7 +128,7 @@ def routes_line(result, budget):
     return "; ".join(bits)
 
 
-def run_folder(d):
+def run_folder(d, selection=RUN.DEFAULT_SELECTION):
     d = Path(d)
     raws = {p.name for p in (d / "remit").glob("*.remit.json")} if (d / "remit").exists() else set()
     fixed = {p.name for p in (d / "fixes").glob("*.remit.json")} if (d / "fixes").exists() else set()
@@ -129,14 +138,14 @@ def run_folder(d):
     if not names:
         print(f"{d}: no remit/*.remit.json and no fixes/*.remit.json; is this a v0.5 round's results folder?")
         return []
-    out = d / "steps4to7"
+    out = d / ("steps4to7" if selection == "derived-only" else "steps4to7-" + RUN.VERSION[selection])
     items = []
     for name in names:
         run_id = name.removesuffix(".remit.json")
         print("steps 4 to 7 on", run_id, flush=True)
-        raw = one(d / "remit" / name, out / "raw", "raw") if name in raws else \
+        raw = one(d / "remit" / name, out / "raw", "raw", selection) if name in raws else \
             {"run": run_id, "kind": "raw", "remit_check": "none", "errors": []}
-        fx = one(d / "fixes" / name, out / "fixed", "fixed") if name in fixed else None
+        fx = one(d / "fixes" / name, out / "fixed", "fixed", selection) if name in fixed else None
         items.append({"run": run_id, "example": BY_PREFIX[run_id[0]], "raw": raw, "fixed": fx,
                       "fixes": counts.get(run_id)})
     out.mkdir(exist_ok=True)
@@ -276,6 +285,13 @@ def report(all_items):
 
 def main(argv):
     rep = None
+    selection = RUN.DEFAULT_SELECTION
+    if "--selection" in argv:
+        i = argv.index("--selection")
+        selection = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+        if selection not in RUN.SELECTIONS:
+            sys.exit(f"--selection must be one of {RUN.SELECTIONS}")
     if "--report" in argv:
         i = argv.index("--report")
         rep = Path(argv[i + 1])
@@ -284,7 +300,7 @@ def main(argv):
         sys.exit(__doc__)
     all_items = []
     for d in argv:
-        all_items += run_folder(d)
+        all_items += run_folder(d, selection)
     if rep:
         word, text = report(all_items)
         rep.write_text(text)

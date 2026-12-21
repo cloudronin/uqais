@@ -4,6 +4,11 @@
 
 - **`uqais route-cases`.** The bound cases one route needs under the route bound rule, with cases
   allowed over the bound, and what a case budget buys for the smallest route.
+- **Selection v0.6: keep the one-entry table as a candidate.** Steps 4 to 7 bound the derived router and the
+  table on the same bound cases with the miss chance split between them (`route_bound.split_confidence`), and
+  keep a router that is never worse than the table candidate on the judged cases. Rules: fill-in (default),
+  table-first, keep-cheaper; `--selection derived-only` reproduces v0.5. `route-cases` takes `--candidates`
+  and `--routes`. Results: `studies/rq1-throwaway/blind-runs/v0.6-results.md`.
 
 ## 0.1.0 — first release
 

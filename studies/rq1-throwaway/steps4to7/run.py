@@ -2,6 +2,11 @@
 
     python -I studies/rq1-throwaway/steps4to7/run.py            # the hand-typed contracts
     python -I studies/rq1-throwaway/steps4to7/run.py --forms    # the same contracts, built from REMIT files
+    ... --selection derived-only                                # the v0.5 rule (reproduces results/ exactly)
+
+Selection (step 6): v0.6 keeps the one-entry table as a candidate (see select_router). Its default rule, fill-in,
+writes to results-v0.6/; --selection table-first or keep-cheaper write to results-v0.6-<rule>/. v0.5
+(--selection derived-only) is the derived router alone and writes to results/.
 
 Reads contracts/*.json (what steps 1 to 3 declared, transcribed) and cases/<example>.csv (draw.py). Writes
 results/<contract>.json and results/results.md. Deterministic: every random choice has a recorded seed.
@@ -55,6 +60,15 @@ from uofa_cli.expr import evaluate as evaluate_formula   # the REMIT formula gra
 
 HERE = Path(__file__).resolve().parent
 COVERAGE, CONFIDENCE, MIN_BOUND = 0.90, 0.95, 29
+# How step 6 picks the router. "derived-only" is the v0.5 rule: the derived router alone, each route at 95 %
+# (29 bound cases). The other three are v0.6 (Dec 21, 2026): the one-entry table stays in as a candidate, both
+# are bounded on the same bound cases with the 5 % miss chance split between them (and the router's half split
+# again across its routes), and step 6 keeps the router that is never worse on the judged cases. "fill-in" is
+# the default (his pick); see select_router for all three.
+SELECTIONS = ("derived-only", "fill-in", "table-first", "keep-cheaper")
+DEFAULT_SELECTION = "fill-in"
+VERSION = {"derived-only": "v0.5", "fill-in": "v0.6", "table-first": "v0.6-table-first",
+           "keep-cheaper": "v0.6-keep-cheaper"}
 SUBSAMPLE_SEED, RESAMPLES = 1, 500
 DRIVAERML = {"in_range": {"build": 17, "bound": 20, "kept_back": 11},
              "out_of_range": {"build": 33, "bound": 40, "kept_back": 24}}
@@ -93,9 +107,9 @@ def q90(errs):
     return float(np.quantile(errs, 0.9, method="higher"))
 
 
-def supported_coverage(n):
-    """Coverage that the largest of n errors supports at 95 % confidence: 1 - c^n = 0.95."""
-    return (1 - CONFIDENCE) ** (1 / n) if n > 0 else 0.0
+def supported_coverage(n, confidence=CONFIDENCE):
+    """Coverage that the largest of n errors supports at that confidence: 1 - c^n = confidence."""
+    return (1 - confidence) ** (1 / n) if n > 0 else 0.0
 
 
 # ---------------------------------------------------------------- step 5: what the declaration lets the router read
@@ -221,8 +235,9 @@ def adjacent(a, b):
     return sum(d) == 1
 
 
-def derived_router(build, bound_cells, contract, coords):
-    """Step 5. Returns {route_id: set(cells)} and a log. bound_cells: Counter-like {cell: n bound cases}."""
+def derived_router(build, bound_cells, contract, coords, min_bound=MIN_BOUND):
+    """Step 5. Returns {route_id: set(cells)} and a log. bound_cells: Counter-like {cell: n bound cases}.
+    min_bound is the bound cases a route needs (29 under v0.5; more under v0.6, see derived_router_split)."""
     err_by_cell = {}
     for r in build:
         err_by_cell.setdefault(r["cell"], []).append(r["err"])
@@ -243,7 +258,7 @@ def derived_router(build, bound_cells, contract, coords):
     changed = True
     while changed:
         changed = False
-        short = sorted((k for k in routes if nb(routes[k]) < MIN_BOUND), key=lambda k: (nb(routes[k]), k))
+        short = sorted((k for k in routes if nb(routes[k]) < min_bound), key=lambda k: (nb(routes[k]), k))
         for k in short:
             best = None
             for j in routes:
@@ -259,6 +274,40 @@ def derived_router(build, bound_cells, contract, coords):
                 changed = True
                 break
     return {i: cells for i, cells in enumerate(sorted(routes.values(), key=lambda s: sorted(s)))}, log
+
+
+def passing_leaves(build, tol):
+    err_by_cell = {}
+    for r in build:
+        err_by_cell.setdefault(r["cell"], []).append(r["err"])
+    return sum(q90(e) <= tol for e in err_by_cell.values())
+
+
+def derived_router_split(build, bound_cells, contract, coords, confidence=CONFIDENCE, candidates=2):
+    """Step 5 under v0.6. The router's half of the miss chance is split across its routes, so the cases a route
+    needs depend on how many routes there are, and merging (which those cases drive) changes how many there are.
+
+    Start from k = the leaves that pass on build cases (no router can have more routes), merge with the count k
+    routes need, and if fewer routes come out, try again with that smaller k. Stop when the count is steady or
+    when the smaller k would give more routes than k. The routes returned are never more than the k their
+    confidence was split over, so the union bound holds. Uses build errors and bound-case counts only, never
+    bound errors, as v0.5's merge does. Returns routes, log, k, per-route confidence, cases needed."""
+    k = max(1, passing_leaves(build, contract["tolerance"]))
+
+    def at(k):
+        conf = route_bound.split_confidence(confidence, candidates, k)
+        need = route_bound.cases_needed(COVERAGE, conf)
+        routes, log = derived_router(build, bound_cells, contract, coords, need)
+        return routes, log, conf, need
+
+    routes, log, conf, need = at(k)
+    while 0 < len(routes) < k:
+        k2 = len(routes)
+        r2, l2, c2, n2 = at(k2)
+        if len(r2) > k2:
+            break
+        k, routes, log, conf, need = k2, r2, l2, c2, n2
+    return routes, log, k, conf, need
 
 
 # ---------------------------------------------------------------- reference methods
@@ -292,20 +341,23 @@ def one_entry_router(contract, ex):
 
 # ---------------------------------------------------------------- steps 6 and 7
 
-def bound_and_check(route_of, bound, kept, contract):
-    """route_of(rows) -> list of route id or None. Returns per-route results and the accepted set."""
+def bound_and_check(route_of, bound, kept, contract, confidence=CONFIDENCE):
+    """route_of(rows) -> list of route id or None. Returns per-route results and the accepted set.
+    confidence is each route's (95 % under v0.5; split under v0.6)."""
     tol, out = contract["tolerance"], {}
     rb, rk = route_of(bound), route_of(kept)
     ids = sorted({x for x in rb + rk if x is not None})
     for rid in ids:
         eb = [r["err"] for r, x in zip(bound, rb) if x == rid]
         ek = [r["err"] for r, x in zip(kept, rk) if x == rid]
-        b = route_bound.bound(eb, COVERAGE, CONFIDENCE)
+        b = route_bound.bound(eb, COVERAGE, confidence)
         res = {"n_bound": len(eb), "n_kept": len(ek), "bound": b["bound"], "rank": b["rank"]}
+        if confidence != CONFIDENCE:
+            res["confidence"] = confidence
         if b["status"] != "bounded":
             res["status"] = "unbounded"
-            res["supports"] = (f"{len(eb)} bound cases support {supported_coverage(len(eb)):.0%} coverage at 95% "
-                               f"confidence" if eb else "no bound cases")
+            res["supports"] = (f"{len(eb)} bound cases support {supported_coverage(len(eb), confidence):.0%} coverage "
+                               f"at {100 * confidence:g}% confidence" if eb else "no bound cases")
         elif b["bound"] > tol:
             res["status"] = "bound over tolerance"
         else:
@@ -324,6 +376,104 @@ def bound_and_check(route_of, bound, kept, contract):
     return out, accepted
 
 
+def cost(route_of, accepted, rows):
+    """Share of rows sent to the full calculation: those not on an accepted route."""
+    if not rows:
+        return None
+    return 1 - sum(x in accepted for x in route_of(rows)) / len(rows)
+
+
+TABLE = "table"
+
+
+def select_router(build, bound, kept, contract, ex, coords, selection=DEFAULT_SELECTION, confidence=CONFIDENCE):
+    """Steps 5 and 6 under v0.6: the one-entry table stays in as a candidate beside the derived router.
+
+    Both are bounded on the same bound cases with the miss chance split between them: half for the table (one
+    route, 36 bound cases at 90 % and 95 %), half for the derived router, shared again across its routes. So all
+    the bounds of both hold together with at least the stated confidence, whichever is kept. The cost compared
+    is after the whole of step 6 (bound, tolerance, kept-back check), counted on the bound cases (the judged
+    cases). A tie keeps the table (a labeled default: the simpler router when cost is equal). Three rules:
+
+    - fill-in (default, his pick Dec 21, 2026): each derived route is split at the table's range edge before any
+      bound error is read, into a piece inside the table's range and a piece outside it. Inside the range, keep
+      whichever of the table and the inside pieces sends fewer judged cases to the full calculation. Outside it,
+      the table sends every case to the full calculation, so the outside pieces fill in where they are bounded.
+    - table-first: if the table passes step 6, keep it; otherwise keep the derived router if it is cheaper.
+    - keep-cheaper: keep whichever whole router sends fewer judged cases to the full calculation.
+
+    Under all three the kept router never sends more judged cases to the full calculation than the table
+    candidate does: under fill-in because the two regions are disjoint and each is no worse; under the others
+    because the choice compares the two costs directly. Returns route_of, results, accepted, names, log and a
+    selection record."""
+    if selection not in ("fill-in", "table-first", "keep-cheaper"):
+        raise ValueError(f"select_router takes a v0.6 selection, not {selection!r}")
+    bc = {}
+    for r in bound:
+        bc[r["cell"]] = bc.get(r["cell"], 0) + 1
+    t_route_of = one_entry_router(contract, ex)
+    inside = lambda rows: [x is not None for x in t_route_of(rows)]   # noqa: E731  the table's range
+    routes, log, k, conf_d, need_d = derived_router_split(build, bc, contract, coords, confidence)
+    cell_route = {c: rid for rid, cells in routes.items() for c in cells}
+    whole_of = lambda rows: [cell_route.get(r["cell"]) for r in rows]   # noqa: E731
+    route_names = {rid: describe_route(cells, coords) for rid, cells in routes.items()}
+    if selection == "fill-in":
+        # pieces: a derived route cut at the table's range edge. Counted from bound-case positions only.
+        def d_route_of(rows):
+            return [None if w is None else f"{w}-{'in' if i else 'out'}" for w, i in zip(whole_of(rows), inside(rows))]
+        pieces = {x for x in d_route_of(bound) if x is not None}
+        k = max(1, len(pieces))
+        conf_d = route_bound.split_confidence(confidence, 2, k)
+        need_d = route_bound.cases_needed(COVERAGE, conf_d)
+        d_names = {f"{rid}-{side}": f"{name}, {'inside' if side == 'in' else 'outside'} the table's range"
+                   for rid, name in route_names.items() for side in ("in", "out")}
+    else:
+        d_route_of, d_names = whole_of, route_names
+    d_res, d_acc = bound_and_check(d_route_of, bound, kept, contract, conf_d)
+    conf_t = route_bound.split_confidence(confidence, 2, 1)
+    need_t = route_bound.cases_needed(COVERAGE, conf_t)
+    t_res, t_acc = bound_and_check(lambda rows: [None if x is None else TABLE for x in t_route_of(rows)],
+                                   bound, kept, contract, conf_t)
+    t_of = lambda rows: [None if x is None else TABLE for x in t_route_of(rows)]   # noqa: E731
+    judged = {"derived": cost(d_route_of, d_acc, bound), "table": cost(t_of, t_acc, bound)}
+    sel = {"rule": selection, "version": VERSION[selection], "judged_on": "bound cases",
+           "derived": {"routes_split_over": k, "per_route_confidence": conf_d, "cases_needed": need_d,
+                       "accepted": sorted(d_acc), "routes": d_res,
+                       "unbounded_with_29_or_more": sum(1 for r in d_res.values()
+                                                        if r["status"] == "unbounded" and r["n_bound"] >= MIN_BOUND)},
+           "table": {"per_route_confidence": conf_t, "cases_needed": need_t, "accepted": sorted(t_acc),
+                     "routes": t_res}}
+    names = {TABLE: "the one-entry table: inside the training box on " + ", ".join(surrogate_inputs(contract, ex))}
+    if selection == "fill-in":
+        bin_ = [r for r, i in zip(bound, inside(bound)) if i]
+        in_cost = {"derived": cost(d_route_of, d_acc, bin_), "table": cost(t_of, t_acc, bin_)}
+        use_table_inside = not bin_ or not in_cost["derived"] < in_cost["table"]
+        acc_in = {x for x in d_acc if x.endswith("-in")}
+        acc_out = {x for x in d_acc if x.endswith("-out")}
+        accepted = (t_acc if use_table_inside else acc_in) | acc_out
+
+        def route_of(rows):
+            return [(t if use_table_inside else d) if i else d
+                    for t, d, i in zip(t_of(rows), d_route_of(rows), inside(rows))]
+
+        results = {**{x: r for x, r in d_res.items() if not (use_table_inside and x.endswith("-in"))},
+                   **(t_res if use_table_inside else {})}
+        names.update(d_names)
+        sel.update(chosen=("table" if use_table_inside else "derived") + " inside, derived outside",
+                   inside_judged_cost=in_cost, outside_routes_accepted=len(acc_out))
+    else:
+        if selection == "table-first" and t_acc:
+            chosen = "table"
+        else:
+            chosen = "derived" if judged["derived"] < judged["table"] else "table"
+        route_of, results, accepted = (d_route_of, d_res, d_acc) if chosen == "derived" else (t_of, t_res, t_acc)
+        names.update(d_names)
+        sel["chosen"] = chosen
+    judged["kept"] = cost(route_of, accepted, bound)
+    sel["judged_cost"] = judged
+    return route_of, results, accepted, names, log, sel
+
+
 def evaluate(route_of, accepted, results, rows, tol):
     """Cost, misses and coverage on a set of cases (kept-back or audit)."""
     ro = route_of(rows)
@@ -340,10 +490,27 @@ def evaluate(route_of, accepted, results, rows, tol):
             "coverage_by_route": cov}
 
 
-def run_method(name, contract, ex, parts, audit, coords):
+def run_method(name, contract, ex, parts, audit, coords, selection=DEFAULT_SELECTION):
+    """One method on one cut. selection applies to the derived method only; the one-entry table and CART stay
+    the v0.5 reference methods (one route or CART leaves at 95 %) under either selection."""
+    if selection not in SELECTIONS:
+        raise ValueError(f"selection must be one of {SELECTIONS}")
     tol = contract["tolerance"]
     build, bound, kept = parts["build"], parts["bound"], parts["kept_back"]
     log = []
+    if name == "derived" and selection != "derived-only":
+        route_of, results, accepted, names, log, sel = select_router(build, bound, kept, contract, ex, coords, selection)
+        for rid in results:
+            results[rid]["route"] = names.get(rid, f"route {rid}")
+        t_of = lambda rows: [None if x is None else TABLE for x in one_entry_router(contract, ex)(rows)]  # noqa: E731
+        t_acc = set(sel["table"]["accepted"])
+        sel["table"]["kept_back_to_full_calculation"] = cost(t_of, t_acc, kept)
+        sel["table"]["audit_to_full_calculation"] = cost(t_of, t_acc, audit)
+        n_leaf_cfd = sum(1 for line in log if "to the full calculation" in line)
+        return {"routes": results, "accepted": sorted(accepted), "log": log, "leaves_over_tolerance_at_step5": n_leaf_cfd,
+                "selection": sel,
+                "kept_back": evaluate(route_of, accepted, results, kept, tol),
+                "audit": evaluate(route_of, accepted, results, audit, tol)}
     if name == "derived":
         bc = {}
         for r in bound:
@@ -383,7 +550,9 @@ def subsample(method_pool, seed):
     return parts
 
 
-def run_contract(path_or_contract, results_dir=None):
+def run_contract(path_or_contract, results_dir=None, selection=DEFAULT_SELECTION):
+    """Steps 4 to 7 for one contract. selection "derived-only" reproduces v0.5 exactly (same output, same keys);
+    the v0.6 rules add a "selection" record to the derived method and a "never_worse" count to the spread."""
     contract = (path_or_contract if isinstance(path_or_contract, dict)
                 else json.loads(path_or_contract.read_text()))
     results_dir = results_dir or HERE / "results"
@@ -401,16 +570,22 @@ def run_contract(path_or_contract, results_dir=None):
            "router_may_not_read": refused, "defaults": DEFAULTS,
            "case_counts": {"plenty": {p: len(v) for p, v in plenty.items()}, "audit": len(audit)},
            "budgets": {}}
+    if selection != "derived-only":
+        out["selection"] = selection
     for budget, parts in (("plenty", plenty), ("drivaerml", subsample(method_pool, SUBSAMPLE_SEED))):
-        out["budgets"][budget] = {m: run_method(m, contract, ex, parts, audit, coords)
+        out["budgets"][budget] = {m: run_method(m, contract, ex, parts, audit, coords, selection)
                                   for m in ("derived", "one_entry", "cart")}
     # spread over many 145-case draws
     spread = {m: {"any_route_accepted": 0, "to_full_calculation": [], "audit_over_tol_accepted_share": [],
                   "accepted_route_audit_coverage_under_90": 0, "accepted_routes": 0} for m in ("derived", "one_entry", "cart")}
+    worse = {"draws": 0, "chose_table": 0, "judged_worse_than_table_candidate": 0,
+             "kept_back_worse_than_table_candidate": 0, "audit_worse_than_table_candidate": 0,
+             "audit_worse_than_one_entry_at_95": 0, "audit_better_than_one_entry_at_95": 0}
     for s in range(SUBSAMPLE_SEED + 1, SUBSAMPLE_SEED + 1 + RESAMPLES):
         parts = subsample(method_pool, s)
+        runs = {}
         for m in spread:
-            r = run_method(m, contract, ex, parts, audit, coords)
+            r = runs[m] = run_method(m, contract, ex, parts, audit, coords, selection)
             a = r["audit"]
             spread[m]["any_route_accepted"] += bool(r["accepted"])
             spread[m]["to_full_calculation"].append(a["to_full_calculation"])
@@ -418,6 +593,21 @@ def run_contract(path_or_contract, results_dir=None):
             spread[m]["accepted_routes"] += len(r["accepted"])
             spread[m]["accepted_route_audit_coverage_under_90"] += sum(
                 v["coverage"] < COVERAGE for v in a["coverage_by_route"].values())
+        if selection != "derived-only":
+            sel, d, o = runs["derived"]["selection"], runs["derived"], runs["one_entry"]
+            worse["draws"] += 1
+            worse["chose_table"] += sel["chosen"].startswith("table")
+            worse["judged_worse_than_table_candidate"] += sel["judged_cost"]["kept"] > sel["judged_cost"]["table"]
+            worse["kept_back_worse_than_table_candidate"] += (d["kept_back"]["to_full_calculation"]
+                                                              > sel["table"]["kept_back_to_full_calculation"])
+            worse["audit_worse_than_table_candidate"] += (d["audit"]["to_full_calculation"]
+                                                          > sel["table"]["audit_to_full_calculation"])
+            worse["audit_worse_than_one_entry_at_95"] += (d["audit"]["to_full_calculation"]
+                                                          > o["audit"]["to_full_calculation"])
+            worse["audit_better_than_one_entry_at_95"] += (d["audit"]["to_full_calculation"]
+                                                           < o["audit"]["to_full_calculation"])
+    if selection != "derived-only":
+        out["never_worse"] = worse
     for m, v in spread.items():
         out.setdefault("drivaerml_spread", {})[m] = {
             "draws": RESAMPLES, "seeds": [SUBSAMPLE_SEED + 1, SUBSAMPLE_SEED + RESAMPLES],
@@ -510,14 +700,24 @@ if __name__ == "__main__":
     import sys
     args = sys.argv[1:]
     from_forms = "--forms" in args
+    # v0.6 fill-in is the default and writes to results-v0.6/ (or results-from-forms-v0.6/). The committed
+    # results/ and results-from-forms/ are v0.5: --selection derived-only reproduces them exactly.
+    selection = DEFAULT_SELECTION
+    if "--selection" in args:
+        i = args.index("--selection")
+        selection = args[i + 1]
+        args = args[:i] + args[i + 2:]
+        if selection not in SELECTIONS:
+            sys.exit(f"--selection must be one of {SELECTIONS}")
+    suffix = "" if selection == "derived-only" else "-" + VERSION[selection]
     names = [a for a in args if a != "--forms"]
     if from_forms:
         items = [(c["contract"], c) for c in contracts_from_forms(names)]
-        results_dir = HERE / "results-from-forms"
+        results_dir = HERE / ("results-from-forms" + suffix)
     else:
         paths = sorted((HERE / "contracts").glob("*.json"))
         items = [(p.stem, p) for p in paths if not names or p.stem in names]
-        results_dir = HERE / "results"
+        results_dir = HERE / ("results" + suffix)
     results_dir.mkdir(exist_ok=True)
     outs = []
     for name, item in items:
@@ -526,7 +726,7 @@ if __name__ == "__main__":
             print(f"skip {name}: no cases/{ex}.csv")
             continue
         print("running", name, flush=True)
-        outs.append(run_contract(item, results_dir))
+        outs.append(run_contract(item, results_dir, selection))
     if not names:
         (results_dir / "results.md").write_text(markdown(outs))
     else:
