@@ -539,13 +539,15 @@ def run_method(name, contract, ex, parts, audit, coords, selection=DEFAULT_SELEC
             "audit": evaluate(route_of, accepted, results, audit, tol)}
 
 
-def subsample(method_pool, seed):
+def subsample(method_pool, seed, scale=1):
+    """A random cut with DrivAerML split v1's counts times scale (scale 1 is the 145-case budget; the method
+    pool holds scale 10). Scale 1 gives exactly the v0.5 and v0.6 draws."""
     rng = np.random.default_rng(seed)
     parts = {p: [] for p in ("build", "bound", "kept_back")}
     for stratum, counts in DRIVAERML.items():
         for part, k in counts.items():
             pool = [r for r in method_pool if r["stratum"] == stratum and r["part"] == part]
-            idx = rng.choice(len(pool), size=k, replace=False)
+            idx = rng.choice(len(pool), size=k * scale, replace=False)
             parts[part] += [pool[i] for i in sorted(idx)]
     return parts
 
