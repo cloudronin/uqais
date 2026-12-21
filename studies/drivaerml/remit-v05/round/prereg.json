@@ -26,6 +26,10 @@
     "remit_owner": {
       "path": "remit-owner.json",
       "sha256": ""
+    },
+    "expectations": {
+      "path": "expectations.md",
+      "sha256": ""
     }
   },
   "paper": {

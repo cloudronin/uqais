@@ -116,7 +116,7 @@ ${BUILD_CASES_CMD:-python -I studies/drivaerml/remit-v05/build_cases.py} || fail
 
 step "6 of 11: pre-registration"
 D=studies/drivaerml/remit-v05
-PREREG_FILES=("$ROUND/owner.json" "$ROUND/prereg.json" "$ROUND/brief.md" "$D/cases" "$D/reference.remit.json" "$D/training-ranges.json")
+PREREG_FILES=("$ROUND/owner.json" "$ROUND/prereg.json" "$ROUND/brief.md" "$ROUND/expectations.md" "$D/cases" "$D/reference.remit.json" "$D/training-ranges.json")
 if [ -f "$ROUND/brief.md" ] && [ -z "$(git status --porcelain --untracked-files=all -- "${PREREG_FILES[@]}")" ]; then
   echo "already committed at $(git log -1 --format=%h -- "$ROUND/prereg.json"); skipping"
 else
