@@ -1,5 +1,7 @@
 # Blind declaration protocol
 
+**Version 0.5 · adopted December 21, 2026.** Decision owner: Vishnu ("Skip v0.4, do REMIT"). v0.5 is v0.4 plus rule 12: the run's answer is the reviewer's part of a Surrogate REMIT, checked by UofA's REMIT check before scoring. On who signs, his current call (Dec 21, 2026, "Signed decision is enough for today") is that the agent is named on REMIT, the package's machine seal covers it, and his signed decision at the end is the only human signature. That is his call for now, not a settled rule.
+
 **Version 0.4 · adopted December 20, 2026.** Decision owner: Vishnu ("Call it v0.4"). v0.4 is v0.3 plus rule 11, on how scoring keys are written; nothing a run sees changed. His words on adopting v0.3: "take the other 5 too", and on the owner template, "the test should assume owners record their held conditions, but does not have to enforce it, its recommended but not required."
 
 This protocol tests whether a fresh model, given a surrogate as its owner would describe it, the instructions for the method's three reviewer steps (1 Identify, 2 Characterize, 3 Screen) and the Roy and Oberkampf (2011) paper, declares the hidden variables that actually break the surrogate, with no variable list given. It borrows the shape of the praxis governed encoding protocol's C-series done-test (same sealed brief, unsteered fresh runs, restricted tools, transcript audit, any touch outside the surface voids a run) but is numbered on its own, so its versions do not mix with the encoding protocol's.
@@ -15,6 +17,7 @@ The first evidence is the sphere pilot in [studies/rq1-throwaway/blind-runs/](..
 | v0.1 | Dec 20, 2026 | First version. Hand-written owner brief; quadrant asks "known or unknown in training"; paper given as a link to fetch; scoring fixed in a project file before the runs; self-reports plus a later transcript audit | Sphere R1-1 to R1-5 | [briefs/round1-as-sent.md](../studies/rq1-throwaway/blind-runs/briefs/round1-as-sent.md) |
 | v0.2 | Dec 20, 2026 | Two changes: the quadrant asks "varied as a feature in training" (varied, or not varied: held at one condition or never recorded); the full paper as one local PDF, with pages read reported | Sphere R2-1 to R2-5 | [briefs/round2-as-sent.md](../studies/rq1-throwaway/blind-runs/briefs/round2-as-sent.md) |
 | v0.3 | Dec 20, 2026 | Six changes from the pilot audit: clean room, proof of reading, audit decides, pre-registration in the repo, a separate blind scorer, a fixed owner template for the brief. Plus version records and the rule on changes per round | Sphere R3, SN1; airfoil AF1, AFH1 | [blind-runs/](../studies/rq1-throwaway/blind-runs/) |
+| v0.5 | Dec 21, 2026 | Rule 12: the answer is the reviewer's part of Surrogate REMIT (typed: inputs bound to data columns, validity and regime edges as numbers, groups as formulas, missing variables with held values and match rules, known at use tied to an owner statement), merged with an owner's part filled ahead of the run and checked by `uofa_cli.remit`. A REMIT that still fails after the last submission is scored as failed. The brief adds the owner's REMIT fields a reviewer needs | Sphere S5H, airfoil A5H, pipe P5H (held condition given) | [v0.5-rounds.md](../studies/rq1-throwaway/blind-runs/v0.5-rounds.md) |
 | v0.4 | Dec 20, 2026 | Rule 11: every scoring item is judged on its own, does not overlap another, and states what counts and what does not. Keys rewritten for all three examples. Scoring only, so under rule 2 it is not a change a run sees | Pipe P4N, P4H; reruns S4H, S4N, A4N, A4H | This file |
 
 ## Rules of v0.4
@@ -108,6 +111,24 @@ Why: in the airfoil rounds under v0.3 (AF1, AFH1), item 1 ("names stall as a reg
 *Protects:* the scores. An item that leaves room for two readings lets the scorer, not the answer, decide the result.
 
 Rounds scored under v0.3 keep their v0.3 scores. A re-score of a v0.3 round with a v0.4 key is reported as its own labeled line beside the original, never in its place.
+
+## Rule 12 (v0.5): the answer is a Surrogate REMIT
+
+The run submits the reviewer's part of REMIT (`uofa_cli.remit.reviewer_schema()`), as typed JSON, not Markdown. The harness merges it with the owner's part (`remit-owner.json` in the round folder, filled before the run) and runs `uofa_cli.remit.check`, the only check that counts. While submissions remain (`answer.max_submissions` in `prereg.json`, 3 by default), a REMIT with an error goes back to the run as a tool error listing each finding, and the run may fix it. The last submission is final. A REMIT that still fails is scored as failed: every key item N in the totals; the blind scorer's own reading is kept in `scores.json` and listed beside it, never counted. Nobody fixes a REMIT by hand.
+
+- **What the run sees of the owner's part:** the data columns, the surrogate's inputs and quantity, the tolerance, and the at-use statements by id. **Never shown:** the use-case population (it names the out-of-range families the key asks about), the solver's numerical error, and whether each statement holds.
+- **What the audit adds:** every REMIT check result the run saw is recomputed from the logged submission and the committed owner part; a result the check would not give voids the run. Each run's merged REMIT is written to `results/remit/<run>.remit.json`, which steps 4 to 7 read with no hand step (`studies/rq1-throwaway/steps4to7/run_rounds.py`).
+- **The owner's part is labeled guesses**, the owner's to change before a round (edit `remit-owner.json`, `uqais-blind prepare`, commit).
+
+*Protects:* that steps 4 to 7 read what the reviewer declared, not what a person typed from it. In the Dec 20 worked examples, eight things had to come from outside the declarations.
+
+Under rule 2, v0.5 changes what a run sees in three linked ways (the answer form, the owner's REMIT block in the brief, the check's feedback), so its rounds are a new baseline, not an item-by-item comparison with v0.4. The keys are v0.4's, unchanged.
+
+## Known limits of v0.5
+
+- The rounds give the held condition, and the owner's data columns and at-use statements name it again (the sphere's `fluid` and `nu` columns, the pipe's `wall`). These rounds test whether a run can fill REMIT so steps 4 to 7 run, not whether it discovers the hidden variable unaided; that stays the no-held rounds' question.
+- A run that sees the check's findings can fix structure, not physics: the check never says which variables are missing or which edges are wrong.
+- Steps 4 to 7 still draw cases from the committed case files (`steps4to7/draw.py`); `run_rounds.py` checks those files against the owner's declared population but does not draw from it.
 
 ## Known limits of v0.4
 

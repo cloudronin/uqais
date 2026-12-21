@@ -42,6 +42,9 @@ def one_run(run_id, round_dir, prereg, pages, client, out_dir, facts):
               key_source=client.key_source, params=params, params_sha256=core.sha256_bytes(core.canonical(params)),
               allowed_tools=prereg["allowed_tools"], max_turns=prereg["run"]["max_turns"])
     messages = [{"role": "user", "content": brief}]
+    remit_round = core.answer_format(prereg) == core.REMIT
+    owner = core.load_remit_owner(round_dir, prereg) if remit_round else None
+    submissions, remit_record = 0, None
     sent = 0
     status, answer, error = "max_turns", None, None
     totals = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
@@ -81,22 +84,44 @@ def one_run(run_id, round_dir, prereg, pages, client, out_dir, facts):
         for block in uses:
             log.write("tool_call", turn=turn, tool_use_id=block["id"], name=block["name"], input=block.get("input"))
             text, is_error = core.run_tool(block["name"], block.get("input"), pages, definitions)
+            final = True
+            if remit_round and block["name"] == core.SUBMIT and not is_error:
+                submissions += 1
+                text, is_error, form, findings, final = core.remit_submission(
+                    owner, block["input"], submissions, prereg["answer"]["max_submissions"], run_id,
+                    prereg["run"]["model"], prereg["protocol_version"])
+                passed = not any(f["severity"] == "error" for f in findings)
+                log.write("remit_check", turn=turn, tool_use_id=block["id"], submission=submissions,
+                          passed=passed, findings=findings)
+                remit_record = {"passed": passed, "submissions": submissions, "findings": findings,
+                                "first_submission_passed": (remit_record or {}).get("first_submission_passed",
+                                                                                     passed if submissions == 1 else None)}
+                if final and form is not None:
+                    path = Path(out_dir) / "remit" / f"{run_id}.remit.json"
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(json.dumps(form, indent=1, ensure_ascii=False) + "\n")
             record = core.redact_pages([{"role": "user", "content": [
                 {"type": "tool_result", "tool_use_id": block["id"], "content": text, "is_error": is_error}]}], pages)
             log.write("tool_result", turn=turn, tool_use_id=block["id"], name=block["name"], is_error=is_error,
                       chars=len(text), result=record[0]["content"][0]["content"])
             results.append({"type": "tool_result", "tool_use_id": block["id"], "content": text,
                             **({"is_error": True} if is_error else {})})
-            if block["name"] == core.SUBMIT and not is_error:
+            if block["name"] == core.SUBMIT and not is_error and final:
                 submitted = block["input"]
         if submitted is not None:
             status, answer = "submitted", {**submitted, "source": "submit_answer"}
+            if remit_round:
+                answer["declaration"] = core.render_remit_answer(submitted)
+                answer["remit_check"] = remit_record
             break
         messages.append({"role": "user", "content": results})
         cap = prereg["run"].get("max_cost_usd")
         if cap is not None and spent >= cap:  # DEFAULT: a spending stop per run, from logged token counts
             status = "cost_cap"
             break
+    if remit_round and status != "submitted":
+        answer = {**(answer or {}), "remit_check": remit_record or {"passed": False, "submissions": submissions,
+                                                                    "findings": [], "first_submission_passed": None}}
     log.write("run_end", status=status, answer=answer, usage=totals, error=error)
     log.close()
     return run_id, status, error

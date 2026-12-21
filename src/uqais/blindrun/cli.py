@@ -19,7 +19,7 @@ from .clients import DEFAULT_KEY_FILE, AnthropicClient, FakeClient, demo_script
 
 def _client(args, prereg, pages):
     if args.dry_run:
-        return lambda run_id: FakeClient(demo_script(prereg, pages), model="dry-run-fake")
+        return lambda run_id: FakeClient(demo_script(prereg, pages, args.round_dir), model="dry-run-fake")
     shared = AnthropicClient(key_file=args.key_file)
     return lambda run_id: shared
 
@@ -47,6 +47,10 @@ def write_findings(round_dir, out_dir):
     (dest / "runs").mkdir(exist_ok=True)
     for log in sorted((out_dir / "runs").glob("*.jsonl")):
         (dest / "runs" / log.name).write_bytes(log.read_bytes())
+    if (out_dir / "remit").exists():  # v0.5: each run's merged REMIT, which steps 4 to 7 read
+        (dest / "remit").mkdir(exist_ok=True)
+        for form in sorted((out_dir / "remit").glob("*.remit.json")):
+            (dest / "remit" / form.name).write_bytes(form.read_bytes())
     return dest
 
 
