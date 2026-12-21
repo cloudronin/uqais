@@ -102,18 +102,34 @@ def points(stream, car):
     return cloud, sample, span
 
 
-def guest():
-    # Never put contact details, guestbook responses or signed URLs in Git.
-    name = input("Harvard guestbook full name: ").strip()
-    email = getpass.getpass("Guestbook email (hidden): ").strip()
-    institution = input("Institution or affiliation: ").strip()
-    position = input("Position: ").strip()
-    purpose = input("Project purpose: ").strip()
-    if not all((name, email, institution, position, purpose)):
-        raise ValueError("All guestbook fields are required")
-    return json.dumps({"guestbookResponse": {
-        "name": name, "email": email, "institution": institution,
-        "position": position, "answers": [{"id": 559, "value": purpose}]}})
+class Guestbook:
+    """Collect only answers Harvard cannot supply from the authenticated profile."""
+    def __init__(self, profile=None):
+        self.profile = profile or {}
+        self.body = None
+
+    def response(self):
+        if self.body is not None:
+            return self.body
+        # Dataverse defaults omitted identity fields from the signed-in account.
+        fields = [
+            ("name", "displayName", "Full name"),
+            ("email", "email", "Email (hidden)"),
+            ("institution", "affiliation", "Institution or affiliation"),
+            ("position", "position", "Position"),
+        ]
+        data = {}
+        for field, attribute, label in fields:
+            if (self.profile.get(attribute) or "").strip():
+                continue
+            prompt = getpass.getpass if field == "email" else input
+            data[field] = prompt(label + ": ").strip()
+        purpose = input("DrivAerNet++ project purpose (required by Harvard): ").strip()
+        if not purpose or not all(data.values()):
+            raise ValueError("Required guestbook field left blank")
+        data["answers"] = [{"id": 559, "value": purpose}]
+        self.body = json.dumps({"guestbookResponse": data})
+        return self.body
 
 
 class RangeZip:
@@ -198,16 +214,13 @@ def harvard(url, body=None):
 
 
 def signed_link(info, credentials):
-    link = harvard(HOST + str(info["id"]), credentials[0])["signedUrl"]
+    link = harvard(HOST + str(info["id"]), credentials.response())["signedUrl"]
     if not link.startswith("https://dataverse.harvard.edu/"):
         raise ValueError("Unexpected signed URL host")
     return link
 
 
 def probe(info, credentials, strict=False):
-    if not credentials:
-        credentials.append(guest())
-
     def grant():
         return signed_link(info, credentials)
 
@@ -247,8 +260,6 @@ def download(info, cache, credentials):
         if attempt == 3:
             raise RuntimeError(f"Download incomplete. Get {name} from https://doi.org/"
                                f"10.7910/DVN/OYU2FG and place it at {manual}, then rerun.")
-        if not credentials:
-            credentials.append(guest())
         print(f"{name}: resuming at {size:,} of {info['size']:,} bytes", flush=True)
         try:
             link = signed_link(info, credentials)
@@ -319,12 +330,12 @@ def verify(cache, car, row):
             raise ValueError(f"Damaged checkpoint for {car}")
 
 
-def process(cache, roles, keep):
+def process(cache, roles, keep, credentials=None):
     state = cache / "progress.json"
     wanted = {key(car): car for car in roles}
     progress = json.loads(state.read_text()) if state.exists() else {}
     rows = {}
-    credentials = []
+    credentials = credentials or Guestbook()
     archives = sorted(SOURCES["archives"], key=lambda a: (not a["name"].startswith("F_D"), a["name"]))
     for info in archives:
         name = info["name"]
@@ -429,6 +440,8 @@ def main():
     parser.add_argument("--plan", action="store_true", help="Show selection only")
     parser.add_argument("--check-access", action="store_true",
                         help="Test login and the first ZIP index only, without a full download")
+    parser.add_argument("--manual-profile", action="store_true",
+                        help="Override Harvard account details for this guestbook response")
     args = parser.parse_args()
     roles = select()
     print(len(roles), "cars across", len(SOURCES["archives"]), "archives")
@@ -442,17 +455,22 @@ def main():
         print("Publish 5,000-point samples on the public data branch. Keep larger clouds local.")
     if args.plan:
         return
-    if input("Type OK to proceed: ").strip() != "OK":
-        return
+    profile = None
     if os.getenv("DATAVERSE_TOKEN") or os.getenv("DATAVERSE_API_TOKEN"):
-        harvard("https://dataverse.harvard.edu/api/users/:me")
+        profile = harvard("https://dataverse.harvard.edu/api/users/:me")
         print("Harvard API login verified.", flush=True)
     elif args.check_access:
         raise SystemExit("Set DATAVERSE_TOKEN or DATAVERSE_API_TOKEN before testing.")
+    if profile and not args.manual_profile:
+        print("Harvard will use your account name, email, affiliation and position where available.")
+        print("To enter different details, cancel and rerun with --manual-profile.")
+    if input("Type OK to proceed: ").strip() != "OK":
+        return
+    credentials = Guestbook(None if args.manual_profile else profile)
     if args.check_access:
         info = next(i for i in SOURCES["archives"] if i["name"] == "F_D_WM_WW_1.zip")
         try:
-            remote = probe(info, [], strict=True)
+            remote = probe(info, credentials, strict=True)
             if remote is None:
                 raise SystemExit("Empty ZIP index.")
             with zipfile.ZipFile(remote) as z:
@@ -465,7 +483,7 @@ def main():
     import fcntl
     with (cache / ".lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        rows, sources = process(cache, roles, args.keep)
+        rows, sources = process(cache, roles, args.keep, credentials)
         stage, files = package(cache, roles, rows, sources)
         print("Verified samples in", stage / DATA)
         if args.push:

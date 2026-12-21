@@ -9,7 +9,7 @@ python3 -m venv .venv
 caffeinate -i .venv/bin/python studies/drivaernet/sample.py --push
 ```
 
-The script prompts locally for the five Harvard guestbook fields once per invocation. No signed links or contact information go into the upload. Read [the license](NOTICE.md) before running.
+[Harvard guestbook 601](https://dataverse.harvard.edu/api/guestbooks/601) requires a project purpose even for a signed-in user. The [Data Access API](https://guides.dataverse.org/en/latest/api/dataaccess.html#basic-file-access) defaults omitted identity fields to the account profile. The script asks only for missing fields and the purpose, and reuses the response in memory for the run. To override the account details for this submission, use --manual-profile. Without a token the normal download prompts for all five fields. No signed links or contact information go into the upload. Read [the license](NOTICE.md) before running.
 
 Without --push the results stay local. With --push the script creates the public branch data/drivaernet-samples on origin only if it does not already exist. It uses the current HEAD as parent and adds only the samples, attribution and manifest using a temporary index. Use the supplied fresh clone so HEAD contains no private commits. No PR merge or main update. Rerun the same command after a network interruption. Local arrays are kept after upload. To use an external disk add `--cache /Volumes/YourDisk/DrivAerNet-v2-cache` every time. Use --plan to check selection without downloading.
 
@@ -37,6 +37,6 @@ export DATAVERSE_TOKEN
 .venv/bin/python studies/drivaernet/sample.py --check-access
 ```
 
-Type OK, then supply your name, email, affiliation, position and project purpose. The test checks the account, requests a guestbook grant and tries to open the first detailed fastback ZIP index. It never falls back to downloading a complete archive or pushes data. An API login alone does not verify file access. In cloud testing login and guestbook succeeded but the signed ZIP GET returned HTTP 404. If this happens on your Mac, avoid starting the automatic transfer until resolved. The existing manual ZIP option remains available.
+Type OK, then enter your project purpose and any missing fields. The test checks the account, requests a guestbook grant and tries to open the first detailed fastback ZIP index. It never falls back to downloading a complete archive or pushes data. An API login alone does not verify file access. In cloud testing login and guestbook succeeded but the signed ZIP GET returned HTTP 404. If this happens on your Mac, avoid starting the automatic transfer until resolved. The existing manual ZIP option remains available.
 
 The token is sent to the Harvard API through curl configuration on stdin. Signed downloads use the returned short-lived link without forwarding the API token to storage providers.

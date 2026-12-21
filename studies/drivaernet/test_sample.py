@@ -91,3 +91,21 @@ class Preparation(unittest.TestCase):
             self.assertIn("X-Dataverse-key: fake-test-key", kwargs["input"])
             with self.assertRaises(ValueError):
                 s.harvard("https://example.org/api/access/datafile/1")
+
+    def test_account_supplies_identity(self):
+        profile = dict(displayName="Example", email="test@example.org",
+                       affiliation="University", position="Researcher")
+        with patch("builtins.input", side_effect=["Drag research"]) as prompt, \
+                patch("getpass.getpass", side_effect=AssertionError):
+            book = s.Guestbook(profile)
+            expected = {"guestbookResponse": {"answers": [{"id": 559, "value": "Drag research"}]}}
+            self.assertEqual(json.loads(book.response()), expected)
+            self.assertEqual(json.loads(book.response()), expected)
+            prompt.assert_called_once()
+
+    def test_missing_affiliation(self):
+        profile = dict(displayName="Example", email="test@example.org", position="Researcher")
+        with patch("builtins.input", side_effect=["Institute", "Study"]):
+            data = json.loads(s.Guestbook(profile).response())["guestbookResponse"]
+            self.assertEqual(data["institution"], "Institute")
+            self.assertEqual(set(data), {"institution", "answers"})
