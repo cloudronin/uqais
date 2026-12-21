@@ -1,4 +1,4 @@
-"""Render the NWC27 figures from the original v0.5 fixed runs."""
+"""Render the NWC27 figures from the v0.6 fill-in runs."""
 import json
 from pathlib import Path
 from statistics import median
@@ -13,15 +13,16 @@ WIDTH, FONT = 6.5, 8
 OUT = Path(__file__).resolve().parent
 STUDIES = OUT.parents[1]
 EXAMPLES = STUDIES / "rq1-throwaway/blind-runs"
-CARS = STUDIES / "drivaerml/remit-v05/round/results/steps4to7/fixed"
+CARS = STUDIES / "drivaerml/remit-v05/round/results/steps4to7-v0.6/fixed"
 CASES = [("sphere", "S", "Sphere drag"), ("airfoil", "A", "Airfoil lift"),
          ("pipe", "P", "Pipe heat transfer")]
-BUDGET = ("budgets", "drivaerml")
-SHARE = ("audit", "to_full_calculation")
+GROWN = EXAMPLES / "v0.6-grown"
+SCALES = ("1", "2", "3", "4", "6")
+WORKED = ("table_95", "fill_in")
 SWEEP, OWNER = "sweep", "tolerance"
 KEYS = ["0.005", "0.01", "0.02", "0.03"]
 METHODS = ["one_entry", "derived", "cart"]
-LABELS = ["One error number (the one-entry table)", "UQAIS router", "Plain decision tree (CART)"]
+LABELS = ["One-entry table candidate", "UQAIS fill-in", "Plain decision tree (CART)"]
 NAMES = ["seven_steps", "known_when", "worked_examples", "drivaerml_tolerance", "never_worse"]
 STEPS = [
     ("1. Identify",
@@ -62,18 +63,34 @@ def data():
         except (KeyError, ValueError, TypeError) as exc:
             raise ValueError(f"{path} at {'.'.join(keys)}: {exc}") from exc
 
-    examples = [[EXAMPLES / f"v0.5-{name}-held/results/steps4to7/fixed/{prefix}5H-{i}-fixed.json"
-                 for i in range(1, 6)] for name, prefix, _ in CASES]
+    examples = [[GROWN / name / f"{prefix}5H-{i}.json" for i in range(1, 6)]
+                for name, prefix, _ in CASES]
     cars = [CARS / f"D5H-{i}.json" for i in range(1, 6)]
     files = {p: json.loads(p.read_text()) for group in examples + [cars] for p in group}
-    worked = [[[read(p, *BUDGET, method, *SHARE) for p in group]
-               for method in METHODS[:2]] for group in examples]
+    for path, record in files.items():
+        if record.get("selection") != "fill-in":
+            raise ValueError(f"{path}: expected fill-in selection")
+    counts = []
+    worked = []
+    for scale in SCALES:
+        sizes = set()
+        for group in examples:
+            for path in group:
+                try:
+                    sizes.add(files[path]["scales"][scale]["cases"])
+                except KeyError as exc:
+                    raise ValueError(f"{path}: missing {exc} at scale {scale}") from exc
+        if len(sizes) != 1:
+            raise ValueError(f"Inconsistent case counts at scale {scale}: {sizes}")
+        counts.append(sizes.pop())
+        worked.append([[median(read(p, "scales", scale, "fixed_cut", key) for p in group)
+                        for key in WORKED] for group in examples])
     sweep = [[[read(p, SWEEP, key, method) for p in cars] for method in METHODS]
              for key in KEYS]
     owners = {read(p, OWNER) for p in cars}
     if len(owners) != 1 or not owners <= set(map(float, KEYS)):
         raise ValueError(f"Inconsistent owner tolerance or absent sweep point: {owners}")
-    return worked, sweep, owners.pop()
+    return counts, worked, sweep, owners.pop()
 
 
 def save(fig, number):
@@ -148,47 +165,59 @@ def quadrant():
     save(fig, 2)
 
 
-def bars(number, values, owner=None):
-    cars = number == 4
-    fig, ax = plt.subplots(figsize=(WIDTH, 4.2))
-    fig.subplots_adjust(left=.135, right=.99, bottom=.32 if cars else .26, top=.76)
-    labels = [c[2] for c in CASES]
-    if cars:
-        labels = [f"{1000*float(k):g}" + ("\nOwner’s tolerance" if float(k) == owner else "")
-                  for k in KEYS]
-    width = .303 if cars else .32
+def worked_examples(counts, worked):
+    fig, axes = plt.subplots(3, 1, figsize=(WIDTH, 5.2), sharex=True)
+    fig.subplots_adjust(left=.13, right=.97, bottom=.13, top=.86, hspace=.39)
+    for i, (ax, (_, _, title)) in enumerate(zip(axes, CASES)):
+        ax.set_title(title, loc="left", fontsize=FONT+1, weight="bold", pad=5)
+        ax.set(ylim=(0, 115), yticks=[0, 50, 100], xticks=counts)
+        ax.spines[["right", "top"]].set_visible(False)
+        ax.grid(axis="y", color=".85", lw=.6)
+        ax.set_axisbelow(True)
+        ax.axvspan(counts[0]-55, counts[0]+55, color=".92", zorder=0)
+        for j, name in enumerate(["One-entry table at 95%", "UQAIS fill-in"]):
+            values = [100*row[i][j] for row in worked]
+            print(title, name, values)
+            ax.bar([x + (j-.5)*48 for x in counts], values, width=43,
+                   color=[".86", ".25"][j], edgecolor="black", lw=.65, label=name)
+        for x, row in zip(counts, worked):
+            table, router = row[i]
+            if table == router:
+                ax.text(x, 100*router+2, f"{router:.0%}", ha="center", va="bottom")
+            else:
+                for shift, value in [(-24, table), (24, router)]:
+                    ax.text(x+shift, 100*value+2, f"{value:.0%}", ha="center", va="bottom")
+    axes[0].legend(loc="lower center", bbox_to_anchor=(.5, 1.39), ncol=2, frameon=False)
+    axes[-1].set_xlabel("Case count")
+    fig.text(.022, .49, "Share of audit cases sent to the full calculation (%)",
+             rotation=90, va="center")
+    fig.text(.55, .923, f"Shaded column at {counts[0]} cases  •  Cost of the guarantee at small samples",
+             ha="center")
+    save(fig, 3)
+
+
+def tolerance_sweep(values, owner):
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.65))
+    fig.subplots_adjust(left=.135, right=.99, bottom=.23, top=.77)
+    labels = [f"{1000*float(k):g}" + ("\nOwner’s tolerance" if float(k) == owner else "")
+              for k in KEYS]
     ax.set_axisbelow(True)
     ax.grid(axis="y", color=".85", lw=.6)
     ax.spines[["right", "top"]].set_visible(False)
     for i, group in enumerate(values):
         for j, runs in enumerate(group):
-            x = i + (j-(len(group)-1)/2)*width
+            x = i + (j-1)*.303
             y = 100*median(runs)
-            conditional = j == 1 and i == (3 if cars else 1)
-            ax.bar(x, y, width*.91, color=[".86", ".25", "white"][j], edgecolor="black",
+            ax.bar(x, y, .276, color=[".86", ".25", "white"][j], edgecolor="black",
                    linewidth=.75, label=LABELS[j] if i == 0 else None)
-            if conditional:
-                ax.bar(x, y, width*.91, color="none", edgecolor="white", hatch="////", lw=0)
-            ax.text(x, y+4, f"{y:.0f}%", ha="center", weight="normal" if cars else "bold", clip_on=False)
-            if j == 1 and not cars:
-                for r, value in enumerate(runs):
-                    ax.plot(x+(r-2)*width*.16, 100*value, "o", ms=4, mfc="white",
-                            mec="black", mew=.8, clip_on=False, zorder=5)
-        print(labels[i].replace("\n", " "), [median(run) for run in group])
+            ax.text(x, y+3, f"{y:.0f}%", ha="center", clip_on=False)
+        print(labels[i].splitlines()[0], [median(run) for run in group])
     ax.set(ylim=(0, 100), xticks=range(len(labels)), xticklabels=labels,
-           ylabel="Share of the 145 test cars sent to full CFD (%)" if cars else
-                  "Share of cases sent to the full calculation (%)")
-    if cars:
-        ax.set_xlabel("Drag tolerance (1 study count = 0.001 Cd)")
-    fig.legend(loc="upper center", ncol=len(values[0]), columnspacing=1, handlelength=1.4,
-               handletextpad=.5, frameon=False)
-    fig.text(.55, .88, "Lower is better" + ("" if cars else "     •     Bars show medians. Circles show five router runs."),
-             ha="center")
-    note = ("The gain at 30 counts requires a route beyond the claimed range of vehicle width."
-            if cars else "The airfoil gain requires a route to 12°, beyond the surrogate’s claimed limit of 10°.")
-    fig.text(.5, .10, "Conditional savings  /  Hatched bar", ha="center", weight="bold")
-    fig.text(.5, .045, note, ha="center")
-    save(fig, number)
+           ylabel="Share of the 145 test cars sent to full CFD (%)",
+           xlabel="Drag tolerance (1 study count = 0.001 Cd)")
+    fig.legend(loc="upper center", ncol=3, columnspacing=1.5, frameon=False)
+    fig.text(.55, .87, "Lower is better", ha="center")
+    save(fig, 4)
 
 
 def decision():
@@ -221,9 +250,9 @@ def decision():
 
 
 if __name__ == "__main__":
-    worked, sweep, tolerance = data()
+    counts, worked, sweep, tolerance = data()
     steps()
     quadrant()
-    bars(3, worked)
-    bars(4, sweep, tolerance)
+    worked_examples(counts, worked)
+    tolerance_sweep(sweep, tolerance)
     decision()
