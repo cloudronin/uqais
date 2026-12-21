@@ -7,7 +7,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "E_S_WW_WM.zip",
@@ -16,7 +17,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_1.zip",
@@ -25,7 +27,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_2.zip",
@@ -34,7 +37,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_3.zip",
@@ -43,7 +47,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_4.zip",
@@ -52,7 +57,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_5.zip",
@@ -61,7 +67,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_6.zip",
@@ -70,7 +77,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_7.zip",
@@ -79,7 +87,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_D_WM_WW_8.zip",
@@ -88,7 +97,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_S_WWC_WM.zip",
@@ -97,7 +107,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "F_S_WWS_WM.zip",
@@ -106,7 +117,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "N_S_WWC_WM.zip",
@@ -115,7 +127,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "N_S_WWS_WM.zip",
@@ -124,7 +137,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     },
     {
       "name": "N_S_WW_WM.zip",
@@ -133,7 +147,8 @@
       "checksum": {
         "type": "MD5",
         "value": "not available in dataverse"
-      }
+      },
+      "storage": "globusNT"
     }
   ],
   "splits": {

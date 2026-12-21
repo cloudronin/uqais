@@ -109,3 +109,65 @@ class Preparation(unittest.TestCase):
             data = json.loads(s.Guestbook(profile).response())["guestbookResponse"]
             self.assertEqual(data["institution"], "Institute")
             self.assertEqual(set(data), {"institution", "answers"})
+
+    def test_globus_redirect(self):
+        import subprocess
+        info = {"id": 123}
+        book = s.Guestbook()
+        book.body = '{"guestbookResponse":{}}'
+        landing = "https://dataverse.harvard.edu/globus/download?callback=test"
+        grant = {"signedUrl": s.HOST + "123?test=1"}
+        with patch.object(s, "harvard", return_value=grant) as api, \
+                patch.object(subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], 0, "303\n" + landing)) as get:
+            self.assertEqual(s.globus_page(info, book), landing)
+            api.assert_called_once_with(s.HOST + "123?format=GlobusTransfer", book.body)
+            self.assertNotIn("-L", get.call_args.args[0])
+            self.assertNotIn("X-Dataverse-key", get.call_args.kwargs["input"])
+            get.return_value.stdout = "303\nhttps://example.org/globus/download?callback=test"
+            with self.assertRaises(ValueError):
+                s.globus_page(info, book)
+
+    def test_globus_source_retry(self):
+        import base64
+        import subprocess
+        info = dict(name="one.zip", size=1234, id=42, storage="globusNT")
+        dataset = {"latestVersion": {"files": [{"dataFile": dict(
+            id=42, filename="one.zip", filesize=1234, storageIdentifier="globusNT://item")}]}}
+        callback = "https://dataverse.harvard.edu/api/v1/datasets/10593617/globusDownloadParameters?downloadId=demo"
+        landing = "https://dataverse.harvard.edu/globus/download?callback=" + base64.b64encode(
+            callback.encode()).decode()
+        params = dict(datasetId=10593617, endpoint="endpoint", files={"42": "endpoint/item"})
+        responses = [{"message": "List of files to transfer not found."},
+                     {"data": {"queryParameters": params}}]
+        with patch.dict(s.SOURCES, archives=[info]), patch.object(s, "harvard", return_value=dataset), \
+                patch.object(s, "globus_page", return_value=landing) as grant, \
+                patch.object(s.time, "sleep"), patch.object(subprocess, "run", side_effect=[
+                    subprocess.CompletedProcess([], 0, json.dumps(r)) for r in responses]) as get:
+            s.check_globus(info, s.Guestbook())
+            grant.assert_called_once()
+            self.assertEqual(get.call_count, 2)
+
+    def test_globus_handoff_and_offline_resume(self):
+        car = "F_D_WM_WW_0002"
+        with tempfile.TemporaryDirectory() as d:
+            cache = Path(d)
+            path = cache / "one.zip"
+            payload = trimesh.creation.icosphere(subdivisions=5).export(file_type="stl")
+            with zipfile.ZipFile(cache / "incoming", "w") as z:
+                z.writestr(car + ".stl", payload)
+            info = dict(name=path.name, size=(cache / "incoming").stat().st_size, id=1, storage="globusNT")
+            with patch.dict(s.SOURCES, archives=[info]), patch.object(s, "probe", side_effect=AssertionError), \
+                    patch.object(s, "globus_page", return_value="https://dataverse.harvard.edu/globus/download?callback=test") as grant, \
+                    patch("webbrowser.open", return_value=True) as browser, \
+                    patch("builtins.input", side_effect=lambda _: ((cache / "incoming").rename(path), "")[1]):
+                with self.assertRaises(SystemExit):
+                    s.process(cache, {car: "audit"}, False)
+                grant.assert_not_called()
+                rows, sources = s.process(cache, {car: "audit"}, False, open_globus=True)
+                self.assertEqual(sources[0]["sha256"], s.sha(path))
+                self.assertTrue(path.is_file())
+                path.rename(cache / "completed")
+                self.assertEqual(s.process(cache, {car: "audit"}, False)[0], rows)
+                browser.assert_called_once()
+                grant.assert_called_once()

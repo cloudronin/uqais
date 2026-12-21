@@ -213,11 +213,93 @@ def harvard(url, body=None):
     return json.loads(result.stdout)["data"]
 
 
-def signed_link(info, credentials):
-    link = harvard(HOST + str(info["id"]), credentials.response())["signedUrl"]
+def signed_link(info, credentials, globus=False):
+    url = HOST + str(info["id"])
+    if globus:
+        url += "?format=GlobusTransfer"
+    link = harvard(url, credentials.response())["signedUrl"]
     if not link.startswith("https://dataverse.harvard.edu/"):
         raise ValueError("Unexpected signed URL host")
     return link
+
+
+def globus_page(info, credentials):
+    """Exchange a Dataverse guestbook response for the official transfer page."""
+    link = signed_link(info, credentials, globus=True)
+    # No -L and no API token here. The landing page is a web app, not a ZIP.
+    result = subprocess.run(
+        ["curl", "-q", "-sS", "--proto", "=https", "--max-time", "30",
+         "--max-filesize", "65536", "-o", os.devnull, "-w", "%{http_code}\\n%{redirect_url}",
+         "--config", "-"], input="url = " + json.dumps(link) + "\n",
+        capture_output=True, text=True, check=True)
+    status, _, page = result.stdout.partition("\n")
+    if status != "303" or not page.startswith("https://dataverse.harvard.edu/globus/download?"):
+        raise ValueError(f"Expected Harvard Globus redirect, got HTTP {status}")
+    return page
+
+
+def check_globus(info, credentials):
+    """Verify the registered source, without requesting transfer permissions or a task."""
+    import base64
+    from urllib.parse import parse_qs, urlsplit
+
+    dataset = harvard("https://dataverse.harvard.edu/api/datasets/10593617")
+    files = {item["dataFile"]["id"]: item["dataFile"]
+             for item in dataset["latestVersion"]["files"]}
+    for item in SOURCES["archives"]:
+        live = files[item["id"]]
+        if (live["filename"] != item["name"] or live["filesize"] != item["size"]
+                or live["storageIdentifier"].split("://")[0] != item["storage"]):
+            raise ValueError(f"Harvard metadata changed for {item['name']}")
+    print(f"Verified {len(SOURCES['archives'])} Harvard archive records.")
+    page = globus_page(info, credentials)
+    print("Harvard returned HTTP 303 to its Globus transfer page.")
+    encoded = parse_qs(urlsplit(page).query)["callback"][0].replace(" ", "+")
+    callback = base64.urlsafe_b64decode(encoded + "==").decode()
+    expected = "https://dataverse.harvard.edu/api/v1/datasets/10593617/globusDownloadParameters?"
+    if not callback.startswith(expected):
+        raise ValueError("Unexpected Globus callback")
+    # Harvard sometimes returns a transient missing-list response. Retry the
+    # same read-only callback, never a new guestbook submission.
+    for attempt in range(8):
+        result = subprocess.run(
+            ["curl", "-q", "-sS", "--proto", "=https", "--max-time", "15",
+             "--max-filesize", "1048576", "--config", "-"],
+            input="url = " + json.dumps(callback) + "\n", capture_output=True,
+            text=True, check=True)
+        response = json.loads(result.stdout)
+        if response.get("message") == "List of files to transfer not found.":
+            time.sleep(1)
+            continue
+        params = response["data"]["queryParameters"]
+        source = params["files"][str(info["id"])]
+        if (str(params["datasetId"]) != "10593617" or not params.get("endpoint")
+                or not source.startswith(params["endpoint"] + "/")
+                or not source.endswith("/" + files[info["id"]]["storageIdentifier"].split("://")[1])):
+            raise ValueError("Globus source does not match the selected file")
+        print("Verified Globus source for", info["name"])
+        print("No transfer started. Destination sign-in, transfer and ZIP contents remain untested.")
+        return
+    raise ValueError("Harvard returned the Globus page but could not resolve the transfer list.")
+
+
+def require_globus_file(info, cache, credentials, open_globus):
+    path = cache / info["name"]
+    if path.is_file():
+        return
+    print(f"Globus transfer required: {path} ({info['size']:,} bytes)", flush=True)
+    if not open_globus:
+        raise SystemExit("Supply the ZIP from https://doi.org/10.7910/DVN/OYU2FG "
+                         "or rerun with --open-globus to open Harvard's transfer page.")
+    if shutil.disk_usage(cache).free < info["size"] + 3_000_000_000:
+        raise SystemExit(f"Insufficient space in {cache}. Free space before starting Globus.")
+    import webbrowser
+    if not webbrowser.open(globus_page(info, credentials)):
+        raise SystemExit("Could not open a browser. Use https://doi.org/10.7910/DVN/OYU2FG")
+    print("Select this Mac's Globus collection and the cache folder shown above.")
+    print("Wait for Globus to report success. Rename the ZIP to the name shown if necessary.")
+    if input("Press Enter when complete, or type Q to pause: ").strip() or not path.is_file():
+        raise SystemExit("Paused. Rerun the same command when the ZIP is ready.")
 
 
 def probe(info, credentials, strict=False):
@@ -238,10 +320,16 @@ def probe(info, credentials, strict=False):
     return None
 
 
-def download(info, cache, credentials):
+def download(info, cache, credentials, open_globus=False):
     name = info["name"]
     dest = cache / (name + ".part")
     manual = cache / name
+    if info.get("storage") == "globusNT":
+        require_globus_file(info, cache, credentials, open_globus)
+        if manual.stat().st_size != info["size"]:
+            raise ValueError(f"Wait for Globus to finish or check the size of {manual}")
+        url = HOST + str(info["id"]) + "?format=GlobusTransfer"
+        return manual, dict(info, url=url, mode="globus-local", sha256=sha(manual))
     url = HOST + str(info["id"])
     curl = ["curl", "-q", "-f", "-S", "--proto", "=https", "--connect-timeout", "30"]
     for attempt in range(4):
@@ -330,7 +418,7 @@ def verify(cache, car, row):
             raise ValueError(f"Damaged checkpoint for {car}")
 
 
-def process(cache, roles, keep, credentials=None):
+def process(cache, roles, keep, credentials=None, open_globus=False):
     state = cache / "progress.json"
     wanted = {key(car): car for car in roles}
     progress = json.loads(state.read_text()) if state.exists() else {}
@@ -346,7 +434,8 @@ def process(cache, roles, keep, credentials=None):
             rows.update(saved)
             continue
         remote = None
-        if not any((cache / (name + suffix)).exists() for suffix in ("", ".part")):
+        if info.get("storage") != "globusNT" and not any(
+                (cache / (name + suffix)).exists() for suffix in ("", ".part")):
             remote = probe(info, credentials)
         if remote is not None:
             print("Reading selected members by range", name, flush=True)
@@ -356,13 +445,13 @@ def process(cache, roles, keep, credentials=None):
             write_json(state, progress)
             rows.update(saved)
             continue
-        path, source = download(info, cache, credentials)
+        path, source = download(info, cache, credentials, open_globus)
         paths = [path]
         sources = [source]
         if name == "F_D_WM_WW_1.zip" and not zipfile.is_zipfile(path):
             # Some releases may split one ZIP at arbitrary byte boundaries.
             for part in archives[1:8]:
-                p, meta = download(part, cache, credentials)
+                p, meta = download(part, cache, credentials, open_globus)
                 paths.append(p)
                 sources.append(meta)
             path = Parts(paths)
@@ -375,6 +464,9 @@ def process(cache, roles, keep, credentials=None):
             progress[meta["name"]] = dict(source=meta, cars={})
         write_json(state, progress)
         rows.update(saved)
+        if info.get("storage") == "globusNT":
+            print("Checkpoint saved. You can move these completed ZIPs off disk:",
+                  ", ".join(p.name for p in paths), flush=True)
         for p in paths:
             if not keep and p.suffix == ".part":
                 p.unlink()
@@ -439,7 +531,9 @@ def main():
     parser.add_argument("--keep", action="store_true", help="Retain downloaded ZIPs")
     parser.add_argument("--plan", action="store_true", help="Show selection only")
     parser.add_argument("--check-access", action="store_true",
-                        help="Test login and the first ZIP index only, without a full download")
+                        help="Verify account, file metadata and transfer route without transferring a ZIP")
+    parser.add_argument("--open-globus", action="store_true",
+                        help="Open Harvard's Globus transfer page for each missing ZIP")
     parser.add_argument("--manual-profile", action="store_true",
                         help="Override Harvard account details for this guestbook response")
     args = parser.parse_args()
@@ -449,14 +543,14 @@ def main():
     while not base.exists():
         base = base.parent
     total = sum(i["size"] for i in SOURCES["archives"])
-    print(f"Full archives: {total:,} bytes ({total / 1e9:.2f} GB). Range transfers may be smaller.")
-    print(f"Free disk: {shutil.disk_usage(base).free / 1e9:.2f} GB. Allow 100 GB for fallback.")
+    print(f"Full archives: {total:,} bytes ({total / 1e9:.2f} GB). Globus transfers whole archives.")
+    print(f"Free disk: {shutil.disk_usage(base).free / 1e9:.2f} GB. Allow 100 GB when processing sequentially.")
     if args.push and not args.check_access:
         print("Publish 5,000-point samples on the public data branch. Keep larger clouds local.")
     if args.plan:
         return
     profile = None
-    if os.getenv("DATAVERSE_TOKEN") or os.getenv("DATAVERSE_API_TOKEN"):
+    if (args.check_access or args.open_globus) and (os.getenv("DATAVERSE_TOKEN") or os.getenv("DATAVERSE_API_TOKEN")):
         profile = harvard("https://dataverse.harvard.edu/api/users/:me")
         print("Harvard API login verified.", flush=True)
     elif args.check_access:
@@ -470,6 +564,9 @@ def main():
     if args.check_access:
         info = next(i for i in SOURCES["archives"] if i["name"] == "F_D_WM_WW_1.zip")
         try:
+            if info.get("storage") == "globusNT":
+                check_globus(info, credentials)
+                return
             remote = probe(info, credentials, strict=True)
             if remote is None:
                 raise SystemExit("Empty ZIP index.")
@@ -483,7 +580,7 @@ def main():
     import fcntl
     with (cache / ".lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        rows, sources = process(cache, roles, args.keep, credentials)
+        rows, sources = process(cache, roles, args.keep, credentials, args.open_globus)
         stage, files = package(cache, roles, rows, sources)
         print("Verified samples in", stage / DATA)
         if args.push:
