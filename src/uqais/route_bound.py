@@ -17,7 +17,7 @@ that; the kept-back score is where it shows.
 import math
 from fractions import Fraction
 
-from scipy.stats import binom
+from scipy.stats import beta, binom
 
 from .splits import MIN_ROUTE_CASES  # noqa: F401  (rank(MIN_ROUTE_CASES) is MIN_ROUTE_CASES; a test holds it)
 
@@ -34,6 +34,66 @@ def rank(n, coverage=COVERAGE, confidence=CONFIDENCE):
         if binom.cdf(m - 1, n, coverage) >= confidence:
             return m
     return None
+
+
+def cases_needed(coverage=COVERAGE, confidence=CONFIDENCE, over=0):
+    """The fewest bound cases n for which a route gets a tolerance bound when `over` of them may sit above it.
+
+    The bound is then the (n - over)-th smallest error, so this is the smallest n with rank(n) <= n - over,
+    equivalently P(Binomial(n, 1 - coverage) <= over) <= 1 - confidence. It uses rank()'s own expression,
+    so at over = 0 it is the smallest n for which rank(n) is not None (29 at 90 % and 95 %).
+    """
+    if not 0 < coverage < 1 or not 0 < confidence < 1:
+        raise ValueError("coverage and confidence must be strictly between 0 and 1")
+    if over < 0:
+        raise ValueError("cases over the bound must be 0 or more")
+
+    def enough(n):
+        return binom.cdf(n - over - 1, n, coverage) >= confidence
+
+    lo, hi = over, over + 1      # enough(over) is False: the cdf at -1 is 0
+    while not enough(hi):
+        lo, hi = hi, 2 * hi
+        if hi > 10**9:
+            raise ValueError("no case count up to 10^9 reaches that coverage and confidence")
+    while hi - lo > 1:           # enough() rises with n, so bisect between a False lo and a True hi
+        mid = (lo + hi) // 2
+        lo, hi = (lo, mid) if enough(mid) else (mid, hi)
+    return hi
+
+
+def strongest_coverage(n, confidence=CONFIDENCE, over=0):
+    """The largest coverage that n bound cases support at `confidence`, with `over` of them above the bound.
+
+    The coverage of the m-th smallest of n is Beta(m, n - m + 1), m = n - over, so this is its
+    (1 - confidence) quantile. None when n <= over (no case is left to bound with).
+    """
+    if not 0 < confidence < 1:
+        raise ValueError("confidence must be strictly between 0 and 1")
+    m = n - over
+    if m < 1:
+        return None
+    return float(beta.ppf(1 - confidence, m, n - m + 1))
+
+
+def budget(total, share, coverage=COVERAGE, confidence=CONFIDENCE, over=0):
+    """What a budget of `total` bound cases buys when the smallest route gets `share` of them.
+
+    {"needed": cases one route needs, "routes": routes the budget can bound if split evenly (total // needed),
+     "smallest": cases in the smallest route (floor(total * share)), "bounded": whether that is enough,
+     "budget_needed": the total that gives the smallest route enough (ceil(needed / share)),
+     "strongest_coverage": what the smallest route's cases support at `confidence`}
+    """
+    if total < 0:
+        raise ValueError("the case budget must be 0 or more")
+    if not 0 < share <= 1:
+        raise ValueError("the smallest route's share must be above 0 and at most 1")
+    exact = Fraction(str(share))
+    needed = cases_needed(coverage, confidence, over)
+    smallest = math.floor(total * exact)
+    return {"needed": needed, "routes": total // needed, "smallest": smallest, "bounded": smallest >= needed,
+            "budget_needed": math.ceil(needed / exact),
+            "strongest_coverage": strongest_coverage(smallest, confidence, over)}
 
 
 def conformal_rank(n, coverage=COVERAGE):
