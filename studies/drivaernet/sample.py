@@ -17,6 +17,8 @@ import zipfile
 
 import numpy as np
 
+from globus_auto import AutoTransfers
+
 HERE = Path(__file__).resolve().parent
 SOURCES = json.loads((HERE / "sources.json").read_text())
 SALT = "uqais-nwc27-drivaernet-v1:"
@@ -210,7 +212,10 @@ def harvard(url, body=None):
     result = subprocess.run(["curl", "-q", "-fsS", "--max-time", "60", "--max-filesize",
                              "1048576", "--config", "-", url],
                             input=config, text=True, stdout=subprocess.PIPE, check=True)
-    return json.loads(result.stdout)["data"]
+    response = json.loads(result.stdout)
+    if url.endswith("/monitorGlobusDownload") and response.get("status") == "OK":
+        return response.get("data", response.get("message"))
+    return response["data"]
 
 
 def signed_link(info, credentials, globus=False):
@@ -261,7 +266,7 @@ def check_globus(info, credentials):
         raise ValueError("Unexpected Globus callback")
     # Harvard sometimes returns a transient missing-list response. Retry the
     # same read-only callback, never a new guestbook submission.
-    for attempt in range(8):
+    for attempt in range(20):
         result = subprocess.run(
             ["curl", "-q", "-sS", "--proto", "=https", "--max-time", "15",
              "--max-filesize", "1048576", "--config", "-"],
@@ -278,8 +283,7 @@ def check_globus(info, credentials):
                 or not source.endswith("/" + files[info["id"]]["storageIdentifier"].split("://")[1])):
             raise ValueError("Globus source does not match the selected file")
         print("Verified Globus source for", info["name"])
-        print("No transfer started. Destination sign-in, transfer and ZIP contents remain untested.")
-        return
+        return source
     raise ValueError("Harvard returned the Globus page but could not resolve the transfer list.")
 
 
@@ -320,11 +324,15 @@ def probe(info, credentials, strict=False):
     return None
 
 
-def download(info, cache, credentials, open_globus=False):
+def download(info, cache, credentials, open_globus=False, auto=None):
     name = info["name"]
     dest = cache / (name + ".part")
     manual = cache / name
     if info.get("storage") == "globusNT":
+        if auto is not None and not manual.exists():
+            incoming = auto.fetch(info)
+            return incoming, dict(info, url=HOST + str(info["id"]) + "?format=GlobusTransfer",
+                                  mode="globus-auto", sha256=sha(incoming))
         require_globus_file(info, cache, credentials, open_globus)
         if manual.stat().st_size != info["size"]:
             raise ValueError(f"Wait for Globus to finish or check the size of {manual}")
@@ -418,7 +426,7 @@ def verify(cache, car, row):
             raise ValueError(f"Damaged checkpoint for {car}")
 
 
-def process(cache, roles, keep, credentials=None, open_globus=False):
+def process(cache, roles, keep, credentials=None, open_globus=False, auto=None):
     state = cache / "progress.json"
     wanted = {key(car): car for car in roles}
     progress = json.loads(state.read_text()) if state.exists() else {}
@@ -445,13 +453,13 @@ def process(cache, roles, keep, credentials=None, open_globus=False):
             write_json(state, progress)
             rows.update(saved)
             continue
-        path, source = download(info, cache, credentials, open_globus)
+        path, source = download(info, cache, credentials, open_globus, auto)
         paths = [path]
         sources = [source]
         if name == "F_D_WM_WW_1.zip" and not zipfile.is_zipfile(path):
             # Some releases may split one ZIP at arbitrary byte boundaries.
             for part in archives[1:8]:
-                p, meta = download(part, cache, credentials, open_globus)
+                p, meta = download(part, cache, credentials, open_globus, auto)
                 paths.append(p)
                 sources.append(meta)
             path = Parts(paths)
@@ -464,12 +472,19 @@ def process(cache, roles, keep, credentials=None, open_globus=False):
             progress[meta["name"]] = dict(source=meta, cars={})
         write_json(state, progress)
         rows.update(saved)
-        if info.get("storage") == "globusNT":
-            print("Checkpoint saved. You can move these completed ZIPs off disk:",
-                  ", ".join(p.name for p in paths), flush=True)
-        for p in paths:
-            if not keep and p.suffix == ".part":
+        print("Checkpoint saved:", name, flush=True)
+        for p, meta in zip(paths, sources):
+            if meta.get("mode") == "globus-auto" and not keep:
+                # Only remove files created for this job, after validating the checkpoint.
+                if auto is None or p.parent != auto.folder or p.is_symlink():
+                    raise ValueError("Unexpected automatic transfer path")
+                if p.stat().st_size != meta["size"] or sha(p) != meta["sha256"]:
+                    raise ValueError(f"Archive changed during sampling: {p}")
                 p.unlink()
+            elif not keep and p.suffix == ".part":
+                p.unlink()
+            else:
+                print("Retained archive:", p, flush=True)
     missing = roles.keys() - rows.keys()
     if missing:
         raise ValueError(f"Missing {len(missing)} geometries, including {sorted(missing)[:5]}")
@@ -532,7 +547,10 @@ def main():
     parser.add_argument("--plan", action="store_true", help="Show selection only")
     parser.add_argument("--check-access", action="store_true",
                         help="Verify account, file metadata and transfer route without transferring a ZIP")
-    parser.add_argument("--open-globus", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--auto-globus", action="store_true",
+                       help="Use the signed-in Globus CLI and this Mac's local collection")
+    modes.add_argument("--open-globus", action="store_true",
                         help="Open Harvard's Globus transfer page for each missing ZIP")
     parser.add_argument("--manual-profile", action="store_true",
                         help="Override Harvard account details for this guestbook response")
@@ -550,22 +568,41 @@ def main():
     if args.plan:
         return
     profile = None
-    if (args.check_access or args.open_globus) and (os.getenv("DATAVERSE_TOKEN") or os.getenv("DATAVERSE_API_TOKEN")):
+    if (args.check_access or args.open_globus or args.auto_globus) and (
+            os.getenv("DATAVERSE_TOKEN") or os.getenv("DATAVERSE_API_TOKEN")):
         profile = harvard("https://dataverse.harvard.edu/api/users/:me")
         print("Harvard API login verified.", flush=True)
-    elif args.check_access:
-        raise SystemExit("Set DATAVERSE_TOKEN or DATAVERSE_API_TOKEN before testing.")
+    elif args.check_access or args.auto_globus:
+        raise SystemExit("Set DATAVERSE_TOKEN or DATAVERSE_API_TOKEN before starting.")
     if profile and not args.manual_profile:
         print("Harvard will use your account name, email, affiliation and position where available.")
         print("To enter different details, cancel and rerun with --manual-profile.")
+    if args.auto_globus:
+        print("Destination: this computer's Globus Connect Personal collection at",
+              args.cache.expanduser().resolve())
+        if args.check_access:
+            print("Preflight only. No archive transfer or upload.")
+        elif args.keep:
+            print("Keep all transferred ZIPs. Allow space for the full archive set.")
+        else:
+            print("Automatically transfer one ZIP at a time and remove automatic copies after sampling.")
     if input("Type OK to proceed: ").strip() != "OK":
         return
     credentials = Guestbook(None if args.manual_profile else profile)
+    cache = args.cache.expanduser().resolve()
+    auto = None
+    if args.auto_globus:
+        cache.mkdir(parents=True, exist_ok=True)
+        auto = AutoTransfers(cache, harvard, lambda item: check_globus(item, credentials), write_json)
     if args.check_access:
         info = next(i for i in SOURCES["archives"] if i["name"] == "F_D_WM_WW_1.zip")
         try:
             if info.get("storage") == "globusNT":
-                check_globus(info, credentials)
+                if auto is not None:
+                    auto.check(info)
+                else:
+                    check_globus(info, credentials)
+                    print("No transfer started. Destination and ZIP contents remain untested.")
                 return
             remote = probe(info, credentials, strict=True)
             if remote is None:
@@ -575,12 +612,11 @@ def main():
         except (OSError, ValueError, KeyError, subprocess.CalledProcessError, zipfile.BadZipFile) as exc:
             raise SystemExit(f"Access test stopped before full download: {exc}") from None
         return
-    cache = args.cache.expanduser().resolve()
     cache.mkdir(parents=True, exist_ok=True)
     import fcntl
     with (cache / ".lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        rows, sources = process(cache, roles, args.keep, credentials, args.open_globus)
+        rows, sources = process(cache, roles, args.keep, credentials, args.open_globus, auto)
         stage, files = package(cache, roles, rows, sources)
         print("Verified samples in", stage / DATA)
         if args.push:

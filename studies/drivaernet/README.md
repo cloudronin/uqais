@@ -2,7 +2,7 @@
 
 Harvard stores all 15 mesh ZIPs on a managed Globus collection. The regular signed HTTP route returned 404 even for a valid token and an unexpired URL. The request with `format=GlobusTransfer` returned HTTP 303 to Harvard's transfer app, and the app's transfer parameters identified the correct first fastback ZIP. Dataverse 6.12.1 [implements this redirect](https://github.com/IQSS/dataverse/blob/v6.12.1/src/main/java/edu/harvard/iq/dataverse/api/DownloadInstanceWriter.java#L226). Its [Globus storage driver](https://github.com/IQSS/dataverse/blob/v6.12.1/src/main/java/edu/harvard/iq/dataverse/dataaccess/GlobusOverlayAccessIO.java#L241-L248) can return no HTTP stream. HTTP range selection is unavailable for this collection.
 
-The script prepares geometry only. No predictions or study errors are involved. The live test covered the source handoff. A real transfer to a Mac and the contents of the ZIPs remain unverified. A Globus transfer requires signing in to Globus and selecting a destination. A Harvard API token alone cannot complete it.
+This script prepares geometry only. The automatic mode uses the local Globus collection after one-time setup. The browser workflow remains available as a fallback. A Harvard API token alone cannot transfer files.
 
 ## Setup and access test
 
@@ -27,10 +27,42 @@ After OK, give the research purpose for [guestbook 601](https://dataverse.harvar
 
 The test checks all file records against sources.json, obtains the Globus redirect for F_D_WM_WW_1.zip and checks the source mapping. It does not start a transfer, download the archive, or push to Git. The check retries transient missing-list responses from the same Harvard callback. If the list remains unavailable, use the dataset page to request a fresh handoff.
 
-## Sequential transfers
+## Automatic sequential transfers on macOS
+
+Use this mode for one unattended run. The script discovers the [Globus Connect Personal](https://www.globus.org/globus-connect-personal) collection on the computer running the command. It uses the [Globus CLI](https://docs.globus.org/cli/) login for transfers and the separate Harvard API token for the guestbook, temporary read permission and [transfer monitoring](https://guides.dataverse.org/en/latest/developers/globus-api.html). No Globus credentials need to be sent to chat.
+
+1. Install Globus Connect Personal, register a personal collection and keep it running. Give it read and write access to `~/DrivAerNet-v2-cache`. Use the same Globus identity for the CLI. To use an external drive, grant access to its folder and append the same `--cache /Volumes/YourDisk/DrivAerNet-v2-cache` to every sampler invocation.
+2. Install the CLI into the existing virtual environment, log in once and test both sides. Set the Harvard token in this shell as shown above.
+
+```sh
+mkdir -p ~/DrivAerNet-v2-cache
+.venv/bin/python -m pip install globus-cli==3.45.0
+.venv/bin/globus login
+.venv/bin/python studies/drivaernet/sample.py --auto-globus --check-access
+```
+
+The preflight uses a temporary marker to check that the local collection sees the correct cache path. It verifies Harvard's first source mapping and builds a dry-run transfer. It does not grant read permissions, test destination writes through Globus, download ZIPs or publish anything. Follow any Globus consent instructions in Terminal and retry if prompted.
+
+3. Start the run on AC power with the lid open and an unmetered connection.
+
+```sh
+caffeinate -i .venv/bin/python studies/drivaernet/sample.py --auto-globus
+```
+
+Confirm the plan and enter the project purpose once for this run. No per-file interaction is required during normal operation. The 15 ZIPs total 442.91 GB. Allow 100 GB free for sequential processing, including the possibility of eight fastback parts forming a single ZIP. Keep the default cleanup on unless you have space for all the archives.
+
+The script requests access for one file, submits one checksum-verified transfer, registers the task ID with Harvard and polls Globus. It checks the completed file size, records SHA-256, samples the selected members, saves a checkpoint and removes only its own verified incoming copies. Split parts are kept until the whole group is processed. Use --keep to retain automatic copies. Manually placed ZIPs are never deleted. Without --push the results stay local.
+
+### Restarting
+
+Run the same command with the same cache and Globus account. Stopping Python does not cancel an active Globus transfer. Keep the `uqais-incoming` directory and JSON state in place. The saved submission ID guards against submitting a transfer twice if the reply was lost. A known task is monitored again without resubmitting it. If a task fails, processing stops. Inspect it with `.venv/bin/globus task show TASK_ID`, address the reported problem, then rerun. Failed partial files and their .failed.json records are retained for inspection. A new attempt uses a fresh destination.
+
+The Harvard source check has been verified live. The 15-file loop, interruption recovery and cleanup have been tested with simulated transfers. Real permissions, destination writes and throughput require the signed-in Mac.
+
+## Browser fallback
 
 1. Install [Globus Connect Personal](https://www.globus.org/globus-connect-personal) and set up a collection on the Mac. Keep it running and allow write access to the destination folder. Have about 100 GB free if moving completed archives off disk. The full set is 442.91 GB. Use external storage if needed, adding `--cache /Volumes/YourDisk/DrivAerNet-v2-cache` on every run.
-2. Start the script below. For each missing archive it opens Harvard's Globus page in your browser. Sign in, choose your collection and transfer the indicated file to the printed folder (by default ~/DrivAerNet-v2-cache). Use the exact filename shown. Wait for Globus to report success before pressing Enter. The script checks size, hashes the ZIP, samples selected members and checkpoints progress. It never deletes a Globus-supplied file.
+2. Start the script below. For each missing archive it opens Harvard's Globus page in your browser. Sign in, choose your collection and transfer the indicated file to the printed folder (by default ~/DrivAerNet-v2-cache). Use the exact filename shown. Wait for Globus to report success before pressing Enter. The script checks size, hashes the ZIP, samples selected members and checkpoints progress. This browser mode leaves manually transferred files in place.
 3. Once the script prints “Checkpoint saved”, you can move the named ZIPs off disk. Keep the first eight files together if they form one byte-split ZIP. True multi-disk ZIPs with separate disk numbers are unsupported. If space runs low, quit and rerun after moving completed ZIPs. Never remove the progress file or cached samples during a run.
 
 ```sh
