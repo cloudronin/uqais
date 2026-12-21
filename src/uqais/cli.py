@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import cleanup as c
-from . import contract, live, population, validation
+from . import contract, live, population, route_bound, validation
 
 
 def output_file(path, data):
@@ -49,9 +49,21 @@ def main():
     verify_live = commands.add_parser("verify-live", help="verify an occasion-pinned live bundle: re-read and rescore replies, re-derive the rest")
     verify_live.add_argument("bundle", type=Path)
     verify_live.add_argument("--trusted-key", type=Path, required=True)
+    cases = commands.add_parser("route-cases", help="the bound cases one route needs, and what a case budget buys "
+                                                    "(the route bound rule, before any solver run)")
+    cases.add_argument("--coverage", type=float, default=route_bound.COVERAGE,
+                       help=f"share of the route's cases the bound must cover (default {route_bound.COVERAGE})")
+    cases.add_argument("--confidence", type=float, default=route_bound.CONFIDENCE,
+                       help=f"confidence over the draw of bound cases (default {route_bound.CONFIDENCE})")
+    cases.add_argument("--over", type=int, default=0,
+                       help="bound cases allowed above the bound: the bound drops the largest OVER errors (default 0)")
+    cases.add_argument("--budget", type=int, help="total bound cases you can afford across all routes")
+    cases.add_argument("--share", type=float, help="the smallest route's share of the budget, such as 0.1")
     args = parser.parse_args()
     try:
-        if args.command == "families":
+        if args.command == "route-cases":
+            print_route_cases(args)
+        elif args.command == "families":
             for family, entry in contract.REGISTRY.items():
                 print(f"{family}  {entry['contract']}  {entry['summary']}  [{entry['package']} {entry['revision'][:7]}]")
         elif args.command == "plan":
@@ -126,6 +138,25 @@ def main():
         parser.exit(1, f"uqais: FAIL {exc}\n")
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(1, f"uqais: {exc}\n")
+
+
+def print_route_cases(args):
+    if (args.budget is None) != (args.share is None):
+        raise ValueError("--budget and --share go together")
+    needed = route_bound.cases_needed(args.coverage, args.confidence, args.over)
+    print(f"rule        tolerance bound, {args.coverage * 100:g}% coverage at {args.confidence * 100:g}% confidence, "
+          f"{args.over} case(s) allowed over the bound")
+    print(f"per route   {needed} bound cases")
+    if args.budget is None:
+        return
+    b = route_bound.budget(args.budget, args.share, args.coverage, args.confidence, args.over)
+    print(f"budget      {args.budget} bound cases bound at most {b['routes']} route(s) if split evenly")
+    print(f"smallest    {b['smallest']} cases at a {args.share * 100:g}% share: "
+          + ("bounded" if b["bounded"] else "unbounded, its cases go to the solver"))
+    print(f"needs       a budget of {b['budget_needed']} for the smallest route to be bounded")
+    c = b["strongest_coverage"]
+    print(f"strongest   " + (f"{c:.1%} coverage at {args.confidence * 100:g}% confidence from {b['smallest']} cases"
+                             if c is not None else "none: no case left to bound with"))
 
 
 def publish(source, destination):

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **`uqais route-cases`.** The bound cases one route needs under the route bound rule, with cases
+  allowed over the bound, and what a case budget buys for the smallest route.
+
 ## 0.1.0 — first release
 
 - **Three runner contracts.** Episodes (VetoWorld file cleanup, scripted and live), population
