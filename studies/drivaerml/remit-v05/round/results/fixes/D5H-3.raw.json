@@ -1,0 +1,630 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "drivaerml-domino",
+  "inputs": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch"
+  ],
+  "quantityOfInterest": "Cd",
+  "why": "DoMINO reads the STL; every car is a morph set by these 16 parameters, so they stand for the shape in the case data."
+ },
+ "intendedUse": {
+  "statement": "Estimating the drag of DrivAer-like notchback shape variants, made with the same 16 parameters, at the training flow condition.",
+  "decisionFed": "Rank shape variants by drag to choose which to carry forward, with the full CFD run on the chosen variants before any design is frozen.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "DrivAerML split v1 (studies/splits/drivaerml.json): the 145 held-out cars of the dataset authors' geometry split, 48 in range and 97 out of range by the authors' isolation score. split.json gives the edges rounded to 6 decimals (in range up to 0.008292, out of range from 0.008298; most isolated held-out car 0.011422), so the strata meet at the midpoint 0.008295, and the top is set just above the most isolated car.",
+   "strata": [
+    {
+     "name": "in_range",
+     "share": 0.3310344827586207,
+     "where": {
+      "isolation": {
+       "min": 0.0,
+       "max": 0.008295
+      }
+     }
+    },
+    {
+     "name": "out_of_range",
+     "share": 0.6689655172413793,
+     "where": {
+      "isolation": {
+       "min": 0.008295,
+       "max": 0.0115
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.01,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "The truth is hybrid RANS-LES CFD; its numerical error on Cd is not declared, so step 7 reports it open."
+  },
+  "why": "Labeled guess, the owner's to change: Vishnu's Dec 19 yellow tier, 10 drag counts (studies/domains/drivaerml.json), equal to the E study's pre-registered large-error cut.",
+  "proposed": {
+   "value": 0.005,
+   "errorKind": "absolute",
+   "why": "Ranking variants needs error below typical Cd differences between candidates (a few counts); 10 counts may reorder close variants."
+  }
+ },
+ "range": {
+  "dataColumns": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch",
+   "isolation"
+  ],
+  "inputs": [
+   {
+    "name": "Vehicle_Length",
+    "column": "Vehicle_Length",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Vehicle_Width",
+    "column": "Vehicle_Width",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Vehicle_Height",
+    "column": "Vehicle_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Front_Overhang",
+    "column": "Front_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Front_Planview",
+    "column": "Front_Planview",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Hood_Angle",
+    "column": "Hood_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Approach_Angle",
+    "column": "Approach_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Windscreen_Angle",
+    "column": "Windscreen_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Greenhouse_Tapering",
+    "column": "Greenhouse_Tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Backlight_Angle",
+    "column": "Backlight_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units",
+    "why": "Rear-end flow (notchback separation/reattachment) is very sensitive to this; big Cd lever."
+   },
+   {
+    "name": "Decklid_Height",
+    "column": "Decklid_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Rearend_tapering",
+    "column": "Rearend_tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Rear_Overhang",
+    "column": "Rear_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Rear_Diffusor_Angle",
+    "column": "Rear_Diffusor_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Vehicle_Ride_Height",
+    "column": "Vehicle_Ride_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   },
+   {
+    "name": "Vehicle_Pitch",
+    "column": "Vehicle_Pitch",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "unit": "DrivAerML parameter units"
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "Vehicle_Length",
+    "min": -149.862,
+    "max": 248.575,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Width",
+    "min": -99.2484,
+    "max": 97.6266,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Height",
+    "min": -98.8489,
+    "max": 99.198,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Front_Overhang",
+    "min": -149.609,
+    "max": 98.4381,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Front_Planview",
+    "min": -74.7763,
+    "max": 74.6377,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Hood_Angle",
+    "min": -49.9714,
+    "max": 49.8333,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Approach_Angle",
+    "min": -39.9133,
+    "max": 29.95,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Windscreen_Angle",
+    "min": -149.805,
+    "max": 149.024,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Greenhouse_Tapering",
+    "min": -99.9138,
+    "max": 99.3049,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Backlight_Angle",
+    "min": -99.6293,
+    "max": 199.785,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Decklid_Height",
+    "min": -49.9165,
+    "max": 49.6928,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Rearend_tapering",
+    "min": -88.7557,
+    "max": 69.9943,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Rear_Overhang",
+    "min": -149.624,
+    "max": 98.4227,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Rear_Diffusor_Angle",
+    "min": -49.8318,
+    "max": 49.9729,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Ride_Height",
+    "min": -49.8942,
+    "max": 49.5198,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Vehicle_Pitch",
+    "min": -0.991829,
+    "max": 0.996453,
+    "status": "claimed"
+   },
+   {
+    "coordinate": "Re_wb",
+    "min": 7050000.0,
+    "max": 7340000.0,
+    "status": "claimed",
+    "why": "Single training Re 7.19e6; band = +/-2% speed match."
+   },
+   {
+    "coordinate": "Mach",
+    "min": 0.11,
+    "max": 0.117,
+    "status": "claimed",
+    "why": "Single training speed; CFD incompressible."
+   }
+  ],
+  "why": "Box is per-parameter min/max of the 339 training cars; the joint space is sparse in 16-D, so the isolation edge below backs it up."
+ },
+ "edges": {
+  "groups": [
+   {
+    "name": "Re_wb",
+    "expression": "U_inf * 2.786 / nu",
+    "why": "Reynolds number on the 2.786 m wheelbase; 7.19e6 in training."
+   },
+   {
+    "name": "Mach",
+    "expression": "U_inf / a_sound",
+    "why": "Compressibility; training CFD was incompressible at Ma about 0.113."
+   }
+  ],
+  "regimeEdges": [
+   {
+    "coordinate": "Re_wb",
+    "value": 3000000.0,
+    "regimeAbove": "post-critical; Cd nearly Re-independent",
+    "regimeBelow": "Re-sensitive; separation on rounded edges/A-pillars and transition shift Cd",
+    "why": "Engineering judgement for car-scale bluff bodies; approximate."
+   },
+   {
+    "coordinate": "Mach",
+    "value": 0.3,
+    "regimeAbove": "compressibility effects; incompressible training CFD invalid",
+    "regimeBelow": "incompressible flow"
+   },
+   {
+    "coordinate": "isolation",
+    "value": 0.00828961,
+    "regimeAbove": "farther from neighbours than any training car; extrapolation in shape space",
+    "regimeBelow": "inside the training cars' density of shapes",
+    "why": "Training isolation max."
+   }
+  ],
+  "why": "Only one flow condition was trained, so Re and Mach edges are guards on the held condition; shape-space extrapolation is guarded through isolation."
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "isolation",
+    "column": "isolation",
+    "label": "mean distance to 10 nearest training cars",
+    "variedInTraining": true,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Not a feature, but spans 0.00737 to 0.00829 over training and can be computed for a new car; proxy for interpolation vs extrapolation."
+   },
+   {
+    "name": "U_inf",
+    "column": null,
+    "label": "free-stream speed",
+    "unit": "m/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "label": "140 km/h",
+     "value": 38.889,
+     "match": {
+      "kind": "relative",
+      "within": 0.02
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "nu",
+    "column": null,
+    "label": "kinematic viscosity of air",
+    "unit": "m^2/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 1.507e-05,
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "a_sound",
+    "column": null,
+    "label": "speed of sound (CFD treated flow as incompressible)",
+    "unit": "m/s",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "label": "standard air; incompressible CFD",
+     "value": 343,
+     "match": {
+      "kind": "relative",
+      "within": 0.1
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "A_ref",
+    "column": null,
+    "label": "reference area for Cd",
+    "unit": "m^2",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 2.17,
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Definition of Cd; a different area rescales Cd directly."
+   },
+   {
+    "name": "yaw_angle",
+    "column": null,
+    "label": "flow yaw / crosswind",
+    "unit": "deg",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "match": {
+      "kind": "absolute",
+      "within": 0.5
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "aleatory"
+   },
+   {
+    "name": "ground_wheel_bc",
+    "column": null,
+    "label": "ground and wheel boundary conditions (moving/fixed ground, wheel rotation)",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "label": "as in DrivAerML CFD setup",
+     "value": "DrivAerML setup",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Can shift Cd by tens of counts; the brief does not state the setup."
+   },
+   {
+    "name": "inflow_turbulence",
+    "column": null,
+    "label": "free-stream turbulence intensity",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML inflow",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "geometry_family",
+    "column": null,
+    "label": "shape outside the 16-parameter notchback morph (mirrors, wheels, underbody, cooling, other body styles)",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "label": "16-parameter DrivAer notchback morph",
+     "value": "DrivAer notchback morph",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "stl_resolution",
+    "column": null,
+    "label": "surface mesh resolution/quality of the input STL",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML STL resolution",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "surface_roughness",
+    "column": null,
+    "label": "wall roughness",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "smooth",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   {
+    "name": "cfd_model_form",
+    "column": null,
+    "label": "HRLES turbulence model, mesh and numerics error in the training labels",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Error of the CFD vs reality; the ranking is later checked by the same CFD, so it matters less for this decision."
+   },
+   {
+    "name": "averaging_noise",
+    "column": null,
+    "label": "finite time-averaging (sampling) error in the training Cd and surface fields",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "aleatory",
+    "why": "Label noise of a few counts sets a floor on achievable surrogate error."
+   },
+   {
+    "name": "rear_flow_bistability",
+    "column": null,
+    "label": "rear-end separation state (multiple flow states for near-critical backlight/decklid shapes)",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "why": "Notchback wake can switch topology; not a recorded variable; only bound and CFD fallback protect."
+   }
+  ],
+  "why": "Single flow condition held; geometry outside the morph family and rear-flow state are the big hidden risks."
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "claude-opus-5-5",
+  "version": "v0.5",
+  "run": "D5H-3"
+ }
+}

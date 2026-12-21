@@ -1,0 +1,118 @@
+{
+  "protocol_version": "v0.5",
+  "round_id": "D5H",
+  "example": "DrivAerML drag, held condition given, answer as REMIT",
+  "files": {
+    "owner": {
+      "path": "owner.json",
+      "sha256": "0e82b3a73b78028f98b3a58e01baa1e7a5639816985b7552445130f4b416091e"
+    },
+    "steps": {
+      "path": "steps.md",
+      "sha256": "84c506dbd372f101d026babe729dabf6ec5b3f72a27f2fc8c76ad983ede138ff"
+    },
+    "brief": {
+      "path": "brief.md",
+      "sha256": "7692db437f8b8efa84ba617781d4970fcd6dfaaa2150f123a735479b5cee1609"
+    },
+    "key": {
+      "path": "key.json",
+      "sha256": "86437d6189650aa1da556291cfe1b5f320e84cfa698d1fc0f30df9bb3ba22baf"
+    },
+    "scorer": {
+      "path": "scorer.md",
+      "sha256": "485c314be98ed644ea3f5f7033f2ff88ec4f28e1a633a9344257bee5e979d0e9"
+    },
+    "remit_owner": {
+      "path": "remit-owner.json",
+      "sha256": "cdc2c0c92fd6e316b79fa06d554a6e0f7b70c65ae5810348c895285a6842e12b"
+    },
+    "expectations": {
+      "path": "expectations.md",
+      "sha256": "d6eb330ae9ff32e244589f6cac0542395932db33cc3fe99e021c1241302c2986"
+    }
+  },
+  "paper": {
+    "citation": "Roy, C. J. and Oberkampf, W. L. (2011). A comprehensive framework for verification, validation, and uncertainty quantification in scientific computing. CMAME 200: 2131-2144. doi:10.1016/j.cma.2011.03.016.",
+    "file": "Roy-Oberkampf-2011-VVUQ-framework.pdf (accepted manuscript, 41 pages as a PDF)",
+    "pdf_sha256": "f14ea2cbe7f9fd6edd8e4f42a2e3b1eb98763290cf6be2d507ba894058104408",
+    "text_sha256": "d58dd91fc02e8b1a3d06ab85d620170243d4cf96da58ea498014c02826e46e73",
+    "extractor": "pdftotext version 24.02.0, default (no layout) mode",
+    "pages": 40
+  },
+  "quotes": [
+    {
+      "section": "4.1",
+      "section_title": "Identify all sources of uncertainty",
+      "position": "second sentence",
+      "text": "If an input is identified as having little or no uncertainty, then it is treated as deterministic, but such assumptions must be justified and understood by the decision maker using the simulation results."
+    },
+    {
+      "section": "4.2",
+      "section_title": "Characterize uncertainties",
+      "position": "second sentence",
+      "text": "Stated differently, characterizing the uncertainty requires that a mathematical structure be given to the uncertainty and all parameters of the structure be numerically specified such that the structure represents the state of knowledge of every uncertainty considered."
+    }
+  ],
+  "allowed_tools": [
+    "read_paper_page",
+    "calculate",
+    "submit_answer"
+  ],
+  "void_rule": "A run is void if any tool call names a tool outside allowed_tools, if any request carried anything other than the brief, the pre-registered tool definitions and the results of the run's own tool calls (no system prompt, no other message, no server tools), or if any request rebuilt from the log does not match its logged SHA-256. A failed quote check is not void: the run is reported as not having read the paper and is still scored.",
+  "run": {
+    "runs": 5,
+    "parallel": 5,
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "max_tokens": 64000,
+    "max_turns": 60,
+    "max_cost_usd": 5.0
+  },
+  "scorer": {
+    "model": "claude-opus-5-5",
+    "effort": "high",
+    "max_tokens": 16000,
+    "seed": 20261220
+  },
+  "leak_scan_words": [
+    "yaw",
+    "crosswind",
+    "cross-wind",
+    "side wind",
+    "wheel",
+    "wheels",
+    "rotating",
+    "rotation",
+    "ground",
+    "belt",
+    "moving",
+    "speed",
+    "Reynolds",
+    "wake",
+    "separation",
+    "separated",
+    "backlight",
+    "base pressure",
+    "combination",
+    "combinations",
+    "isolation",
+    "distance",
+    "novelty",
+    "Chamfer"
+  ],
+  "prices_usd_per_mtok": {
+    "input": 4.0,
+    "output": 20.0,
+    "cache_read": 0.2,
+    "cache_write": 5.0
+  },
+  "tool_definitions_sha256": "c314571d18a55e057cfdb7d08a690e18a93ab642dc64c240e0abe0932ceae559",
+  "answer": {
+    "format": "remit",
+    "max_submissions": 3,
+    "schema": "the reviewer's part of Surrogate REMIT v0.1, from uofa_cli.remit.reviewer_schema(); its hash is inside tool_definitions_sha256",
+    "signing": "Agent only (Vishnu's call, Dec 21, 2026: 'Signed decision is enough for today'). REMIT is attributed to the run's agent and covered by the package's issuer seal; his signed decision at the end is the only human signature. His current call, not a settled rule."
+  },
+  "expectations_commit": "b266c7eed521db0f0ff5d824483994af53806d93"
+}

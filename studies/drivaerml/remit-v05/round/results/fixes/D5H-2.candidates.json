@@ -1,0 +1,561 @@
+{
+ "run": "D5H-2",
+ "example": "drivaerml",
+ "raw": "remit/D5H-2.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": [
+   {
+    "code": "T-OPEN-SOLVER",
+    "severity": "open",
+    "path": "/tolerance/solverNumericalError",
+    "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error"
+   }
+  ]
+ },
+ "reference": "studies/drivaerml/remit-v05/reference.remit.json (the dry-run reference, a reading)",
+ "differences": [
+  {
+   "path": "range/inputs[name=Approach_Angle]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Backlight_Angle]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Decklid_Height]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Front_Overhang]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Front_Planview]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Greenhouse_Tapering]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Hood_Angle]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Rear_Diffusor_Angle]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Rear_Overhang]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Rearend_tapering]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Vehicle_Height]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Vehicle_Length]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Vehicle_Pitch]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Vehicle_Ride_Height]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Vehicle_Width]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/inputs[name=Windscreen_Angle]/unit",
+   "op": "set",
+   "agent": "dataset table units",
+   "reference": null
+  },
+  {
+   "path": "range/validity[coordinate=Re_wb]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re_wb",
+    "min": 7120000.0,
+    "max": 7260000.0,
+    "status": "claimed",
+    "why": "Only one Reynolds number (7.19e6) was trained. The band is +/-1% around it."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=Re_wb]",
+   "op": "remove",
+   "agent": {
+    "name": "Re_wb",
+    "expression": "U_inf * L_ref / nu",
+    "why": "Wheelbase Reynolds number; held at 7.19e6 in training."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re_wb,value=1000000]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re_wb",
+    "value": 1000000,
+    "regimeAbove": "turbulent separation; Cd only weakly Re-dependent",
+    "regimeBelow": "transitional / laminar separation on rounded edges; Cd Re-dependent",
+    "why": "Rough bluff-body drag-crisis bound for cars. The surrogate never saw Re variation on either side."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=U_inf,value=100]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "U_inf",
+    "value": 100,
+    "regimeAbove": "Mach > ~0.3, compressibility matters; incompressible training invalid",
+    "regimeBelow": "incompressible"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=isolation,value=0.00828961]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "isolation",
+    "value": 0.00828961,
+    "regimeAbove": "farther from the training cars than any training car: extrapolation, fall back to CFD",
+    "regimeBelow": "interpolation within training density",
+    "why": "Largest training isolation score."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "isolation",
+    "value": 0.008295,
+    "regimeBelow": "shapes inside the dataset authors' measured range",
+    "regimeAbove": "isolated shapes, unlike any training car",
+    "why": "The split's own edge: midpoint of split.json's rounded in-range maximum 0.008292 and out-of-range minimum 0.008298."
+   }
+  },
+  {
+   "path": "missing/variables[name=A_ref]",
+   "op": "remove",
+   "agent": {
+    "name": "A_ref",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 2.17,
+     "label": "constant reference area, m^2",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "unit": "m^2",
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Cd scales as 1/A. It must be the same constant 2.17 and not the frontal area of each variant."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=L_ref]",
+   "op": "remove",
+   "agent": {
+    "name": "L_ref",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 2.786,
+     "label": "wheelbase reference length for Re",
+     "match": {
+      "kind": "relative",
+      "within": 0.01
+     }
+    },
+    "unit": "m",
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "U",
+    "label": "free-stream speed",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 38.889,
+     "label": "140 km/h",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "why": "Held at one speed (brief). No column."
+   }
+  },
+  {
+   "path": "missing/variables[name=U_inf]",
+   "op": "remove",
+   "agent": {
+    "name": "U_inf",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 38.889,
+     "label": "free-stream speed",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "unit": "m/s",
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=averaging_noise]",
+   "op": "remove",
+   "agent": {
+    "name": "averaging_noise",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "finite time-averaging window of HRLES Cd",
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "aleatory",
+    "why": "A few counts of label noise per car."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=cfd_discretization_error]",
+   "op": "remove",
+   "agent": {
+    "name": "cfd_discretization_error",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=cfd_model_form]/held",
+   "op": "set",
+   "agent": {
+    "value": "OpenFOAM hybrid RANS-LES, DrivAerML setup",
+    "match": {
+     "kind": "exact"
+    }
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=cfd_model_form]/howWellKnown",
+   "op": "set",
+   "agent": "medium",
+   "reference": "low"
+  },
+  {
+   "path": "missing/variables[name=cfd_model_form]/importance",
+   "op": "set",
+   "agent": "high",
+   "reference": "medium"
+  },
+  {
+   "path": "missing/variables[name=cfd_model_form]/knownAtUse/status",
+   "op": "set",
+   "agent": "known",
+   "reference": "unknown"
+  },
+  {
+   "path": "missing/variables[name=cfd_model_form]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=detail_config]",
+   "op": "remove",
+   "agent": {
+    "name": "detail_config",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML notchback baseline details (wheels, underbody, mirrors, cooling) morphed only via 16 parameters",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Any shape change outside the 16-parameter morph family is unseen."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "ground_and_wheels",
+    "label": "ground and wheel boundary conditions",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "One ground and wheel treatment for every car; the real road differs. No column."
+   }
+  },
+  {
+   "path": "missing/variables[name=ground_wheel_bc]",
+   "op": "remove",
+   "agent": {
+    "name": "ground_wheel_bc",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML setup (stationary ground, non-rotating wheels as I recall)",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Moving ground or rotating wheels shift underbody/wheel drag by several counts. I recall the held setting but have not checked it against the dataset paper."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=inflow_turbulence]",
+   "op": "remove",
+   "agent": {
+    "name": "inflow_turbulence",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=isolation]/howWellKnown",
+   "op": "set",
+   "agent": "high",
+   "reference": "low"
+  },
+  {
+   "path": "missing/variables[name=isolation]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=nu]",
+   "op": "remove",
+   "agent": {
+    "name": "nu",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 1.507e-05,
+     "label": "kinematic viscosity",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "unit": "m^2/s",
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=stl_mesh_resolution]",
+   "op": "remove",
+   "agent": {
+    "name": "stl_mesh_resolution",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML surface mesh pipeline",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "label": "input surface mesh density/quality",
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "DoMINO samples and integrates on the given mesh, so a different tessellation changes the integrated Cd."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=surrogate_error]",
+   "op": "remove",
+   "agent": {
+    "name": "surrogate_error",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "label": "DoMINO approximation / model-form error in integrated Cd",
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Only the error bound and the CFD fallback cover this. Integrating surface p and tau can add bias."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "yaw",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0.0,
+     "label": "straight-ahead flow",
+     "match": {
+      "kind": "absolute",
+      "within": 1.0
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "Every car is at one flow condition. My reading that it is zero yaw, not stated in the brief. No column, so no guard reads it."
+   }
+  },
+  {
+   "path": "missing/variables[name=yaw_angle]",
+   "op": "remove",
+   "agent": {
+    "name": "yaw_angle",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "label": "zero yaw, symmetric inflow",
+     "match": {
+      "kind": "absolute",
+      "within": 0.5
+     }
+    },
+    "unit": "deg",
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "aleatory",
+    "why": "Cd rises markedly with yaw; training was at 0 deg only."
+   },
+   "reference": null
+  }
+ ]
+}

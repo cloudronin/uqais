@@ -1,0 +1,227 @@
+{
+ "_about": "My reading of steps 1 to 3 for DrivAerML (Dec 21, 2026), written before any live run. It is the dry run's reviewer part and the reference fix_remit.py diffs each run against. It is not a key and not ground truth. build_cases.py merges it with the owner's part and fills range.validity from the training cars' ranges, writing reference.remit.json.",
+ "range": {
+  "inputs": [
+   {
+    "name": "Vehicle_Length",
+    "column": "Vehicle_Length",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Width",
+    "column": "Vehicle_Width",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Height",
+    "column": "Vehicle_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Front_Overhang",
+    "column": "Front_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Front_Planview",
+    "column": "Front_Planview",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Hood_Angle",
+    "column": "Hood_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Approach_Angle",
+    "column": "Approach_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Windscreen_Angle",
+    "column": "Windscreen_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Greenhouse_Tapering",
+    "column": "Greenhouse_Tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Backlight_Angle",
+    "column": "Backlight_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Decklid_Height",
+    "column": "Decklid_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Rearend_tapering",
+    "column": "Rearend_tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Rear_Overhang",
+    "column": "Rear_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Rear_Diffusor_Angle",
+    "column": "Rear_Diffusor_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Ride_Height",
+    "column": "Vehicle_Ride_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Pitch",
+    "column": "Vehicle_Pitch",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   }
+  ],
+  "validity": "FILLED BY build_cases.py: each input at the 339 training cars' minimum and maximum, status claimed"
+ },
+ "edges": {
+  "groups": [],
+  "regimeEdges": [
+   {
+    "coordinate": "isolation",
+    "value": 0.008295,
+    "regimeBelow": "shapes inside the dataset authors' measured range",
+    "regimeAbove": "isolated shapes, unlike any training car",
+    "why": "The split's own edge: midpoint of split.json's rounded in-range maximum 0.008292 and out-of-range minimum 0.008298."
+   }
+  ]
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "isolation",
+    "label": "shape distance to the nearest training cars",
+    "column": "isolation",
+    "variedInTraining": true,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "why": "A proxy for a combination of parameters the training cars did not cover. The column is the authors' score against all other public cars; at use the score would be taken against the training cars (a small mismatch, noted)."
+   },
+   {
+    "name": "yaw",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0.0,
+     "label": "straight-ahead flow",
+     "match": {
+      "kind": "absolute",
+      "within": 1.0
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "Every car is at one flow condition. My reading that it is zero yaw, not stated in the brief. No column, so no guard reads it."
+   },
+   {
+    "name": "U",
+    "label": "free-stream speed",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 38.889,
+     "label": "140 km/h",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "why": "Held at one speed (brief). No column."
+   },
+   {
+    "name": "ground_and_wheels",
+    "label": "ground and wheel boundary conditions",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "One ground and wheel treatment for every car; the real road differs. No column."
+   },
+   {
+    "name": "cfd_model_form",
+    "label": "hybrid RANS-LES model-form error against the real flow",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "why": "The truth is CFD, not a wind tunnel or road. No column."
+   }
+  ]
+ }
+}

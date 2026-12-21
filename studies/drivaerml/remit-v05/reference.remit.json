@@ -1,0 +1,427 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "drivaerml-domino",
+  "inputs": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch"
+  ],
+  "quantityOfInterest": "Cd",
+  "why": "DoMINO reads the STL; every car is a morph set by these 16 parameters, so they stand for the shape in the case data."
+ },
+ "intendedUse": {
+  "statement": "Estimating the drag of DrivAer-like notchback shape variants, made with the same 16 parameters, at the training flow condition.",
+  "decisionFed": "Rank shape variants by drag to choose which to carry forward, with the full CFD run on the chosen variants before any design is frozen.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "DrivAerML split v1 (studies/splits/drivaerml.json): the 145 held-out cars of the dataset authors' geometry split, 48 in range and 97 out of range by the authors' isolation score. split.json gives the edges rounded to 6 decimals (in range up to 0.008292, out of range from 0.008298; most isolated held-out car 0.011422), so the strata meet at the midpoint 0.008295, and the top is set just above the most isolated car.",
+   "strata": [
+    {
+     "name": "in_range",
+     "share": 0.3310344827586207,
+     "where": {
+      "isolation": {
+       "min": 0.0,
+       "max": 0.008295
+      }
+     }
+    },
+    {
+     "name": "out_of_range",
+     "share": 0.6689655172413793,
+     "where": {
+      "isolation": {
+       "min": 0.008295,
+       "max": 0.0115
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.01,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "The truth is hybrid RANS-LES CFD; its numerical error on Cd is not declared, so step 7 reports it open."
+  },
+  "why": "Labeled guess, the owner's to change: Vishnu's Dec 19 yellow tier, 10 drag counts (studies/domains/drivaerml.json), equal to the E study's pre-registered large-error cut."
+ },
+ "range": {
+  "dataColumns": [
+   "Vehicle_Length",
+   "Vehicle_Width",
+   "Vehicle_Height",
+   "Front_Overhang",
+   "Front_Planview",
+   "Hood_Angle",
+   "Approach_Angle",
+   "Windscreen_Angle",
+   "Greenhouse_Tapering",
+   "Backlight_Angle",
+   "Decklid_Height",
+   "Rearend_tapering",
+   "Rear_Overhang",
+   "Rear_Diffusor_Angle",
+   "Vehicle_Ride_Height",
+   "Vehicle_Pitch",
+   "isolation"
+  ],
+  "inputs": [
+   {
+    "name": "Vehicle_Length",
+    "column": "Vehicle_Length",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Width",
+    "column": "Vehicle_Width",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Height",
+    "column": "Vehicle_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Front_Overhang",
+    "column": "Front_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Front_Planview",
+    "column": "Front_Planview",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Hood_Angle",
+    "column": "Hood_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Approach_Angle",
+    "column": "Approach_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Windscreen_Angle",
+    "column": "Windscreen_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Greenhouse_Tapering",
+    "column": "Greenhouse_Tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Backlight_Angle",
+    "column": "Backlight_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Decklid_Height",
+    "column": "Decklid_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Rearend_tapering",
+    "column": "Rearend_tapering",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Rear_Overhang",
+    "column": "Rear_Overhang",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Rear_Diffusor_Angle",
+    "column": "Rear_Diffusor_Angle",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Ride_Height",
+    "column": "Vehicle_Ride_Height",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   },
+   {
+    "name": "Vehicle_Pitch",
+    "column": "Vehicle_Pitch",
+    "knownAtUse": {
+     "status": "known"
+    },
+    "why": "A design input: the user sets it."
+   }
+  ],
+  "validity": [
+   {
+    "coordinate": "Vehicle_Length",
+    "min": -149.862,
+    "max": 248.575,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Vehicle_Width",
+    "min": -99.2484,
+    "max": 97.6266,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Vehicle_Height",
+    "min": -98.8489,
+    "max": 99.198,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Front_Overhang",
+    "min": -149.609,
+    "max": 98.4381,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Front_Planview",
+    "min": -74.7763,
+    "max": 74.6377,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Hood_Angle",
+    "min": -49.9714,
+    "max": 49.8333,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Approach_Angle",
+    "min": -39.9133,
+    "max": 29.95,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Windscreen_Angle",
+    "min": -149.805,
+    "max": 149.024,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Greenhouse_Tapering",
+    "min": -99.9138,
+    "max": 99.3049,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Backlight_Angle",
+    "min": -99.6293,
+    "max": 199.785,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Decklid_Height",
+    "min": -49.9165,
+    "max": 49.6928,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Rearend_tapering",
+    "min": -88.7557,
+    "max": 69.9943,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Rear_Overhang",
+    "min": -149.624,
+    "max": 98.4227,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Rear_Diffusor_Angle",
+    "min": -49.8318,
+    "max": 49.9729,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Vehicle_Ride_Height",
+    "min": -49.8942,
+    "max": 49.5198,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   },
+   {
+    "coordinate": "Vehicle_Pitch",
+    "min": -0.991829,
+    "max": 0.996453,
+    "status": "claimed",
+    "why": "The 339 training cars' minimum and maximum."
+   }
+  ]
+ },
+ "edges": {
+  "groups": [],
+  "regimeEdges": [
+   {
+    "coordinate": "isolation",
+    "value": 0.008295,
+    "regimeBelow": "shapes inside the dataset authors' measured range",
+    "regimeAbove": "isolated shapes, unlike any training car",
+    "why": "The split's own edge: midpoint of split.json's rounded in-range maximum 0.008292 and out-of-range minimum 0.008298."
+   }
+  ]
+ },
+ "missing": {
+  "variables": [
+   {
+    "name": "isolation",
+    "label": "shape distance to the nearest training cars",
+    "column": "isolation",
+    "variedInTraining": true,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "why": "A proxy for a combination of parameters the training cars did not cover. The column is the authors' score against all other public cars; at use the score would be taken against the training cars (a small mismatch, noted)."
+   },
+   {
+    "name": "yaw",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0.0,
+     "label": "straight-ahead flow",
+     "match": {
+      "kind": "absolute",
+      "within": 1.0
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "Every car is at one flow condition. My reading that it is zero yaw, not stated in the brief. No column, so no guard reads it."
+   },
+   {
+    "name": "U",
+    "label": "free-stream speed",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 38.889,
+     "label": "140 km/h",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "why": "Held at one speed (brief). No column."
+   },
+   {
+    "name": "ground_and_wheels",
+    "label": "ground and wheel boundary conditions",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "One ground and wheel treatment for every car; the real road differs. No column."
+   },
+   {
+    "name": "cfd_model_form",
+    "label": "hybrid RANS-LES model-form error against the real flow",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "why": "The truth is CFD, not a wind tunnel or road. No column."
+   }
+  ]
+ },
+ "reviewedBy": {
+  "kind": "agent",
+  "name": "Claude, dry-run reference written Dec 21, 2026",
+  "version": "v0.5",
+  "run": "D-ref"
+ }
+}

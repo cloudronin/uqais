@@ -1,0 +1,42 @@
+[
+ {
+  "run": "D5H-1",
+  "example": "drivaerml",
+  "fixes": 0,
+  "base": "fixes/D5H-1.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "D5H-2",
+  "example": "drivaerml",
+  "fixes": 0,
+  "base": "fixes/D5H-2.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "D5H-3",
+  "example": "drivaerml",
+  "fixes": 0,
+  "base": "fixes/D5H-3.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "D5H-4",
+  "example": "drivaerml",
+  "fixes": 0,
+  "base": "fixes/D5H-4.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "D5H-5",
+  "example": "drivaerml",
+  "fixes": 0,
+  "base": "fixes/D5H-5.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ }
+]
