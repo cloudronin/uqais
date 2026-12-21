@@ -85,16 +85,22 @@ echo "using $(python --version) at $(command -v python)"
 
 step "3 of 11: install uqais, scikit-learn and uofa with REMIT"
 python -m pip install -q --upgrade pip >/dev/null 2>&1
-python -m pip install -q -e "$REPO[blind]" scikit-learn || fail "pip could not install uqais from $REPO"
+# uofa first: the released one with REMIT (0.22.0 or later) if PyPI has it, else uofa's main branch
+python -m pip install -q "uofa>=0.22.0" >/dev/null 2>&1 || true
 if ! python -c 'import uofa_cli.remit, uofa_cli.expr' 2>/dev/null; then
   if [ -d "$REMIT_HOME/uofa/.git" ]; then
-    git -C "$REMIT_HOME/uofa" fetch origin && git -C "$REMIT_HOME/uofa" checkout -q main \
+    git -C "$REMIT_HOME/uofa" fetch -q origin && git -C "$REMIT_HOME/uofa" checkout -q main \
       && git -C "$REMIT_HOME/uofa" pull -q --ff-only origin main || fail "could not update $REMIT_HOME/uofa to main"
     python -m pip install -q -e "$REMIT_HOME/uofa" || fail "pip could not install uofa from $REMIT_HOME/uofa"
   else
-    python -m pip install -q --force-reinstall --no-deps "uofa @ git+https://github.com/cloudronin/uofa@main" || fail "pip could not install uofa from GitHub"
+    python -m pip install -q --force-reinstall "uofa @ git+https://github.com/cloudronin/uofa@main" \
+      || fail "pip could not install uofa from GitHub"
   fi
 fi
+# uqais without its own dependency list, so its uofa pin cannot swap the uofa above for an older one
+python -m pip install -q --no-deps -e "$REPO" || fail "pip could not install uqais from $REPO"
+python -m pip install -q "scipy>=1.10" "anthropic>=2.23" scikit-learn numpy jsonschema \
+  || fail "pip could not install uqais's other packages"
 python - <<'EOF' || fail "uqais or uofa does not import from the right place (above)"
 import uofa_cli, uofa_cli.remit, uqais, uqais.remit, sklearn
 from importlib.metadata import version
