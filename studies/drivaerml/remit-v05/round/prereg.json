@@ -113,5 +113,6 @@
     "max_submissions": 3,
     "schema": "the reviewer's part of Surrogate REMIT v0.1, from uofa_cli.remit.reviewer_schema(); its hash is inside tool_definitions_sha256",
     "signing": "Agent only (Vishnu's call, Dec 21, 2026: 'Signed decision is enough for today'). REMIT is attributed to the run's agent and covered by the package's issuer seal; his signed decision at the end is the only human signature. His current call, not a settled rule."
-  }
+  },
+  "expectations_commit": "b266c7eed521db0f0ff5d824483994af53806d93"
 }
