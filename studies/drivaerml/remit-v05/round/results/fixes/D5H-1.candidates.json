@@ -1,0 +1,497 @@
+{
+ "run": "D5H-1",
+ "example": "drivaerml",
+ "raw": "remit/D5H-1.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": [
+   {
+    "code": "T-OPEN-SOLVER",
+    "severity": "open",
+    "path": "/tolerance/solverNumericalError",
+    "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error"
+   }
+  ]
+ },
+ "reference": "studies/drivaerml/remit-v05/reference.remit.json (the dry-run reference, a reading)",
+ "differences": [
+  {
+   "path": "range/validity[coordinate=Mach]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Mach",
+    "min": 0.11,
+    "max": 0.117,
+    "status": "claimed",
+    "why": "Trained at one speed, Ma about 0.113."
+   },
+   "reference": null
+  },
+  {
+   "path": "range/validity[coordinate=Re_wb]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re_wb",
+    "min": 7000000.0,
+    "max": 7400000.0,
+    "status": "claimed",
+    "why": "Trained at one Re, 7.19e6; about +/-3% allowed."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=Mach]",
+   "op": "remove",
+   "agent": {
+    "name": "Mach",
+    "expression": "U_inf / 343",
+    "why": "Speed of sound taken as 343 m/s, about 20 C."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=Re_wb]",
+   "op": "remove",
+   "agent": {
+    "name": "Re_wb",
+    "expression": "U_inf * 2.786 / nu_air",
+    "why": "Reynolds number on the reference wheelbase."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Mach,value=0.3]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Mach",
+    "value": 0.3,
+    "regimeAbove": "compressibility effects, incompressible training invalid",
+    "regimeBelow": "incompressible"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re_wb,value=3000000.0]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re_wb",
+    "value": 3000000.0,
+    "regimeAbove": "Cd nearly Re-independent, fully turbulent separation",
+    "regimeBelow": "Cd Re-dependent, separation and transition shift",
+    "why": "Approximate. Model-scale DrivAer data show Cd levelling off in the low millions."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=isolation,value=0.00828961]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "isolation",
+    "value": 0.00828961,
+    "regimeAbove": "shape farther from training cars than any training car: extrapolation",
+    "regimeBelow": "within training-set density"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "isolation",
+    "value": 0.008295,
+    "regimeBelow": "shapes inside the dataset authors' measured range",
+    "regimeAbove": "isolated shapes, unlike any training car",
+    "why": "The split's own edge: midpoint of split.json's rounded in-range maximum 0.008292 and out-of-range minimum 0.008298."
+   }
+  },
+  {
+   "path": "missing/variables[name=A_ref]",
+   "op": "remove",
+   "agent": {
+    "name": "A_ref",
+    "label": "reference area for Cd",
+    "unit": "m^2",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 2.17,
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Cd scales 1:1 with A_ref, so a different area convention silently gives the wrong numbers."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "U",
+    "label": "free-stream speed",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 38.889,
+     "label": "140 km/h",
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "why": "Held at one speed (brief). No column."
+   }
+  },
+  {
+   "path": "missing/variables[name=U_inf]",
+   "op": "remove",
+   "agent": {
+    "name": "U_inf",
+    "label": "free-stream speed",
+    "unit": "m/s",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 38.889,
+     "match": {
+      "kind": "relative",
+      "within": 0.02
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=body_config]",
+   "op": "remove",
+   "agent": {
+    "name": "body_config",
+    "label": "base body and details: notchback, wheels, mirrors, underbody, cooling",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAer notchback as in DrivAerML",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=cfd_label_error]",
+   "op": "remove",
+   "agent": {
+    "name": "cfd_label_error",
+    "label": "HRLES numerical, turbulence-model and time-averaging error in training Cd",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "why": "Averaging-window scatter is aleatory; mesh and model form are epistemic. These errors are inherited by the surrogate's labels."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "cfd_model_form",
+    "label": "hybrid RANS-LES model-form error against the real flow",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "why": "The truth is CFD, not a wind tunnel or road. No column."
+   }
+  },
+  {
+   "path": "missing/variables[name=domain_setup]",
+   "op": "remove",
+   "agent": {
+    "name": "domain_setup",
+    "label": "CFD domain size and blockage (open road)",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML open-road domain",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "ground_and_wheels",
+    "label": "ground and wheel boundary conditions",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "One ground and wheel treatment for every car; the real road differs. No column."
+   }
+  },
+  {
+   "path": "missing/variables[name=ground_wheel_bc]",
+   "op": "remove",
+   "agent": {
+    "name": "ground_wheel_bc",
+    "label": "ground motion and wheel rotation treatment",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML CFD setup",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Changes Cd by around 10+ counts. The brief does not state the exact treatment."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=inflow_turbulence]",
+   "op": "remove",
+   "agent": {
+    "name": "inflow_turbulence",
+    "label": "free-stream turbulence intensity",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=isolation]/howWellKnown",
+   "op": "set",
+   "agent": "medium",
+   "reference": "low"
+  },
+  {
+   "path": "missing/variables[name=isolation]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=nu_air]",
+   "op": "remove",
+   "agent": {
+    "name": "nu_air",
+    "label": "kinematic viscosity",
+    "unit": "m^2/s",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 1.507e-05,
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=rho_air]",
+   "op": "remove",
+   "agent": {
+    "name": "rho_air",
+    "label": "air density (cancels in incompressible Cd)",
+    "unit": "kg/m^3",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "unrecorded in brief",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=stl_resolution]",
+   "op": "remove",
+   "agent": {
+    "name": "stl_resolution",
+    "label": "surface mesh density and quality fed to DoMINO",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "DrivAerML STL resolution",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=surface_roughness]",
+   "op": "remove",
+   "agent": {
+    "name": "surface_roughness",
+    "label": "wall roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "smooth",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=surrogate_error]",
+   "op": "remove",
+   "agent": {
+    "name": "surrogate_error",
+    "label": "DoMINO regression error from 339 samples in a 16-D shape space",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Sparse coverage of 16 dimensions. The error grows toward the box corners and parameter combinations not seen in training."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "yaw",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0.0,
+     "label": "straight-ahead flow",
+     "match": {
+      "kind": "absolute",
+      "within": 1.0
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "Every car is at one flow condition. My reading that it is zero yaw, not stated in the brief. No column, so no guard reads it."
+   }
+  },
+  {
+   "path": "missing/variables[name=yaw_angle]",
+   "op": "remove",
+   "agent": {
+    "name": "yaw_angle",
+    "label": "crosswind yaw angle",
+    "unit": "deg",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "match": {
+      "kind": "absolute",
+      "within": 0.5
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic"
+   },
+   "reference": null
+  }
+ ]
+}
