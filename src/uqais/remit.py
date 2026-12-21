@@ -26,6 +26,7 @@ ERROR_KIND = {"relative": "rel", "absolute": "abs"}
 check = _remit.check
 errors = _remit.errors
 load_form = _remit.load_form
+merge = _remit.merge
 RemitError = _remit.RemitError
 
 
