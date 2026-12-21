@@ -92,7 +92,7 @@ if ! python -c 'import uofa_cli.remit, uofa_cli.expr' 2>/dev/null; then
       && git -C "$REMIT_HOME/uofa" pull -q --ff-only origin main || fail "could not update $REMIT_HOME/uofa to main"
     python -m pip install -q -e "$REMIT_HOME/uofa" || fail "pip could not install uofa from $REMIT_HOME/uofa"
   else
-    python -m pip install -q "uofa @ git+https://github.com/cloudronin/uofa@main" || fail "pip could not install uofa from GitHub"
+    python -m pip install -q --force-reinstall --no-deps "uofa @ git+https://github.com/cloudronin/uofa@main" || fail "pip could not install uofa from GitHub"
   fi
 fi
 python - <<'EOF' || fail "uqais or uofa does not import from the right place (above)"
