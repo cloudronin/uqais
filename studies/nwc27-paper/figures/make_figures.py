@@ -18,7 +18,7 @@ CASES = [("sphere", "S", "Sphere drag"), ("airfoil", "A", "Airfoil lift"),
          ("pipe", "P", "Pipe heat transfer")]
 GROWN = EXAMPLES / "v0.6-grown"
 SCALES = ("1", "2", "3", "4", "6")
-WORKED = ("table_95", "fill_in")
+WORKED = ("median_table_95", "median_fill_in")
 SWEEP, OWNER = "sweep", "tolerance"
 KEYS = ["0.005", "0.01", "0.02", "0.03"]
 METHODS = ["one_entry", "derived", "cart"]
@@ -83,7 +83,7 @@ def data():
         if len(sizes) != 1:
             raise ValueError(f"Inconsistent case counts at scale {scale}: {sizes}")
         counts.append(sizes.pop())
-        worked.append([[median(read(p, "scales", scale, "fixed_cut", key) for p in group)
+        worked.append([[median(read(p, "scales", scale, "recuts", key) for p in group)
                         for key in WORKED] for group in examples])
     sweep = [[[read(p, SWEEP, key, method) for p in cars] for method in METHODS]
              for key in KEYS]
