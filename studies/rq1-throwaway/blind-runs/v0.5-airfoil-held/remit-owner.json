@@ -1,0 +1,92 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-airfoil-gp",
+  "inputs": [
+   "alpha",
+   "Re"
+  ],
+  "quantityOfInterest": "Cl"
+ },
+ "range": {
+  "dataColumns": [
+   "alpha",
+   "Re",
+   "transition"
+  ],
+  "why": "Labeled guess, the owner's to change: the surrogate's inputs plus the column the owner records for the held condition. Each is a column of the study's case file."
+ },
+ "intendedUse": {
+  "statement": "Estimating the lift of the NACA 2412 section at angles of attack and Reynolds numbers like those in training.",
+  "decisionFed": "Pick a cruise angle of attack for a small-aircraft or drone wing using this section, with the full calculation run before anything is built.",
+  "atUseStatements": [],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's 48 to 97 mix. Cases where XFOIL does not converge are redrawn (41 in this study).",
+   "strata": [
+    {
+     "name": "clean_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 10.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "clean_above_10",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": 10.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "free"
+      }
+     }
+    },
+    {
+     "name": "tripped",
+     "share": 0.33448275862068966,
+     "where": {
+      "alpha": {
+       "min": -4.0,
+       "max": 16.0
+      },
+      "Re": {
+       "min": 200000,
+       "max": 3000000,
+       "scale": "log"
+      },
+      "transition": {
+       "value": "forced"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.1,
+  "errorKind": "absolute",
+  "solverNumericalError": {
+   "unknown": true,
+   "why": "Runs list XFOIL's numerics (panels, convergence) as a hidden variable but give no number."
+  },
+  "why": "Vishnu's draft tolerance (build.py TOL_AIRFOIL_ABS). Labeled guess, the owner's to change."
+ }
+}

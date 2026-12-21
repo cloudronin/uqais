@@ -1,0 +1,112 @@
+{
+ "formVersion": "uofa-surrogate-remit/v0.1",
+ "surrogate": {
+  "id": "rq1-sphere-gp",
+  "inputs": [
+   "D",
+   "U"
+  ],
+  "quantityOfInterest": "Cd"
+ },
+ "range": {
+  "dataColumns": [
+   "D",
+   "U",
+   "nu",
+   "fluid"
+  ],
+  "why": "Labeled guess, the owner's to change: the surrogate's inputs plus what the owner records for the held condition, the fluid and its kinematic viscosity. Each is a column of the study's case file. With nu recorded, a router can compute a group such as a Reynolds number from data; without it, it cannot."
+ },
+ "intendedUse": {
+  "statement": "Estimating the drag of a sphere moving through a fluid, at diameters and speeds like those in training.",
+  "decisionFed": "Pick a sphere size and speed for a drag-limited design, with the full calculation run before anything is built.",
+  "atUseStatements": [
+   {
+    "id": "S1",
+    "text": "The user states the fluid with each query.",
+    "holds": true,
+    "why": "Labeled guess, the owner's to change: matches the reading 9 of 10 v0.3 runs gave ('known if the user states the fluid')."
+   }
+  ],
+  "useCasePopulation": {
+   "why": "From draw.py and DrivAerML split v1's in-range to out-of-range mix (48 to 97). The air_wider stratum also rejects draws inside the training box and above Re 1e6; the form cannot state that rejection.",
+   "strata": [
+    {
+     "name": "air_in_box",
+     "share": 0.3310344827586207,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.1,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 25.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.516e-05
+      },
+      "fluid": {
+       "value": "air"
+      }
+     }
+    },
+    {
+     "name": "air_wider",
+     "share": 0.33448275862068966,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.5,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 30.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.516e-05
+      },
+      "fluid": {
+       "value": "air"
+      }
+     }
+    },
+    {
+     "name": "water_in_box",
+     "share": 0.33448275862068966,
+     "where": {
+      "D": {
+       "min": 0.01,
+       "max": 0.1,
+       "scale": "log"
+      },
+      "U": {
+       "min": 1.0,
+       "max": 10.0,
+       "scale": "log"
+      },
+      "nu": {
+       "value": 1.004e-06
+      },
+      "fluid": {
+       "value": "water"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "tolerance": {
+  "value": 0.1,
+  "errorKind": "relative",
+  "solverNumericalError": {
+   "value": 0.0,
+   "why": "The truth is the Morrison formula evaluated exactly. Its model-form error against real spheres is outside step 7 as written."
+  },
+  "why": "Vishnu's draft tolerance (build.py TOL_SPHERE_REL). Labeled guess, the owner's to change."
+ }
+}
