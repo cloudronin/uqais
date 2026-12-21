@@ -241,9 +241,9 @@ def verdict(all_items):
 
 def report(all_items):
     word, per = verdict(all_items)
-    held1 = "held" if all(per[e]["steps"] for e in ORDER) else "failed"
+    held1 = sum(per[e]["steps"] for e in ORDER)
     held2 = [e for e in ORDER if per[e]["payoff"]]
-    L = [f"Verdict: {word}. Steps 1 to 7 {held1} on all three examples; payoff held on "
+    L = [f"Verdict: {word}. Steps 1 to 7 held on {held1} of 3 examples; payoff held on "
          + (", ".join(held2) if held2 else "none") + ".", "",
          "# Protocol v0.5: steps 1 to 7 from REMIT on the three worked examples", "",
          "The verdict rule is in `steps4to7/v0.5-results-template.md`, fixed before any live result (Dec 21, 2026). "

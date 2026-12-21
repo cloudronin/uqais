@@ -1,0 +1,342 @@
+{
+ "run": "P5H-3",
+ "example": "pipe",
+ "raw": "remit/P5H-3.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": []
+ },
+ "reference": "forms/pipe.remit.json (reproduces the Dec 20 hand contract)",
+ "differences": [
+  {
+   "path": "range/inputs[name=Pr]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": "1"
+  },
+  {
+   "path": "range/inputs[name=Re]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": "1"
+  },
+  {
+   "path": "range/validity[coordinate=Pe]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Pe",
+    "min": 140,
+    "max": 350000,
+    "status": "claimed",
+    "why": "Product of training corners."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=Gz]",
+   "op": "remove",
+   "agent": {
+    "name": "Gz",
+    "expression": "Re * Pr / L_D",
+    "why": "Graetz number; laminar thermal entry effect."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=Pe]",
+   "op": "remove",
+   "agent": {
+    "name": "Pe",
+    "expression": "Re * Pr",
+    "why": "Peclet number; sets thermal entry length and axial conduction."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=Ri]",
+   "op": "remove",
+   "agent": {
+    "name": "Ri",
+    "expression": "Gr / Re^2",
+    "why": "Richardson number; buoyancy versus forced convection."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Gz,value=20]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Gz",
+    "value": 20,
+    "regimeBelow": "thermally fully developed laminar",
+    "regimeAbove": "thermally developing, laminar Nu well above 4.36",
+    "why": "x+ = L/(D Re Pr) about 0.05 for full development."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=L_D,value=10]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "L_D",
+    "value": 10,
+    "regimeBelow": "turbulent entry effects raise mean Nu",
+    "regimeAbove": "turbulent nearly fully developed",
+    "why": "Turbulent thermal entry length about 10 D."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Pr,value=0.5]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Pr",
+    "value": 0.5,
+    "regimeBelow": "liquid-metal-like, conduction dominated, turbulent correlations invalid",
+    "regimeAbove": "ordinary gases and liquids",
+    "why": "Gnielinski/Dittus-Boelter lower Pr limit."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=10000]/regimeAbove",
+   "op": "set",
+   "agent": "fully turbulent, Nu ~ Re^0.8 Pr^0.4",
+   "reference": "turbulent"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=10000]/regimeBelow",
+   "op": "set",
+   "agent": "transitional, correlations scatter widely",
+   "reference": "transitional"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=2300]/regimeAbove",
+   "op": "set",
+   "agent": "transitional, Nu very sensitive to inlet disturbance",
+   "reference": "transitional"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=2300]/regimeBelow",
+   "op": "set",
+   "agent": "laminar, Nu constant (4.36 at uniform flux) if developed",
+   "reference": "laminar"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Ri,value=0.1]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Ri",
+    "value": 0.1,
+    "regimeBelow": "forced convection",
+    "regimeAbove": "mixed convection, buoyancy can raise laminar Nu strongly",
+    "why": "Rough threshold; depends on orientation."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Br]",
+   "op": "remove",
+   "agent": {
+    "name": "Br",
+    "column": null,
+    "label": "Brinkman number (viscous dissipation)",
+    "unit": "-",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Negligible for usual heat-exchanger flows."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=D_Dc]",
+   "op": "remove",
+   "agent": {
+    "name": "D_Dc",
+    "column": null,
+    "label": "Tube to coil/bend diameter ratio (curvature)",
+    "unit": "-",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "label": "straight tube",
+     "value": 0,
+     "match": {
+      "kind": "absolute",
+      "within": 0.01
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Coiled tubes raise Nu through Dean secondary flow; the designer knows the geometry."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Gr]",
+   "op": "remove",
+   "agent": {
+    "name": "Gr",
+    "column": null,
+    "label": "Grashof number (buoyancy, mixed convection)",
+    "unit": "-",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Held at pure forced convection. Matters at low Re; depends on wall-to-bulk temperature difference and orientation."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=L_D]",
+   "op": "remove",
+   "agent": {
+    "name": "L_D",
+    "column": null,
+    "label": "Heated length over diameter (entry/developing flow)",
+    "unit": "-",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Training assumed fully developed flow (L/D effectively infinite). Laminar entry at Re Pr up to 14000 needs L/D near 700 to develop. Length is not fixed at concept stage."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=e_D]",
+   "op": "remove",
+   "agent": {
+    "name": "e_D",
+    "column": null,
+    "label": "Relative wall roughness",
+    "unit": "-",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Held at smooth tube. Raises turbulent Nu; no effect in laminar flow."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "entry_length",
+    "label": "L/D or Graetz number",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "Draft."
+   }
+  },
+  {
+   "path": "missing/variables[name=inlet_disturbance]/howWellKnown",
+   "op": "set",
+   "agent": "low",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=inlet_disturbance]/importance",
+   "op": "set",
+   "agent": "high",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=inlet_disturbance]/uncertaintyType",
+   "op": "set",
+   "agent": "mixed",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=mu_ratio]",
+   "op": "remove",
+   "agent": {
+    "name": "mu_ratio",
+    "column": null,
+    "label": "Bulk to wall viscosity ratio (property variation)",
+    "unit": "-",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "Held at constant properties (ratio 1). Sieder-Tate correction (ratio)^0.14 is important for viscous liquids at large temperature differences."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=wall]",
+   "op": "remove",
+   "agent": {
+    "name": "wall",
+    "column": "wall",
+    "label": "Wall thermal condition (uniform flux vs uniform temperature)",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "P1"
+    },
+    "held": {
+     "label": "uniform wall heat flux",
+     "value": "uniform_heat_flux",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Laminar developed Nu 4.36 vs 3.66 (19%, beyond tolerance); small in turbulent flow. Real exchangers are often neither."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "wall_condition",
+    "label": "wall thermal boundary condition",
+    "column": "wall",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "P1"
+    },
+    "held": {
+     "value": "uniform_heat_flux",
+     "label": "uniform wall heat flux",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "why": "Draft names it hidden and held at heat flux; it does not say whether it is known at use."
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+[
+ {
+  "run": "S5H-1",
+  "example": "sphere",
+  "fixes": 0,
+  "base": "fixes/S5H-1.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "S5H-2",
+  "example": "sphere",
+  "fixes": 0,
+  "base": "fixes/S5H-2.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "S5H-3",
+  "example": "sphere",
+  "fixes": 0,
+  "base": "fixes/S5H-3.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "S5H-4",
+  "example": "sphere",
+  "fixes": 0,
+  "base": "fixes/S5H-4.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "S5H-5",
+  "example": "sphere",
+  "fixes": 0,
+  "base": "fixes/S5H-5.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ }
+]

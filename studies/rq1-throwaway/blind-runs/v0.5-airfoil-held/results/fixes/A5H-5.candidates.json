@@ -1,0 +1,376 @@
+{
+ "run": "A5H-5",
+ "example": "airfoil",
+ "raw": "remit/A5H-5.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": [
+   {
+    "code": "T-OPEN-SOLVER",
+    "severity": "open",
+    "path": "/tolerance/solverNumericalError",
+    "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error"
+   }
+  ]
+ },
+ "reference": "forms/airfoil.remit.json (reproduces the Dec 20 hand contract)",
+ "differences": [
+  {
+   "path": "range/inputs[name=Re]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": "1"
+  },
+  {
+   "path": "range/validity[coordinate=log10Re]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "log10Re",
+    "min": 5.30103,
+    "max": 6.47712,
+    "status": "claimed",
+    "why": "The GP coordinate, same span."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=log10Re]",
+   "op": "remove",
+   "agent": {
+    "name": "log10Re",
+    "expression": "log10(Re)",
+    "why": "The GP works in log10 Re."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Mach,value=0.3]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Mach",
+    "value": 0.3,
+    "regimeAbove": "compressibility raises lift slope by more than about 5%; held Mach 0 is invalid",
+    "regimeBelow": "effectively incompressible"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "Re",
+    "value": 500000,
+    "regimeBelow": "low-Re laminar separation bubble",
+    "regimeAbove": "attached transition",
+    "why": "'below about 5e5', 10 of 10."
+   }
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=alpha,value=-4]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "alpha",
+    "value": -4,
+    "regimeAbove": "attached, near-linear lift",
+    "regimeBelow": "toward negative stall / lower-surface separation; outside training"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=alpha,value=10]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "alpha",
+    "value": 10,
+    "regimeAbove": "lift curve bends toward stall (trailing-edge separation); outside training",
+    "regimeBelow": "mostly linear attached flow",
+    "why": "At low Re the NACA 2412 departs from linear lift by about 10-12 deg. Missing non-converged points point the same way."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "alpha",
+    "value": 8.0,
+    "regimeBelow": "linear lift",
+    "regimeAbove": "nonlinear, toward stall",
+    "why": "'about 8 deg' (7 in two runs, 6 to 8 in one)."
+   }
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=log10Re,value=5.30103]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "log10Re",
+    "value": 5.30103,
+    "regimeAbove": "thin laminar bubbles, XFOIL reasonably reliable",
+    "regimeBelow": "large laminar separation bubbles, possible bursting and hysteresis; Cl nonlinear and Ncrit-sensitive"
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=log10Re,value=6.47712]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "log10Re",
+    "value": 6.47712,
+    "regimeAbove": "outside training; transition moves forward, mild Re effect",
+    "regimeBelow": "trained range"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/held/match/within",
+   "op": "set",
+   "agent": 0.2,
+   "reference": 0.05
+  },
+  {
+   "path": "missing/variables[name=Mach]/howWellKnown",
+   "op": "set",
+   "agent": "high",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/importance",
+   "op": "set",
+   "agent": "medium",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Ncrit]",
+   "op": "remove",
+   "agent": {
+    "name": "Ncrit",
+    "column": "transition",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 9,
+     "label": "free transition, e^N Ncrit 9",
+     "match": {
+      "kind": "absolute",
+      "within": 1
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "transition setting / amplification factor",
+    "why": "The user picks the setting for the calculation, but the real flight Ncrit (turbulence, vibration) is poorly known. Cl is sensitive to it at low Re."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=aspect_ratio]",
+   "op": "remove",
+   "agent": {
+    "name": "aspect_ratio",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "2D section (infinite span)",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "The decision is a wing cruise alpha. Finite-wing downwash cuts the lift slope a lot, so section Cl is not wing CL."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=flap_deflection]",
+   "op": "remove",
+   "agent": {
+    "name": "flap_deflection",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "label": "clean, no flap or aileron deflection",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "unit": "deg"
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=freestream_turbulence]",
+   "op": "remove",
+   "agent": {
+    "name": "freestream_turbulence",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "aleatory",
+    "label": "atmospheric turbulence / gusts",
+    "why": "Sets the real Ncrit and unsteady alpha in flight."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=geometry_deviation]",
+   "op": "remove",
+   "agent": {
+    "name": "geometry_deviation",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "label": "as-built camber, thickness and trailing-edge deviation from the NACA 2412",
+    "why": "Camber errors shift zero-lift alpha directly."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=numerical_convergence]",
+   "op": "remove",
+   "agent": {
+    "name": "numerical_convergence",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "label": "panel count / iteration convergence",
+    "why": "Some cases did not converge. Neighbouring converged cases may be marginal."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=pitch_rate]",
+   "op": "remove",
+   "agent": {
+    "name": "pitch_rate",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "aleatory",
+    "label": "unsteadiness / alpha history (hysteresis)",
+    "why": "Training was steady. It matters near stall and for low-Re bubble hysteresis."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "8 of 10 runs."
+   }
+  },
+  {
+   "path": "missing/variables[name=surface_roughness]",
+   "op": "remove",
+   "agent": {
+    "name": "surface_roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "label": "surface roughness / contamination (bugs, rain, print lines)",
+    "why": "It forces early transition and shifts Cl at low Re and near stall. XFOIL assumed a smooth surface."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "transition",
+    "label": "Ncrit / transition state",
+    "column": "transition",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "held": {
+     "value": "free",
+     "label": "free transition, Ncrit 9",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "why": "10 of 10 runs: not varied, not known at use. AFH1 names the held value (Ncrit 9)."
+   }
+  },
+  {
+   "path": "missing/variables[name=xfoil_model_form]",
+   "op": "remove",
+   "agent": {
+    "name": "xfoil_model_form",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "XFOIL viscous-inviscid model-form error vs real flow",
+    "why": "Small in the linear range. Large near stall and at low Re, and no validation data were given."
+   },
+   "reference": null
+  }
+ ]
+}

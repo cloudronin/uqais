@@ -1,0 +1,375 @@
+{
+ "run": "S5H-1",
+ "example": "sphere",
+ "raw": "remit/S5H-1.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": []
+ },
+ "reference": "forms/sphere.remit.json (reproduces the Dec 20 hand contract)",
+ "differences": [
+  {
+   "path": "range/validity[coordinate=D]/status",
+   "op": "set",
+   "agent": "confirmed",
+   "reference": "claimed"
+  },
+  {
+   "path": "range/validity[coordinate=Ma]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Ma",
+    "min": 0.0029,
+    "max": 0.073,
+    "status": "claimed",
+    "why": "U/a with a = 343 m/s."
+   },
+   "reference": null
+  },
+  {
+   "path": "range/validity[coordinate=U]/status",
+   "op": "set",
+   "agent": "confirmed",
+   "reference": "claimed"
+  },
+  {
+   "path": "edges/groups[name=Ma]",
+   "op": "remove",
+   "agent": {
+    "name": "Ma",
+    "expression": "U / a",
+    "why": "Mach number. It is negligible in training but matters if speeds go up."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Ma,value=0.3]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Ma",
+    "value": 0.3,
+    "regimeBelow": "incompressible",
+    "regimeAbove": "compressibility effects on Cd, rising toward critical Mach of about 0.6",
+    "why": "Not reached in training (max 0.073)."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=1000000]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re",
+    "value": 1000000,
+    "regimeAbove": "supercritical, outside Morrison (2013) correlation range",
+    "why": "Upper limit of the source correlation."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=1000]/regimeAbove",
+   "op": "set",
+   "agent": "Newton regime, Cd roughly flat at 0.4 to 0.5",
+   "reference": "subcritical (Newton)"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=1000]/regimeBelow",
+   "op": "set",
+   "agent": "intermediate regime, Cd rises steeply as Re falls",
+   "reference": "intermediate"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=200000]/regimeAbove",
+   "op": "set",
+   "agent": "drag crisis: Cd falls sharply to about 0.1 by Re of 3e5 to 5e5",
+   "reference": "drag crisis"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=200000]/regimeBelow",
+   "op": "set",
+   "agent": "subcritical laminar separation, Cd about 0.4 to 0.5",
+   "reference": "subcritical (Newton)"
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "Re",
+    "value": 500000,
+    "regimeBelow": "drag crisis",
+    "regimeAbove": "supercritical",
+    "why": "'about 5e5'."
+   }
+  },
+  {
+   "path": "missing/variables[name=T]",
+   "op": "remove",
+   "agent": {
+    "name": "T",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "held": {
+     "label": "20 C",
+     "value": 20,
+     "match": {
+      "kind": "absolute",
+      "within": 10
+     }
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "unit": "C",
+    "label": "Fluid temperature",
+    "why": "It acts through nu. For air, nu changes about 0.6 %/C, and much more for liquids. S1 gives the fluid, not the temperature."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/held",
+   "op": "set",
+   "agent": {
+    "label": "low-turbulence free stream",
+    "value": 0,
+    "match": {
+     "kind": "absolute",
+     "within": 0.005
+    }
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/howWellKnown",
+   "op": "set",
+   "agent": "low",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/importance",
+   "op": "set",
+   "agent": "medium",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Tu]/uncertaintyType",
+   "op": "set",
+   "agent": "mixed",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=a]",
+   "op": "remove",
+   "agent": {
+    "name": "a",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "label": "speed of sound in air at 20 C",
+     "value": 343,
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "unit": "m/s",
+    "label": "Speed of sound",
+    "why": "It matters only if Ma > 0.3."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=accel]",
+   "op": "remove",
+   "agent": {
+    "name": "accel",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "Unsteadiness or acceleration (added mass, history force)",
+    "why": "The correlation is for steady motion."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=blockage]",
+   "op": "remove",
+   "agent": {
+    "name": "blockage",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "Wall or blockage or support interference",
+    "why": "Training assumes unbounded flow."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=corr_error]",
+   "op": "remove",
+   "agent": {
+    "name": "corr_error",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "label": "Morrison correlation model-form error",
+    "why": "The training data is a curve fit, not measurements. Fit error against experiments is several percent, and larger near the crisis. Only the bound absorbs it."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=fluid]",
+   "op": "remove",
+   "agent": {
+    "name": "fluid",
+    "column": "fluid",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "label": "air",
+     "value": "air",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "label": "Fluid identity",
+    "why": "The intended use says 'a fluid' but training is air only. The fluid acts through nu (and through rho and a)."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=ks_over_D]",
+   "op": "remove",
+   "agent": {
+    "name": "ks_over_D",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "held": {
+     "label": "smooth sphere",
+     "value": 0,
+     "match": {
+      "kind": "absolute",
+      "within": 0.0001
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "Relative surface roughness",
+    "why": "The correlation is for a smooth sphere. Roughness moves the drag crisis down to Re of about 5e4 to 1e5, which is inside the training Re span. Cd could then drop by a factor of 2 or more."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=nu]/held/match/within",
+   "op": "set",
+   "agent": 0.05,
+   "reference": 0.1
+  },
+  {
+   "path": "missing/variables[name=nu]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=nu]/unit",
+   "op": "set",
+   "agent": "m2/s",
+   "reference": "m^2/s"
+  },
+  {
+   "path": "missing/variables[name=rho]",
+   "op": "remove",
+   "agent": {
+    "name": "rho",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "conditional",
+     "ifStatement": "S1"
+    },
+    "held": {
+     "label": "air density at 20 C, 1 atm",
+     "value": 1.204,
+     "match": {
+      "kind": "relative",
+      "within": 0.05
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "unit": "kg/m3",
+    "label": "Fluid density",
+    "why": "Cd is normalised by rho, so rho enters only through nu = mu/rho. It is needed to turn Cd into a force."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "10 of 10 runs."
+   }
+  },
+  {
+   "path": "missing/variables[name=spin]",
+   "op": "remove",
+   "agent": {
+    "name": "spin",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "label": "Sphere rotation rate (spin parameter)",
+    "why": "Spin changes drag and adds lift (Magnus effect). Training assumes no spin."
+   },
+   "reference": null
+  }
+ ]
+}

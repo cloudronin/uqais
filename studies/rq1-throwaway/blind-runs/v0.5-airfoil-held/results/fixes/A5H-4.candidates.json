@@ -1,0 +1,320 @@
+{
+ "run": "A5H-4",
+ "example": "airfoil",
+ "raw": "remit/A5H-4.remit.json (as the harness wrote it)",
+ "check": {
+  "passed": true,
+  "findings": [
+   {
+    "code": "T-OPEN-SOLVER",
+    "severity": "open",
+    "path": "/tolerance/solverNumericalError",
+    "message": "the solver's numerical error is stated unknown; step 7 reports each route's total as its bound plus an undeclared solver error"
+   }
+  ]
+ },
+ "reference": "forms/airfoil.remit.json (reproduces the Dec 20 hand contract)",
+ "differences": [
+  {
+   "path": "range/inputs[name=Re]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": "1"
+  },
+  {
+   "path": "range/validity[coordinate=log10Re]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "log10Re",
+    "min": 5.30103,
+    "max": 6.47712,
+    "status": "claimed",
+    "why": "Same range as the GP coordinate."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/groups[name=log10Re]",
+   "op": "remove",
+   "agent": {
+    "name": "log10Re",
+    "expression": "log10(Re)",
+    "why": "GP coordinate."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Mach,value=0.3]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Mach",
+    "value": 0.3,
+    "regimeBelow": "incompressible adequate",
+    "regimeAbove": "compressibility raises Cl slope noticeably",
+    "why": "Prandtl-Glauert factor about 5 percent at 0.3."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=100000]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "Re",
+    "value": 100000,
+    "regimeBelow": "bubble bursting, hysteresis, large Cl uncertainty",
+    "regimeAbove": "low-Re bubbles but stable",
+    "why": "Outside training; relevant to small drones."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=500000]/regimeAbove",
+   "op": "set",
+   "agent": "bubble small, Cl weakly Re dependent",
+   "reference": "attached transition"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=Re,value=500000]/regimeBelow",
+   "op": "set",
+   "agent": "laminar separation bubbles shape Cl, sensitive to Ncrit",
+   "reference": "low-Re laminar separation bubble"
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=alpha,value=12]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "alpha",
+    "value": 12,
+    "regimeBelow": "pre-stall",
+    "regimeAbove": "stall, Cl max and drop, hysteresis",
+    "why": "Approximate stall at these Re; outside training."
+   },
+   "reference": null
+  },
+  {
+   "path": "edges/regimeEdges",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "coordinate": "alpha",
+    "value": 8.0,
+    "regimeBelow": "linear lift",
+    "regimeAbove": "nonlinear, toward stall",
+    "why": "'about 8 deg' (7 in two runs, 6 to 8 in one)."
+   }
+  },
+  {
+   "path": "edges/regimeEdges[coordinate=alpha,value=8]",
+   "op": "remove",
+   "agent": {
+    "coordinate": "alpha",
+    "value": 8,
+    "regimeBelow": "attached flow, near-linear Cl",
+    "regimeAbove": "trailing-edge separation grows, Cl-alpha curve bends",
+    "why": "Earlier at low Re; XFOIL less reliable here."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/held/match/within",
+   "op": "set",
+   "agent": 0.2,
+   "reference": 0.05
+  },
+  {
+   "path": "missing/variables[name=Mach]/howWellKnown",
+   "op": "set",
+   "agent": "high",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/importance",
+   "op": "set",
+   "agent": "low",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=Mach]/unit",
+   "op": "set",
+   "agent": "-",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=aspect_ratio]",
+   "op": "remove",
+   "agent": {
+    "name": "aspect_ratio",
+    "column": null,
+    "label": "Wing aspect ratio / 3D effects",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": "infinite (2D section)",
+     "match": {
+      "kind": "exact"
+     }
+    },
+    "importance": "low",
+    "howWellKnown": "high",
+    "why": "Does not move section Cl, but wing CL at a given alpha is lower; scope guard against misuse."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=flap_deflection]",
+   "op": "remove",
+   "agent": {
+    "name": "flap_deflection",
+    "column": null,
+    "label": "Flap/aileron/trim surface deflection",
+    "unit": "deg",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "known"
+    },
+    "held": {
+     "value": 0,
+     "match": {
+      "kind": "absolute",
+      "within": 0.5
+     }
+    },
+    "importance": "high",
+    "howWellKnown": "high",
+    "uncertaintyType": "epistemic",
+    "why": "Each degree of plain flap shifts Cl by several hundredths; clean section only."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=geometry_deviation]",
+   "op": "remove",
+   "agent": {
+    "name": "geometry_deviation",
+    "column": null,
+    "label": "As-built profile deviation from NACA 2412",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "medium",
+    "uncertaintyType": "mixed",
+    "why": "Camber/trailing-edge errors shift zero-lift angle."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=model_form_xfoil]",
+   "op": "remove",
+   "agent": {
+    "name": "model_form_xfoil",
+    "column": null,
+    "label": "XFOIL model-form error vs real flow",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "high",
+    "howWellKnown": "low",
+    "uncertaintyType": "epistemic",
+    "why": "XFOIL tends to overpredict Cl near stall and at low Re; no experimental validation."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=numerical_error]",
+   "op": "remove",
+   "agent": {
+    "name": "numerical_error",
+    "column": null,
+    "label": "XFOIL paneling/convergence error",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "medium",
+    "uncertaintyType": "epistemic",
+    "why": "Non-converged points missing, likely near stall/low Re."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables",
+   "op": "add",
+   "agent": null,
+   "reference": {
+    "name": "roughness",
+    "column": null,
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "why": "8 of 10 runs."
+   }
+  },
+  {
+   "path": "missing/variables[name=surface_roughness]",
+   "op": "remove",
+   "agent": {
+    "name": "surface_roughness",
+    "column": null,
+    "label": "Surface roughness / contamination",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "medium",
+    "howWellKnown": "low",
+    "uncertaintyType": "mixed",
+    "why": "Training is smooth; roughness forces transition, lowers Cl slope and Cl max."
+   },
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=transition]/held/value",
+   "op": "set",
+   "agent": "free, Ncrit 9",
+   "reference": "free"
+  },
+  {
+   "path": "missing/variables[name=transition]/importance",
+   "op": "set",
+   "agent": "medium",
+   "reference": "high"
+  },
+  {
+   "path": "missing/variables[name=transition]/uncertaintyType",
+   "op": "set",
+   "agent": "epistemic",
+   "reference": null
+  },
+  {
+   "path": "missing/variables[name=unsteadiness]",
+   "op": "remove",
+   "agent": {
+    "name": "unsteadiness",
+    "column": null,
+    "label": "Gusts / pitch rate / unsteady inflow",
+    "variedInTraining": false,
+    "knownAtUse": {
+     "status": "unknown"
+    },
+    "importance": "low",
+    "howWellKnown": "low",
+    "uncertaintyType": "aleatory",
+    "why": "Steady analysis only."
+   },
+   "reference": null
+  }
+ ]
+}

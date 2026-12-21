@@ -1,0 +1,42 @@
+[
+ {
+  "run": "P5H-1",
+  "example": "pipe",
+  "fixes": 0,
+  "base": "fixes/P5H-1.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "P5H-2",
+  "example": "pipe",
+  "fixes": 0,
+  "base": "fixes/P5H-2.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "P5H-3",
+  "example": "pipe",
+  "fixes": 0,
+  "base": "fixes/P5H-3.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "P5H-4",
+  "example": "pipe",
+  "fixes": 0,
+  "base": "fixes/P5H-4.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ },
+ {
+  "run": "P5H-5",
+  "example": "pipe",
+  "fixes": 1,
+  "base": "fixes/P5H-5.raw.json",
+  "fixed_check": "pass",
+  "errors": []
+ }
+]
