@@ -16,8 +16,8 @@ drivaerml.json), then writes:
 - round/owner.json: the training_ranges line, if it still holds the <<OWNER: ...>> placeholder.
 - reference.remit.json: reference-reviewer.json merged with the owner's part, validity at the training ranges.
 
-It checks the join two ways before writing: the cars outside the training box must be exactly the 22 that
-studies/drivaerml/split.json lists, and every in-range car must score at or below 0.008292 and every
+It checks the join two ways before writing: the out-of-range cars outside the training box must be exactly the
+22 that studies/drivaerml/split.json lists (its rule covers out-of-range cars only), and every in-range car must score at or below 0.008292 and every
 out-of-range car at or above 0.008298. Either failing stops it.
 
 --synthetic makes up the parameters and isolation scores (real errors, strata, parts and outside-box cars;
@@ -133,10 +133,13 @@ def build(geo, iso, synthetic):
                      "isolation": iso[r], "pred": preds[r]["cd_predicted"], "truth": preds[r]["cd_reference"],
                      "synthetic": int(synthetic)})
     # the two join checks
-    ours = sorted(x["run"] for x in rows if x["outside_box"])
+    # split.json's subgroup rule covers out-of-range cars only, so compare those; in-range cars outside the
+    # box are kept in the case file (outside_box = 1) and reported
+    ours = sorted(x["run"] for x in rows if x["outside_box"] and x["stratum"] == "out_of_range")
+    in_range_out = sorted(x["run"] for x in rows if x["outside_box"] and x["stratum"] == "in_range")
     theirs = sorted(authors["subgroup_outside_parameter_box"]["runs"])
     if ours != theirs:
-        raise SystemExit(f"outside-box cars do not match split.json: ours {len(ours)}, listed {len(theirs)}; "
+        raise SystemExit(f"out-of-range cars outside the box do not match split.json: ours {len(ours)}, listed {len(theirs)}; "
                          f"only ours {sorted(set(ours) - set(theirs))[:5]}, only listed {sorted(set(theirs) - set(ours))[:5]}")
     bad = [x["run"] for x in rows if (x["stratum"] == "in_range") != (x["isolation"] <= IN_MAX)
            or (x["stratum"] == "out_of_range" and x["isolation"] < OUT_MIN)]
@@ -144,7 +147,8 @@ def build(geo, iso, synthetic):
         raise SystemExit(f"{len(bad)} cars' isolation scores disagree with their stratum, e.g. {bad[:3]}")
     tr_iso = [iso[r] for r in train]
     return rows, {"parameters": ranges, "isolation_training": [min(tr_iso), max(tr_iso)],
-                  "training_cars": len(train), "held_out_cars": len(rows), "outside_box": len(ours),
+                  "training_cars": len(train), "held_out_cars": len(rows), "outside_box": len(ours) + len(in_range_out),
+                  "outside_box_out_of_range": len(ours), "outside_box_in_range": in_range_out,
                   "synthetic": synthetic,
                   "sources": {"geo": TABLES["geo"], "chamfer": TABLES["chamfer"], "revision": REV,
                               "predictions_sha256": PREDICTIONS_SHA}}
@@ -219,7 +223,8 @@ def main(argv=None):
     for r in rows:
         n[(r["stratum"], r["part"])] += 1
     print(f"{'SYNTHETIC ' if args.synthetic else ''}cases: {len(rows)} cars to {root / 'cases' / 'drivaerml.csv'}; "
-          f"{tr['outside_box']} outside the training box (matches split.json); strata and isolation agree")
+          f"{tr['outside_box_out_of_range']} out-of-range cars outside the training box (matches split.json), "
+          f"plus {len(tr['outside_box_in_range'])} in-range cars outside it; strata and isolation agree")
     print("parts: " + ", ".join(f"{s} {p} {k}" for (s, p), k in sorted(n.items())))
     print(f"owner.json training ranges: {filled}; reference.remit.json written and passes the REMIT check")
 
