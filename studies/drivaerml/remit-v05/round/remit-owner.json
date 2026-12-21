@@ -50,7 +50,7 @@
   "decisionFed": "Rank shape variants by drag to choose which to carry forward, with the full CFD run on the chosen variants before any design is frozen.",
   "atUseStatements": [],
   "useCasePopulation": {
-   "why": "DrivAerML split v1 (studies/splits/drivaerml.json): the 145 held-out cars of the dataset authors' geometry split, 48 in range and 97 out of range by the authors' isolation score (in range at or below 0.008292, out of range at or above 0.008298; most isolated held-out car 0.011422, studies/drivaerml/gate-report.md).",
+   "why": "DrivAerML split v1 (studies/splits/drivaerml.json): the 145 held-out cars of the dataset authors' geometry split, 48 in range and 97 out of range by the authors' isolation score. split.json gives the edges rounded to 6 decimals (in range up to 0.008292, out of range from 0.008298; most isolated held-out car 0.011422), so the strata meet at the midpoint 0.008295, and the top is set just above the most isolated car.",
    "strata": [
     {
      "name": "in_range",
@@ -58,7 +58,7 @@
      "where": {
       "isolation": {
        "min": 0.0,
-       "max": 0.008292
+       "max": 0.008295
       }
      }
     },
@@ -67,8 +67,8 @@
      "share": 0.6689655172413793,
      "where": {
       "isolation": {
-       "min": 0.008298,
-       "max": 0.011422
+       "min": 0.008295,
+       "max": 0.0115
       }
      }
     }

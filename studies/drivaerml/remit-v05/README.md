@@ -21,7 +21,7 @@ Set up Dec 21, 2026, for the 11:00 session. The same seven steps the three worke
 | Held condition (shown) | One flow condition: 38.889 m/s, incompressible, Re 7.19 million on the wheelbase (DrivAerML paper, per `../chapter-notes.md`) |
 | At-use statements | None |
 | Solver error (not shown) | Unknown, so step 7 reports it open |
-| Use-case population (not shown) | 48 in range (isolation at or below 0.008292), 97 out of range (0.008298 to 0.011422) |
+| Use-case population (not shown) | 48 in range and 97 out of range by isolation, meeting at 0.008295 (the midpoint of split.json's rounded edges 0.008292 and 0.008298) |
 
 Yaw and the ground and wheel treatment are not stated in the brief: I could not check them against a source here, and they are what the key's items 4, 6 and 7 test.
 
@@ -31,7 +31,7 @@ Yaw and the ground and wheel treatment are not stated in the brief: I could not 
 
 ## What the dry run says (synthetic shape values, real errors, strata and parts)
 
-With my reference REMIT (`reference-reviewer.json`, a reading, not a key: validity at the training ranges, an edge on isolation at 0.008292), at the owner's 10 drag counts the derived router and the one-entry table both send 100% of the 145 cars to the full CFD. That part does not depend on the synthetic values: the in-range cars' build error (90th percentile 10.6 counts) is over 10, and the in-range part of the split has 20 bound cars, under the 29 a route needs. The one-entry table's bound on the 50 bound cars inside the training box is 20.7 counts, so it accepts nothing below 21 counts. A run could only change the 10-count result with regime edges inside the box that isolate 29 or more good bound cars. The real parameter values tomorrow decide that.
+With my reference REMIT (`reference-reviewer.json`, a reading, not a key: validity at the training ranges, an edge on isolation at 0.008295), at the owner's 10 drag counts the derived router and the one-entry table both send 100% of the 145 cars to the full CFD. That part does not depend on the synthetic values: the in-range cars' build error (90th percentile 10.6 counts) is over 10, and the in-range part of the split has 20 bound cars, under the 29 a route needs. The one-entry table's bound on the 50 bound cars inside the training box is 20.7 counts, so it accepts nothing below 21 counts. A run could only change the 10-count result with regime edges inside the box that isolate 29 or more good bound cars. The real parameter values tomorrow decide that.
 
 ## Commands (on the Mac, from `~/remit-v05`)
 

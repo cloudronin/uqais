@@ -138,10 +138,10 @@
   "regimeEdges": [
    {
     "coordinate": "isolation",
-    "value": 0.008292,
+    "value": 0.008295,
     "regimeBelow": "shapes inside the dataset authors' measured range",
     "regimeAbove": "isolated shapes, unlike any training car",
-    "why": "The authors' in-range maximum (gate report): the split's own edge."
+    "why": "The split's own edge: midpoint of split.json's rounded in-range maximum 0.008292 and out-of-range minimum 0.008298."
    }
   ]
  },

@@ -17,8 +17,8 @@ drivaerml.json), then writes:
 - reference.remit.json: reference-reviewer.json merged with the owner's part, validity at the training ranges.
 
 It checks the join two ways before writing: the out-of-range cars outside the training box must be exactly the
-22 that studies/drivaerml/split.json lists (its rule covers out-of-range cars only), and every in-range car must score at or below 0.008292 and every
-out-of-range car at or above 0.008298. Either failing stops it.
+22 that studies/drivaerml/split.json lists (its rule covers out-of-range cars only), and every in-range car must score below, and every out-of-range car above,
+0.008295, the midpoint of split.json's rounded edges 0.008292 and 0.008298. Either failing stops it.
 
 --synthetic makes up the parameters and isolation scores (real errors, strata, parts and outside-box cars;
 made-up values for everything the dataset tables carry) and writes every output under --root, never into
@@ -49,7 +49,8 @@ PREDICTIONS = REPO / "studies/drivaerml/fullrun-results/data/predictions.jsonl"
 PREDICTIONS_SHA = "558fa7d4cdab66ff7e2dade4d140462827e2e508d4751653ea5e78e8f508973a"
 SPLIT_V1 = REPO / "studies/splits/drivaerml.json"
 AUTHORS_SPLIT = REPO / "studies/drivaerml/split.json"
-IN_MAX, OUT_MIN = 0.008292, 0.008298
+IN_MAX, OUT_MIN = 0.008292, 0.008298   # split.json, rounded to 6 decimals
+SEPARATOR = 0.008295                  # midpoint: full-precision scores sit either side of it
 PARAMS = ["Vehicle_Length", "Vehicle_Width", "Vehicle_Height", "Front_Overhang", "Front_Planview", "Hood_Angle",
           "Approach_Angle", "Windscreen_Angle", "Greenhouse_Tapering", "Backlight_Angle", "Decklid_Height",
           "Rearend_tapering", "Rear_Overhang", "Rear_Diffusor_Angle", "Vehicle_Ride_Height", "Vehicle_Pitch"]
@@ -107,6 +108,7 @@ def synthetic_tables(authors, seed=20261221):
         for p in outside.get(r, []):
             geo[r][p] = rng.choice([-1.0, 1.0]) * rng.uniform(1.02, 1.15)
         iso[r] = rng.uniform(0.00750, IN_MAX) if r in authors["in_range"] else rng.uniform(OUT_MIN, 0.011422)
+    iso["run_311"] = 0.0082979   # like the real table: just under split.json's rounded 0.008298
     return geo, iso
 
 
@@ -141,8 +143,9 @@ def build(geo, iso, synthetic):
     if ours != theirs:
         raise SystemExit(f"out-of-range cars outside the box do not match split.json: ours {len(ours)}, listed {len(theirs)}; "
                          f"only ours {sorted(set(ours) - set(theirs))[:5]}, only listed {sorted(set(theirs) - set(ours))[:5]}")
-    bad = [x["run"] for x in rows if (x["stratum"] == "in_range") != (x["isolation"] <= IN_MAX)
-           or (x["stratum"] == "out_of_range" and x["isolation"] < OUT_MIN)]
+    # split.json gives the edges rounded to 6 decimals (run_311 scores just under 0.008298 at full precision),
+    # so test each car against the midpoint
+    bad = [x["run"] for x in rows if (x["stratum"] == "in_range") != (x["isolation"] < SEPARATOR)]
     if bad:
         raise SystemExit(f"{len(bad)} cars' isolation scores disagree with their stratum, e.g. {bad[:3]}")
     tr_iso = [iso[r] for r in train]
