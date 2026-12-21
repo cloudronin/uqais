@@ -44,7 +44,8 @@ def make_round(tmp, decision="Whether the part passes", script_quotes=True, comm
     if commit:
         subprocess.run(["git", "init", "-q"], cwd=tmp, check=True)
         subprocess.run(["git", "add", "-A"], cwd=tmp, check=True)
-        subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "prereg"], cwd=tmp, check=True)
+        subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false",
+                        "commit", "-qm", "prereg"], cwd=tmp, check=True)
     return rd, paper
 
 
