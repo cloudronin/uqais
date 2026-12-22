@@ -1,12 +1,16 @@
 # Pipe heat transfer, laminar to turbulent
 
+**Corrected Dec 22, 2026.** This note credited its truth to Gnielinski (2013). It is the earlier rule, with the
+transition ending at Re 10⁴. The 2013 paper ends it at 4,000 and uses Re − 1,000. The example rerun on the 2013
+rule: [../pipe-re4000/results.md](../pipe-re4000/results.md). The numbers below are the old rule's, kept as the record.
+
 **Truth.** Fully developed flow in a smooth round tube.
 - Laminar, Re < 2,300: Nu = 4.364 at uniform wall heat flux, 3.657 at uniform wall temperature (textbook
   values, for example Incropera, *Fundamentals of Heat and Mass Transfer*).
 - Turbulent, Re ≥ 10⁴: Gnielinski, with ξ = (1.8 log₁₀ Re − 1.5)⁻², stated valid for 10⁴ ≤ Re ≤ 10⁶ and
-  0.1 ≤ Pr ≤ 1,000 (V. Gnielinski, "On heat transfer in tubes", *Int. J. Heat Mass Transfer* 63, 2013;
+  0.1 ≤ Pr ≤ 1,000 (the earlier rule, Gnielinski 1995;
   VDI Heat Atlas G1). The entry-length factor (1 + (d/l)^(2/3)) is dropped: fully developed only.
-- Transitional, 2,300 ≤ Re < 10⁴: Gnielinski's 2013 linear blend between the laminar value at 2,300 and
+- Transitional, 2,300 ≤ Re < 10⁴: Gnielinski's earlier linear blend between the laminar value at 2,300 and
   the turbulent value at 10⁴.
 
 **Surrogate.** A Gaussian process on log₁₀ Re and log₁₀ Pr, target ln Nu. Trained on 56 cases at uniform

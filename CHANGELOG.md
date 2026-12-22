@@ -11,6 +11,9 @@
   and `--routes`. Results: `studies/rq1-throwaway/blind-runs/v0.6-results.md`.
 - **v0.6 on grown worked examples.** `steps4to7/grow.py` reruns steps 4 to 7 under fill-in at 290 to 870
   cases, cut from the drawn method pool, with 500 re-cuts. Results: `blind-runs/v0.6-grown-results.md`.
+- **Pipe example rerun on Gnielinski's 2013 rule.** The pipe truth ended its transition at Re 10,000 while citing the
+  2013 paper, which ends it at 4,000. `build.py` now names its rule (the default is unchanged). On the 2013 rule the
+  pipe wins at 870 cases, not from 435. Results: `studies/rq1-throwaway/pipe-re4000/results.md`.
 
 ## 0.1.0 — first release
 

@@ -1,0 +1,3 @@
+# The old rule only rebuilds steps4to7/cases/pipe.csv and heat/; the committed copies are the record.
+cases/to-1e4.csv
+surrogate/to-1e4/

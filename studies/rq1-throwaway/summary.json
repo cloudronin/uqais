@@ -134,7 +134,7 @@
     "tripped_in_box_max_abs_err": 0.1107
   },
   "heat": {
-    "truth": "laminar fully developed Nu 4.364 (heat flux) or 3.657 (wall temperature); Gnielinski (2013) turbulent and its linear transition rule between Re 2300 and 1e4",
+    "truth": "laminar fully developed Nu 4.364 (heat flux) or 3.657 (wall temperature); Gnielinski turbulent, joined linearly between Re 2300 and 10000 (rule to-1e4 in build.py)",
     "surrogate": "Gaussian process on (log10 Re, log10 Pr), target ln Nu; trained on uniform heat flux only",
     "kernel_fitted": "1.2**2 * RBF(length_scale=[0.376, 10.9]) + WhiteKernel(noise_level=2.79e-06)",
     "draft_tolerance_rel": 0.15,
