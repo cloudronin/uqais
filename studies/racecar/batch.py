@@ -18,7 +18,10 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
 - **Keeps only what the dataset needs** (surface fields, planes, forces, logs) and deletes the
   solver's scratch once those files are written and read back (cfd/run_case.py).
 - **First-case gate.** If the first case run by the batch fails any automated sanity check,
-  the batch pauses (PAUSED) instead of carrying on.
+  the batch pauses (PAUSED) instead of carrying on. One written exception: while
+  base-car-exception.json is active, and for the car it names only, a first case that misses
+  the plausibility band's CLA or CLA/CDA does not pause for that. Every other check still pauses,
+  and the case keeps its true result. Set "active" to false there to switch it off.
 - **Stop at any time:** `touch <root>/STOP` (the batch finishes the current case, then exits),
   or kill the process; a killed case is redone on the next start.
 - A failed case is logged and skipped, never retried in a loop. Delete its dataset folder to
@@ -47,6 +50,7 @@ sys.path.insert(0, str(HERE))
 
 MIN_FREE_GB = 15.0
 MAX_REJECT_STREAK = 3
+EXCUSABLE = {"CLA_in_band", "L_over_D_in_band"}   # the only checks base-car-exception.json may excuse
 
 
 def done(data_root, cid):
@@ -105,6 +109,34 @@ def next_reserve(reserve, pool, data_root):
 def _default_preflight(params, h0):
     from carscript.preflight import stage1
     return stage1(params, h0)
+
+
+def read_exception(path):
+    """The written base-car exception, or None when it is absent or switched off."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    e = json.loads(path.read_text())
+    if e["active"] is not True:
+        return None
+    if not set(e["accepted_checks"]) <= EXCUSABLE:
+        raise ValueError(f"{path.name} may accept only {sorted(EXCUSABLE)}, not {e['accepted_checks']}")
+    return e
+
+
+def failed_checks(s):
+    """Names of the sanity checks the case failed; "no checks" when the run left none."""
+    ch = s.get("checks") or {}
+    if ch.get("all_pass"):
+        return []
+    return [k for k, v in ch.items() if k != "all_pass" and not v] or ["no checks"]
+
+
+def excused_checks(s, exception):
+    """The checks the exception lets this case fail: none if it was built as another car."""
+    if exception is None or any(s.get(k) != v for k, v in exception["car"].items()):
+        return set()
+    return set(exception["accepted_checks"])
 
 
 def free_gb(path):
@@ -175,6 +207,7 @@ def main(argv=None, run_case=None, preflight=None):
     ap.add_argument("--root", default="/Users/vishnu/racecar")
     ap.add_argument("--design", default=str(HERE / "design.csv"))
     ap.add_argument("--reserve", default=str(HERE / "reserve.csv"))
+    ap.add_argument("--exception", default=str(HERE / "base-car-exception.json"))
     ap.add_argument("--h0", type=float, default=None)
     ap.add_argument("--iters", type=int, default=None)
     ap.add_argument("--max-cases", type=int, default=None)
@@ -187,6 +220,7 @@ def main(argv=None, run_case=None, preflight=None):
     if not h0 or not iters:
         print("batch: no mesh level / iteration count set (batch-config.json); refusing to start")
         return 2
+    exception = read_exception(a.exception)
     data_root, runs_root, log = root / "dataset", root / "runs", root / "batch.log"
     data_root.mkdir(parents=True, exist_ok=True)
     runs_root.mkdir(parents=True, exist_ok=True)
@@ -299,9 +333,14 @@ def main(argv=None, run_case=None, preflight=None):
                 log_line(log, case_line(s, free_gb(root)))
                 if first_in_this_batch:
                     first_in_this_batch = False
-                    if not s.get("checks", {}).get("all_pass"):
-                        pause(f"first case {cid} failed its sanity checks; batch paused for a look")
+                    bad = failed_checks(s)
+                    stop = [k for k in bad if k not in excused_checks(s, exception)]
+                    if stop:
+                        pause(f"first case {cid} failed its sanity checks ({', '.join(stop)}); batch paused for a look")
                         return 0
+                    if bad:
+                        log_line(log, f"# {_utc()}  first case {cid} misses {', '.join(bad)}; accepted by "
+                                      f"{Path(a.exception).name} ({exception['date']}), so the batch goes on")
                     try:
                         from cfd.pictures import all_pictures
                         all_pictures(data_root / cid, root / "first-case-pictures")

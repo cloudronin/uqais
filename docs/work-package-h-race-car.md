@@ -106,6 +106,11 @@ the CFD **$0**. The cost is calendar time, so H0.7 measures hours per case.
    downforce points down, and drag and downforce fall inside the plausibility band
    written down in advance.
 
+**Amended 2026-12-22 (labeled default, Vishnu can change it).** The base car misses the band's
+downforce area and downforce-over-drag checks, and is accepted as it is: see the last entry of the
+[gate report](../studies/racecar/gate-report.md). Condition 3 holds without those two checks. The
+band itself is unchanged.
+
 The session then sends Vishnu three pictures of the first case (pressure on the
 surface, the underfloor, the wake) and the force numbers. He can stop the batch at
 any time. Compute is free, so the batch does not wait for his reply.

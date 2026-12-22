@@ -238,14 +238,25 @@ PARAMS = {
 }
 
 # Which body shape the script builds: "original" (D-10, D-11), "B" (D-50..D-65) or "C" (B plus
-# D-66; in use from 2026-12-06), "D" (D-70..D-81) or "E" (D plus D-92 alone, the rear arms
+# D-66; the default 2026-12-06 to 2026-12-22), "D" (D-70..D-81; the reference car, run h05l, and
+# the default from 2026-12-22) or "E" (D plus D-92 alone, the rear arms
 # re-aligned; its own run, h05e: not kept, 2026-12-08). The first body change of body-layer.md §4 (B1) will be "F", on top
 # of E if E is kept, otherwise on D. Each revision keeps every change of the ones before it.
 # "F": D plus B1 (D-94), not E. A revision listed in DROPPED was run and not kept: later revisions
 # do not carry its changes (has() below), only that revision itself builds them.
 REVISIONS = ("original", "B", "C", "D", "E", "F")
 DROPPED = {"E": "h05e, 2026-12-08: rear suspension +24 N against the 40 N keep rule"}
-SHAPE_REVISION = "C"
+SHAPE_REVISION = "D"
+# How to read a finished case whose summary.json has no shape_revision (written before 2026-12-07
+# evening): as before the default moved to D. It does not follow SHAPE_REVISION.
+UNRECORDED_REVISION = "C"
+# The switches that also change the shape (D-103, D-104); recorded with every case.
+GEOMETRY_FLAGS = ("fw391", "d104", "d104_track")
+
+
+def shape_id():
+    """What identifies the car being built, as every case's summary.json records it."""
+    return {"shape_revision": SHAPE_REVISION, "geometry_flags": {k: dim(k) for k in GEOMETRY_FLAGS}}
 
 
 def at_least(rev):

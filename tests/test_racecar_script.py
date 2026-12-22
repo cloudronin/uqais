@@ -364,6 +364,76 @@ class BatchRunner(unittest.TestCase):
             self.assertEqual(calls, ["c000"])
             self.assertTrue((Path(d) / "PAUSED").exists())
 
+    # as cfd/run_case.py sanity() names them
+    OTHER_CHECKS = ("finished_all_iterations", "converged_forces", "converged_p_residual", "downforce_points_down",
+                    "CDA_in_band", "wheel_contact_ok")
+
+    def _first_case(self, d, failing, exception, car=None):
+        """Run a 3-case batch whose cases fail the named checks; return the cases that ran."""
+        import batch
+        from carscript import dims
+
+        calls = []
+
+        def run(*a, **k):
+            s = self._fake_run_case(calls)(*a, **k)
+            s["checks"] = {c: c not in failing for c in (*self.OTHER_CHECKS, "CLA_in_band", "L_over_D_in_band")}
+            s["checks"]["all_pass"] = not failing
+            return {**s, **(car or dims.shape_id())}
+
+        batch.main(["--root", d, "--design", str(self._design(d, 3)), "--exception", str(exception),
+                    "--h0", "0.32", "--iters", "10"], run_case=run, preflight=_PASS)
+        return calls
+
+    def _exception(self, d, **changes):
+        p = Path(d) / "exception.json"
+        p.write_text(json.dumps({**json.loads((RACECAR / "base-car-exception.json").read_text()), "active": True, **changes}))
+        return p
+
+    BAND_MISSES = ("CLA_in_band", "L_over_D_in_band")
+
+    def test_base_car_exception_lets_the_batch_pass_the_two_band_checks(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self._first_case(d, self.BAND_MISSES, self._exception(d)), ["c000", "c001", "c002"])
+            self.assertFalse((Path(d) / "PAUSED").exists())
+            # the misses stay on record, in the case and in the log
+            s = json.loads((Path(d) / "dataset" / "c000" / "summary.json").read_text())
+            self.assertEqual([k for k, v in s["checks"].items() if not v], [*self.BAND_MISSES, "all_pass"])
+            log = (Path(d) / "batch.log").read_text()
+            self.assertEqual(log.count("checks-failed"), 3)
+            self.assertIn("accepted by exception.json (2026-12-22)", log)
+
+    def test_base_car_exception_excuses_no_other_check(self):
+        for check in self.OTHER_CHECKS:
+            for failing in ((check,), (check, *self.BAND_MISSES)):
+                with self.subTest(failing=failing), tempfile.TemporaryDirectory() as d:
+                    self.assertEqual(self._first_case(d, failing, self._exception(d)), ["c000"])
+                    self.assertIn(f"({check})", (Path(d) / "PAUSED").read_text())
+        import batch
+
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
+            batch.read_exception(self._exception(d, accepted_checks=["CLA_in_band", "converged_forces"]))
+
+    def test_without_the_exception_a_band_miss_pauses_as_before(self):
+        from carscript import dims
+
+        older = {**dims.shape_id(), "shape_revision": "C"}
+        flag_off = {**dims.shape_id(), "geometry_flags": {**dims.shape_id()["geometry_flags"], "d104": False}}
+        for name, changes, car in (("switched off", {"active": False}, None), ("absent", None, None),
+                                   ("another revision", {}, older), ("another flag", {}, flag_off)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as d:
+                exc = Path(d) / "none.json" if changes is None else self._exception(d, **changes)
+                self.assertEqual(self._first_case(d, self.BAND_MISSES, exc, car), ["c000"])
+                self.assertIn("CLA_in_band, L_over_D_in_band", (Path(d) / "PAUSED").read_text())
+
+    def test_committed_exception_is_for_the_car_the_script_builds(self):
+        from carscript import dims
+
+        e = json.loads((RACECAR / "base-car-exception.json").read_text())
+        self.assertEqual(e["car"], dims.shape_id())
+        self.assertEqual(e["accepted_checks"], list(self.BAND_MISSES))
+        self.assertEqual(e["date"], "2026-12-22")
+
     def _reserve(self, d, pools=(("in", 3), ("out", 1))):
         p = Path(d) / "reserve.csv"
         with open(p, "w", newline="") as f:
@@ -424,6 +494,91 @@ class BatchRunner(unittest.TestCase):
                         "--iters", "10"], run_case=self._fake_run_case(calls), preflight=reject_all)
             self.assertEqual(calls, [])
             self.assertIn("in a row", (Path(d) / "PAUSED").read_text())
+
+
+class ReferenceCar(unittest.TestCase):
+    """Every default path builds the reference car: revision D with D-103 and D-104, as run h05l."""
+
+    H05L = {"shape_revision": "D", "geometry_flags": {"fw391": True, "d104": True, "d104_track": True}}
+
+    def test_the_default_shape_is_h05l(self):
+        from carscript import dims
+
+        self.assertEqual(dims.shape_id(), self.H05L)
+
+    @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+    def test_batch_and_mesh_study_build_h05l(self):
+        """Both through the real run_case and write_case. Only the OpenFOAM call is replaced: it fails at once,
+        so the case leaves failed.json, which names the shape and the hash of the STL files written."""
+        from unittest import mock
+
+        import batch
+        from carscript import dims
+        from cfd import case, mesh_study, run_case
+
+        no_openfoam = mock.Mock(return_value=mock.Mock(returncode=1, communicate=lambda: ("no OpenFOAM here", None)))
+        nominal = [dims.NOMINAL[n] for n in dims.PARAMS]
+        old, free = dims.SHAPE_REVISION, batch.MIN_FREE_GB
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(run_case, "subprocess", mock.Mock(Popen=no_openfoam)), \
+                mock.patch.object(run_case.MemSampler, "run", lambda self: None), \
+                mock.patch.object(batch, "notify", lambda msg: None), \
+                mock.patch.object(run_case, "boot_time", lambda: None):
+            root = Path(d)
+            with open(root / "design.csv", "w", newline="") as f:
+                csv.writer(f).writerows([["run_order", "case_id", "split", *dims.PARAMS], [0, "c000", "train", *nominal]])
+            try:
+                batch.MIN_FREE_GB = 0.0
+                batch.main(["--root", d, "--design", str(root / "design.csv"), "--h0", "0.32", "--iters", "10"], preflight=_PASS)
+                mesh_study.main(["--iters", "10", "--levels", "L1", "--runs", str(root / "runs"), "--data", str(root / "mesh")])
+                hashes = {}
+                for rev in ("C", "D"):
+                    dims.SHAPE_REVISION = rev
+                    case.write_geometry(root / rev, dims.NOMINAL)
+                    hashes[rev] = run_case.geometry_hash(root / rev)
+            finally:
+                dims.SHAPE_REVISION, batch.MIN_FREE_GB = old, free
+            self.assertNotEqual(hashes["C"], hashes["D"])
+            for built in ("dataset/c000", "mesh/mesh_L1"):
+                s = json.loads((root / built / "failed.json").read_text())
+                self.assertEqual({k: s[k] for k in self.H05L}, self.H05L, built)
+                self.assertEqual(s["geometry_sha256"], hashes["D"], built)
+            self.assertEqual(json.loads((root / "mesh" / "mesh-study.json").read_text())["shape"], self.H05L)
+
+    @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+    def test_mesh_study_does_not_reuse_another_cars_levels(self):
+        from cfd.mesh_study import load_results
+
+        level = {"L0": {"status": "ok", "drag_N": 1.0}}
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "mesh-study.json"
+            self.assertEqual(load_results(out, self.H05L), {"shape": self.H05L})
+            out.write_text(json.dumps({"shape": self.H05L, **level}))
+            self.assertIn("L0", load_results(out, self.H05L))          # the same car: resumes
+            for old in (level, {"shape": {**self.H05L, "shape_revision": "C"}, **level}):
+                out.write_text(json.dumps(old))
+                self.assertEqual(load_results(out, self.H05L), {"shape": self.H05L})
+                self.assertFalse(out.exists())
+                (aside,) = Path(d).glob("mesh-study.before-*.json")    # kept, not deleted
+                self.assertEqual(json.loads(aside.read_text()), old)
+                aside.unlink()
+
+    @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+    def test_old_cases_are_read_as_the_car_they_were_built_as(self):
+        from carscript import dims
+        from cfd.parts_breakdown import use_case_shape
+
+        old, old_flags = dims.SHAPE_REVISION, {k: dims.DIMS[k] for k in dims.GEOMETRY_FLAGS}
+        on, off = (True, True, True), (False, False, False)
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                for meta, rev, want in ((self.H05L, None, ("D", on)), ({}, None, ("C", off)),
+                                        ({"shape_revision": "D"}, None, ("D", off)), ({}, "D", ("D", off)),
+                                        ({**self.H05L, "shape_revision": "C"}, None, ("C", on)), (self.H05L, None, ("D", on))):
+                    (Path(d) / "summary.json").write_text(json.dumps(meta))
+                    self.assertEqual(use_case_shape(d, rev), want, (meta, rev))
+        finally:
+            dims.SHAPE_REVISION = old
+            dims.DIMS.update(old_flags)
 
 
 if __name__ == "__main__":

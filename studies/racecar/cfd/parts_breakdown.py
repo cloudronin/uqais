@@ -7,6 +7,7 @@ Parts are rebuilt from carscript at the nominal parameters, placed in the CFD fr
 build_car places them, and sampled densely; each face goes to the nearest sampled part surface.
 Overlapping parts share the union surface only where they coincide, so the split is by the
 part whose own surface the face lies on."""
+import json
 import math
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ from scipy.spatial import cKDTree
 
 from carscript import dims as _dims
 from carscript import geometry as g
-from carscript.dims import dim, NOMINAL
+from carscript.dims import dim, GEOMETRY_FLAGS, NOMINAL
 from cfd.breakdown import face_geometry
 from cfd.case import RHO, U_INF
 
@@ -74,23 +75,26 @@ def parts():
 
 
 BY_X = False
-GEOMETRY_FLAGS = ("fw391", "d104", "d104_track")
+
+
+def use_case_shape(case, rev=None):
+    """Set the script to the shape a finished case was built with, and return a key for it.
+    rev: the revision, when summary.json lacks it; else summary.json's; else UNRECORDED_REVISION."""
+    sj = Path(case) / "summary.json"
+    meta = json.loads(sj.read_text()) if sj.exists() else {}
+    _dims.SHAPE_REVISION = rev or meta.get("shape_revision") or _dims.UNRECORDED_REVISION
+    # and its geometry flags (D-103, D-104); cases written before they existed had all three off
+    flags = meta.get("geometry_flags", {k: False for k in GEOMETRY_FLAGS}) if sj.exists() else {}
+    for k, v in flags.items():
+        _dims.DIMS[k] = (v, _dims.DIMS[k][1])
+    return _dims.SHAPE_REVISION, tuple(_dims.dim(k) for k in GEOMETRY_FLAGS)
 
 
 def main(cases):
-    import json
     q = 0.5 * RHO * U_INF**2
     built = {}
     for case in cases:
-        # the case's own shape revision (summary.json), else the current one
-        sj = Path(case) / "summary.json"
-        meta = json.loads(sj.read_text()) if sj.exists() else {}
-        _dims.SHAPE_REVISION = meta.get("shape_revision") or _dims.SHAPE_REVISION
-        # and its geometry flags (D-103, D-104); cases written before they existed had all three off
-        flags = meta.get("geometry_flags", {k: False for k in GEOMETRY_FLAGS}) if sj.exists() else {}
-        for k, v in flags.items():
-            _dims.DIMS[k] = (v, _dims.DIMS[k][1])
-        key = (_dims.SHAPE_REVISION, tuple(_dims.dim(k) for k in GEOMETRY_FLAGS))
+        key = use_case_shape(case)
         if key not in built:
             P = parts()
             names = list(P)
