@@ -542,6 +542,7 @@ class ReferenceCar(unittest.TestCase):
                 s = json.loads((root / built / "failed.json").read_text())
                 self.assertEqual({k: s[k] for k in self.H05L}, self.H05L, built)
                 self.assertEqual(s["geometry_sha256"], hashes["D"], built)
+                self.assertEqual(s["freestream_speed"], 50.0, built)
             self.assertEqual(json.loads((root / "mesh" / "mesh-study.json").read_text())["shape"], self.H05L)
 
     @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
@@ -579,6 +580,137 @@ class ReferenceCar(unittest.TestCase):
         finally:
             dims.SHAPE_REVISION = old
             dims.DIMS.update(old_flags)
+
+
+class FreeStreamSpeed(unittest.TestCase):
+    """run_case --speed: everything that follows the speed does, and a case is read at its own speed."""
+
+    @staticmethod
+    def _files(d):
+        return {str(p.relative_to(d)): p.read_bytes() for p in sorted(Path(d).rglob("*")) if p.is_file()}
+
+    def _write(self, d, name, **kw):
+        """write_case with the STL step left out: the shape does not depend on the speed."""
+        from unittest import mock
+
+        from cfd import case
+
+        with mock.patch.object(case, "write_geometry", lambda *a: {}):
+            case.write_case(Path(d) / name, None, 0.32, **kw)
+        return self._files(Path(d) / name)
+
+    @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+    def test_only_the_fields_that_follow_the_speed_change(self):
+        with tempfile.TemporaryDirectory() as d:
+            default, at50, at25 = self._write(d, "a"), self._write(d, "b", speed=50), self._write(d, "c", speed=25)
+            self.assertEqual(default, at50)
+            self.assertEqual({k for k in at50 if at50[k] != at25[k]}, {"0.orig/U", "0.orig/k", "0.orig/omega"})
+
+            def numbers(files, name, key):
+                return [float(v) for v in re.findall(key, files["0.orig/" + name].decode())]
+
+            u, k, om = r"\((\S+) 0 0\)", r"uniform (0\.\S+?);", r"uniform (\d\S+?);"
+            self.assertEqual({v for v in numbers(at50, "U", u) if v}, {50.0})
+            self.assertEqual({v for v in numbers(at25, "U", u) if v}, {25.0})
+            self.assertEqual(at25["0.orig/U"].count(b"(25.0 0 0)"), 4)      # inside, inlet, outlet, ground
+            for files, speed in ((at50, 50.0), (at25, 25.0)):
+                wheels = re.findall(r"origin \(\S+ 0 (\S+)\); axis \(0 -1 0\); omega (\S+);", files["0.orig/U"].decode())
+                self.assertEqual(len(wheels), 2)
+                for z, w in wheels:                                         # the contact patch moves with the ground
+                    self.assertAlmostEqual(float(z) * float(w), speed, places=4)
+            for a, b in zip(numbers(at50, "k", k), numbers(at25, "k", k)):
+                self.assertAlmostEqual(a / b, 4.0, places=3)                # k follows the speed squared
+            self.assertEqual(numbers(at50, "k", k)[0], 0.09375)             # as every case before --speed
+            for a, b in zip(numbers(at50, "omega", om), numbers(at25, "omega", om)):
+                self.assertAlmostEqual(a / b, 2.0, places=3)
+
+    @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+    def test_coefficients_and_checks_use_the_cases_own_speed(self):
+        import numpy as np
+
+        from cfd.run_case import sanity, summarise_forces
+
+        it, out = np.arange(1, 1001.0), {}
+        for speed in (50.0, 25.0):
+            q = 0.5 * 1.2 * speed**2
+            f = np.tile([1.15 * q, 0.0, -2.0 * q], (len(it), 1))            # the same car: force follows speed squared
+            r = summarise_forces(it, f, speed)
+            self.assertAlmostEqual(r["CLA_m2"], 2.0)
+            self.assertAlmostEqual(r["CDA_m2"], 1.15)
+            s = {"forces": {"all": r}, "residuals": {"p": 1e-3}, "freestream_speed": speed,
+                 "wheel_contact": {"front_contact_ux": 0.98 * speed, "rear_contact_ux": 0.98 * speed}}
+            self.assertTrue(sanity(s, 1000)["all_pass"])
+            s["freestream_speed"] = 75.0 - speed                            # the other speed: the wheels do not match
+            self.assertFalse(sanity(s, 1000)["wheel_contact_ok"])
+            out[speed] = r["downforce_N"]
+        self.assertAlmostEqual(out[50.0] / out[25.0], 4.0)
+
+    def test_a_case_is_read_at_the_speed_it_ran(self):
+        from cfd.speed import U_INF, case_speed
+
+        self.assertEqual(U_INF, 50.0)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(case_speed(d), 50.0)
+            (Path(d) / "0.orig").mkdir()
+            (Path(d) / "0.orig" / "U").write_text("internalField uniform (20.0 0 0);\n")
+            self.assertEqual(case_speed(d), 20.0)                           # a kept scratch folder
+            for meta, want in (({}, 50.0), ({"freestream_speed": 25.0}, 25.0)):
+                (Path(d) / "summary.json").write_text(json.dumps(meta))
+                self.assertEqual(case_speed(d), want)
+
+    @unittest.skipUnless(HAVE_GEOM, "needs numpy")
+    def test_breakdown_coefficients_use_the_recorded_speed(self):
+        import numpy as np
+
+        from cfd.breakdown import breakdown
+
+        with tempfile.TemporaryDirectory() as d:
+            np.savez(Path(d) / "surface.npz", points=np.array([[0, 0, 1], [0, 1, 1], [1, 1, 1], [1, 0, 1]], float),
+                     face_sizes=np.array([4]), face_conn=np.array([0, 1, 2, 3]), p=np.array([100.0]),
+                     wallShearStress=np.zeros((1, 3)))
+            old = breakdown(d)["total"]
+            (Path(d) / "summary.json").write_text(json.dumps({"freestream_speed": 25.0}))
+            slow = breakdown(d)["total"]
+        self.assertEqual(slow["downforce_N"], old["downforce_N"])
+        self.assertAlmostEqual(slow["CLA_m2"], 4 * old["CLA_m2"])
+
+    def test_the_speed_is_the_declared_hidden_variable_and_no_input(self):
+        from carscript.dims import PARAMS
+        from cfd.speed import U_INF
+
+        doc = json.loads((RACECAR.parent / "domains" / "racecar.json").read_text())
+        (h,) = doc["hidden"]
+        self.assertEqual((h["name"], h["training_value"], h["region_values"]), ("freestream_speed", U_INF, [25]))
+        self.assertIn('"freestream_speed": float(speed)', (RACECAR / "cfd" / "run_case.py").read_text())
+        self.assertNotIn("freestream_speed", PARAMS)
+        self.assertIn("Labeled default", doc["notes"]["hidden"])
+
+    def test_the_batch_refuses_to_mix_speeds(self):
+        import batch
+
+        row = {"case_id": "c000", "front_ride_height": "40"}
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.assertIsNone(batch.speed_problem([row], root))
+            self.assertIn("speed column", batch.speed_problem([{**row, "freestream_speed": "25"}], root))
+            (root / "c000").mkdir()
+            for meta, bad in (({}, False), ({"freestream_speed": 50.0}, False), ({"freestream_speed": 25.0}, True)):
+                (root / "c000" / "summary.json").write_text(json.dumps({"kept_files_verified": True, **meta}))
+                self.assertEqual(batch.speed_problem([row], root) is not None, bad, meta)
+
+    def test_the_batch_pauses_before_any_case_when_speeds_mix(self):
+        import batch
+
+        helper = BatchRunner("test_resume_skips_finished_cases_and_logs_one_line_each")
+        with tempfile.TemporaryDirectory() as d:
+            slow = Path(d) / "dataset" / "c002"
+            slow.mkdir(parents=True)
+            (slow / "summary.json").write_text(json.dumps({"kept_files_verified": True, "freestream_speed": 25.0}))
+            calls = []
+            batch.main(["--root", d, "--design", str(helper._design(d)), "--h0", "0.32", "--iters", "10"],
+                       run_case=helper._fake_run_case(calls), preflight=_PASS)
+            self.assertEqual(calls, [])
+            self.assertIn("c002 ran at 25 m/s, not 50", (Path(d) / "PAUSED").read_text())
 
 
 if __name__ == "__main__":

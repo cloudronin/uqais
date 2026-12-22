@@ -40,6 +40,7 @@ Run from this folder. Everything builds the reference car, revision D (`carscrip
 ```bash
 python -m carscript.check design.csv          # gate H0.3: every planned car is watertight
 python -m cfd.run_case demo --h0 0.32          # one nominal case end to end
+python -m cfd.run_case slow --speed 25         # the same at another free-stream speed (default 50 m/s)
 python batch.py                                # the batch (reads ../../../batch-config.json)
 ```
 

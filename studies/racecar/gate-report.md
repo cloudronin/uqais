@@ -3493,3 +3493,18 @@ claimed (lessons A10).
 - **The first-case pause may still trip, on convergence (inference).** The solver's own convergence checks (D-45)
   failed on h05d, whose downforce moved 18 % from one iteration to the next. h05l's result for them is not
   recorded here. The exception does not cover them.
+
+### A second free-stream speed (2026-12-22, no CFD run)
+
+`run_case --speed` sets the free stream for one case (default 50 m/s, D-41). The inlet, the ground, the
+wheels' rotation, the inlet turbulence and the dynamic pressure behind CLA and CDA all follow it; the mesh
+does not. Every case records its speed, and the reading scripts use it. The batch refuses to mix speeds.
+
+- **The hidden-variable region runs at 25 m/s (labeled default, Vishnu can change it).** Half the training speed, a
+  slow corner. Body y+ was 188–219 on average at 50 m/s, so about 100–120 at 25 m/s (inference), inside the
+  wall functions' 30–300.
+- **Expected effect on downforce area: small, about 0.01–0.05 m² (inference, low confidence).** In a steady
+  incompressible run at the same shape, the coefficients depend on speed only through the Reynolds number,
+  here halved. Skin friction coefficients rise by about 11–15 % (flat-plate scaling, Re to the −0.15 to −0.2).
+  Downforce is mostly pressure, which moves less. That is under the 0.10 m² limit, and near what one pair of
+  runs can resolve (about 0.02 m², from h05l's standard error of 21 N per run).

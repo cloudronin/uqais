@@ -28,8 +28,9 @@ import numpy as np
 from carscript import dims as _dims
 from carscript import geometry as g
 from carscript.dims import NOMINAL, dim
-from cfd.case import N_PROCS, U_INF
+from cfd.case import N_PROCS
 from cfd.breakdown import face_geometry
+from cfd.speed import case_speed
 from cfd.vtkio import read_polydata
 
 OFF = 30.0                                     # mm, sample lines off the leading and trailing edges
@@ -138,8 +139,8 @@ def report(case):
         sz = np.array([len(c) for c in mesh["faces"]])
         av, cen = face_geometry(mesh["points"].astype(float), sz, np.concatenate(mesh["faces"]))
         A = np.linalg.norm(av, axis=1)
-        cp0 = mesh["cell_data"]["pTotalMean"] / (0.5 * U_INF**2)
-        ux = mesh["cell_data"]["UMean"][:, 0] / U_INF
+        cp0 = mesh["cell_data"]["pTotalMean"] / (0.5 * case_speed(case)**2)
+        ux = mesh["cell_data"]["UMean"][:, 0] / case_speed(case)
         alpha_, p = _alpha()
         # the wing's frontal footprint: span to rw_span_y; Z from just under the main plane's leading
         # edge to the top of the flap at the nominal angle (car frame, then to the ground frame)

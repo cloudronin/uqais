@@ -14,6 +14,10 @@
   {
    "name": "freestream_speed",
    "unit": "m/s",
+   "training_value": 50,
+   "region_values": [
+    25
+   ],
    "note": "a non-shape setting held fixed in training; the hidden-variable region varies it. Dec 19, 2026 default (was yaw), confirmed or changed on Jan 10, 2027"
   }
  ],
@@ -26,6 +30,7 @@
   "quantity": "adopted Dec 20, 2026 (docs/race-car-experiment-design.md)",
   "tiers": "Vishnu's Dec 19, 2026 defaults (tracker row 270): red 0.05, yellow 0.10, green 0.20 m^2, rescaled from the Jan 6 pilot and confirmed on Jan 10, 2027. The tier and T are signed before the freeze; the freeze record checks its T against the primary tier",
   "primary_tier": "Labeled default, set Dec 20, 2026: a guess fixed before scoring that Vishnu may change. It stands in for the tier he names from the NASA-STD-7009B risk matrix; change primary_tier here to change it. Yellow, T = 0.10 m^2: the middle tier, the same choice as DrivAerML. The freeze record's signed T must equal it, so a different T means changing this file before the Jan 30 freeze",
+  "hidden": "Labeled default, set Dec 22, 2026, Vishnu may change it: training at 50 m/s (studies/racecar D-41), the hidden-variable region at 25 m/s, half the training speed, a slow corner. Body y+ stays inside the wall functions' 30 to 300 range (inference: about half of the 188 to 219 measured at 50 m/s). The split files record it at the re-cut after the Jan 10, 2027 sheet",
   "guards": "none declared until the surrogate is trained"
  }
 }

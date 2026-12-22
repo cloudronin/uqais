@@ -10,10 +10,12 @@ Per plane x = 0.45 and 0.60 m:
 import sys, glob
 from pathlib import Path
 import numpy as np
-from cfd import floor_alone as F, case as C
-q = 0.5 * C.U_INF ** 2
+from cfd import floor_alone as F
+from cfd.speed import case_speed
 for cs in sys.argv[1:]:
     case = Path(cs)
+    u_inf = case_speed(case)
+    q = 0.5 * u_inf ** 2
     for xp in (0.45, 0.60):
         n = f"in{int(round(xp * 100)):03d}"
         files = sorted(glob.glob(str(case / f"postProcessing/inflowPlanes/*/{n}.vtk")))
@@ -24,7 +26,7 @@ for cs in sys.argv[1:]:
         av, cen = F.face_geometry(m["points"].astype(float), sz, np.concatenate(m["faces"]))
         a = np.linalg.norm(av, axis=1); d = m["cell_data"]
         mean = "UMean" in d
-        uy = (d["UMean"] if mean else d["U"])[:, 1] / C.U_INF
+        uy = (d["UMean"] if mean else d["U"])[:, 1] / u_inf
         cp0 = (d["pTotalMean"] if "pTotalMean" in d else d["pTotal"]) / q
         y, z = cen[:, 1], cen[:, 2]
         def amean(f, k): return (f[k] * a[k]).sum() / a[k].sum()

@@ -22,6 +22,9 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
   base-car-exception.json is active, and for the car it names only, a first case that misses
   the plausibility band's CLA or CLA/CDA does not pause for that. Every other check still pauses,
   and the case keeps its true result. Set "active" to false there to switch it off.
+- **One speed.** The batch trains at one free-stream speed (cfd/speed.py U_INF). It pauses before any
+  CFD if the plan names a speed, or if a finished case it would count ran at another one. Speed is
+  the experiment's hidden variable, so its cases are run apart (run_case --speed, another folder).
 - **Stop at any time:** `touch <root>/STOP` (the batch finishes the current case, then exits),
   or kill the process; a killed case is redone on the next start.
 - A failed case is logged and skipped, never retried in a loop. Delete its dataset folder to
@@ -47,6 +50,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+
+from cfd.speed import U_INF, case_speed  # noqa: E402
 
 MIN_FREE_GB = 15.0
 MAX_REJECT_STREAK = 3
@@ -137,6 +142,16 @@ def excused_checks(s, exception):
     if exception is None or any(s.get(k) != v for k, v in exception["car"].items()):
         return set()
     return set(exception["accepted_checks"])
+
+
+def speed_problem(rows, data_root):
+    """Why this plan or its finished cases would mix speeds, or None."""
+    if any("speed" in k for r in rows for k in r):
+        return "the plan has a speed column, but the batch runs one speed"
+    for r in rows:
+        if done(data_root, r["case_id"]) and case_speed(data_root / r["case_id"]) != U_INF:
+            return f"finished case {r['case_id']} ran at {case_speed(data_root / r['case_id']):g} m/s, not {U_INF:g}"
+    return None
 
 
 def free_gb(path):
@@ -248,6 +263,11 @@ def main(argv=None, run_case=None, preflight=None):
             (root / "PAUSED").write_text(msg + "\n")
             log_line(log, f"# {_utc()}  PAUSED: {msg}")
             notify(msg)
+
+        mixed = speed_problem(rows + reserve, data_root)
+        if mixed:
+            pause(mixed)
+            return 0
 
         def replace(cid, split, pool, stage, record):
             nxt = next_reserve(reserve, pool, data_root)

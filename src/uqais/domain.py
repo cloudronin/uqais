@@ -14,6 +14,7 @@ a case and never changes the split's fingerprint.
       "tiers": {"screening": 0.1},    a threshold T per risk tier, in `unit`; {} until declared
       "primary_tier": "screening",    which tier the verdict uses; null until it is named
       "hidden": [{"name": "freestream_speed", "unit": "m/s", "note": "..."}],
+                                      a hidden entry may also hold "training_value" and "region_values"
       "guards": {"out_of_range": {"column", "at_or_above", "from"} or null, "spread": a column or null},
       "predicted_by": "...",
       "notes": {field: where its value comes from}
