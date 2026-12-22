@@ -1,24 +1,49 @@
-# DrivAerNet++ study
+# DrivAerNet++ · RegDGCNN
 
-Whether the router saves CFD work is unknown until the registered validation and study gates pass. [Pre-registration](prereg.md) records the scale decision before any prediction.
+**The validation R² of 0.90909 passed the 0.80 gate.** The frozen rule can now be applied to the 1,480 study designs.
 
-This is a **reference, not a blind run**. The F_D study designs come from the official test population and are no longer untouched for a later CarBench test. Other car types' official test IDs remain reserved. The [geometry credit and CC BY-NC 4.0 terms](NOTICE.md) apply to the data.
+The 300 training cars selected one fixed frontal area (2.149248499 m²). This gave 8.68 counts RMSE against 44.33 for published Cd. With the scale frozen, RMSE on 150 separate validation cars was 7.59 counts. [Full scores and figure](validation.md) · [Pre-registration](prereg.md) · [Case list and split](cases.csv).
 
-## Reproduce the input checks
+## What this check covers
 
-Use Python 3.12 with the repository installed, uofa 0.22.0, NumPy 2.3.5, SciPy 1.17.0, scikit-learn 1.8.0 and CPU PaddlePaddle 3.2.2. From this directory set `IN` to a private input directory and `OUT` to a fresh private run directory. The file names and hashes are pinned in [sources.json](sources.json). Put the model files under their recorded keys in IN, the three official splits under train.txt, val.txt and test.txt, and the two published CSVs under drag.csv and areas.csv. Put the ten [sample files](https://github.com/cloudronin/uqais/tree/957b71a83894105a2c3b91bf4c0330a3a253a4a6/studies/drivaernet/samples) in IN/samples. The 15 archive entries document origin only.
+We reconstructed point clouds from mesh vertices, disabled all augmentation, and used the published PaddleScience RegDGCNN weights without training. The 300 training F_D cars select the target convention and define the size box. The 150 validation F_D cars check the frozen choice once. These groups are separate from the 880 method and 600 audit cars. The reference declaration is [reference, not a blind run](reference.remit.json). UofA accepts the declaration and flags unknown CFD solver uncertainty.
+
+The [input audit](input_checks.json) found all 114 missing frontal areas in F_S_WWS_WM. The previously selected cars all had areas, so zero replacements were needed. The official split files agree byte for byte between Hugging Face and upstream revision f473206. The model-specific files from data.tar remain unavailable. We assume the F_D subsets are the model's original cohorts. The F_D study designs were taken from the official test list and are no longer untouched for CarBench. All other official test designs remain excluded.
+
+The [Harvard collection](https://dataverse.harvard.edu/dataverse/DrivAerNet) lists 86 ZIP files. Checking file names, the seven datasets' published version histories and the Harvard index did not locate `AeroCoefficients_DrivAerNet_FilteredCorrected.csv`. The full CFD archives were not searched internally. We cannot independently establish the training labels or exact original point-cloud construction.
+
+## Reproduce
+
+Use a full clone with the [executable registration](https://github.com/cloudronin/uqais/commit/851f9e4b2225090c3aedd153958bf6d0f9de3bed) in its history. Run from the repository root with Python 3.12 and curl. The [sample data](https://github.com/cloudronin/uqais/tree/957b71a83894105a2c3b91bf4c0330a3a253a4a6/studies/drivaernet/samples) are for noncommercial research and education under [CC BY-NC 4.0](NOTICE.md). No model weights or geometry files are added to this PR.
 
 ```sh
-python prepare.py "$IN"
-python -m unittest -v test_study
-```
-
-Run inference using the pre-registration commit SHA. A stage writes per-car checkpoints under OUT. Reuse the same directory after interruption. Completed stages refuse to rerun. The study command checks the validation record before loading the model.
-
-```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e . paddlepaddle==3.2.2 numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0 matplotlib
+cd studies/drivaernet
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-python inference.py train "$IN" "$OUT" "$PREREG" &&
-python inference.py validation "$IN" "$OUT" "$PREREG" &&
-python inference.py study "$IN" "$OUT" "$PREREG" &&
-python analysis.py "$IN" "$OUT"
+python -m unittest -v test_study
+python verify_results.py
+python wiring_figure.py
 ```
+
+The checks above use saved outputs. To reproduce inputs, the script retrieves 19 files (131 MB) from the pinned sources. Use a new directory outside the checkout. The [download ledger](sources.json) includes the original archive checksums for provenance. No ZIP download is needed.
+
+```sh
+IN="$HOME/uqais-drivaernet-input"
+OUT="$HOME/uqais-drivaernet-output"
+PREREG=851f9e4b2225090c3aedd153958bf6d0f9de3bed
+python fetch_inputs.py "$IN"
+python prepare.py "$IN"
+```
+
+To repeat the registered computation from scratch, use a fresh output directory. Pass the same directory after interruption. A completed stage refuses to repeat. The training stage writes its choice before the validation stage can start. The validation stage saves its results and exits with an error if the gate fails. No GPU or paid service is required.
+
+```sh
+python inference.py train "$IN" "$OUT" "$PREREG" &&
+python verify_results.py "$OUT" --train-only &&
+python inference.py validation "$IN" "$OUT" "$PREREG"
+python verify_results.py "$OUT"
+```
+
+The [registration](prereg.md) records two CPU implementation amendments before the first car prediction. The checkpoint names each shared normalization tensor once. We verify the aliases and bind the original values. The CPU implementation fuses the affine edge map with neighbour pooling, which avoids materializing very large edge tensors. The published graph search, input points and weights are unchanged. Rounding can differ in float32. The synthetic full-network comparison in the registration checks only one input.
