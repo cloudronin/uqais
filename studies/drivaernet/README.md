@@ -16,6 +16,7 @@ python -m unittest -v test_study
 Run inference using the pre-registration commit SHA. A stage writes per-car checkpoints under OUT. Reuse the same directory after interruption. Completed stages refuse to rerun. The study command checks the validation record before loading the model.
 
 ```sh
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 python inference.py train "$IN" "$OUT" "$PREREG" &&
 python inference.py validation "$IN" "$OUT" "$PREREG" &&
 python inference.py study "$IN" "$OUT" "$PREREG" &&

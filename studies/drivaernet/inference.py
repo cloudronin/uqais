@@ -1,5 +1,7 @@
 """Sequential scale selection, one untouched wiring check, then conditional study inference."""
 import argparse
+from concurrent.futures import ProcessPoolExecutor
+import multiprocessing
 import importlib.util
 import json
 import math
@@ -16,7 +18,7 @@ STAGES = ("train", "validation", "study")
 ROLES = ({"train_box"}, {"validation"}, {"method", "audit"})
 
 
-def model(root):
+def model(root, *, fused=True):
     for name, spec in SOURCES["model"].items():
         verify(root/name, spec)
     import paddle
@@ -43,6 +45,14 @@ def model(root):
     if missing or extra:
         raise ValueError((missing, extra))
     net.eval()
+    if fused:
+        from cpu import fused_edges
+        fused_edges(arch, net)
+    else:
+        # Reference comparison on synthetic data only. CPU has no GPU cache.
+        from types import SimpleNamespace
+        arch.paddle = SimpleNamespace(**{**vars(paddle), "device":SimpleNamespace(empty_cache=lambda:None)})
+
 
     @paddle.no_grad()
     def predict(points):
@@ -148,11 +158,20 @@ def cohort(stage, rows, output, prereg):
     return group, fit["frozen"]
 
 
+def start_worker(root):
+    global forward, clouds
+    forward, clouds = model(root), Samples(root)
+
+
+def predict_one(car):
+    return forward(clouds[car])
+
+
 def main(stage, root, output, prereg):
     if git("rev-parse",prereg+"^{commit}")!=prereg:
         raise ValueError("Pass the complete pre-registration SHA")
     for name in ("cases.csv","prereg.md","reference.remit.json","selection.json","sources.json",
-                 "inference.py","prepare.py","analysis.py"):
+                 "inference.py","prepare.py","analysis.py","cpu.py"):
         if git("hash-object",name)!=git("rev-parse",prereg+":studies/drivaernet/"+name):
             raise ValueError(f"Changed since registration: {name}")
     rows = read_cases()
@@ -163,7 +182,6 @@ def main(stage, root, output, prereg):
     if report.exists():
         raise SystemExit("Completed stage. No rerun.")
     group, choice = cohort(stage, rows, output, prereg)
-    samples = Samples(root)
     progress = output/(stage+".jsonl")
     done = {}
     if progress.exists():
@@ -172,14 +190,16 @@ def main(stage, root, output, prereg):
             if row["prereg"]!=prereg or row["id"]!=expected["id"]:
                 raise ValueError("Mismatched partial run")
             done[row["id"]] = row["pred"]
-    predict = model(root)
     start = time.monotonic()
     print(f"Starting {stage}, {len(done)} of {len(group)} saved",flush=True)
-    with progress.open("a",buffering=1) as f:
+    remaining = [r["id"] for r in group if r["id"] not in done]
+    with ProcessPoolExecutor(max_workers=4, initializer=start_worker, initargs=(root,),
+                             mp_context=multiprocessing.get_context("spawn")) as pool, progress.open("a",buffering=1) as f:
+        results = pool.map(predict_one,remaining)
         for i,r in enumerate(group,1):
             car = r["id"]
             if car not in done:
-                done[car] = predict(samples[car])
+                done[car] = next(results)
                 f.write(json.dumps(dict(id=car,pred=done[car],prereg=prereg),allow_nan=False)+"\n")
             r["pred"] = done[car]
             if i<=3 or i%10==0:

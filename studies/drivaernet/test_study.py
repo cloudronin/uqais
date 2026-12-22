@@ -70,3 +70,21 @@ class Protocol(unittest.TestCase):
         self.assertEqual(m["fill"]["total"]["cfd"],0)
         self.assertEqual(m["box_95"]["total"]["coverage"],1.)
         self.assertEqual(analysis.summarize([m])["box_975"]["worse_than_table"],0)
+
+    def test_fusion(self):
+        import paddle
+        import cpu
+        from types import SimpleNamespace
+        # Compare with explicit edge vectors for positive and negative BN slopes.
+        rng=np.random.default_rng(112)
+        x=rng.standard_normal((50,3),dtype=np.float32)
+        idx=rng.integers(0,len(x),(len(x),40))
+        layer=paddle.nn.Sequential(paddle.nn.Conv2D(6,8,1,bias_attr=False),
+                    paddle.nn.BatchNorm2D(8),paddle.nn.LeakyReLU(0.2))
+        layer[1].weight.set_value(np.linspace(-1,1,8,dtype=np.float32))
+        layer.eval()
+        graph=np.concatenate([x[idx]-x[:,None,:],np.broadcast_to(x[:,None,:],x[idx].shape)],axis=2)
+        reference=layer(paddle.to_tensor(graph.transpose(2,0,1)[None])).max(axis=3).numpy()
+        cpu.fused_edges(SimpleNamespace(),SimpleNamespace(conv1=layer,conv2=layer,conv3=layer,conv4=layer))
+        actual=layer((paddle.to_tensor(x.T[None]),idx)).numpy()[:,:,:,0]
+        np.testing.assert_allclose(actual,reference,atol=2e-6,rtol=2e-6)
