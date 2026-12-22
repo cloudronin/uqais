@@ -24,7 +24,7 @@ When we used each cut’s fill-in confidence for the same CART leaves, CART kept
 
 **Size check (exploratory, added after the results were read).** The point coordinates have no common landmark order. With length, width and height alone, CART kept cars in 205 cuts and sent 92.285% to CFD on average. Adding the type columns gave 377 cuts and 81.150% sent to CFD. Both used 95% confidence per leaf on the same cuts. This check and the confidence rerun are outside the verdict.
 
-On this case, declaring car type is what makes routing pay. The choice of learner matters less. The study does not show a savings advantage for fill-in over CART given the same declaration.
+On this case, declaring car type is what makes routing pay. The choice of learner matters less. The study does not show a savings advantage for fill-in over CART given the same declaration. At matched confidence, the two perform about the same, and only fill-in carries the never-worse guarantee.
 
 ## Coverage and guarantee
 

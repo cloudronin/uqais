@@ -313,7 +313,8 @@ def cart_text(summary):
               ([labels[m], r["cuts_keeping_any"], f"{r['mean_cfd_share']:.3%}", pct(r["median_cfd_share"]),
                 *[r["versus_fill"][k] for k in ("fewer", "tied", "more")]] for m, r in cart.items())),
         "On this case, declaring car type is what makes routing pay. The choice of learner matters less. "
-        "The study does not show a savings advantage for fill-in over CART given the same declaration.",
+        "The study does not show a savings advantage for fill-in over CART given the same declaration. "
+        "At matched confidence, the two perform about the same, and only fill-in carries the never-worse guarantee.",
         "[Per-cut confidence and CART reruns](results/cart-checks-880.csv) · "
         "[Calculation](cart_checks.py) · [Summary](results/referrals.json)"
     ]

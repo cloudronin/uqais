@@ -52,7 +52,7 @@ The last three columns count cuts in which each CART variant referred fewer, the
 | Size, 95% | 205 | 92.285% | 100.00% | 41 | 183 | 276 |
 | Size + type, 95% | 377 | 81.150% | 75.00% | 372 | 120 | 8 |
 
-On this case, declaring car type is what makes routing pay. The choice of learner matters less. The study does not show a savings advantage for fill-in over CART given the same declaration.
+On this case, declaring car type is what makes routing pay. The choice of learner matters less. The study does not show a savings advantage for fill-in over CART given the same declaration. At matched confidence, the two perform about the same, and only fill-in carries the never-worse guarantee.
 
 [Per-cut confidence and CART reruns](results/cart-checks-880.csv) · [Calculation](cart_checks.py) · [Summary](results/referrals.json)
 
