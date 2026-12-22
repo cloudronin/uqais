@@ -1,8 +1,29 @@
 # DrivAerNet++ · RegDGCNN
 
-**The validation R² of 0.90909 passed the 0.80 gate.** The frozen rule can now be applied to the 1,480 study designs.
+**Yes. At 880 method cars and 20 counts, fill-in sent 24% fewer audit cars to CFD than the 95% one-entry table.** The medians were 456 of 600 (76%) and 600 of 600 (100%). This clears the registered 10% relative savings criterion.
 
-The 300 training cars selected one fixed frontal area (2.149248499 m²). This gave 8.68 counts RMSE against 44.33 for published Cd. With the scale frozen, RMSE on 150 separate validation cars was 7.59 counts. [Full scores and figure](validation.md) · [Pre-registration](prereg.md) · [Case list and split](cases.csv).
+The saving depended on the cut. Fill-in sent fewer cars in 260 of 500 paired re-cuts, the same number in 227 and more in 13. At 220 and 440 method cars, both medians were 100%. At 880 cars and the looser 30-count tolerance the 95% table sent fewer cars, 447 versus 456 at the median.
+
+| At 880 method cars and 0.020 Cd | Median audit referrals | Cuts accepting any audit cars | Median coverage on accepted cars |
+|---|---:|---:|---:|
+| Fill-in | 456 | 277/500 | 94.44% |
+| One-entry box, 95% | 600 | 18/500 | 89.54% |
+| One-entry box, 97.5% | 600 | 5/500 | 89.54% |
+| One bound without a box, either confidence | 600 | 0/500 | Undefined |
+| CART on the point coordinates | 600 | 0/500 | Undefined |
+| CART with body, underbody and wheel added | 450 | 377/500 | 93.33% |
+
+**What drove the result?** The box contained 144 of the 150 detailed fastbacks and only nine other audit designs. The median standalone bound for detailed fastbacks was 17.01 counts, compared with 54.73 to 74.41 for the other types. Fill-in could keep the detailed fastbacks on the surrogate when the pooled route failed. The CART comparison shows the value of type information. With those columns, CART referred six fewer cars than fill-in at the median. This study establishes savings against the registered table, without demonstrating that fill-in beats a tree given the same information.
+
+Coverage is the fraction below or at the assigned bound, calculated separately in each cut with accepted audit cars. It fell below 90% in 31 of those 277 cuts for fill-in. The guarantee concerns cost on the judged bound cases against the **97.5%** table candidate. There were zero violations across the 7,500 size, tolerance and cut combinations. The independent 95% comparison is a separate question.
+
+[Results, figure and all tolerances](results.md) · [Summary JSON](results/results.json) · [1,480 predictions and targets](results/study.csv) · [Pre-registration](prereg.md) · [Case list and split](cases.csv)
+
+## Training choice and validation
+
+The two scales were compared ahead of validation on the same 300 training fastbacks. The fixed-area option B had training SSE 0.022596 (8.68 counts RMSE) against 0.589444 (44.33 counts RMSE) for the published Cd in A. With Aref frozen at **2.149248499 m²**, the 150 separate validation cars gave **R² = 0.90909** and RMSE of **7.59 counts**, passing the 0.80 gate. See the [full validation results](validation.md).
+
+All four types use published Cd × that car’s frontal area / Aref. This measures drag at a common reference area at the training flow condition. The area is fitted against the model and does not establish the original training convention. One count is 0.001 Cd. The primary tolerance stays at 0.020 Cd.
 
 ## What this check covers
 
@@ -24,10 +45,12 @@ cd studies/drivaernet
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m unittest -v test_study test_recuts
 python verify_results.py
+python verify_primary.py
+python report.py
 python wiring_figure.py
 ```
 
-The checks above use saved outputs. To reproduce inputs, the script retrieves 19 files (131 MB) from the pinned sources. Use a new directory outside the checkout. The [download ledger](sources.json) includes the original archive checksums for provenance. No ZIP download is needed.
+The checks above use saved outputs. The primary replay calls the stock v0.6 runner on all 500 primary partitions. The figure and tables read the saved JSON and the paired ledgers. To reproduce inputs, the script retrieves 19 files (131 MB) from the pinned sources. Use a new directory outside the checkout. The [download ledger](sources.json) includes the original archive checksums for provenance. No ZIP download is needed.
 
 ```sh
 IN="$HOME/uqais-drivaernet-input"
