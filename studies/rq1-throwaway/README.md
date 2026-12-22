@@ -17,7 +17,7 @@ point, not a decision.
 |---|---|---|---|---|---|
 | Sphere drag across the drag crisis | Morrison (2013) smooth-sphere Cd(Re) correlation | diameter, speed | the fluid (so Re), roughness, turbulence | Water at the same diameters and speeds as training: 25 of 64 cases over 10 %, worst +327 %, every one inside the training box and with a tight 2σ band | [sphere/note.md](sphere/note.md) |
 | NACA 2412 lift through stall | XFOIL 6.99 viscous polars, Re 2×10⁵ to 3×10⁶, free and forced transition | angle of attack, Re | transition state | Past the 10° training edge: errors pass 0.1 in Cl from 11.75° to 13° depending on Re, up to 1.19. Forced transition inside the range barely matters (worst 0.11) | [airfoil/note.md](airfoil/note.md) |
-| Pipe heat transfer, laminar to turbulent | Laminar 4.364 / 3.657, Gnielinski (2013) turbulent and transition rule | Re, Pr | wall thermal condition, entry length | Uniform wall temperature inside the training box: all 27 laminar cases over 15 %, worst +34 %, none flagged | [heat/note.md](heat/note.md) |
+| Pipe heat transfer, laminar to turbulent | Laminar 4.364 / 3.657, Gnielinski's earlier turbulent and transition rule (to Re 10⁴; the 2013 rule is in [pipe-re4000](pipe-re4000/results.md)) | Re, Pr | wall thermal condition, entry length | Uniform wall temperature inside the training box: all 27 laminar cases over 15 %, worst +34 %, none flagged | [heat/note.md](heat/note.md) |
 
 Each surrogate is a Gaussian process (scikit-learn, RBF kernel with a noise term, no optimizer restarts, so
 it is deterministic) trained on part of the range. Each table also carries two crude default checks, for
@@ -40,6 +40,7 @@ reference only:
 | `summary.json` | The numbers the notes quote |
 | `declarations/` | The declaration template for the human steps 1 to 3 (Identify, Characterize, Screen), and one blank per example ([README](declarations/README.md)) |
 | `blind-runs/` | Ten blind runs of steps 1 to 3 on the sphere example (two rounds), the transcript audit and the findings ([README](blind-runs/README.md)) |
+| `pipe-re4000/` | The pipe rerun on Gnielinski's 2013 rule, transition ending at Re 4,000 ([results](pipe-re4000/results.md)) |
 | `steps4to7/` | Steps 4 to 7 (Estimate, Route, Bound, Total) run from the declarations on all three examples, at two case budgets ([README](steps4to7/README.md)) |
 
 Table groups: `train`, then one or two `test_*` groups per example, named for how they differ from training.

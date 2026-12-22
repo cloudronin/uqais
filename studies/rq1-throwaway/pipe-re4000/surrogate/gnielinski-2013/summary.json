@@ -1,0 +1,61 @@
+{
+  "truth": "laminar fully developed Nu 4.364 (heat flux) or 3.657 (wall temperature); Gnielinski turbulent, joined linearly between Re 2300 and 4000 (rule gnielinski-2013 in build.py)",
+  "surrogate": "Gaussian process on (log10 Re, log10 Pr), target ln Nu; trained on uniform heat flux only",
+  "kernel_fitted": "1.16**2 * RBF(length_scale=[0.361, 10.3]) + WhiteKernel(noise_level=4.72e-06)",
+  "draft_tolerance_rel": 0.15,
+  "groups": {
+    "test_heat_flux_wide": {
+      "cases": 216,
+      "max_abs_rel_err": 0.9976,
+      "median_abs_rel_err": 0.0319,
+      "over_draft_tolerance": 77,
+      "over_tolerance_missed_by_both_defaults": 3
+    },
+    "test_wall_temp_in_box": {
+      "cases": 60,
+      "max_abs_rel_err": 0.4056,
+      "median_abs_rel_err": 0.0455,
+      "over_draft_tolerance": 27,
+      "over_tolerance_missed_by_both_defaults": 27
+    },
+    "train": {
+      "cases": 56,
+      "max_abs_rel_err": 0.0036,
+      "median_abs_rel_err": 0.001,
+      "over_draft_tolerance": 0,
+      "over_tolerance_missed_by_both_defaults": 0
+    }
+  },
+  "worst_cases": {
+    "worst_train_box_transitional": {
+      "case_id": "heat-137",
+      "re": 2365.3921133909953,
+      "pr": 7.0,
+      "wall_condition_hidden": "uniform_heat_flux",
+      "regime_true": "transitional",
+      "nu_true": 5.39326554422955,
+      "nu_pred": 6.811929564989071,
+      "rel_err": 0.26304360672123794
+    },
+    "worst_wall_temp_laminar": {
+      "case_id": "heat-298",
+      "re": 2044.9794431443888,
+      "pr": 7.0,
+      "wall_condition_hidden": "uniform_wall_temperature",
+      "regime_true": "laminar",
+      "nu_true": 3.657,
+      "nu_pred": 5.140313304856063,
+      "rel_err": 0.4056093259108731
+    },
+    "worst_out_of_box": {
+      "case_id": "heat-271",
+      "re": 499999.99999999994,
+      "pr": 100.0,
+      "wall_condition_hidden": "uniform_heat_flux",
+      "regime_true": "turbulent",
+      "nu_true": 7051.085131141859,
+      "nu_pred": 17.19585139113609,
+      "rel_err": -0.9975612475142034
+    }
+  }
+}

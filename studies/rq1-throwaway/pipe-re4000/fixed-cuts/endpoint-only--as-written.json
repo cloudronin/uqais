@@ -1,0 +1,1892 @@
+[
+ {
+  "run": "P5H-1",
+  "cases": 145,
+  "routes": {
+   "0-out": {
+    "n_bound": 3,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 38,
+    "bound": 0.5032613679415844,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.387 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.21 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.265 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.984 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.876 over 0.15, to the full calculation",
+   "merged a leaf with 7 bound cases after merge (build q90 0.0202)",
+   "merged a leaf with 7 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 10 bound cases after merge (build q90 0.0276)",
+   "merged a leaf with 14 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.0669)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-1",
+  "cases": 290,
+  "routes": {
+   "0-out": {
+    "n_bound": 5,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 86,
+    "bound": 0.21363549357396783,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.184 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.306 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.959 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.981 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 21 bound cases after merge (build q90 0.101)",
+   "merged a leaf with 15 bound cases after merge (build q90 0.0239)",
+   "merged a leaf with 9 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.056)",
+   "merged a leaf with 23 bound cases after merge (build q90 0.04)",
+   "merged a leaf with 45 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 68 bound cases after merge (build q90 0.056)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-1",
+  "cases": 435,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 125,
+    "bound": 0.20796062346185407,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.174 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.988 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 20 bound cases after merge (build q90 0.0223)",
+   "merged a leaf with 27 bound cases after merge (build q90 0.054)",
+   "merged a leaf with 35 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 42 bound cases after merge (build q90 0.0726)",
+   "merged a leaf with 48 bound cases after merge (build q90 0.0308)",
+   "merged a leaf with 66 bound cases after merge (build q90 0.0379)",
+   "merged a leaf with 108 bound cases after merge (build q90 0.054)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20796062346185407,
+    "rank": 120,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20691052775499053,
+    "rank": 119,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-1",
+  "cases": 580,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 32,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 10000, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 165,
+    "bound": 0.2133746774668382,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.245 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.49 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.165 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.995 over 0.15, to the full calculation",
+   "merged a leaf with 31 bound cases after merge (build q90 0.0208)",
+   "merged a leaf with 40 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 75 bound cases after merge (build q90 0.0678)",
+   "merged a leaf with 53 bound cases after merge (build q90 0.0262)",
+   "merged a leaf with 128 bound cases after merge (build q90 0.0567)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2133746774668382,
+    "rank": 157,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2073355209187858,
+    "rank": 156,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-1",
+  "cases": 870,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 86,
+    "bound": 0.22663150779101737,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 58,
+    "bound": 0.032394867267729936,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.314 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.241 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.202 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.97 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.992 over 0.15, to the full calculation",
+   "merged a leaf with 39 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 80 bound cases after merge (build q90 0.0355)",
+   "merged a leaf with 86 bound cases after merge (build q90 0.0409)"
+  ],
+  "cases_needed": 49,
+  "table": {
+   "table": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20485381460213278,
+    "rank": 228,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20380959803117318,
+    "rank": 227,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-1",
+  "cases": 1450,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 136,
+    "bound": 0.23081471127406053,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 55,
+    "bound": 0.6111523904923984,
+    "status": "bound over tolerance",
+    "route": "Re 2300 to 10000, Pr 0.7 to 7, wall_bc not at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-in": {
+    "n_bound": 109,
+    "bound": 0.030803122392399598,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-out": {
+    "n_bound": 31,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.213 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 72 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 95 bound cases after merge (build q90 0.0643)",
+   "merged a leaf with 140 bound cases after merge (build q90 0.0419)",
+   "merged a leaf with 136 bound cases after merge (build q90 0.0589)"
+  ],
+  "cases_needed": 51,
+  "table": {
+   "table": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20378362045392384,
+    "rank": 378,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20343478260869555,
+    "rank": 376,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-2",
+  "cases": 145,
+  "routes": {
+   "0-out": {
+    "n_bound": 3,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 38,
+    "bound": 0.5032613679415844,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.387 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.21 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.265 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.984 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.876 over 0.15, to the full calculation",
+   "merged a leaf with 7 bound cases after merge (build q90 0.0202)",
+   "merged a leaf with 7 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 10 bound cases after merge (build q90 0.0276)",
+   "merged a leaf with 14 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.0669)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-2",
+  "cases": 290,
+  "routes": {
+   "0-out": {
+    "n_bound": 5,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 86,
+    "bound": 0.21363549357396783,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.184 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.306 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.959 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.981 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 21 bound cases after merge (build q90 0.101)",
+   "merged a leaf with 15 bound cases after merge (build q90 0.0239)",
+   "merged a leaf with 9 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.056)",
+   "merged a leaf with 23 bound cases after merge (build q90 0.04)",
+   "merged a leaf with 45 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 68 bound cases after merge (build q90 0.056)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-2",
+  "cases": 435,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 125,
+    "bound": 0.20796062346185407,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.174 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.988 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 20 bound cases after merge (build q90 0.0223)",
+   "merged a leaf with 27 bound cases after merge (build q90 0.054)",
+   "merged a leaf with 35 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 42 bound cases after merge (build q90 0.0726)",
+   "merged a leaf with 48 bound cases after merge (build q90 0.0308)",
+   "merged a leaf with 66 bound cases after merge (build q90 0.0379)",
+   "merged a leaf with 108 bound cases after merge (build q90 0.054)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20796062346185407,
+    "rank": 120,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20691052775499053,
+    "rank": 119,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-2",
+  "cases": 580,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 32,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 10000, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 165,
+    "bound": 0.2133746774668382,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.245 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.49 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.165 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.995 over 0.15, to the full calculation",
+   "merged a leaf with 31 bound cases after merge (build q90 0.0208)",
+   "merged a leaf with 40 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 75 bound cases after merge (build q90 0.0678)",
+   "merged a leaf with 53 bound cases after merge (build q90 0.0262)",
+   "merged a leaf with 128 bound cases after merge (build q90 0.0567)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2133746774668382,
+    "rank": 157,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2073355209187858,
+    "rank": 156,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-2",
+  "cases": 870,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 86,
+    "bound": 0.22663150779101737,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 58,
+    "bound": 0.032394867267729936,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.314 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.241 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.202 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.97 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.992 over 0.15, to the full calculation",
+   "merged a leaf with 39 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 80 bound cases after merge (build q90 0.0355)",
+   "merged a leaf with 86 bound cases after merge (build q90 0.0409)"
+  ],
+  "cases_needed": 49,
+  "table": {
+   "table": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20485381460213278,
+    "rank": 228,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20380959803117318,
+    "rank": 227,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-2",
+  "cases": 1450,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 136,
+    "bound": 0.23081471127406053,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 55,
+    "bound": 0.6111523904923984,
+    "status": "bound over tolerance",
+    "route": "Re 2300 to 10000, Pr 0.7 to 7, wall_bc not at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-in": {
+    "n_bound": 109,
+    "bound": 0.030803122392399598,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-out": {
+    "n_bound": 31,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.213 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 72 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 95 bound cases after merge (build q90 0.0643)",
+   "merged a leaf with 140 bound cases after merge (build q90 0.0419)",
+   "merged a leaf with 136 bound cases after merge (build q90 0.0589)"
+  ],
+  "cases_needed": 51,
+  "table": {
+   "table": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20378362045392384,
+    "rank": 378,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20343478260869555,
+    "rank": 376,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-3",
+  "cases": 145,
+  "routes": {
+   "0-out": {
+    "n_bound": 3,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 50000, Pr 0.7 to inf, wall any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 38,
+    "bound": 0.5032613679415844,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.387 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.21 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.265 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.984 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.876 over 0.15, to the full calculation",
+   "merged a leaf with 7 bound cases after merge (build q90 0.0202)",
+   "merged a leaf with 7 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 10 bound cases after merge (build q90 0.0276)",
+   "merged a leaf with 14 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.0669)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-3",
+  "cases": 290,
+  "routes": {
+   "0-out": {
+    "n_bound": 5,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 2300, Pr 0.7 to 7, wall at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 86,
+    "bound": 0.21363549357396783,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.184 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.306 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.959 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.981 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 21 bound cases after merge (build q90 0.101)",
+   "merged a leaf with 15 bound cases after merge (build q90 0.0239)",
+   "merged a leaf with 9 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.056)",
+   "merged a leaf with 23 bound cases after merge (build q90 0.04)",
+   "merged a leaf with 45 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 68 bound cases after merge (build q90 0.056)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-3",
+  "cases": 435,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall at held, Pe -inf to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 2300, Pr 0.7 to inf, wall at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 125,
+    "bound": 0.20796062346185407,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.174 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.988 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 20 bound cases after merge (build q90 0.0223)",
+   "merged a leaf with 27 bound cases after merge (build q90 0.054)",
+   "merged a leaf with 35 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 42 bound cases after merge (build q90 0.0726)",
+   "merged a leaf with 48 bound cases after merge (build q90 0.0308)",
+   "merged a leaf with 66 bound cases after merge (build q90 0.0379)",
+   "merged a leaf with 108 bound cases after merge (build q90 0.054)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20796062346185407,
+    "rank": 120,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20691052775499053,
+    "rank": 119,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-3",
+  "cases": 580,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall at held, Pe -inf to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 32,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 10000, Pr 0.7 to inf, wall at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall at held, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 165,
+    "bound": 0.2133746774668382,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.245 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.49 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.165 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.995 over 0.15, to the full calculation",
+   "merged a leaf with 31 bound cases after merge (build q90 0.0208)",
+   "merged a leaf with 40 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 75 bound cases after merge (build q90 0.0678)",
+   "merged a leaf with 53 bound cases after merge (build q90 0.0262)",
+   "merged a leaf with 128 bound cases after merge (build q90 0.0567)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2133746774668382,
+    "rank": 157,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2073355209187858,
+    "rank": 156,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-3",
+  "cases": 870,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall at held, Pe -inf to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 86,
+    "bound": 0.22663150779101737,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 58,
+    "bound": 0.032394867267729936,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.314 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.241 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.202 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.97 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.992 over 0.15, to the full calculation",
+   "merged a leaf with 39 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 80 bound cases after merge (build q90 0.0355)",
+   "merged a leaf with 86 bound cases after merge (build q90 0.0409)"
+  ],
+  "cases_needed": 49,
+  "table": {
+   "table": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20485381460213278,
+    "rank": 228,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20380959803117318,
+    "rank": 227,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-3",
+  "cases": 1450,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall at held, Pe -inf to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 136,
+    "bound": 0.23081471127406053,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 55,
+    "bound": 0.6111523904923984,
+    "status": "bound over tolerance",
+    "route": "Re 2300 to 10000, Pr 0.7 to 7, wall not at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-in": {
+    "n_bound": 109,
+    "bound": 0.030803122392399598,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-out": {
+    "n_bound": 31,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall not at held, Pe [140, 350000): build q90 0.213 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall at held, Pe [140, 350000): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 72 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 95 bound cases after merge (build q90 0.0643)",
+   "merged a leaf with 140 bound cases after merge (build q90 0.0419)",
+   "merged a leaf with 136 bound cases after merge (build q90 0.0589)"
+  ],
+  "cases_needed": 51,
+  "table": {
+   "table": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20378362045392384,
+    "rank": 378,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20343478260869555,
+    "rank": 376,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-4",
+  "cases": 145,
+  "routes": {
+   "0-out": {
+    "n_bound": 3,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 50000, Pr 0.7 to inf, wall_condition any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 38,
+    "bound": 0.5032613679415844,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.387 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.21 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.265 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [350000, inf): build q90 0.984 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.876 over 0.15, to the full calculation",
+   "merged a leaf with 7 bound cases after merge (build q90 0.0202)",
+   "merged a leaf with 7 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 10 bound cases after merge (build q90 0.0276)",
+   "merged a leaf with 14 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.0669)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-4",
+  "cases": 290,
+  "routes": {
+   "0-out": {
+    "n_bound": 5,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 2300, Pr 0.7 to 7, wall_condition at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_condition any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 86,
+    "bound": 0.21363549357396783,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.184 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.306 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.959 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [350000, inf): build q90 0.981 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 21 bound cases after merge (build q90 0.101)",
+   "merged a leaf with 15 bound cases after merge (build q90 0.0239)",
+   "merged a leaf with 9 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.056)",
+   "merged a leaf with 23 bound cases after merge (build q90 0.04)",
+   "merged a leaf with 45 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 68 bound cases after merge (build q90 0.056)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-4",
+  "cases": 435,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_condition at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 2300, Pr 0.7 to inf, wall_condition at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_condition any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 125,
+    "bound": 0.20796062346185407,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.174 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [350000, inf): build q90 0.988 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 20 bound cases after merge (build q90 0.0223)",
+   "merged a leaf with 27 bound cases after merge (build q90 0.054)",
+   "merged a leaf with 35 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 42 bound cases after merge (build q90 0.0726)",
+   "merged a leaf with 48 bound cases after merge (build q90 0.0308)",
+   "merged a leaf with 66 bound cases after merge (build q90 0.0379)",
+   "merged a leaf with 108 bound cases after merge (build q90 0.054)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20796062346185407,
+    "rank": 120,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20691052775499053,
+    "rank": 119,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-4",
+  "cases": 580,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_condition at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 32,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 10000, Pr 0.7 to inf, wall_condition at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_condition any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 165,
+    "bound": 0.2133746774668382,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.245 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.49 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.165 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.995 over 0.15, to the full calculation",
+   "merged a leaf with 31 bound cases after merge (build q90 0.0208)",
+   "merged a leaf with 40 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 75 bound cases after merge (build q90 0.0678)",
+   "merged a leaf with 53 bound cases after merge (build q90 0.0262)",
+   "merged a leaf with 128 bound cases after merge (build q90 0.0567)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2133746774668382,
+    "rank": 157,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2073355209187858,
+    "rank": 156,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-4",
+  "cases": 870,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_condition at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 86,
+    "bound": 0.22663150779101737,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall_condition at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 58,
+    "bound": 0.032394867267729936,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_condition any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_condition any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.314 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.241 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.202 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.97 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.992 over 0.15, to the full calculation",
+   "merged a leaf with 39 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 80 bound cases after merge (build q90 0.0355)",
+   "merged a leaf with 86 bound cases after merge (build q90 0.0409)"
+  ],
+  "cases_needed": 49,
+  "table": {
+   "table": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20485381460213278,
+    "rank": 228,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20380959803117318,
+    "rank": 227,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-4",
+  "cases": 1450,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_condition at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 136,
+    "bound": 0.23081471127406053,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 10000, Pr 0.7 to 7, wall_condition at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 55,
+    "bound": 0.6111523904923984,
+    "status": "bound over tolerance",
+    "route": "Re 2300 to 10000, Pr 0.7 to 7, wall_condition not at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-in": {
+    "n_bound": 109,
+    "bound": 0.030803122392399598,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_condition any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000, inside the table's range"
+   },
+   "3-out": {
+    "n_bound": 31,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_condition any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_condition at held, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_condition not at held, Pe [140, 350000): build q90 0.213 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_condition at held, Pe [140, 350000): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [2300, 10000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_condition at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_condition at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 72 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 95 bound cases after merge (build q90 0.0643)",
+   "merged a leaf with 140 bound cases after merge (build q90 0.0419)",
+   "merged a leaf with 136 bound cases after merge (build q90 0.0589)"
+  ],
+  "cases_needed": 51,
+  "table": {
+   "table": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20378362045392384,
+    "rank": 378,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20343478260869555,
+    "rank": 376,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-5",
+  "cases": 145,
+  "routes": {
+   "0-out": {
+    "n_bound": 3,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 3000, Pr 0.7 to 7, wall_bc not at held, Pe 140 to 350000; or Re 2300 to 3000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 3000 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 38,
+    "bound": 0.5032613679415844,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.387 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.21 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.265 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.984 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.876 over 0.15, to the full calculation",
+   "merged a leaf with 2 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 7 bound cases after merge (build q90 0.0202)",
+   "merged a leaf with 7 bound cases after merge (build q90 0.0669)",
+   "merged a leaf with 5 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 10 bound cases after merge (build q90 0.0276)",
+   "merged a leaf with 12 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 22 bound cases after merge (build q90 0.0669)"
+  ],
+  "cases_needed": 42,
+  "table": {
+   "table": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 38,
+    "n_kept": 24,
+    "bound": 0.5032613679415844,
+    "rank": 38,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-5",
+  "cases": 290,
+  "routes": {
+   "0-out": {
+    "n_bound": 0,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 5,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 3000, Pr 0.7 to 7, wall_bc not at held, Pe 140 to 350000; or Re 2300 to 3000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 3000 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 86,
+    "bound": 0.21363549357396783,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.184 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.306 over 0.15, to the full calculation",
+   "leaf Re [3000, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.959 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.981 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 21 bound cases after merge (build q90 0.101)",
+   "merged a leaf with 12 bound cases after merge (build q90 0.113)",
+   "merged a leaf with 3 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 15 bound cases after merge (build q90 0.0239)",
+   "merged a leaf with 8 bound cases after merge (build q90 0.0823)",
+   "merged a leaf with 23 bound cases after merge (build q90 0.056)",
+   "merged a leaf with 23 bound cases after merge (build q90 0.04)",
+   "merged a leaf with 46 bound cases after merge (build q90 0.0419)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 86,
+    "n_kept": 50,
+    "bound": 0.21363549357396783,
+    "rank": 83,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-5",
+  "cases": 435,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   },
+   "table": {
+    "n_bound": 125,
+    "bound": 0.20796062346185407,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.196 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.313 over 0.15, to the full calculation",
+   "leaf Re [3000, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.174 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.988 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 20 bound cases after merge (build q90 0.0223)",
+   "merged a leaf with 33 bound cases after merge (build q90 0.0589)",
+   "merged a leaf with 36 bound cases after merge (build q90 0.0777)",
+   "merged a leaf with 39 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 24 bound cases after merge (build q90 0.0313)",
+   "merged a leaf with 32 bound cases after merge (build q90 0.03)",
+   "merged a leaf with 41 bound cases after merge (build q90 0.0506)",
+   "merged a leaf with 52 bound cases after merge (build q90 0.0777)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.04)",
+   "merged a leaf with 108 bound cases after merge (build q90 0.054)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20796062346185407,
+    "rank": 120,
+    "confidence": 0.975,
+    "status": "bound over tolerance",
+    "route": "the one-entry table: inside the training box on Re, Pr"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 125,
+    "n_kept": 66,
+    "bound": 0.20691052775499053,
+    "rank": 119,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-5",
+  "cases": 580,
+  "routes": {
+   "0-out": {
+    "n_bound": 1,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 109,
+    "bound": 0.0885463861704419,
+    "status": "accepted",
+    "route": "Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 3000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 3000 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, inside the table's range"
+   },
+   "1-out": {
+    "n_bound": 32,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 2300, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 2300 to 3000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 3000 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.245 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.49 over 0.15, to the full calculation",
+   "leaf Re [2300, 3000), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.288 over 0.15, to the full calculation",
+   "leaf Re [2300, 3000), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.298 over 0.15, to the full calculation",
+   "leaf Re [3000, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.995 over 0.15, to the full calculation",
+   "merged a leaf with 23 bound cases after merge (build q90 0.0355)",
+   "merged a leaf with 31 bound cases after merge (build q90 0.0208)",
+   "merged a leaf with 37 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 52 bound cases after merge (build q90 0.0678)",
+   "merged a leaf with 68 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 85 bound cases after merge (build q90 0.0678)",
+   "merged a leaf with 56 bound cases after merge (build q90 0.028)",
+   "merged a leaf with 141 bound cases after merge (build q90 0.056)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2133746774668382,
+    "rank": 157,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 165,
+    "n_kept": 81,
+    "bound": 0.2073355209187858,
+    "rank": 156,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-5",
+  "cases": 870,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 167,
+    "bound": 0.12998368469294222,
+    "status": "accepted",
+    "route": "Re 200 to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000; or Re 2300 to 3000, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 3000 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, inside the table's range"
+   },
+   "1-out": {
+    "n_bound": 22,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 200 to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000; or Re 2300 to 3000, Pr 0.7 to inf, wall_bc at held, Pe 140 to 350000; or Re 3000 to 50000, Pr 0.7 to inf, wall_bc any, Pe 140 to 350000, outside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.234 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.314 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.241 over 0.15, to the full calculation",
+   "leaf Re [2300, 3000), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.323 over 0.15, to the full calculation",
+   "leaf Re [3000, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.97 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.992 over 0.15, to the full calculation",
+   "merged a leaf with 39 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 18 bound cases after merge (build q90 0.0589)",
+   "merged a leaf with 48 bound cases after merge (build q90 0.058)",
+   "merged a leaf with 72 bound cases after merge (build q90 0.0322)",
+   "merged a leaf with 94 bound cases after merge (build q90 0.0409)",
+   "merged a leaf with 47 bound cases after merge (build q90 0.0502)",
+   "merged a leaf with 141 bound cases after merge (build q90 0.0409)",
+   "merged a leaf with 189 bound cases after merge (build q90 0.0506)"
+  ],
+  "cases_needed": 46,
+  "table": {
+   "table": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20485381460213278,
+    "rank": 228,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 243,
+    "n_kept": 130,
+    "bound": 0.20380959803117318,
+    "rank": 227,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ },
+ {
+  "run": "P5H-5",
+  "cases": 1450,
+  "routes": {
+   "0-out": {
+    "n_bound": 2,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re -inf to 200, Pr 0.7 to 7, wall_bc at held, Pe 100 to 140, outside the table's range"
+   },
+   "1-in": {
+    "n_bound": 90,
+    "bound": 0.24513095783684688,
+    "status": "bound over tolerance",
+    "route": "Re 200 to 2300, Pr 0.7 to 7, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-in": {
+    "n_bound": 109,
+    "bound": 0.030803122392399598,
+    "status": "accepted",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, inside the table's range"
+   },
+   "2-out": {
+    "n_bound": 31,
+    "bound": null,
+    "status": "unbounded",
+    "route": "Re 2300 to 10000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000; or Re 10000 to 50000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000; or Re 10000 to 50000, Pr 7 to inf, wall_bc at held, Pe 140 to 350000, outside the table's range"
+   },
+   "3-in": {
+    "n_bound": 77,
+    "bound": 0.08816058892851406,
+    "status": "accepted",
+    "route": "Re 3000 to 10000, Pr 0.7 to 7, wall_bc any, Pe 140 to 350000, inside the table's range"
+   }
+  },
+  "log": [
+   "leaf Re [-inf, 200), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.517 over 0.15, to the full calculation",
+   "leaf Re [-inf, 200), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.3 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.213 over 0.15, to the full calculation",
+   "leaf Re [200, 2300), Pr [7, inf), wall_bc at held, Pe [140, 350000): build q90 0.157 over 0.15, to the full calculation",
+   "leaf Re [2300, 3000), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.288 over 0.15, to the full calculation",
+   "leaf Re [2300, 3000), Pr [0.7, 7), wall_bc not at held, Pe [140, 350000): build q90 0.323 over 0.15, to the full calculation",
+   "leaf Re [3000, 10000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.17 over 0.15, to the full calculation",
+   "leaf Re [10000, 50000), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.221 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [140, 350000): build q90 0.962 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [0.7, 7), wall_bc at held, Pe [350000, inf): build q90 0.989 over 0.15, to the full calculation",
+   "leaf Re [50000, inf), Pr [7, inf), wall_bc at held, Pe [350000, inf): build q90 0.993 over 0.15, to the full calculation",
+   "merged a leaf with 72 bound cases after merge (build q90 0.0236)",
+   "merged a leaf with 23 bound cases after merge (build q90 0.108)",
+   "merged a leaf with 95 bound cases after merge (build q90 0.0643)",
+   "merged a leaf with 77 bound cases after merge (build q90 0.0644)",
+   "merged a leaf with 140 bound cases after merge (build q90 0.0419)"
+  ],
+  "cases_needed": 51,
+  "table": {
+   "table": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20378362045392384,
+    "rank": 378,
+    "confidence": 0.975,
+    "status": "bound over tolerance"
+   }
+  },
+  "table_95": {
+   "0": {
+    "n_bound": 406,
+    "n_kept": 215,
+    "bound": 0.20343478260869555,
+    "rank": 376,
+    "status": "bound over tolerance",
+    "route": "inside the training box on Re, Pr"
+   }
+  }
+ }
+]

@@ -1,0 +1,263 @@
+[
+ {
+  "rule": "to-1e4",
+  "declaration": "as-written",
+  "wall_known_at_use": true,
+  "cases": 435,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.6251313333333333,
+  "median": 0.5703333333333334,
+  "keeps_any": 0.788
+ },
+ {
+  "rule": "to-1e4",
+  "declaration": "as-written",
+  "wall_known_at_use": true,
+  "cases": 870,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.655288,
+  "median": 0.6316666666666666,
+  "keeps_any": 0.972
+ },
+ {
+  "rule": "to-1e4",
+  "declaration": "as-written",
+  "wall_known_at_use": true,
+  "cases": 1450,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.4803333333333333,
+  "median": 0.4803333333333333,
+  "keeps_any": 1.0
+ },
+ {
+  "rule": "to-1e4",
+  "declaration": "as-written",
+  "wall_known_at_use": false,
+  "cases": 435,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.857444,
+  "median": 1.0,
+  "keeps_any": 0.388
+ },
+ {
+  "rule": "to-1e4",
+  "declaration": "as-written",
+  "wall_known_at_use": false,
+  "cases": 870,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.7921093333333332,
+  "median": 0.8103333333333333,
+  "keeps_any": 1.0
+ },
+ {
+  "rule": "to-1e4",
+  "declaration": "as-written",
+  "wall_known_at_use": false,
+  "cases": 1450,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.8103333333333333,
+  "median": 0.8103333333333333,
+  "keeps_any": 1.0
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "as-written",
+  "wall_known_at_use": true,
+  "cases": 435,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.8525386666666667,
+  "median": 1.0,
+  "keeps_any": 0.316
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "as-written",
+  "wall_known_at_use": true,
+  "cases": 870,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.7968286666666665,
+  "median": 0.8103333333333333,
+  "keeps_any": 0.752
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "as-written",
+  "wall_known_at_use": true,
+  "cases": 1450,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.8103333333333333,
+  "median": 0.8103333333333333,
+  "keeps_any": 1.0
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "as-written",
+  "wall_known_at_use": false,
+  "cases": 435,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.9307533333333333,
+  "median": 1.0,
+  "keeps_any": 0.188
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "as-written",
+  "wall_known_at_use": false,
+  "cases": 870,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.8061113333333333,
+  "median": 0.8103333333333333,
+  "keeps_any": 0.994
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "as-written",
+  "wall_known_at_use": false,
+  "cases": 1450,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.8103333333333333,
+  "median": 0.8103333333333333,
+  "keeps_any": 1.0
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "edge-4000",
+  "wall_known_at_use": true,
+  "cases": 435,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.7432353333333332,
+  "median": 0.6996666666666667,
+  "keeps_any": 0.586
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "edge-4000",
+  "wall_known_at_use": true,
+  "cases": 870,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.6889533333333333,
+  "median": 0.6996666666666667,
+  "keeps_any": 0.994
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "edge-4000",
+  "wall_known_at_use": true,
+  "cases": 1450,
+  "reads": [
+   "Re",
+   "Pr",
+   "wall_bc",
+   "Pe"
+  ],
+  "mean": 0.6996666666666667,
+  "median": 0.6996666666666667,
+  "keeps_any": 1.0
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "edge-4000",
+  "wall_known_at_use": false,
+  "cases": 435,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.765672,
+  "median": 0.6996666666666667,
+  "keeps_any": 0.768
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "edge-4000",
+  "wall_known_at_use": false,
+  "cases": 870,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.7014913333333334,
+  "median": 0.6996666666666667,
+  "keeps_any": 0.974
+ },
+ {
+  "rule": "gnielinski-2013",
+  "declaration": "edge-4000",
+  "wall_known_at_use": false,
+  "cases": 1450,
+  "reads": [
+   "Re",
+   "Pr",
+   "Pe"
+  ],
+  "mean": 0.6996666666666667,
+  "median": 0.6996666666666667,
+  "keeps_any": 1.0
+ }
+]
