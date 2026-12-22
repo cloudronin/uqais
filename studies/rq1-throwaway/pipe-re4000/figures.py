@@ -1,5 +1,5 @@
 """pipe.png: the pipe, old rule against the 2013 rule. worked-examples-proposed.png: the preprint's worked-examples
-figure (studies/nwc27-paper/figures, fig3) with only the pipe panel swapped for the 2013 rule, declarations as written.
+figure (studies/nwc27-paper/figures, fig3), checked against report.py. make_figures.py now reads the 2013 rule itself.
 
     python -I studies/rq1-throwaway/pipe-re4000/figures.py
 """
@@ -49,8 +49,7 @@ def proposed():
     counts, worked, _, _ = F.data()
     assert tuple(counts) == R.SIZES
     for i, s in enumerate(S["gnielinski-2013", "as-written"]):
-        assert [round(x, 4) for x in worked[i][2]] == [round(S["to-1e4", "as-written"][i][m]["median"], 4) for m in ("table_95", "fill_in")]
-        worked[i][2] = [s["table_95"]["median"], s["fill_in"]["median"]]
+        assert worked[i][2] == [s["table_95"]["median"], s["fill_in"]["median"]]
     F.save = lambda fig, number: (fig.savefig(HERE / "worked-examples-proposed.png", dpi=200), plt.close(fig))
     F.worked_examples(counts, worked)
 

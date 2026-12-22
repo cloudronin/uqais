@@ -1,4 +1,6 @@
 """Render the NWC27 figures from the v0.6 fill-in runs."""
+import csv
+import gzip
 import json
 from pathlib import Path
 from statistics import median
@@ -17,6 +19,8 @@ CARS = STUDIES / "drivaerml/remit-v05/round/results/steps4to7-v0.6/fixed"
 CASES = [("sphere", "S", "Sphere drag"), ("airfoil", "A", "Airfoil lift"),
          ("pipe", "P", "Pipe heat transfer")]
 GROWN = EXAMPLES / "v0.6-grown"
+# The pipe truth follows Gnielinski (2013); the grown pipe runs used the earlier rule.
+PIPE_CUTS = STUDIES / "rq1-throwaway/pipe-re4000/cuts/gnielinski-2013--as-written.csv.gz"
 SCALES = ("1", "2", "3", "4", "6")
 WORKED = ("median_table_95", "median_fill_in")
 SWEEP, OWNER = "sweep", "tolerance"
@@ -51,6 +55,20 @@ plt.rcParams.update({"font.size": FONT, "svg.fonttype": "none", "svg.hashsalt": 
                      "hatch.linewidth": 0.8, "axes.linewidth": 0.7})
 
 
+def pipe(counts):
+    """[table at 95%, fill-in] at each size: the median over five runs of each run's median over 500 re-cuts."""
+    with gzip.open(PIPE_CUTS, "rt") as f:
+        rows = [r for r in csv.DictReader(f) if int(r["seed"]) > 1]  # seed 1 is the fixed cut
+    out = []
+    for n in counts:
+        runs = [[r for r in rows if int(r["cases"]) == n and r["run"] == f"P5H-{i}"] for i in range(1, 6)]
+        if any(len(run) != 500 for run in runs):
+            raise ValueError(f"{PIPE_CUTS}: expected 500 re-cuts per run at {n} cases")
+        out.append([median(median(float(r[key]) for r in run) for run in runs)
+                    for key in ("table_95", "fill_in")])
+    return out
+
+
 def data():
     def read(path, *keys):
         try:
@@ -64,7 +82,7 @@ def data():
             raise ValueError(f"{path} at {'.'.join(keys)}: {exc}") from exc
 
     examples = [[GROWN / name / f"{prefix}5H-{i}.json" for i in range(1, 6)]
-                for name, prefix, _ in CASES]
+                for name, prefix, _ in CASES if name != "pipe"]
     cars = [CARS / f"D5H-{i}.json" for i in range(1, 6)]
     files = {p: json.loads(p.read_text()) for group in examples + [cars] for p in group}
     for path, record in files.items():
@@ -85,6 +103,8 @@ def data():
         counts.append(sizes.pop())
         worked.append([[median(read(p, "scales", scale, "recuts", key) for p in group)
                         for key in WORKED] for group in examples])
+    for row, values in zip(worked, pipe(counts)):
+        row.append(values)
     sweep = [[[read(p, SWEEP, key, method) for p in cars] for method in METHODS]
              for key in KEYS]
     owners = {read(p, OWNER) for p in cars}
