@@ -1,18 +1,106 @@
 # DrivAerNet++ routing results
 
-**Fill-in sent 24% fewer audit cars to CFD than the 95% table.** At 880 method cars and 20 counts, the median was 456 of 600 for fill-in and 600 of 600 for the boxed table. The result met the registered 10% relative savings criterion.
+**At 880 cases and 20 counts, fill-in kept at least one audit car on the surrogate in 277 of 500 cuts. The 95% table did so in 18.** The mean shares sent to CFD were 86.7% and 99.1%, a **12.5% relative saving** using unrounded means.
 
-Across the same 500 partitions, fill-in referred fewer audit cars in 260, the same number in 227 and more in 13. In 223 cuts it accepted no audit cars. The registered verdict compares medians. It does not imply savings in every cut.
+Fill-in kept about a quarter of the 600 audit cars or none. It kept 144 cars in 272 cuts, 153 cars in 5 cuts, and none in 223 cuts. Paired with the 95% table, fill-in sent fewer cars to CFD in 260 cuts, tied in 227 and sent more in 13.
 
-Plain CART referred a median 600 cars. Giving it the same type columns reduced that to 450. The type information matters, and fill-in does not establish a savings advantage over CART given those columns. The raw coordinate columns have no common landmark order across designs.
+**Registered measure.** The median shares sent to CFD were 76% for fill-in and 100% for the table. The 24% relative gap between medians met the registered 10% criterion. The means and counts of cuts are descriptive. Every cut uses the same 600 audit cars.
+
+**At 30 counts and 880 cases**, fill-in kept cars in 500 of 500 cuts and the table in 251. The table’s median CFD share was lower (74.5% versus 76%). It sent every car to CFD in 249 cuts, just under half. The mean CFD share was lower for fill-in (75.6% versus 87.2%).
+
+![Share of cuts keeping any audit car at 880 cases](kept.png)
+
+**Figure 1. How often a cut kept cars on the surrogate.** Each bar shows the share of 500 re-cuts at 880 cases with at least one of 600 audit cars kept. CART uses the point coordinates and type columns at 95% per leaf. The shaded column marks 20 counts. [Source data](results/referrals.json) · [Editable figure](kept.svg).
 
 ![Audit referrals at five drag tolerances and three case counts](routing.png)
 
-**Figure. CFD use across tolerances and case counts.** Bars show median referrals over 500 re-cuts per size, scored on the same 600 audit cars. The light bar is the standalone 95% table and the dark bar is v0.6 fill-in. A single label denotes a tie. The shaded column marks 0.020 Cd. [Source data](results/results.json) · [Editable figure](routing.svg).
+**Figure 2. Registered median CFD shares.** Bars show median referrals over 500 re-cuts per size, scored on the same 600 audit cars. The light bar is the standalone 95% table and the dark bar is v0.6 fill-in. A single label denotes a tie. The shaded column marks 0.020 Cd. [Source data](results/results.json) · [Editable figure](routing.svg).
 
-## Audit cars sent to CFD
+## CART at 880 cases and 20 counts
 
-The box spans the 300 training fastbacks in length, width and height. The All columns use one bound without a box. The CART diagnostics use the saved point coordinates, first alone and then with body, underbody and wheel columns. Only Box 95% determines the payoff comparison.
+CART with point coordinates and type sent fewer audit cars to CFD than fill-in in **372 of 500 cuts**, more in 8 and the same number in 120. It kept cars on the surrogate in 377 cuts. Type includes one-hot body, underbody and wheel columns throughout.
+
+### How the bounds differ
+
+CART bounds each screened leaf at 95% confidence for 90% content. Fill-in divides the 5% miss chance equally between the table and the derived routes. The table gets 97.5% confidence. The runner splits the remaining 2.5% across the derived pieces inside and outside the size box that have bound cases. With k such pieces (minimum one), the confidence per piece is 1 − 0.025/k. These are the requested confidence levels before the step 6 acceptance checks.
+
+| Pieces (k) | Confidence per piece | Minimum bound cases | Cuts |
+| --- | ---: | ---: | ---: |
+| 1 | 97.500% | 36 | 43 |
+| 2 | 98.750% | 42 | 195 |
+| 3 | 99.167% | 46 | 188 |
+| 4 | 99.375% | 49 | 66 |
+| 5 | 99.500% | 51 | 7 |
+| 6 | 99.583% | 53 | 1 |
+
+Fill-in guarantees that it sends no more judged bound cases to CFD than the 97.5% table candidate. The guarantee does not extend to the audit pool or the standalone 95% table. CART has no corresponding table comparison or joint confidence allocation.
+
+**Confidence rerun, outside the verdict.** Changing only the per-leaf confidence to the fill-in level for each cut, CART with type kept cars in 237 cuts. Its mean CFD share went from 81.150% to 88.150%. Fill-in averaged 86.689%. The confidence change reversed the comparison of means. CART still has no table fallback.
+
+CART at matched confidence referred fewer cars more often, but the number of cars at stake differed. In 218 cuts it sent 6 fewer cars than fill-in. In 54 cuts it sent 144 more. The paired counts below include all differences.
+
+### Size check (exploratory, added after the results were read)
+
+The 5,000 points have no common landmark order across designs. A split on a single coordinate is therefore a weak baseline. We replaced the coordinates with full-mesh length, width and height, then added the same type columns. Both trees used 95% per leaf. The 500 partitions, tree settings, build screen, step 6 bounds and kept-back check were unchanged. The size check is outside the verdict.
+
+The last three columns count cuts in which each CART variant referred fewer, the same or more cars than fill-in. Means include cuts with all 600 cars sent to CFD.
+
+| CART inputs and leaf bound | Kept any / 500 | Mean CFD | Median CFD | Fewer | Tied | More |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Points + type, 95% | 377 | 81.150% | 75.00% | 372 | 120 | 8 |
+| Points + type, matched confidence | 237 | 88.150% | 100.00% | 232 | 209 | 59 |
+| Size, 95% | 205 | 92.285% | 100.00% | 41 | 183 | 276 |
+| Size + type, 95% | 377 | 81.150% | 75.00% | 372 | 120 | 8 |
+
+On this case, declaring car type is what makes routing pay. The choice of learner matters less. The study does not show a savings advantage for fill-in over CART given the same declaration.
+
+[Per-cut confidence and CART reruns](results/cart-checks-880.csv) · [Calculation](cart_checks.py) · [Summary](results/referrals.json)
+
+## All case counts and tolerances
+
+The box spans the 300 training fastbacks in length, width and height. The All columns use one bound without a box. CART uses the saved point coordinates. CART + type adds body, underbody and wheel columns. Both use 95% per leaf. Only the median comparison with Box 95% at 880 cases and 20 counts determines the verdict.
+
+### Cuts keeping at least one audit car on the surrogate, out of 500
+
+| Cases | Counts | Fill-in | Box 95% | Box 97.5% | All 95% | All 97.5% | CART | CART + type |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 220 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 220 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 220 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 220 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 220 | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 440 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 440 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 440 | 15 | 5 | 1 | 1 | 0 | 0 | 0 | 4 |
+| 440 | 20 | 59 | 6 | 4 | 0 | 0 | 0 | 92 |
+| 440 | 30 | 99 | 71 | 21 | 0 | 0 | 0 | 491 |
+| 880 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 880 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 880 | 15 | 7 | 0 | 0 | 0 | 0 | 0 | 9 |
+| 880 | 20 | 277 | 18 | 5 | 0 | 0 | 0 | 377 |
+| 880 | 30 | 500 | 251 | 139 | 0 | 0 | 0 | 497 |
+
+### Mean share of audit cars sent to CFD
+
+| Cases | Counts | Fill-in | Box 95% | Box 97.5% | All 95% | All 97.5% | CART | CART + type |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 220 | 5 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 220 | 10 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 220 | 15 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 220 | 20 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 220 | 30 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 440 | 5 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 440 | 10 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 440 | 15 | 99.76% | 99.95% | 99.95% | 100.00% | 100.00% | 100.00% | 99.80% |
+| 440 | 20 | 97.16% | 99.69% | 99.80% | 100.00% | 100.00% | 100.00% | 95.40% |
+| 440 | 30 | 95.19% | 96.38% | 98.93% | 100.00% | 100.00% | 100.00% | 75.46% |
+| 880 | 5 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 880 | 10 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% |
+| 880 | 15 | 99.66% | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 99.55% |
+| 880 | 20 | 86.69% | 99.08% | 99.74% | 100.00% | 100.00% | 100.00% | 81.15% |
+| 880 | 30 | 75.58% | 87.20% | 92.91% | 100.00% | 100.00% | 100.00% | 75.15% |
+
+### Median share of audit cars sent to CFD
 
 | Cases | Counts | Fill-in | Box 95% | Box 97.5% | All 95% | All 97.5% | CART | CART + type |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -102,4 +190,4 @@ Each entry counts paired cuts out of 500. Only the last column tests the never-w
 
 The fixed reference area was selected on training fastbacks and passed one separate [validation check](validation.md). The reference is CFD on this scale. Unknown solver error prevents a total-error claim against physical measurements. Re-cut variation covers partition choice within one case list. It does not measure variation across new models or audit pools. The 600 audit cars are equally allocated across four types. Referral counts exclude full CFD on the final designs selected for development.
 
-The [220](results/counts-220.csv), [440](results/counts-440.csv) and [880](results/counts-880.csv) ledgers contain paired integer counts before any medians are taken. Re-running report.py verifies all referral medians, paired comparisons and the verdict before drawing the figure.
+The [220](results/counts-220.csv), [440](results/counts-440.csv) and [880](results/counts-880.csv) ledgers contain paired integer counts before any medians are taken. Re-running report.py verifies all referral medians, nonempty cuts, paired comparisons and the verdict before drawing both figures.

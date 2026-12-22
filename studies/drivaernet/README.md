@@ -1,23 +1,36 @@
 # DrivAerNet++ · RegDGCNN
 
-**Yes. At 880 method cars and 20 counts, fill-in sent 24% fewer audit cars to CFD than the 95% one-entry table.** The medians were 456 of 600 (76%) and 600 of 600 (100%). This clears the registered 10% relative savings criterion.
+**At 880 cases and 20 counts, fill-in kept cars on the surrogate in 277 of 500 cuts. The 95% table kept cars in 18.** Averaged across all cuts, fill-in sent **86.7%** of the 600 audit cars to CFD and the table sent **99.1%**. That is a **12.5% relative saving** using unrounded means.
 
-The saving depended on the cut. Fill-in sent fewer cars in 260 of 500 paired re-cuts, the same number in 227 and more in 13. At 220 and 440 method cars, both medians were 100%. At 880 cars and the looser 30-count tolerance the 95% table sent fewer cars, 447 versus 456 at the median.
+Fill-in kept roughly a quarter of the audit cars or none. It kept 144 cars in 272 cuts, 153 cars in five cuts and none in 223 cuts. Compared with the standalone 95% table on the same cuts, fill-in referred fewer cars in 260, tied in 227 and referred more in 13.
 
-| At 880 method cars and 0.020 Cd | Median audit referrals | Cuts accepting any audit cars | Median coverage on accepted cars |
-|---|---:|---:|---:|
-| Fill-in | 456 | 277/500 | 94.44% |
-| One-entry box, 95% | 600 | 18/500 | 89.54% |
-| One-entry box, 97.5% | 600 | 5/500 | 89.54% |
-| One bound without a box, either confidence | 600 | 0/500 | Undefined |
-| CART on the point coordinates | 600 | 0/500 | Undefined |
-| CART with body, underbody and wheel added | 450 | 377/500 | 93.33% |
+**The registered measure is the gap between medians.** Fill-in sent 456 of 600 cars (76%) to CFD at the median and the table sent 600 (100%). This 24% relative gap clears the registered 10% criterion. Both medians were 100% at 220 and 440 cases.
 
-**What drove the result?** The box contained 144 of the 150 detailed fastbacks and only nine other audit designs. The median standalone bound for detailed fastbacks was 17.01 counts, compared with 54.73 to 74.41 for the other types. Fill-in could keep the detailed fastbacks on the surrogate when the pooled route failed. The CART comparison shows the value of type information. With those columns, CART referred six fewer cars than fill-in at the median. This study establishes savings against the registered table, without demonstrating that fill-in beats a tree given the same information.
+At 880 cases and 30 counts the table’s median was lower (74.5% versus 76%). The table kept cars in 251 cuts, just over half. Fill-in kept cars in all 500. Across all cuts, fill-in sent 75.6% to CFD on average and the table sent 87.2%.
 
-Coverage is the fraction below or at the assigned bound, calculated separately in each cut with accepted audit cars. It fell below 90% in 31 of those 277 cuts for fill-in. The guarantee concerns cost on the judged bound cases against the **97.5%** table candidate. There were zero violations across the 7,500 size, tolerance and cut combinations. The independent 95% comparison is a separate question.
+![Share of 500 cuts keeping at least one audit car, by tolerance](kept.png)
 
-[Results, figure and all tolerances](results.md) · [Summary JSON](results/results.json) · [1,480 predictions and targets](results/study.csv) · [Pre-registration](prereg.md) · [Case list and split](cases.csv)
+[All tolerances and both figures](results.md) · [Means and counts](results/referrals.json) · [Registered summary](results/results.json) · [1,480 predictions and targets](results/study.csv) · [Pre-registration](prereg.md) · [Case list and split](cases.csv)
+
+## What car type adds
+
+The training size box contained 144 of 150 detailed fastbacks and nine other audit designs. The median standalone bound for detailed fastbacks was 17.01 counts, compared with 54.73 to 74.41 for the other types. Fill-in could keep the detailed fastbacks on the surrogate when the pooled bound failed.
+
+At 880 cases and 20 counts, CART with point coordinates and type sent fewer cars to CFD than fill-in in **372 of 500 cuts**, more in **8** and the same number in **120**. It kept cars in **377 cuts**. Type includes body, underbody and wheel.
+
+CART bounds each leaf at 95% confidence. Fill-in splits the 5% miss chance equally between its table and its derived routes. It bounds the table at 97.5% and each derived piece at 1 − 0.025/k, where k counts pieces with bound cases. The observed levels ranged from 97.5% to 99.583%.
+
+When we used each cut’s fill-in confidence for the same CART leaves, CART kept cars in **237 cuts**. Its mean CFD share rose from **81.15% to 88.15%**, above fill-in’s 86.69%. CART still referred fewer cars in 232 cuts, more in 59 and the same number in 209. The confidence change reversed the comparison of means. It did not give CART the table fallback or its guarantee. [Confidence levels and paired results](results.md#how-the-bounds-differ)
+
+**Size check (exploratory, added after the results were read).** The point coordinates have no common landmark order. With length, width and height alone, CART kept cars in 205 cuts and sent 92.285% to CFD on average. Adding the type columns gave 377 cuts and 81.150% sent to CFD. Both used 95% confidence per leaf on the same cuts. This check and the confidence rerun are outside the verdict.
+
+On this case, declaring car type is what makes routing pay. The choice of learner matters less. The study does not show a savings advantage for fill-in over CART given the same declaration.
+
+## Coverage and guarantee
+
+Among the 277 cuts where fill-in kept audit cars at the primary setting, median coverage was 94.44%. Coverage fell below 90% in 31 of those cuts. It is the fraction of kept cars whose errors were at or below their assigned bounds.
+
+Fill-in guarantees that it refers no more judged bound cases than its 97.5% table candidate. There were zero violations across all 7,500 combinations of size, tolerance and cut. This guarantee does not cover independent audit cars or the 95% table. CART has no such guarantee.
 
 ## Training choice and validation
 
@@ -43,14 +56,14 @@ python3.12 -m venv .venv
 python -m pip install -e . paddlepaddle==3.2.2 numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0 matplotlib
 cd studies/drivaernet
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -m unittest -v test_study test_recuts
+python -m unittest -v test_study test_recuts test_reporting
 python verify_results.py
 python verify_primary.py
 python report.py
 python wiring_figure.py
 ```
 
-The checks above use saved outputs. The primary replay calls the stock v0.6 runner on all 500 primary partitions. The figure and tables read the saved JSON and the paired ledgers. To reproduce inputs, the script retrieves 19 files (131 MB) from the pinned sources. Use a new directory outside the checkout. The [download ledger](sources.json) includes the original archive checksums for provenance. No ZIP download is needed.
+The checks above use saved outputs. The primary replay calls the stock v0.6 runner on all 500 primary partitions. The tables and both figures use the saved JSON and the paired ledgers. The supplementary results are in `results/referrals.json`. The registered summary stays in `results/results.json`. To reproduce inputs, the script retrieves 19 files (131 MB) from the pinned sources. Use a new directory outside the checkout. The [download ledger](sources.json) includes the original archive checksums for provenance. No ZIP download is needed.
 
 ```sh
 IN="$HOME/uqais-drivaernet-input"
@@ -81,3 +94,12 @@ python recuts.py "$IN" "$OUT"
 ```
 
 The original registered serial implementation remains in analysis.py. The optional four-process schedule in recuts.py calls the same tree builder, seven-method comparison and summary. It writes the same medians plus small per-cut referral ledgers and a separate check of the 97.5% table guarantee on judged cases. A synthetic comparison checks equality with the serial calls at all three sizes and five tolerances. The large per-cut JSON files stay in OUT.
+
+## Reproduce the supplementary CART checks
+
+With the verified input files, run the checks against the committed predictions and paired counts. The script replays fill-in and the original point-plus-type CART at 95% in each primary cut. It checks both referral counts before saving the two size variants and the rerun at that cut’s derived confidence. It writes only `results/cart-checks-880.csv`. The report reads this alongside the original ledgers.
+
+```sh
+python cart_checks.py "$IN"
+python report.py
+```
