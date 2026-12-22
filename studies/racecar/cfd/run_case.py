@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from carscript.dims import PARAMS
+from carscript.dims import PARAMS, shape_id
 from cfd.case import AVG_ITERS, END_ITER, N_PROCS, RHO, U_INF, write_case
 from cfd.vtkio import read_polydata
 
@@ -337,8 +337,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "boot_time_unix": boot_time(),
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
-        "shape_revision": __import__("carscript.dims", fromlist=["x"]).SHAPE_REVISION,
-        "geometry_flags": {k: __import__("carscript.dims", fromlist=["x"]).dim(k) for k in ("fw391", "d104", "d104_track")},
+        **shape_id(),
         "omit": sorted(__import__("carscript.geometry", fromlist=["x"]).OMIT),
         "field_avg_start": __import__("cfd.case", fromlist=["x"]).FIELD_AVG_START,
         **meta,

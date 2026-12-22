@@ -21,7 +21,7 @@ from scipy.spatial import cKDTree
 from carscript import dims as _dims
 from cfd.breakdown import face_geometry
 from cfd.case import RHO, U_INF
-from cfd.parts_breakdown import parts, sample
+from cfd.parts_breakdown import parts, sample, use_case_shape
 
 BODY = ("nose+chassis (body loft)", "sidepods", "airbox / engine cover", "mirrors", "helmet", "halo",
         "cockpit opening (cut)", "airbox inlet (cut)", "brake drums", "front suspension", "rear suspension")
@@ -30,11 +30,9 @@ Q = 0.5 * U_INF**2
 
 
 def label(case, rev=None, built={}):
-    """rev: the case's shape revision; else summary.json's; else the current one."""
-    sj = Path(case) / "summary.json"
-    rev = rev or (json.loads(sj.read_text()).get("shape_revision") if sj.exists() else None)
-    _dims.SHAPE_REVISION = rev or _dims.SHAPE_REVISION
-    if _dims.SHAPE_REVISION not in built:
+    """rev: the case's shape revision, when summary.json lacks it (parts_breakdown.use_case_shape)."""
+    key = use_case_shape(case, rev)
+    if key not in built:
         P = parts()
         names = list(P)
         pts, lab = [], []
@@ -42,8 +40,8 @@ def label(case, rev=None, built={}):
             s = sample(P[k])
             pts.append(s)
             lab.append(np.full(len(s), i))
-        built[_dims.SHAPE_REVISION] = (names, cKDTree(np.vstack(pts)), np.concatenate(lab))
-    names, tree, lab = built[_dims.SHAPE_REVISION]
+        built[key] = (names, cKDTree(np.vstack(pts)), np.concatenate(lab))
+    names, tree, lab = built[key]
     d = dict(np.load(Path(case) / "surface.npz"))
     mean = "pMean" in d and "wallShearStressMean" in d
     p = d["pMean"] if mean else d["p"]

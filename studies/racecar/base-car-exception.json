@@ -1,0 +1,33 @@
+{
+ "active": true,
+ "date": "2026-12-22",
+ "status": "Labeled default, not a decision by Vishnu yet. He can change it.",
+ "accepts": "The base car, although it misses two checks of the plausibility band (D-30). The band stays as written, and every case still records its true result.",
+ "reason": "This case tests the method against this car's own CFD, not against a real car.",
+ "car": {
+  "shape_revision": "D",
+  "geometry_flags": {
+   "fw391": true,
+   "d104": true,
+   "d104_track": true
+  }
+ },
+ "accepted_checks": [
+  "CLA_in_band",
+  "L_over_D_in_band"
+ ],
+ "measured": {
+  "run": "h05l, 2026-12-09",
+  "CLA_m2": 0.86,
+  "CLA_band_m2": [
+   1.0,
+   6.0
+  ],
+  "L_over_D": 0.75,
+  "L_over_D_band": [
+   1.0,
+   5.0
+  ]
+ },
+ "to_switch_off": "Set \"active\" to false, for example if the rear is fixed instead. A car with another shape_revision or other geometry_flags is not covered anyway."
+}

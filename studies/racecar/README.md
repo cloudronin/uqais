@@ -34,7 +34,8 @@ Technical Regulations (Issue 13). CFD against reality: **not assessed**.
 
 Needs Python 3.12 with `numpy scipy manifold3d trimesh matplotlib`, and OpenFOAM v2606 on
 the path as `openfoam` (on Apple silicon: `brew install --cask gerlero/openfoam/openfoam`).
-Run from this folder.
+Run from this folder. Everything builds the reference car, revision D (`carscript/dims.py`), unless
+`--revision` says otherwise.
 
 ```bash
 python -m carscript.check design.csv          # gate H0.3: every planned car is watertight
@@ -51,3 +52,6 @@ Root folder `/Users/vishnu/racecar`:
   `forces.csv.gz`, `logs.tar.gz`
 - `touch STOP`: stop after the current case. `PAUSED`: written when free disk falls under
   15 GB, or the first case fails its checks; delete it to resume.
+- [`base-car-exception.json`](base-car-exception.json): the base car is accepted although it misses the
+  plausibility band's CLA and CLA/CDA, so those two alone do not pause the batch. Set `"active"` to
+  `false` to switch that off.

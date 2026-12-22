@@ -25,6 +25,7 @@ marked "Inference" is dims.py numbers set against the text, not a measurement on
 
 **The car audited:** revision D or F (donor floor `DONOR_T17`, D-70..D-79; F adds the D-94 sidepod nose), with the
 D-103 front wing (`fw391`) and the D-100 endplate.
+**[Fixed 2026-12-22: the default is now revision D, with `fw391`, `d104` and `d104_track` on.]**
 **Note:** `carscript/dims.py` still defaults to `SHAPE_REVISION = "C"` and `fw391 = False`. A default build or preflight
 therefore produces a different car, and R2c is skipped unless `fw391` is True.
 

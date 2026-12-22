@@ -9,7 +9,10 @@ scales with it, cfd/case.py D-44). Levels that exceed the memory limit are stopp
 watchdog and reported as "did not fit"; the study then stops at the largest level that fits
 (spec, "Where the CFD runs").
 
-Writes <data>/mesh-study.json. The numerical-error estimate is reported two ways:
+Writes <data>/mesh-study.json, with the shape of the car it ran ("shape"). A level already in the
+file is not run again, unless the file is for another shape: then the old file is renamed to
+mesh-study.before-<UTC>.json and the study starts afresh, so no level of another car is reused.
+The numerical-error estimate is reported two ways:
   - the spread: largest minus smallest value across the levels that ran, as a % of the finest;
   - Richardson extrapolation with the observed order, when three levels give monotone change.
 """
@@ -17,9 +20,10 @@ Writes <data>/mesh-study.json. The numerical-error estimate is reported two ways
 import argparse
 import json
 import math
+import time
 from pathlib import Path
 
-from carscript.dims import NOMINAL
+from carscript.dims import NOMINAL, shape_id
 from cfd.run_case import run_case
 
 LEVELS = {"L0": 0.40, "L1": 0.32, "L2": 0.25, "L3": 0.20}
@@ -48,18 +52,30 @@ def richardson(f, cells):
     return {"observed_order": p, "extrapolated": f_ext, "GCI_fine_percent": gci}
 
 
-def main():
+def load_results(out, shape):
+    """The levels already run for this shape; results for any other shape are set aside."""
+    if out.exists():
+        results = json.loads(out.read_text())
+        if results.get("shape") == shape:
+            return results
+        aside = out.with_name(f"mesh-study.before-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json")
+        out.rename(aside)
+        print(f"mesh study: {out.name} is for another shape of the car; moved to {aside.name}")
+    return {"shape": shape}
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--iters", type=int, required=True)
     ap.add_argument("--levels", default="L0,L1,L2,L3")
     ap.add_argument("--mem-limit-mb", type=float, default=6000)
     ap.add_argument("--runs", default="/Users/vishnu/racecar/runs")
     ap.add_argument("--data", default="/Users/vishnu/racecar/dataset/mesh-study")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     data = Path(a.data)
     data.mkdir(parents=True, exist_ok=True)
     out = data / "mesh-study.json"
-    results = json.loads(out.read_text()) if out.exists() else {}
+    results = load_results(out, shape_id())
     for lv in a.levels.split(","):
         if lv in results and results[lv].get("status") in ("ok", "did-not-fit"):
             continue  # resumable
