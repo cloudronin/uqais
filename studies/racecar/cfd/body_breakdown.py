@@ -20,13 +20,13 @@ from scipy.spatial import cKDTree
 
 from carscript import dims as _dims
 from cfd.breakdown import face_geometry
-from cfd.case import RHO, U_INF
+from cfd.case import RHO
 from cfd.parts_breakdown import parts, sample, use_case_shape
+from cfd.speed import case_speed
 
 BODY = ("nose+chassis (body loft)", "sidepods", "airbox / engine cover", "mirrors", "helmet", "halo",
         "cockpit opening (cut)", "airbox inlet (cut)", "brake drums", "front suspension", "rear suspension")
 XB = np.round(np.arange(-1.5, 4.76, 0.25), 2)   # the whole car: nose tip at -1.2, tail at 4.3
-Q = 0.5 * U_INF**2
 
 
 def label(case, rev=None, built={}):
@@ -55,7 +55,7 @@ def label(case, rev=None, built={}):
     tyre = ((np.abs(x) < 0.37) | (np.abs(x - 3.6) < 0.37)) & (y > 0.53) & (z < 0.73) & (dist > 0.004)
     L[tyre] = "tyres"
     return {"d": d, "p": p, "av": av, "c": c, "area": area, "f": f, "L": L, "nz": -av[:, 2] / area,
-            "mean": mean, "rev": _dims.SHAPE_REVISION}
+            "q": 0.5 * case_speed(case)**2, "mean": mean, "rev": _dims.SHAPE_REVISION}
 
 
 def tables(r):
@@ -83,7 +83,7 @@ def tables(r):
         tiles.append({"x": [float(tx[i]), float(tx[i + 1])], "y": [round(float(ty[k]), 2), round(float(ty[k + 1]), 2)],
                       "net_N": round(float(H[i, k]), 1),
                       "up_N": round(float(df[m & (nz > 0.3)].sum()), 1), "down_N": round(float(df[m & (nz < -0.3)].sum()), 1),
-                      "by_part": parts_in, "mean_Cp_up_facing": round(float(r["p"][m & (nz > 0.3)].mean() / Q), 2) if (m & (nz > 0.3)).any() else None})
+                      "by_part": parts_in, "mean_Cp_up_facing": round(float(r["p"][m & (nz > 0.3)].mean() / r["q"]), 2) if (m & (nz > 0.3)).any() else None})
     out["worst_tiles"] = tiles
     return out
 
@@ -104,7 +104,7 @@ def picture(r, out, title):
         P = [pts[conn[offs[i]:offs[i + 1]]][:, :2] for i in idx]
         return P + [q * [1, -1] for q in P], np.concatenate([idx, idx])
 
-    cp = r["p"] / Q
+    cp = r["p"] / r["q"]
     dens = (-r["f"][:, 2]) / (2 * np.maximum(np.abs(r["av"][:, 2]), 1e-12))   # full-car N per m² of plan area (half-car face, x2 in f)
     body = np.isin(L, BODY)
     fig, axs = plt.subplots(3, 1, figsize=(13, 13))

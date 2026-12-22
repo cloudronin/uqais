@@ -22,9 +22,7 @@ import numpy as np  # noqa: E402
 from matplotlib.collections import PolyCollection  # noqa: E402
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection  # noqa: E402
 
-from cfd.case import U_INF  # noqa: E402
-
-Q = 0.5 * U_INF**2
+from cfd.speed import U_INF, case_speed  # noqa: E402
 
 
 def _polys(points, sizes, conn):
@@ -40,7 +38,7 @@ def _mirror(polys, vals):
 def _label(fig, s):
     f = s["forces"]["all"]
     fig.text(0.01, 0.01, f"{s['case_id']}: downforce {f['downforce_N']:.0f} N, drag {f['drag_N']:.0f} N "
-             f"(full car, {U_INF:.0f} m/s; CLA {f['CLA_m2']:.2f} m², CDA {f['CDA_m2']:.2f} m²). "
+             f"(full car, {s.get('freestream_speed', U_INF):.0f} m/s; CLA {f['CLA_m2']:.2f} m², CDA {f['CDA_m2']:.2f} m²). "
              "Measured by this CFD; not a claim about any real car.", fontsize=8)
 
 
@@ -48,7 +46,7 @@ def surface(data_dir, out):
     s = json.loads((data_dir / "summary.json").read_text())
     d = np.load(data_dir / "surface.npz")
     polys = _polys(d["points"], d["face_sizes"], d["face_conn"])
-    cp = d["p"] / Q
+    cp = d["p"] / (0.5 * case_speed(data_dir)**2)
     polys, cp = _mirror(polys, cp)
     norm = matplotlib.colors.Normalize(-2.0, 1.0)
     cmap = plt.get_cmap("RdBu_r")
@@ -73,7 +71,7 @@ def underfloor(data_dir, out):
     s = json.loads((data_dir / "summary.json").read_text())
     d = np.load(data_dir / "surface.npz")
     polys = _polys(d["points"], d["face_sizes"], d["face_conn"])
-    cp = d["p"] / Q
+    cp = d["p"] / (0.5 * case_speed(data_dir)**2)
     # keep faces on the underside of the solid and low on the car. OpenFOAM patch normals point
     # out of the fluid, i.e. into the solid, so an underside face has a normal pointing UP.
     keep = []
@@ -101,11 +99,11 @@ def underfloor(data_dir, out):
     plt.close(fig)
 
 
-def _plane(pl, name):
+def _plane(pl, name, q):
     pts = pl[f"{name}/points"]
     polys = _polys(pts, pl[f"{name}/face_sizes"], pl[f"{name}/face_conn"])
     key = f"{name}/pTotal" if f"{name}/pTotal" in pl.files else f"{name}/point_pTotal"
-    return polys, pl[key] / Q, key.endswith("point_pTotal")
+    return polys, pl[key] / q, key.endswith("point_pTotal")
 
 
 def wake(data_dir, out):
@@ -115,7 +113,7 @@ def wake(data_dir, out):
     norm = matplotlib.colors.Normalize(0.0, 1.05)
     for ax, (name, ix, iy, title) in zip(axes, [("wake_x45", 1, 2, "Wake at x = 4.5 m (just behind the car), looking forward"),
                                                 ("sym_y0", 0, 2, "Symmetry plane y = 0")]):
-        polys, val, on_points = _plane(pl, name)
+        polys, val, on_points = _plane(pl, name, 0.5 * case_speed(data_dir)**2)
         if on_points:
             sizes = pl[f"{name}/face_sizes"]
             conn = pl[f"{name}/face_conn"]

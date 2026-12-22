@@ -27,7 +27,7 @@ Today's values:
 
 | Source | Quantity | Unit | Tiers | Hidden |
 |---|---|---|---|---|
-| Race car | downforce area | m² | red 0.05, yellow 0.10, green 0.20 (Dec 19 defaults, rescaled from the Jan 6 pilot); primary: yellow, a labeled default | freestream speed (Dec 19 default, was yaw) |
+| Race car | downforce area | m² | red 0.05, yellow 0.10, green 0.20 (Dec 19 defaults, rescaled from the Jan 6 pilot); primary: yellow, a labeled default | freestream speed (Dec 19 default, was yaw); training at 50 m/s, the hidden-variable region at 25 m/s (Dec 22, a labeled default) |
 | DrivAerML | drag coefficient at constant reference area | drag counts, 0.001 Cd each, as the DrivAerML paper defines them | red 5, yellow 10, green 20 (Dec 19 defaults); primary: yellow, a labeled default | none |
 | NACA pipe | Nusselt number | Nu | none declared | none |
 | Cold plate, SuperWing, CarBench | not declared yet | | | |

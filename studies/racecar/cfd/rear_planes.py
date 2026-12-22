@@ -24,8 +24,9 @@ from pathlib import Path
 import numpy as np
 
 from cfd.breakdown import face_geometry, regions
-from cfd.case import RHO, U_INF
+from cfd.case import RHO
 from cfd.flow_probe import rw_plane
+from cfd.speed import case_speed
 from cfd.vtkio import read_polydata
 
 N_PROCS = 6
@@ -61,7 +62,7 @@ def _plane(case, name):
     sz = np.array([len(c) for c in m["faces"]])
     av, cen = face_geometry(m["points"].astype(float), sz, np.concatenate(m["faces"]))
     A = np.linalg.norm(av, axis=1)
-    cp0 = m["cell_data"]["pTotalMean"] / (0.5 * U_INF**2)
+    cp0 = m["cell_data"]["pTotalMean"] / (0.5 * case_speed(case)**2)
     return cen, A, cp0
 
 

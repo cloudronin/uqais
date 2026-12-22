@@ -16,8 +16,8 @@ import shutil
 from pathlib import Path
 
 from carscript.geometry import build_car, wheel_centres
+from cfd.speed import U_INF   # m/s, D-41; write_case(speed=...) overrides it for one case
 
-U_INF = 50.0          # m/s, D-41
 NU = 1.5e-5           # m^2/s, air at about 15 C, D-41
 RHO = 1.2             # kg/m^3, used only to turn kinematic pressure into newtons, D-41
 TURB_I = 0.005        # inlet turbulence intensity, D-42
@@ -83,8 +83,8 @@ def _w(path, cls, obj, body):
     path.write_text(HEADER.format(cls=cls, obj=obj) + body)
 
 
-def turb_inlet():
-    k = 1.5 * (U_INF * TURB_I) ** 2
+def turb_inlet(speed):
+    k = 1.5 * (speed * TURB_I) ** 2
     omega = math.sqrt(k) / (0.09 ** 0.25 * TURB_L)
     return k, omega
 
@@ -108,15 +108,18 @@ def write_geometry(case, params, parts=None):
     return out
 
 
-def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None):
-    """parts: solids to mesh instead of the car (cfd/known_answer.py); the settings are the same."""
+def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None, speed=None):
+    """parts: solids to mesh instead of the car (cfd/known_answer.py); the settings are the same.
+    speed: free-stream speed (m/s; default U_INF). The inlet, the ground, the wheels' rotation and the
+    inlet turbulence follow it; the mesh does not."""
     case = Path(case)
+    u = float(U_INF if speed is None else speed)
     if case.exists():
         shutil.rmtree(case)
     (case / "system").mkdir(parents=True)
     stls = write_geometry(case, params, parts)
     has_fine = "fine" in stls
-    k_in, om_in = turb_inlet()
+    k_in, om_in = turb_inlet(u)
     (x0, x1), (y0, y1), (z0, z1) = DOMAIN["x"], DOMAIN["y"], DOMAIN["z"]
     nx, ny, nz = (max(1, round((b - a) / h0)) for a, b in (DOMAIN["x"], DOMAIN["y"], DOMAIN["z"]))
 
@@ -396,13 +399,13 @@ boundaryField
 }}
 """)
 
-    wheel_bc = "\n".join(f"""    {n} {{ type rotatingWallVelocity; origin ({x} 0 {z}); axis (0 -1 0); omega {U_INF / z:.6f}; value uniform (0 0 0); }}"""
+    wheel_bc = "\n".join(f"""    {n} {{ type rotatingWallVelocity; origin ({x} 0 {z}); axis (0 -1 0); omega {u / z:.6f}; value uniform (0 0 0); }}"""
                          for n, (x, z) in wc.items())
-    field("U", "volVectorField", "[0 1 -1 0 0 0 0]", f"({U_INF} 0 0)", f"""
-    inlet  {{ type fixedValue; value uniform ({U_INF} 0 0); }}
-    outlet {{ type inletOutlet; inletValue uniform (0 0 0); value uniform ({U_INF} 0 0); }}
+    field("U", "volVectorField", "[0 1 -1 0 0 0 0]", f"({u} 0 0)", f"""
+    inlet  {{ type fixedValue; value uniform ({u} 0 0); }}
+    outlet {{ type inletOutlet; inletValue uniform (0 0 0); value uniform ({u} 0 0); }}
     "(top|side)" {{ type slip; }}
-    ground {{ type fixedValue; value uniform ({U_INF} 0 0); }}
+    ground {{ type fixedValue; value uniform ({u} 0 0); }}
     "(body|front_wing)" {{ type noSlip; }}
 {wheel_bc}
 """)

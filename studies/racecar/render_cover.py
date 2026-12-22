@@ -35,11 +35,10 @@ from pathlib import Path
 import numpy as np
 
 from cfd.case import RHO  # D-41: the case turns kinematic pressure into newtons with this
+from cfd.speed import case_speed
 
 HERE = Path(__file__).resolve().parent
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
-U_INF = 50.0
-Q = 0.5 * U_INF ** 2                  # kinematic: p in the case is p/rho
 CP_LIM = (-2.0, 1.0)                  # colour scale of the surface pressure coefficient
 SPEED_LIM = (0.0, 1.3)                # colour scale of |U|/U_inf on the flow lines
 MAX_EDGE = 0.025                      # m: STL subdivided to this edge length before mapping (no shape change)
@@ -150,13 +149,14 @@ def prepare(case, out):
     from cfd.breakdown import face_geometry
     case, out = Path(case), Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    u_inf = case_speed(case)
     m = read_polydata(sorted(glob.glob(str(case / "postProcessing/surfacesOut/*/car.vtk")))[-1])
     sizes = np.array([len(c) for c in m["faces"]])
     av, cen = face_geometry(m["points"].astype(float), sizes, np.concatenate(m["faces"]))
     fnorm = av / np.linalg.norm(av, axis=1)[:, None]
     # OpenFOAM patch faces point out of the fluid domain, i.e. into the car: flip to outward
     fnorm = -fnorm
-    cp_face = m["cell_data"]["p"] / Q
+    cp_face = m["cell_data"]["p"] / (0.5 * u_inf ** 2)   # kinematic: p in the case is p/rho
     parts, stats = {}, {}
     for name in ("body", "wheel_front", "wheel_rear"):
         t = trimesh.load(case / f"constant/triSurface/{name}.stl", process=True)
@@ -187,7 +187,7 @@ def prepare(case, out):
     nlines = 0
     if lines is not None:
         P, off, U = lines["points"], lines["offsets"], lines["U"]
-        spd = np.linalg.norm(U, axis=1) / U_INF
+        spd = np.linalg.norm(U, axis=1) / u_inf
         keep_P, keep_S, keep_off = [], [], [0]
         for a, b in zip(off[:-1], off[1:]):
             if b - a < 3:
@@ -208,7 +208,7 @@ def prepare(case, out):
         "data": {"surface": "postProcessing/surfacesOut/<last>/car.vtk, field p (kinematic), Cp = p / (0.5 U_inf^2)",
                  "shape": "constant/triSurface/{body,wheel_front,wheel_rear}.stl: the scripted surface the mesher was given",
                  "lines": "postProcessing/sets/coverStreamlines/<last>/track0.vtk: OpenFOAM streamLine through the solved U, both directions from each seed",
-                 "U_inf_m_s": U_INF},
+                 "U_inf_m_s": u_inf},
         "mapping": {"method": "STL subdivided to edges <= %.0f mm (flat subdivision: no change of shape); each vertex takes the Cp of the "
                               "nearest CFD wall face whose outward normal agrees with the vertex normal (dot > 0.3). No averaging or smoothing." % (MAX_EDGE * 1e3),
                     **stats},
@@ -282,7 +282,7 @@ def figure_annotate(out, label=None, captioned="threequarter_landscape"):
                      label="surface pressure coefficient Cp (white = ambient)")
         fig.colorbar(ScalarMappable(_norm(SPEED_LIM, "inferno"), "inferno"), cax=cb2, orientation="horizontal",
                      label="flow-line speed |U| / U\u221e")
-        cap = (f"The scripted car (case {side['case']}), steady RANS k-omega SST, 50 m/s, moving ground; half model mirrored. "
+        cap = (f"The scripted car (case {side['case']}), steady RANS k-omega SST, {side['data']['U_inf_m_s']:.0f} m/s, moving ground; half model mirrored. "
                f"Surface coloured by the computed pressure coefficient; flow lines integrated by OpenFOAM through the computed velocity "
                f"from seeds ahead of the front wing, at the tunnel mouths and above the car. Forces for this case: downforce "
                f"{f['downforce_N_full_car']:.0f} N, drag {f['drag_N_full_car']:.0f} N (computed). Not a result about any real car.")

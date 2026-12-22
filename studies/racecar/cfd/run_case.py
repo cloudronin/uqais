@@ -24,10 +24,9 @@ from pathlib import Path
 import numpy as np
 
 from carscript.dims import PARAMS, shape_id
-from cfd.case import AVG_ITERS, END_ITER, N_PROCS, RHO, U_INF, write_case
+from cfd.case import AVG_ITERS, END_ITER, N_PROCS, RHO, write_case
+from cfd.speed import U_INF
 from cfd.vtkio import read_polydata
-
-Q_INF = 0.5 * RHO * U_INF**2  # Pa
 
 # Plausibility band, written down before any of our cases ran (H0.5, source D-30).
 # Full-car values (the half-car forces doubled). Areas in m^2.
@@ -132,8 +131,10 @@ def n_cells(case):
     return None
 
 
-def summarise_forces(it, f):
-    """Mean of the last AVG_ITERS iterations, and the convergence measures."""
+def summarise_forces(it, f, speed):
+    """Mean of the last AVG_ITERS iterations, and the convergence measures. The coefficients use the
+    dynamic pressure at the case's own speed (m/s)."""
+    q = 0.5 * RHO * speed**2  # Pa
     n = min(AVG_ITERS, len(it))
     drag, down = f[-n:, 0], -f[-n:, 2]
     half = n // 2
@@ -141,8 +142,8 @@ def summarise_forces(it, f):
         "drag_N": float(drag.mean()),
         "downforce_N": float(down.mean()),
         "side_N": float(f[-n:, 1].mean()),
-        "CDA_m2": float(drag.mean() / Q_INF),
-        "CLA_m2": float(down.mean() / Q_INF),
+        "CDA_m2": float(drag.mean() / q),
+        "CLA_m2": float(down.mean() / q),
         "rel_std_downforce": float(down.std() / abs(down.mean())) if down.mean() else math.inf,
         "rel_std_drag": float(drag.std() / abs(drag.mean())),
         "rel_drift_downforce": float(abs(down[half:].mean() - down[:half].mean()) / abs(down.mean())) if down.mean() else math.inf,
@@ -208,8 +209,8 @@ def sanity(summary, end_iter):
         "CDA_in_band": BAND["CDA"][0] <= f["CDA_m2"] <= BAND["CDA"][1],
         "L_over_D_in_band": BAND["L_over_D"][0] <= f["CLA_m2"] / f["CDA_m2"] <= BAND["L_over_D"][1],
     }
-    wc = summary.get("wheel_contact", {})
-    checks["wheel_contact_ok"] = all(0.8 * U_INF < v < 1.1 * U_INF for v in wc.values()) and len(wc) == 2
+    wc, u = summary.get("wheel_contact", {}), summary["freestream_speed"]
+    checks["wheel_contact_ok"] = all(0.8 * u < v < 1.1 * u for v in wc.values()) and len(wc) == 2
     checks["all_pass"] = all(checks.values())
     return checks
 
@@ -276,14 +277,17 @@ def geometry_hash(case):
 
 
 def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_procs=N_PROCS, keep_scratch=False,
-             mem_limit_mb=None, mesh_gate=True):
+             mem_limit_mb=None, mesh_gate=True, speed=U_INF):
     """Run one case. mem_limit_mb: kill the run if the OpenFOAM processes together exceed it
     (used by the mesh study to find the largest level that fits in memory).
     mesh_gate: run the preflight's stage 2 between the mesh and the solver. A case the gate
-    rejects is not solved; its summary says "rejected_at": "mesh" and it leaves rejected.json."""
+    rejects is not solved; its summary says "rejected_at": "mesh" and it leaves rejected.json.
+    speed: free-stream speed, m/s. It is recorded beside the parameters, never among them (cfd/speed.py)."""
+    if not speed > 0:
+        raise ValueError(f"speed must be positive, not {speed}")
     case = Path(runs_root) / case_id
     out = Path(data_root) / case_id
-    meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs)
+    meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs, speed=speed)
     ghash = geometry_hash(case)
     t0 = time.time()
     current = {}
@@ -322,6 +326,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "case_id": case_id,
         "params": params,
         "param_units": {k: v["unit"] for k, v in PARAMS.items()},
+        "freestream_speed": float(speed),  # m/s; the hidden variable of studies/domains/racecar.json
         "h0_m": h0,
         "end_iter": end_iter,
         "n_procs": n_procs,
@@ -365,7 +370,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
             summary["solve_s_per_iter"] = round(st["solve_s"] / end_iter, 3)
             summary["solve_s_per_iter_per_Mcell"] = round(st["solve_s"] / end_iter / (summary["cells"] / 1e6), 3)
         summary["residuals"] = residuals(case)
-        summary["forces"] = {k: summarise_forces(*v) for k, v in hist.items()}
+        summary["forces"] = {k: summarise_forces(*v, speed) for k, v in hist.items()}
         summary["wheel_contact"] = wheel_contact(case)
         summary["balance"] = balance(case)
         summary["yplus"] = yplus(case)
@@ -415,6 +420,7 @@ if __name__ == "__main__":
     ap.add_argument("--mem-limit-mb", type=float, default=None)
     ap.add_argument("--revision", default=None, help="shape revision to build (default: dims.SHAPE_REVISION)")
     ap.add_argument("--avg", type=int, default=0, help="average fields over the last N iterations (fieldAverage)")
+    ap.add_argument("--speed", type=float, default=U_INF, help="free-stream speed, m/s (default: %(default)s, the training speed)")
     ap.add_argument("--omit", default="", help="comma-separated parts to leave out (isolation runs only): front_wing")
     a = ap.parse_args()
     from carscript import dims as _dims
@@ -434,8 +440,8 @@ if __name__ == "__main__":
     if a.params:
         prm.update(json.loads(a.params))
     s = run_case(a.case_id, prm, a.h0, a.runs, a.data, end_iter=a.iters, keep_scratch=a.keep_scratch,
-                 mem_limit_mb=a.mem_limit_mb)
+                 mem_limit_mb=a.mem_limit_mb, speed=a.speed)
     buf = io.StringIO()
-    json.dump({k: s.get(k) for k in ("case_id", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks",
+    json.dump({k: s.get(k) for k in ("case_id", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks",
                                      "kept_files_verified")} | {"forces_all": s.get("forces", {}).get("all")}, buf, indent=1)
     print(buf.getvalue())

@@ -9,7 +9,7 @@ with the flow, theta falling) where Cp has recovered to -0.45 or above. Tyre cen
 import sys, glob, numpy as np
 sys.path.insert(0, '.')
 from cfd.run_case import read_polydata
-from cfd.case import U_INF
+from cfd.speed import case_speed
 R, ZC, YC = 0.360, 0.352, 0.820
 ANG = [0, 330, 315, 300, 290, 280, 270, 260, 250, 240, 230, 220, 200]
 print('case'.ljust(22), ' '.join(f'{a:>6d}' for a in ANG), ' minCp@θ   θ(Cp>=-0.45 after min)')
@@ -25,7 +25,7 @@ for arg in sys.argv[1:]:
     r = np.hypot(cen[:, 0], cen[:, 2] - ZC)
     k = (np.abs(cen[:, 1] - YC) < 0.02) & (np.abs(r - R) < 0.012) & (cen[:, 2] > 0.02)
     th = np.degrees(np.arctan2(-(cen[k, 2] - ZC), -cen[k, 0])) % 360
-    cp = m['cell_data']['pMean'][k] / (0.5 * U_INF ** 2)
+    cp = m['cell_data']['pMean'][k] / (0.5 * case_speed(arg) ** 2)
     def at(a):
         d = np.abs((th - a + 180) % 360 - 180); s = d < 3
         return cp[s].mean() if s.any() else np.nan

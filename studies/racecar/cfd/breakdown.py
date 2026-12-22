@@ -19,7 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
-from cfd.case import RHO, U_INF
+from cfd.case import RHO
+from cfd.speed import case_speed
 
 
 def face_geometry(points, sizes, conn):
@@ -75,7 +76,7 @@ def breakdown(data_dir, mean=False):
         out[name] = {"drag_N": float(f[m, 0].sum()), "downforce_N": float(-f[m, 2].sum()),
                      "faces": int(m.sum())}
     out["total"] = {"drag_N": float(f[:, 0].sum()), "downforce_N": float(-f[:, 2].sum())}
-    q = 0.5 * RHO * U_INF**2
+    q = 0.5 * RHO * case_speed(data_dir)**2
     for v in out.values():
         v["CLA_m2"] = v["downforce_N"] / q
         v["CDA_m2"] = v["drag_N"] / q

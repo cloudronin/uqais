@@ -19,7 +19,8 @@ from carscript import dims as _dims
 from carscript import geometry as g
 from carscript.dims import dim, GEOMETRY_FLAGS, NOMINAL
 from cfd.breakdown import face_geometry
-from cfd.case import RHO, U_INF
+from cfd.case import RHO
+from cfd.speed import case_speed
 
 
 def sample(man, step=0.006, rng=np.random.default_rng(0)):
@@ -91,10 +92,10 @@ def use_case_shape(case, rev=None):
 
 
 def main(cases):
-    q = 0.5 * RHO * U_INF**2
     built = {}
     for case in cases:
         key = use_case_shape(case)
+        q = 0.5 * RHO * case_speed(case)**2
         if key not in built:
             P = parts()
             names = list(P)
