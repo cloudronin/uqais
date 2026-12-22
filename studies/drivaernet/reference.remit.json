@@ -1,0 +1,204 @@
+{
+  "formVersion": "uofa-surrogate-remit/v0.1",
+  "surrogate": {
+    "id": "PaddleScience-RegDGCNN",
+    "inputs": [
+      "length",
+      "width",
+      "height"
+    ],
+    "quantityOfInterest": "Cd",
+    "why": "RegDGCNN reads 5,000 XYZ vertices. Full-mesh spans represent geometry for the range box. The CART comparisons use the actual vertices."
+  },
+  "intendedUse": {
+    "statement": "Rank early car designs by drag at the training flow condition.",
+    "decisionFed": "Run full CFD on the chosen designs before committing to them.",
+    "atUseStatements": [],
+    "useCasePopulation": {
+      "why": "Equal shares of the four declared car types.",
+      "strata": [
+        {
+          "name": "F_D",
+          "share": 0.25,
+          "where": {
+            "body": {
+              "value": "F"
+            },
+            "underbody": {
+              "value": "D"
+            }
+          }
+        },
+        {
+          "name": "F_S",
+          "share": 0.25,
+          "where": {
+            "body": {
+              "value": "F"
+            },
+            "underbody": {
+              "value": "S"
+            }
+          }
+        },
+        {
+          "name": "E_S",
+          "share": 0.25,
+          "where": {
+            "body": {
+              "value": "E"
+            },
+            "underbody": {
+              "value": "S"
+            }
+          }
+        },
+        {
+          "name": "N_S",
+          "share": 0.25,
+          "where": {
+            "body": {
+              "value": "N"
+            },
+            "underbody": {
+              "value": "S"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tolerance": {
+    "value": 0.02,
+    "errorKind": "absolute",
+    "solverNumericalError": {
+      "unknown": true,
+      "why": "No per-car solver uncertainty is supplied. Report the error against CFD separately."
+    },
+    "why": "The green tier allows 20 counts. One count is 0.001 Cd on the frozen scale."
+  },
+  "range": {
+    "dataColumns": [
+      "length",
+      "width",
+      "height",
+      "body",
+      "underbody",
+      "wheel"
+    ],
+    "inputs": [
+      {
+        "name": "length",
+        "column": "length",
+        "knownAtUse": {
+          "status": "known"
+        },
+        "why": "Full-mesh span known from the candidate design."
+      },
+      {
+        "name": "width",
+        "column": "width",
+        "knownAtUse": {
+          "status": "known"
+        },
+        "why": "Full-mesh span known from the candidate design."
+      },
+      {
+        "name": "height",
+        "column": "height",
+        "knownAtUse": {
+          "status": "known"
+        },
+        "why": "Full-mesh span known from the candidate design."
+      }
+    ],
+    "validity": [
+      {
+        "coordinate": "length",
+        "min": 4.725849151611328,
+        "max": 5.219720840454102,
+        "status": "claimed",
+        "why": "Observed extrema of 300 training fastbacks in metres."
+      },
+      {
+        "coordinate": "width",
+        "min": 2.0136380195617676,
+        "max": 2.0435476303100586,
+        "status": "claimed",
+        "why": "Observed extrema of 300 training fastbacks in metres."
+      },
+      {
+        "coordinate": "height",
+        "min": 1.369807481765747,
+        "max": 1.7354366779327393,
+        "status": "claimed",
+        "why": "Observed extrema of 300 training fastbacks in metres."
+      }
+    ]
+  },
+  "edges": {
+    "groups": [],
+    "regimeEdges": []
+  },
+  "missing": {
+    "variables": [
+      {
+        "name": "body",
+        "column": "body",
+        "variedInTraining": false,
+        "knownAtUse": {
+          "status": "known"
+        },
+        "held": {
+          "value": "F",
+          "match": {
+            "kind": "exact"
+          }
+        },
+        "importance": "high",
+        "howWellKnown": "high",
+        "why": "The design ID records this condition. The assumed training population holds it fixed."
+      },
+      {
+        "name": "underbody",
+        "column": "underbody",
+        "variedInTraining": false,
+        "knownAtUse": {
+          "status": "known"
+        },
+        "held": {
+          "value": "D",
+          "match": {
+            "kind": "exact"
+          }
+        },
+        "importance": "high",
+        "howWellKnown": "high",
+        "why": "The design ID records this condition. The assumed training population holds it fixed."
+      },
+      {
+        "name": "wheel",
+        "column": "wheel",
+        "variedInTraining": false,
+        "knownAtUse": {
+          "status": "known"
+        },
+        "held": {
+          "value": "WW",
+          "match": {
+            "kind": "exact"
+          }
+        },
+        "importance": "high",
+        "howWellKnown": "high",
+        "why": "The design ID records this condition. The assumed training population holds it fixed."
+      }
+    ]
+  },
+  "reviewedBy": {
+    "kind": "agent",
+    "name": "Codex, reference, not a blind run",
+    "version": "v0.6",
+    "run": "DrivAerNet-ref"
+  }
+}

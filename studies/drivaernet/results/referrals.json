@@ -1,0 +1,972 @@
+{
+  "recuts": 500,
+  "audit_cars": 600,
+  "scales": {
+    "220": {
+      "5": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "10": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "15": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "20": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "30": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      }
+    },
+    "440": {
+      "5": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "10": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "15": {
+        "fill": {
+          "cuts_keeping_any": 5,
+          "fraction_keeping_any": 0.01,
+          "total_cfd_referrals": 299271,
+          "mean_cfd_share": 0.99757,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 1,
+          "fraction_keeping_any": 0.002,
+          "total_cfd_referrals": 299847,
+          "mean_cfd_share": 0.99949,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 1,
+          "fraction_keeping_any": 0.002,
+          "total_cfd_referrals": 299847,
+          "mean_cfd_share": 0.99949,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 4,
+          "fraction_keeping_any": 0.008,
+          "total_cfd_referrals": 299400,
+          "mean_cfd_share": 0.998,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 4,
+          "tied": 496,
+          "more": 0,
+          "relative_mean_saving": 0.0019209796996468198
+        }
+      },
+      "20": {
+        "fill": {
+          "cuts_keeping_any": 59,
+          "fraction_keeping_any": 0.118,
+          "total_cfd_referrals": 291468,
+          "mean_cfd_share": 0.97156,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 6,
+          "fraction_keeping_any": 0.012,
+          "total_cfd_referrals": 299082,
+          "mean_cfd_share": 0.99694,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 4,
+          "fraction_keeping_any": 0.008,
+          "total_cfd_referrals": 299388,
+          "mean_cfd_share": 0.99796,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 92,
+          "fraction_keeping_any": 0.184,
+          "total_cfd_referrals": 286200,
+          "mean_cfd_share": 0.954,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 53,
+          "tied": 445,
+          "more": 2,
+          "relative_mean_saving": 0.025457901177603468
+        }
+      },
+      "30": {
+        "fill": {
+          "cuts_keeping_any": 99,
+          "fraction_keeping_any": 0.198,
+          "total_cfd_referrals": 285555,
+          "mean_cfd_share": 0.95185,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 71,
+          "fraction_keeping_any": 0.142,
+          "total_cfd_referrals": 289137,
+          "mean_cfd_share": 0.96379,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 21,
+          "fraction_keeping_any": 0.042,
+          "total_cfd_referrals": 296787,
+          "mean_cfd_share": 0.98929,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 491,
+          "fraction_keeping_any": 0.982,
+          "total_cfd_referrals": 226376,
+          "mean_cfd_share": 0.7545866666666666,
+          "median_cfd_share": 0.75
+        },
+        "fill_vs_box_95": {
+          "fewer": 68,
+          "tied": 382,
+          "more": 50,
+          "relative_mean_saving": 0.012388590875605681
+        }
+      }
+    },
+    "880": {
+      "5": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "10": {
+        "fill": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 0,
+          "tied": 500,
+          "more": 0,
+          "relative_mean_saving": 0.0
+        }
+      },
+      "15": {
+        "fill": {
+          "cuts_keeping_any": 7,
+          "fraction_keeping_any": 0.014,
+          "total_cfd_referrals": 298992,
+          "mean_cfd_share": 0.99664,
+          "median_cfd_share": 1.0
+        },
+        "box_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 9,
+          "fraction_keeping_any": 0.018,
+          "total_cfd_referrals": 298650,
+          "mean_cfd_share": 0.9955,
+          "median_cfd_share": 1.0
+        },
+        "fill_vs_box_95": {
+          "fewer": 7,
+          "tied": 493,
+          "more": 0,
+          "relative_mean_saving": 0.00336
+        }
+      },
+      "20": {
+        "fill": {
+          "cuts_keeping_any": 277,
+          "fraction_keeping_any": 0.554,
+          "total_cfd_referrals": 260067,
+          "mean_cfd_share": 0.86689,
+          "median_cfd_share": 0.76
+        },
+        "box_95": {
+          "cuts_keeping_any": 18,
+          "fraction_keeping_any": 0.036,
+          "total_cfd_referrals": 297246,
+          "mean_cfd_share": 0.99082,
+          "median_cfd_share": 1.0
+        },
+        "box_975": {
+          "cuts_keeping_any": 5,
+          "fraction_keeping_any": 0.01,
+          "total_cfd_referrals": 299235,
+          "mean_cfd_share": 0.99745,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 377,
+          "fraction_keeping_any": 0.754,
+          "total_cfd_referrals": 243450,
+          "mean_cfd_share": 0.8115,
+          "median_cfd_share": 0.75
+        },
+        "fill_vs_box_95": {
+          "fewer": 260,
+          "tied": 227,
+          "more": 13,
+          "relative_mean_saving": 0.12507821804162209
+        }
+      },
+      "30": {
+        "fill": {
+          "cuts_keeping_any": 500,
+          "fraction_keeping_any": 1.0,
+          "total_cfd_referrals": 226749,
+          "mean_cfd_share": 0.75583,
+          "median_cfd_share": 0.76
+        },
+        "box_95": {
+          "cuts_keeping_any": 251,
+          "fraction_keeping_any": 0.502,
+          "total_cfd_referrals": 261597,
+          "mean_cfd_share": 0.87199,
+          "median_cfd_share": 0.745
+        },
+        "box_975": {
+          "cuts_keeping_any": 139,
+          "fraction_keeping_any": 0.278,
+          "total_cfd_referrals": 278733,
+          "mean_cfd_share": 0.92911,
+          "median_cfd_share": 1.0
+        },
+        "all_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "all_975": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_95": {
+          "cuts_keeping_any": 0,
+          "fraction_keeping_any": 0.0,
+          "total_cfd_referrals": 300000,
+          "mean_cfd_share": 1.0,
+          "median_cfd_share": 1.0
+        },
+        "cart_type_95": {
+          "cuts_keeping_any": 497,
+          "fraction_keeping_any": 0.994,
+          "total_cfd_referrals": 225450,
+          "mean_cfd_share": 0.7515,
+          "median_cfd_share": 0.75
+        },
+        "fill_vs_box_95": {
+          "fewer": 249,
+          "tied": 138,
+          "more": 113,
+          "relative_mean_saving": 0.13321253684101883
+        }
+      }
+    }
+  },
+  "primary_checks": {
+    "matched_cart_minus_fill_histogram": {
+      "-150": 14,
+      "-6": 218,
+      "0": 209,
+      "3": 5,
+      "144": 54
+    },
+    "label": "exploratory, added after the results were read",
+    "cases": 880,
+    "counts": 20,
+    "fill_confidence": [
+      {
+        "pieces": 1,
+        "confidence": 0.975,
+        "minimum_bound_cases": 36,
+        "cuts": 43
+      },
+      {
+        "pieces": 2,
+        "confidence": 0.9875,
+        "minimum_bound_cases": 42,
+        "cuts": 195
+      },
+      {
+        "pieces": 3,
+        "confidence": 0.9916666666666667,
+        "minimum_bound_cases": 46,
+        "cuts": 188
+      },
+      {
+        "pieces": 4,
+        "confidence": 0.99375,
+        "minimum_bound_cases": 49,
+        "cuts": 66
+      },
+      {
+        "pieces": 5,
+        "confidence": 0.995,
+        "minimum_bound_cases": 51,
+        "cuts": 7
+      },
+      {
+        "pieces": 6,
+        "confidence": 0.9958333333333333,
+        "minimum_bound_cases": 53,
+        "cuts": 1
+      }
+    ],
+    "cart": {
+      "cart_type_95": {
+        "cuts_keeping_any": 377,
+        "fraction_keeping_any": 0.754,
+        "total_cfd_referrals": 243450,
+        "mean_cfd_share": 0.8115,
+        "median_cfd_share": 0.75,
+        "versus_fill": {
+          "fewer": 372,
+          "tied": 120,
+          "more": 8
+        }
+      },
+      "cart_type_matched": {
+        "cuts_keeping_any": 237,
+        "fraction_keeping_any": 0.474,
+        "total_cfd_referrals": 264450,
+        "mean_cfd_share": 0.8815,
+        "median_cfd_share": 1.0,
+        "versus_fill": {
+          "fewer": 232,
+          "tied": 209,
+          "more": 59
+        }
+      },
+      "cart_size_95": {
+        "cuts_keeping_any": 205,
+        "fraction_keeping_any": 0.41,
+        "total_cfd_referrals": 276856,
+        "mean_cfd_share": 0.9228533333333333,
+        "median_cfd_share": 1.0,
+        "versus_fill": {
+          "fewer": 41,
+          "tied": 183,
+          "more": 276
+        }
+      },
+      "cart_size_type_95": {
+        "cuts_keeping_any": 377,
+        "fraction_keeping_any": 0.754,
+        "total_cfd_referrals": 243451,
+        "mean_cfd_share": 0.8115033333333334,
+        "median_cfd_share": 0.75,
+        "versus_fill": {
+          "fewer": 372,
+          "tied": 120,
+          "more": 8
+        }
+      }
+    }
+  },
+  "fill_cars_kept_histogram": {
+    "0": 223,
+    "144": 272,
+    "153": 5
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-22",
+  "collection": "https://dataverse.harvard.edu/dataverse/DrivAerNet",
+  "datasets": {
+    "doi:10.7910/DVN/OYU2FG": {
+      "url": "https://dataverse.harvard.edu/api/datasets/10593617/versions",
+      "title": "DrivAerNet++: 3D Meshes",
+      "versions": [
+        {
+          "version": "1.0",
+          "n": 15,
+          "non_zip": []
+        }
+      ]
+    },
+    "doi:10.7910/DVN/EEYHUA": {
+      "url": "https://dataverse.harvard.edu/api/datasets/10593618/versions",
+      "title": "DrivAerNet++: CFD",
+      "versions": [
+        {
+          "version": "1.0",
+          "n": 30,
+          "non_zip": []
+        }
+      ]
+    },
+    "doi:10.7910/DVN/K7PWNJ": {
+      "url": "https://dataverse.harvard.edu/api/datasets/10594530/versions",
+      "title": "DrivAerNet++: Pressure",
+      "versions": [
+        {
+          "version": "1.0",
+          "n": 15,
+          "non_zip": []
+        }
+      ]
+    },
+    "doi:10.7910/DVN/PCZYL4": {
+      "url": "https://dataverse.harvard.edu/api/datasets/10594531/versions",
+      "title": "DrivAerNet++: Wall Shear Stress",
+      "versions": [
+        {
+          "version": "2.0",
+          "n": 15,
+          "non_zip": []
+        },
+        {
+          "version": "1.0",
+          "n": 15,
+          "non_zip": []
+        }
+      ]
+    },
+    "doi:10.7910/DVN/CAWRXI": {
+      "url": "https://dataverse.harvard.edu/api/datasets/10900666/versions",
+      "title": "DrivAerNet++: Annotations",
+      "versions": [
+        {
+          "version": "1.0",
+          "n": 7,
+          "non_zip": []
+        }
+      ]
+    },
+    "doi:10.7910/DVN/JRHNAX": {
+      "url": "https://dataverse.harvard.edu/api/datasets/12037086/versions",
+      "title": "DrivAerNet++: Sketches",
+      "versions": [
+        {
+          "version": "1.0",
+          "n": 2,
+          "non_zip": []
+        }
+      ]
+    },
+    "doi:10.7910/DVN/XKW8WI": {
+      "url": "https://dataverse.harvard.edu/api/datasets/12037107/versions",
+      "title": "DrivAerNet++: Renderings",
+      "versions": [
+        {
+          "version": "1.0",
+          "n": 2,
+          "non_zip": []
+        }
+      ]
+    }
+  },
+  "current_files": 86,
+  "missing_filename": "AeroCoefficients_DrivAerNet_FilteredCorrected.csv",
+  "exact_search_results": 0,
+  "search": "https://dataverse.harvard.edu/api/search?q=AeroCoefficients_DrivAerNet_FilteredCorrected.csv&type=file&per_page=100",
+  "limitation": "File listings and published metadata only. No search inside the full set of compressed archives.",
+  "updated_cd": 8121,
+  "area": 8007,
+  "missing_area_by_prefix": {
+    "F_S_WWS_WM": 114
+  },
+  "cohorts": {
+    "train_box": {
+      "n": 300,
+      "without_area": 0
+    },
+    "validation": {
+      "n": 150,
+      "without_area": 0
+    },
+    "method": {
+      "n": 880,
+      "without_area": 0
+    },
+    "audit": {
+      "n": 600,
+      "without_area": 0
+    }
+  },
+  "official_splits": {
+    "train": {
+      "url": "https://github.com/Mohamedelrefaie/DrivAerNet/blob/f473206779470cca8a2e92267d5a29e3ce6cc20a/train_val_test_splits/train_design_ids.txt",
+      "bytes": 102400,
+      "sha256": "ce371f963dc37d23c480c95974ef4e3c73574f3ceb99aa23ee7367a71c13ad04",
+      "matches_huggingface_bytes": true,
+      "all_types": 5398,
+      "F_D": 2776
+    },
+    "val": {
+      "url": "https://github.com/Mohamedelrefaie/DrivAerNet/blob/f473206779470cca8a2e92267d5a29e3ce6cc20a/train_val_test_splits/val_design_ids.txt",
+      "bytes": 21944,
+      "sha256": "23c04e1a5fd9ba0c1849c3338f8ab80f1368d31f965f75dd293a54dc73faedba",
+      "matches_huggingface_bytes": true,
+      "all_types": 1157,
+      "F_D": 595
+    },
+    "test": {
+      "url": "https://github.com/Mohamedelrefaie/DrivAerNet/blob/f473206779470cca8a2e92267d5a29e3ce6cc20a/train_val_test_splits/test_design_ids.txt",
+      "bytes": 21976,
+      "sha256": "6d466bcb7900f63e66522e4b986f6650c3bb93c12c28a994a0482d399d9b5e97",
+      "matches_huggingface_bytes": true,
+      "all_types": 1158,
+      "F_D": 595
+    }
+  },
+  "model_training_ids_verified": false,
+  "model_training_ids_note": "The official DrivAerNet++ files cover all types. Their F_D subsets define the assumed training, validation and test cohorts for this example. The original model-specific lists were unavailable."
+}

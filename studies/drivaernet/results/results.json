@@ -1,0 +1,3535 @@
+{
+  "prereg": "851f9e4b2225090c3aedd153958bf6d0f9de3bed",
+  "scale": {
+    "option": "B",
+    "Aref_m2": 2.1492484989700613
+  },
+  "recuts": 500,
+  "scales": {
+    "220": {
+      "type_bound_95": {
+        "F_D": null,
+        "F_S": null,
+        "E_S": null,
+        "N_S": null
+      },
+      "median": {
+        "5": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "10": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "15": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "20": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "30": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        }
+      },
+      "judged_worse_975": {
+        "5": 0,
+        "10": 0,
+        "15": 0,
+        "20": 0,
+        "30": 0
+      }
+    },
+    "440": {
+      "type_bound_95": {
+        "F_D": 0.021030844050279107,
+        "F_S": 0.09271172772902703,
+        "E_S": 0.06404375203756685,
+        "N_S": 0.08193710126181378
+      },
+      "median": {
+        "5": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "10": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "15": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8472222222222222,
+              "cuts_with_accepted": 5
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.8472222222222222,
+              "cuts_with_accepted": 5
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 1
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 1
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 1
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.803921568627451,
+              "cuts_with_accepted": 1
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.8472222222222222,
+              "cuts_with_accepted": 1
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 1
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 1
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 1
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.803921568627451,
+              "cuts_with_accepted": 1
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.8472222222222222,
+              "cuts_with_accepted": 1
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 1
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 1
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 1
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8533333333333334,
+              "cuts_with_accepted": 4
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.8533333333333334,
+              "cuts_with_accepted": 4
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "20": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.9305555555555556,
+              "cuts_with_accepted": 59
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9305555555555556,
+              "cuts_with_accepted": 59
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 4
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 4
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 4
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8823529411764706,
+              "cuts_with_accepted": 6
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9305555555555556,
+              "cuts_with_accepted": 6
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 6
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 6
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 6
+            },
+            "worse_than_table": 2
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8888888888888888,
+              "cuts_with_accepted": 4
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9375,
+              "cuts_with_accepted": 4
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 4
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 4
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 4
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.9333333333333333,
+              "cuts_with_accepted": 92
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9333333333333333,
+              "cuts_with_accepted": 92
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "30": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.9722222222222222,
+              "cuts_with_accepted": 99
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9722222222222222,
+              "cuts_with_accepted": 99
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 21
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 21
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 21
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.934640522875817,
+              "cuts_with_accepted": 71
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9861111111111112,
+              "cuts_with_accepted": 71
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 71
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 71
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 71
+            },
+            "worse_than_table": 50
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.934640522875817,
+              "cuts_with_accepted": 21
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9861111111111112,
+              "cuts_with_accepted": 21
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 21
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 21
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 21
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 450.0,
+              "share": 0.75,
+              "coverage": 0.9733333333333334,
+              "cuts_with_accepted": 491
+            },
+            "F_D": {
+              "cfd": 0.0,
+              "share": 0.0,
+              "coverage": 0.9733333333333334,
+              "cuts_with_accepted": 491
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        }
+      },
+      "judged_worse_975": {
+        "5": 0,
+        "10": 0,
+        "15": 0,
+        "20": 0,
+        "30": 0
+      }
+    },
+    "880": {
+      "type_bound_95": {
+        "F_D": 0.017012104014400675,
+        "F_S": 0.07363105409127531,
+        "E_S": 0.054727250340630834,
+        "N_S": 0.07441260651623396
+      },
+      "median": {
+        "5": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "10": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "15": {
+          "fill": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8472222222222222,
+              "cuts_with_accepted": 7
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.8472222222222222,
+              "cuts_with_accepted": 7
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8533333333333334,
+              "cuts_with_accepted": 9
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.8533333333333334,
+              "cuts_with_accepted": 9
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "20": {
+          "fill": {
+            "total": {
+              "cfd": 456.0,
+              "share": 0.76,
+              "coverage": 0.9444444444444444,
+              "cuts_with_accepted": 277
+            },
+            "F_D": {
+              "cfd": 6.0,
+              "share": 0.040000000000000036,
+              "coverage": 0.9444444444444444,
+              "cuts_with_accepted": 277
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 5
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 5
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 5
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8954248366013072,
+              "cuts_with_accepted": 18
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9444444444444444,
+              "cuts_with_accepted": 18
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 18
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 18
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 18
+            },
+            "worse_than_table": 13
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.8954248366013072,
+              "cuts_with_accepted": 5
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9444444444444444,
+              "cuts_with_accepted": 5
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 5
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 5
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 5
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 450.0,
+              "share": 0.75,
+              "coverage": 0.9333333333333333,
+              "cuts_with_accepted": 377
+            },
+            "F_D": {
+              "cfd": 0.0,
+              "share": 0.0,
+              "coverage": 0.9333333333333333,
+              "cuts_with_accepted": 377
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        },
+        "30": {
+          "fill": {
+            "total": {
+              "cfd": 456.0,
+              "share": 0.76,
+              "coverage": 0.9444444444444444,
+              "cuts_with_accepted": 500
+            },
+            "F_D": {
+              "cfd": 6.0,
+              "share": 0.040000000000000036,
+              "coverage": 0.9722222222222222,
+              "cuts_with_accepted": 500
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 139
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 139
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 139
+            }
+          },
+          "box_95": {
+            "total": {
+              "cfd": 447.0,
+              "share": 0.745,
+              "coverage": 0.934640522875817,
+              "cuts_with_accepted": 251
+            },
+            "F_D": {
+              "cfd": 6.0,
+              "share": 0.040000000000000036,
+              "coverage": 0.9861111111111112,
+              "cuts_with_accepted": 251
+            },
+            "F_S": {
+              "cfd": 145.0,
+              "share": 0.9666666666666667,
+              "coverage": 0.0,
+              "cuts_with_accepted": 251
+            },
+            "E_S": {
+              "cfd": 148.0,
+              "share": 0.9866666666666667,
+              "coverage": 0.5,
+              "cuts_with_accepted": 251
+            },
+            "N_S": {
+              "cfd": 148.0,
+              "share": 0.9866666666666667,
+              "coverage": 0.0,
+              "cuts_with_accepted": 251
+            },
+            "worse_than_table": 113
+          },
+          "box_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": 0.934640522875817,
+              "cuts_with_accepted": 139
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.9861111111111112,
+              "cuts_with_accepted": 139
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 139
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.5,
+              "cuts_with_accepted": 139
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": 0.0,
+              "cuts_with_accepted": 139
+            },
+            "worse_than_table": 0
+          },
+          "all_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "all_975": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "worse_than_table": 0
+          },
+          "cart_95": {
+            "total": {
+              "cfd": 600.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_D": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          },
+          "cart_type_95": {
+            "total": {
+              "cfd": 450.0,
+              "share": 0.75,
+              "coverage": 0.9466666666666667,
+              "cuts_with_accepted": 497
+            },
+            "F_D": {
+              "cfd": 0.0,
+              "share": 0.0,
+              "coverage": 0.9466666666666667,
+              "cuts_with_accepted": 497
+            },
+            "F_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "E_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            },
+            "N_S": {
+              "cfd": 150.0,
+              "share": 1.0,
+              "coverage": null,
+              "cuts_with_accepted": 0
+            }
+          }
+        }
+      },
+      "judged_worse_975": {
+        "5": 0,
+        "10": 0,
+        "15": 0,
+        "20": 0,
+        "30": 0
+      }
+    }
+  },
+  "audit_by_type": {
+    "F_D": {
+      "n": 150,
+      "mae": 0.0073173133200724735,
+      "q90": 0.015722880949119167
+    },
+    "F_S": {
+      "n": 150,
+      "mae": 0.03542465546085696,
+      "q90": 0.06445812207615517
+    },
+    "E_S": {
+      "n": 150,
+      "mae": 0.025539034382248915,
+      "q90": 0.049833452907951964
+    },
+    "N_S": {
+      "n": 150,
+      "mae": 0.03470250040696712,
+      "q90": 0.06482041530368063
+    }
+  },
+  "relative_saving": 0.24,
+  "payoff": true
+}

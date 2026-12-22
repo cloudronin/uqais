@@ -1,0 +1,20 @@
+{
+  "prereg": "851f9e4b2225090c3aedd153958bf6d0f9de3bed",
+  "stage": "validation",
+  "count": 150,
+  "frozen": {
+    "option": "B",
+    "Aref_m2": 2.1492484989700613
+  },
+  "freeze_sha256": "de1eeb3ec2ece1d49329388bf09339eafd9846487a1fae5f86ac550cc002b8a4",
+  "validation": {
+    "n": 150,
+    "SSE": 0.008639800178747391,
+    "MSE": 5.7598667858315946e-05,
+    "RMSE": 0.0075893786213573474,
+    "R2": 0.9090948354695271
+  },
+  "threshold": 0.8,
+  "passed": true,
+  "predictions_sha256": "c78341e06f1a004ec5a57d552f2c603bb3408de0b16ae5709b639c8dba746190"
+}
