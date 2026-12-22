@@ -30,6 +30,15 @@ def model(root):
     net = arch.RegDGCNN(("vertices",), ("cd_value",), ("weight_keys",),
                          dict(k=40, emb_dims=512, dropout=.4), output_channels=1)
     state = paddle.load(str(root/"model.pdparams"))
+    # The checkpoint stores each shared BatchNorm once. Paddle 3.2 also
+    # lists it by its path in the Sequential. Require tensor identity.
+    params = net.state_dict()
+    for i in range(1, 6):
+        for field in ("weight", "bias", "_mean", "_variance"):
+            alias, key = f"conv{i}.1.{field}", f"bn{i}.{field}"
+            if params[alias] is not params[key] or alias in state:
+                raise ValueError(f"Unexpected parameter layout: {alias}")
+            state[alias] = state[key]
     missing, extra = net.set_state_dict(state)
     if missing or extra:
         raise ValueError((missing, extra))
