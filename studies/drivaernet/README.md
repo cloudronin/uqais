@@ -22,7 +22,7 @@ python3.12 -m venv .venv
 python -m pip install -e . paddlepaddle==3.2.2 numpy==2.3.5 scipy==1.17.0 scikit-learn==1.8.0 matplotlib
 cd studies/drivaernet
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -m unittest -v test_study
+python -m unittest -v test_study test_recuts
 python verify_results.py
 python wiring_figure.py
 ```
@@ -47,3 +47,14 @@ python verify_results.py "$OUT"
 ```
 
 The [registration](prereg.md) records two CPU implementation amendments before the first car prediction. The checkpoint names each shared normalization tensor once. We verify the aliases and bind the original values. The CPU implementation fuses the affine edge map with neighbour pooling, which avoids materializing very large edge tensors. The published graph search, input points and weights are unchanged. Rounding can differ in float32. The synthetic full-network comparison in the registration checks only one input.
+
+## Run steps 4 to 7 after a pass
+
+The study command refuses a failed or mismatched validation record. The 1,480 study predictions use the same checkpoint, processing and frozen target. There is no study-car refit. Use the same private input and output paths as above.
+
+```sh
+python inference.py study "$IN" "$OUT" "$PREREG" &&
+python recuts.py "$IN" "$OUT"
+```
+
+The original registered serial implementation remains in analysis.py. The optional four-process schedule in recuts.py calls the same tree builder, seven-method comparison and summary. It writes the same medians plus small per-cut referral ledgers and a separate check of the 97.5% table guarantee on judged cases. A synthetic comparison checks equality with the serial calls at all three sizes and five tolerances. The large per-cut JSON files stay in OUT.

@@ -62,6 +62,8 @@ def draw(source):
     for ext in ("png","svg"):
         fig.savefig(source.with_suffix("."+ext), dpi=300, metadata={"Date": None} if ext=="svg" else None)
     plt.close(fig)
+    svg = source.with_suffix(".svg")
+    svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines())+"\n")
 
 
 if __name__ == "__main__":
