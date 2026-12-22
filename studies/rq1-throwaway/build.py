@@ -394,26 +394,39 @@ def _plot_airfoil(out, rows):
 
 # ---------------------------------------------------------------- 3. pipe heat transfer
 
-RE_LAM_END, RE_TURB_START = 2300.0, 1.0e4
+RE_LAM_END, RE_TURB_START = 2300.0, 1.0e4   # RE_TURB_START is the default rule's; see PIPE_RULES
 NU_LAM_Q = 4.364   # fully developed laminar, uniform wall heat flux
 NU_LAM_T = 3.657   # fully developed laminar, uniform wall temperature
 
 
-def nu_gnielinski_turb(re, pr):
-    """Gnielinski (2013), fully developed (the (d/l)^(2/3) entry term dropped), 1e4 <= Re <= 1e6, 0.1 <= Pr <= 1000.
-    V. Gnielinski, 'On heat transfer in tubes', Int. J. Heat Mass Transfer 63 (2013) 134-140; VDI Heat Atlas G1."""
+# How the pipe's truth joins laminar to turbulent: (Re where turbulent starts, offset taken off Re in the numerator).
+# "to-1e4" made every committed pipe result up to Dec 22, 2026, and stays the default so they all rebuild. It is
+# Gnielinski's earlier rule (1995; VDI Heat Atlas G1), not the 2013 paper's, which this file used to credit.
+# "gnielinski-2013" is the 2013 paper's: turbulent from Re 4,000, with Re - 1,000. "endpoint-only" moves the endpoint
+# and nothing else, which uses the plain-Re formula below its stated range; it is there to separate the two changes.
+# Sources and the rerun: pipe-re4000/.
+PIPE_RULES = {"to-1e4": (1.0e4, 0.0), "gnielinski-2013": (4.0e3, 1000.0), "endpoint-only": (4.0e3, 0.0)}
+PIPE_RULE = "to-1e4"
+assert PIPE_RULES[PIPE_RULE][0] == RE_TURB_START
+
+
+def nu_gnielinski_turb(re, pr, offset=0.0):
+    """Gnielinski's turbulent formula, fully developed (the (d/l)^(2/3) entry term dropped), 0.1 <= Pr <= 1000.
+    offset 0: the earlier form, 1e4 <= Re <= 1e6 (Gnielinski 1995; VDI Heat Atlas G1).
+    offset 1000: 'On heat transfer in tubes', Int. J. Heat Mass Transfer 63 (2013) 134-140, 4e3 <= Re <= 1e6."""
     xi = (1.8 * math.log10(re) - 1.5) ** -2
-    return (xi / 8) * re * pr / (1 + 12.7 * math.sqrt(xi / 8) * (pr ** (2 / 3) - 1))
+    return (xi / 8) * (re - offset) * pr / (1 + 12.7 * math.sqrt(xi / 8) * (pr ** (2 / 3) - 1))
 
 
-def nu_pipe(re, pr, wall):
+def nu_pipe(re, pr, wall, rule=None):
+    turb_start, offset = PIPE_RULES[rule or PIPE_RULE]
     nu_lam = NU_LAM_Q if wall == "uniform_heat_flux" else NU_LAM_T
     if re < RE_LAM_END:
         return nu_lam, "laminar"
-    if re < RE_TURB_START:
-        g = (re - RE_LAM_END) / (RE_TURB_START - RE_LAM_END)   # Gnielinski (2013) transition interpolation
-        return (1 - g) * nu_lam + g * nu_gnielinski_turb(RE_TURB_START, pr), "transitional"
-    return nu_gnielinski_turb(re, pr), "turbulent"
+    if re < turb_start:
+        g = (re - RE_LAM_END) / (turb_start - RE_LAM_END)   # linear in Re between the two ends
+        return (1 - g) * nu_lam + g * nu_gnielinski_turb(turb_start, pr, offset), "transitional"
+    return nu_gnielinski_turb(re, pr, offset), "turbulent"
 
 
 def build_heat(out: Path) -> dict:
@@ -465,8 +478,8 @@ def build_heat(out: Path) -> dict:
         "worst_out_of_box": worst(lambda r: not r["inside_train_box"]),
     }
     summary = {
-        "truth": "laminar fully developed Nu 4.364 (heat flux) or 3.657 (wall temperature); Gnielinski (2013) "
-                 "turbulent and its linear transition rule between Re 2300 and 1e4",
+        "truth": "laminar fully developed Nu 4.364 (heat flux) or 3.657 (wall temperature); Gnielinski turbulent, "
+                 f"joined linearly between Re 2300 and {PIPE_RULES[PIPE_RULE][0]:g} (rule {PIPE_RULE} in build.py)",
         "surrogate": "Gaussian process on (log10 Re, log10 Pr), target ln Nu; trained on uniform heat flux only",
         "kernel_fitted": kernel,
         "draft_tolerance_rel": TOL_HEAT_REL,
@@ -496,7 +509,7 @@ def _plot_heat(out, rows):
                label="truth, wall temperature, Pr 0.7")
     ax.axvspan(200, 5e4, color="0.93", zorder=0)
     ax.axvline(RE_LAM_END, color="0.6", ls=":", lw=1)
-    ax.axvline(RE_TURB_START, color="0.6", ls=":", lw=1)
+    ax.axvline(PIPE_RULES[PIPE_RULE][0], color="0.6", ls=":", lw=1)
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel("Re; shaded = training Re range (Pr 0.7 to 7)")
