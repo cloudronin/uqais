@@ -1,0 +1,296 @@
+{
+  "archives": [
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816695,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_1.zip",
+      "sha256": "92c163f3703c2b7720c324e9181944081ca8d39a3c94d309c9850d544774011c",
+      "size": 10428001802,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816695?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816697,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_2.zip",
+      "sha256": "f508daed3536bc65bf5e0614499d3b788af56b040c7acb72d8989e1ddefca17a",
+      "size": 10428001802,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816697?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816696,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_3.zip",
+      "sha256": "4c11f81e56dfca19bc0d9230a0e762dc684275952374121db6f8c0b1c845d27a",
+      "size": 10428001802,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816696?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816694,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_4.zip",
+      "sha256": "8317c2ffd9473e8940f03d73e0035c52a85eafe1bf9ea4c87f366e50d2f1cfef",
+      "size": 10428001802,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816694?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816692,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_5.zip",
+      "sha256": "a7ade156acf19e463745100a6e636334092e63f58a2dbd4cc11d2b929d38a0ce",
+      "size": 10428001802,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816692?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816704,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_6.zip",
+      "sha256": "d14638ae94919ddc8293796d9d269f42d62918c72af402be41504e442547d8a2",
+      "size": 10428001802,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816704?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816693,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_7.zip",
+      "sha256": "4ba96ee90dbd808f201a8373cbb04796f7085ef697b4315e548124f49c12dd18",
+      "size": 10428001802,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816693?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816705,
+      "mode": "globus-auto",
+      "name": "F_D_WM_WW_8.zip",
+      "sha256": "b0f3f1c169d9617c46c850f801fc0cea86b477e152de2a8ba8517029c34e97cf",
+      "size": 9677185514,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816705?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816701,
+      "mode": "globus-auto",
+      "name": "E_S_WWC_WM.zip",
+      "sha256": "5f277dd15986a5bf0e8e168ed8ebc7fe73accf205a4de937f6dc5dbc05b5eaf3",
+      "size": 52479451116,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816701?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816699,
+      "mode": "globus-auto",
+      "name": "E_S_WW_WM.zip",
+      "sha256": "38c9bf0e247ece441bc5ce8152515c18f0644b4dfb4f5e7837285a1cf038d7ee",
+      "size": 67555023726,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816699?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816700,
+      "mode": "globus-auto",
+      "name": "F_S_WWC_WM.zip",
+      "sha256": "61c94d9322438c9a8722f9cb8eac1038e973e2f816a8e962a660a9d6c9385627",
+      "size": 52030999328,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816700?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816691,
+      "mode": "globus-auto",
+      "name": "F_S_WWS_WM.zip",
+      "sha256": "b10323dc965fbe7fe43e1aef15376e32e8a9cba34ef542c65dd038e666ea7940",
+      "size": 63792785012,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816691?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816698,
+      "mode": "globus-auto",
+      "name": "N_S_WWC_WM.zip",
+      "sha256": "0badd8d0d525865ee8ef5497d008cd08bbb1c60eb186bbbded75ce49c43fad34",
+      "size": 28699680892,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816698?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816703,
+      "mode": "globus-auto",
+      "name": "N_S_WWS_WM.zip",
+      "sha256": "c7b50ef53c17c60b11ee4b6bebfe13254f6b70ee154c505b1d81599cdc8b1f03",
+      "size": 31517438254,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816703?format=GlobusTransfer"
+    },
+    {
+      "checksum": {
+        "type": "MD5",
+        "value": "not available in dataverse"
+      },
+      "id": 10816702,
+      "mode": "globus-auto",
+      "name": "N_S_WW_WM.zip",
+      "sha256": "b9a4a5942c43fd565323122f7f5119bb692f2b07b945c8eb88f6a240e4ddaebe",
+      "size": 64160851070,
+      "storage": "globusNT",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/10816702?format=GlobusTransfer"
+    }
+  ],
+  "splits": {
+    "train": {
+      "url": "https://huggingface.co/datasets/MoElrefaie/DrivAerNet/resolve/main/train_val_test_splits/train_design_ids.txt",
+      "bytes": 102400,
+      "sha256": "ce371f963dc37d23c480c95974ef4e3c73574f3ceb99aa23ee7367a71c13ad04"
+    },
+    "val": {
+      "url": "https://huggingface.co/datasets/MoElrefaie/DrivAerNet/resolve/main/train_val_test_splits/val_design_ids.txt",
+      "bytes": 21944,
+      "sha256": "23c04e1a5fd9ba0c1849c3338f8ab80f1368d31f965f75dd293a54dc73faedba"
+    },
+    "test": {
+      "url": "https://huggingface.co/datasets/MoElrefaie/DrivAerNet/resolve/main/train_val_test_splits/test_design_ids.txt",
+      "bytes": 21976,
+      "sha256": "6d466bcb7900f63e66522e4b986f6650c3bb93c12c28a994a0482d399d9b5e97"
+    }
+  },
+  "truth": {
+    "drag": {
+      "url": "https://www.dropbox.com/scl/fi/2rtchqnpmzy90uwa9wwny/DrivAerNetPlusPlus_Cd_8k_Updated.csv?rlkey=vjnjurtxfuqr40zqgupnks8sn&st=6dx1mfct&dl=1",
+      "bytes": 273749,
+      "sha256": "0df89b29c5857218b3528663a977503fca9122fecc9cb84ff378df901eb09886"
+    },
+    "areas": {
+      "url": "https://www.dropbox.com/scl/fi/b7fenj0wmhzqx64bj82t1/DrivAerNetPlusPlus_CarDesign_Areas.csv?rlkey=usbunuupxwmx6g49r9r7dh8zk&st=xcmc3gm7&dl=1",
+      "bytes": 197291,
+      "sha256": "1b789ee3108b20570f53d671dc3754569691fe02ff4de5142a83efd8b813268f"
+    }
+  },
+  "model": {
+    "model.pdparams": {
+      "url": "https://paddle-org.bj.bcebos.com/paddlescience/models/DrivAerNet/CdPrediction_DrivAerNet_r2_100epochs_5k_pretrained.pdparams",
+      "bytes": 12685295,
+      "sha256": "349922807d3d0ecb7501af5e5be1cc498c70ea51ecafbd1e11efbb628fbde711"
+    },
+    "regdgcnn.py": {
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleScience/55aa8ce5052977becd34c578d15abd7625d4bd95/ppsci/arch/regdgcnn.py",
+      "bytes": 9972,
+      "sha256": "3e1faa7c53e0b4df19a2289fe696cf046e6e398c6942881ef6d6204ddef89e0a"
+    },
+    "drivaernet_dataset.py": {
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleScience/55aa8ce5052977becd34c578d15abd7625d4bd95/ppsci/data/dataset/drivaernet_dataset.py",
+      "bytes": 13728,
+      "sha256": "13d4d7ca96a37bfd7c38cbc82223ae12aade378ff235c707ebf3784420c406e7"
+    },
+    "drivaernet.yaml": {
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleScience/55aa8ce5052977becd34c578d15abd7625d4bd95/examples/drivaernet/conf/drivaernet.yaml",
+      "bytes": 1687,
+      "sha256": "0b6124d529be123282b9fd2ab7323f12fc19a2a5510f502dd72117a1d66f717e"
+    }
+  },
+  "samples": {
+    "commit": "957b71a83894105a2c3b91bf4c0330a3a253a4a6",
+    "path": "studies/drivaernet/samples",
+    "files": {
+      "NOTICE.md": {
+        "bytes": 771,
+        "sha256": "678cbf383388acc43a5bfdbefbfc9377cfc2538f828c2b0c735edaec1b47ee41"
+      },
+      "manifest.json": {
+        "bytes": 1504197,
+        "sha256": "d20475126cdd617078701d930acdb874c6a6ed182ece8e1c023e27a582f2e986"
+      },
+      "points-0000.npy": {
+        "bytes": 15000128,
+        "sha256": "021e4ad4112dd7aff7c512c52645a092d3725b95b64a54f940a4a532ef2ca70f"
+      },
+      "points-0250.npy": {
+        "bytes": 15000128,
+        "sha256": "81d7d25704274a9e3dbd042eb3da2b46271697bca66ddfd96dee57154ea31160"
+      },
+      "points-0500.npy": {
+        "bytes": 15000128,
+        "sha256": "f220f820270f6be7a549ee2aa8c1599708b7081df4f7391f1463a69e67543ee9"
+      },
+      "points-0750.npy": {
+        "bytes": 15000128,
+        "sha256": "b0c034a5fbb8793d44aa7fc6192e22d0c553a9d5cd256f254c3ccdcc580c2d54"
+      },
+      "points-1000.npy": {
+        "bytes": 15000128,
+        "sha256": "512e7afe91864ae7c60492302a1b3a58f3d8d40dd2cd48178eddaa56b442f9cd"
+      },
+      "points-1250.npy": {
+        "bytes": 15000128,
+        "sha256": "c4e725cec6aee67f12bbb890e9e99d00287bdcd976caafca7398b5c1c05da41f"
+      },
+      "points-1500.npy": {
+        "bytes": 15000128,
+        "sha256": "2662368020a9cbe079a14dd697d38dc6693393ed705f165921658874ab178790"
+      },
+      "points-1750.npy": {
+        "bytes": 10800128,
+        "sha256": "a562d02aaf2ac33398235f45cc836772ce7f5fdccf2a75cf34af63bd8554d9f2"
+      }
+    }
+  }
+}

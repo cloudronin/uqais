@@ -1,0 +1,11 @@
+{
+  "prereg": "851f9e4b2225090c3aedd153958bf6d0f9de3bed",
+  "stage": "study",
+  "count": 1480,
+  "frozen": {
+    "option": "B",
+    "Aref_m2": 2.1492484989700613
+  },
+  "freeze_sha256": "de1eeb3ec2ece1d49329388bf09339eafd9846487a1fae5f86ac550cc002b8a4",
+  "predictions_sha256": "39bf96f42b9e79227e04f152b9897f1bf25dddf41f9b62682ca726ec51e969f0"
+}
