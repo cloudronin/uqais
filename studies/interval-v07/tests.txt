@@ -1,0 +1,16 @@
+Pinned 41a1277 · pytest -q tests/test_{keep_table,pipe_re4000,remit,route_bound}.py
+........................................................................ [ 49%]
+................................................................... [ 95%]
+......                                                                   [100%]
+145 passed, 5 subtests passed in 17.20s
+Candidate 9284a7c · pytest -q tests/test_{keep_table,pipe_re4000,remit,route_bound,interval}.py
+........................................................................ [ 47%]
+................................................................... [ 90%]
+..............                                                           [100%]
+153 passed, 5 subtests passed in 63.32s (0:01:03)
+wrote gnielinski-2013 as-written 12530 rows
+wrote gnielinski-2013 edge-4000 12530 rows
+Checked both training scores and frozen scale {'option': 'B', 'Aref_m2': 2.1492484989700613}
+Checked validation record, passed = True
+500 cuts verified. Fewer 260, equal 227, more 13.
+Coverage below 90% in 31 of 277 cuts with accepted audit cars.

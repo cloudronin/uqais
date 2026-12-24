@@ -1,0 +1,704 @@
+{
+  "protocol": "v0.7 candidate",
+  "signed": false,
+  "sha256": {
+    "studies/interval-v07/plan.md": "be611d32232fdea0235dad7c38478687cf53fb735553689f0327d941ca3c96d7",
+    "studies/interval-v07/run.py": "742fd3566603a6aa29867f88fdf5c9a7dcf39da5340b990708bc4cc80e720c56",
+    "studies/interval-v07/requirements.txt": "149da1070ea332fdbf5a7a855b32e69bfdc1a2cccc2259522311e759780deeca",
+    "studies/interval-v07/samples.csv": "1a4960cc3dd402aef840275741329631a9b90ffee798643c00ee7772a3a1023e",
+    "docs/protocols/uqais-v0.7.md": "60b5833b4e3239ed2e39bfa1c072dd30b5131ee2e0c3332d0835ff4e84f1e9d0",
+    "src/uqais/interval.py": "4de252d3c4cc67dd3eeac0d6393448c26d504b120b5ac440938be82cd703845b",
+    "studies/rq1-throwaway/build.py": "043ecb495792b06e88d1bd984e4113bd580131796a8656e27f630709033a4fa1",
+    "studies/rq1-throwaway/steps4to7/draw.py": "4796b346edbcd331eb59902c3afabb9e93e72b87b2db2c4c49789d7ae887947a",
+    "studies/rq1-throwaway/steps4to7/contracts/pipe-wall-unknown.json": "a5047216f764b72c3c0fb015fc176c57239e07b6b37cd00e9db12853257afc01",
+    "src/uqais/route_bound.py": "8bcd8f8e756e13fec9febd516322dd77d9d8a1ac8aace29e825402212463b635"
+  },
+  "analytical": "gnielinski-2013",
+  "setup": 56,
+  "calibration": 1200,
+  "audit": 26000,
+  "response_envelope": "unassessed",
+  "table": {
+    "scope": "finite",
+    "cells": [],
+    "reason": "",
+    "limit": 0.13195051492069335
+  },
+  "conditions": {
+    "1200": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.008307426064716805,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 198,
+      "within_tolerance": 200
+    },
+    "1800": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.03520171466542774,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 195,
+      "within_tolerance": 200
+    },
+    "2000": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.13195051492069335,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 188,
+      "within_tolerance": 200
+    },
+    "2600": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.0286377015865663,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 188,
+      "within_tolerance": 200
+    },
+    "3400": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.04597883469574468,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 181,
+      "within_tolerance": 200
+    },
+    "3500": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.032776846122722726,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 187,
+      "within_tolerance": 200
+    },
+    "4000": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.0033433593444449363,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 195,
+      "within_tolerance": 200
+    },
+    "4500": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.06942153475403694,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 186,
+      "within_tolerance": 200
+    },
+    "4800": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.07347698587711955,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 197,
+      "within_tolerance": 200
+    },
+    "6000": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.003784860225462166,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 195,
+      "within_tolerance": 200
+    },
+    "8000": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.02954554094383468,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 198,
+      "within_tolerance": 200
+    },
+    "12000": {
+      "n": 100,
+      "status": "bounded",
+      "bound": 0.024631174645503136,
+      "rank": 98,
+      "confidence": 0.99805511534812,
+      "rule": "tolerance",
+      "audit_n": 200,
+      "within_limit": 175,
+      "within_tolerance": 200
+    }
+  },
+  "queries": [
+    {
+      "Re": [
+        1200,
+        1800
+      ],
+      "continuous": {
+        "scope": "continuous",
+        "cells": [
+          [
+            0
+          ]
+        ],
+        "reason": "no uniform proof",
+        "limit": null
+      },
+      "finite": {
+        "scope": "finite",
+        "cells": [],
+        "reason": "",
+        "limit": 0.03520171466542774
+      },
+      "grid": [
+        1200,
+        1230,
+        1260,
+        1290,
+        1320,
+        1350,
+        1380,
+        1410,
+        1440,
+        1470,
+        1500,
+        1530,
+        1560,
+        1590,
+        1620,
+        1650,
+        1680,
+        1710,
+        1740,
+        1770,
+        1800
+      ],
+      "within_15pct_of_200": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "midpoint_pass": true,
+      "ends_pass": true,
+      "ends_miss": false,
+      "midpoint_miss": false,
+      "worst_observed": 0.03578345087652188
+    },
+    {
+      "Re": [
+        2000,
+        2600
+      ],
+      "continuous": {
+        "scope": "continuous",
+        "cells": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ],
+        "reason": "no uniform proof",
+        "limit": null
+      },
+      "finite": {
+        "scope": "finite",
+        "cells": [],
+        "reason": "",
+        "limit": 0.13195051492069335
+      },
+      "grid": [
+        2000,
+        2030,
+        2060,
+        2090,
+        2120,
+        2150,
+        2180,
+        2210,
+        2240,
+        2270,
+        2300,
+        2330,
+        2360,
+        2390,
+        2420,
+        2450,
+        2480,
+        2510,
+        2540,
+        2570,
+        2600
+      ],
+      "within_15pct_of_200": [
+        200,
+        180,
+        150,
+        138,
+        113,
+        94,
+        79,
+        52,
+        49,
+        25,
+        11,
+        29,
+        75,
+        112,
+        194,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "midpoint_pass": false,
+      "ends_pass": true,
+      "ends_miss": true,
+      "midpoint_miss": false,
+      "worst_observed": 0.4615713197365331
+    },
+    {
+      "Re": [
+        2600,
+        3400
+      ],
+      "continuous": {
+        "scope": "continuous",
+        "cells": [
+          [
+            1
+          ]
+        ],
+        "reason": "no uniform proof",
+        "limit": null
+      },
+      "finite": {
+        "scope": "finite",
+        "cells": [],
+        "reason": "",
+        "limit": 0.04597883469574468
+      },
+      "grid": [
+        2600,
+        2640,
+        2680,
+        2720,
+        2760,
+        2800,
+        2840,
+        2880,
+        2920,
+        2960,
+        3000,
+        3040,
+        3080,
+        3120,
+        3160,
+        3200,
+        3240,
+        3280,
+        3320,
+        3360,
+        3400
+      ],
+      "within_15pct_of_200": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "midpoint_pass": true,
+      "ends_pass": true,
+      "ends_miss": false,
+      "midpoint_miss": false,
+      "worst_observed": 0.10033522423845741
+    },
+    {
+      "Re": [
+        3500,
+        4500
+      ],
+      "continuous": {
+        "scope": "continuous",
+        "cells": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "reason": "no uniform proof",
+        "limit": null
+      },
+      "finite": {
+        "scope": "finite",
+        "cells": [],
+        "reason": "",
+        "limit": 0.06942153475403694
+      },
+      "grid": [
+        3500,
+        3550,
+        3600,
+        3650,
+        3700,
+        3750,
+        3800,
+        3850,
+        3900,
+        3950,
+        4000,
+        4050,
+        4100,
+        4150,
+        4200,
+        4250,
+        4300,
+        4350,
+        4400,
+        4450,
+        4500
+      ],
+      "within_15pct_of_200": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "midpoint_pass": true,
+      "ends_pass": true,
+      "ends_miss": false,
+      "midpoint_miss": false,
+      "worst_observed": 0.06955008779867496
+    },
+    {
+      "Re": [
+        4000,
+        6000
+      ],
+      "continuous": {
+        "scope": "continuous",
+        "cells": [
+          [
+            2
+          ]
+        ],
+        "reason": "no uniform proof",
+        "limit": null
+      },
+      "finite": {
+        "scope": "finite",
+        "cells": [],
+        "reason": "",
+        "limit": 0.003784860225462166
+      },
+      "grid": [
+        4000,
+        4100,
+        4200,
+        4300,
+        4400,
+        4500,
+        4600,
+        4700,
+        4800,
+        4900,
+        5000,
+        5100,
+        5200,
+        5300,
+        5400,
+        5500,
+        5600,
+        5700,
+        5800,
+        5900,
+        6000
+      ],
+      "within_15pct_of_200": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "midpoint_pass": true,
+      "ends_pass": true,
+      "ends_miss": false,
+      "midpoint_miss": false,
+      "worst_observed": 0.07441478992743092
+    },
+    {
+      "Re": [
+        8000,
+        12000
+      ],
+      "continuous": {
+        "scope": "continuous",
+        "cells": [
+          [
+            2
+          ]
+        ],
+        "reason": "no uniform proof",
+        "limit": null
+      },
+      "finite": {
+        "scope": "finite",
+        "cells": [],
+        "reason": "",
+        "limit": 0.02954554094383468
+      },
+      "grid": [
+        8000,
+        8200,
+        8400,
+        8600,
+        8800,
+        9000,
+        9200,
+        9400,
+        9600,
+        9800,
+        10000,
+        10200,
+        10400,
+        10600,
+        10800,
+        11000,
+        11200,
+        11400,
+        11600,
+        11800,
+        12000
+      ],
+      "within_15pct_of_200": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "midpoint_pass": true,
+      "ends_pass": true,
+      "ends_miss": false,
+      "midpoint_miss": false,
+      "worst_observed": 0.030094642262208187
+    },
+    {
+      "Re": [
+        1800,
+        4800
+      ],
+      "continuous": {
+        "scope": "continuous",
+        "cells": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "reason": "no uniform proof",
+        "limit": null
+      },
+      "finite": {
+        "scope": "finite",
+        "cells": [],
+        "reason": "",
+        "limit": 0.07347698587711955
+      },
+      "grid": [
+        1800,
+        1950,
+        2100,
+        2250,
+        2400,
+        2550,
+        2700,
+        2850,
+        3000,
+        3150,
+        3300,
+        3450,
+        3600,
+        3750,
+        3900,
+        4050,
+        4200,
+        4350,
+        4500,
+        4650,
+        4800
+      ],
+      "within_15pct_of_200": [
+        200,
+        200,
+        130,
+        37,
+        136,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "midpoint_pass": true,
+      "ends_pass": true,
+      "ends_miss": true,
+      "midpoint_miss": true,
+      "worst_observed": 0.393342418191072
+    }
+  ],
+  "routed_cost": {
+    "finite_fallback": 0,
+    "finite_calls": 0,
+    "continuous_fallback": 7,
+    "continuous_calls": null
+  },
+  "table_cost": {
+    "finite_fallback": 0,
+    "finite_calls": 0,
+    "continuous_fallback": 7,
+    "continuous_calls": null
+  },
+  "reference_cost": {
+    "finite_fallback": 7,
+    "finite_calls": 14,
+    "continuous_fallback": 7,
+    "continuous_calls": null
+  }
+}

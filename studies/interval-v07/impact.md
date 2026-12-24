@@ -40,3 +40,13 @@ No manuscript or Google document was changed.
 Use the study table with separate continuous and finite columns. Retain
 the existing figure as an edge-sensitivity illustration only. The earlier
 PhysMAP endpoint proposal cannot establish interior extrema.
+
+## Candidate evidence to add
+
+In the analytical pipe stress test, both endpoints met the empirical target
+on all seven requests. Two requests had an interior failure, including
+11/200 within tolerance at Re 2300. The continuous rule deferred all seven.
+The finite rule tied the one-entry comparator. In transfer, water exceeded
+the sphere tolerance and missing XFOIL calibration blocked the airfoil
+decision. Neither industrial dataset supplied the conditional evidence
+for the proposed unknown-input request. See the [five-case matrix](README.md).

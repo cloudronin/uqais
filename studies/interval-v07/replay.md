@@ -20,7 +20,7 @@ for side in base post; do
     python -I studies/rq1-throwaway/steps4to7/run.py
     python -I studies/rq1-throwaway/pipe-re4000/rerun.py route --rule gnielinski-2013
     python -I studies/drivaerml/remit-v05/steps4to7.py --reference-only
-    python -I studies/drivaerml/remit-v05/steps4to7.py studies/drivaerml/remit-v05/round/results
+    python -I "$root/studies/interval-v07/cached_round.py"
   )
 done
 (cd studies/drivaernet && python verify_results.py && python verify_primary.py)
@@ -49,3 +49,11 @@ prediction or solver invocation, so no independent call-count parity claim.
 No v0.5 rerun, alternate v0.6 selection sweep, historical surrogate retraining
 or sealed race-car evaluation. The old pipe endpoints-only truth variant is
 outside this comparison.
+
+The full DrivAerML raw/fixed sweep uses a transparent cache of the original
+rank and cases_needed functions, keyed by their complete arguments. The
+uncached raw/fixed sweep was interrupted for runtime and is not counted.
+The reference-only run used the unmodified CLI. In this build the cached
+sweeps used separate clean worktrees with identical instrumentation.
+Pass their two paths as optional third and fourth arguments to compare.py
+when using separate directories.

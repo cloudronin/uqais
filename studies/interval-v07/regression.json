@@ -1,0 +1,363 @@
+{
+  "tests": {
+    "baseline": 145,
+    "candidate": 153,
+    "subtests_each": 5
+  },
+  "seeds": {
+    "worked_examples": "1 and 2-501",
+    "DrivAerML": "shared split and 1-500",
+    "pipe": "1 and 2-501 at 145/290/435/580/870, 1 at 1450"
+  },
+  "main": "41a12774c4bb49fe4077a4232cf87d65891381d1",
+  "protocol": "v0.7 candidate",
+  "sha256": {
+    "docs/protocols/uqais-v0.7.md": "60b5833b4e3239ed2e39bfa1c072dd30b5131ee2e0c3332d0835ff4e84f1e9d0",
+    "studies/drivaerml/remit-v05/cases/drivaerml.csv": "0c38cd2c261ead9a10f15df120eac38d999d0d7ca3d1108beb77c7594d723fc7",
+    "studies/drivaerml/remit-v05/reference.remit.json": "27b5b245e5264233b56b2f42d539baf559a4315776cf34de872b7d7a319e95b8",
+    "studies/drivaerml/remit-v05/round/results/fixes/D5H-1.remit.json": "4ac269f1ca49a906d0b45cfe1faad6a3c02e0590e003ef6097c8c8bb65d4787a",
+    "studies/drivaerml/remit-v05/round/results/fixes/D5H-2.remit.json": "18983b67ead0f74d2905a0a6ccc64cf78bb86257efd18e46965a64b77d7974ef",
+    "studies/drivaerml/remit-v05/round/results/fixes/D5H-3.remit.json": "321f85c32f8a36ff9c971cd62052d54b8ffcdb56030ce001b10e48083b83355c",
+    "studies/drivaerml/remit-v05/round/results/fixes/D5H-4.remit.json": "9ffcb5333292a7dcb6434f2797b0ec5e1647971bfea62c808b4f9bd91d364212",
+    "studies/drivaerml/remit-v05/round/results/fixes/D5H-5.remit.json": "662f074bea7cbe681e74706e11fd371d7e64b242bfca21a1eb6845c6c88227d8",
+    "studies/drivaerml/remit-v05/round/results/remit/D5H-1.remit.json": "4ac269f1ca49a906d0b45cfe1faad6a3c02e0590e003ef6097c8c8bb65d4787a",
+    "studies/drivaerml/remit-v05/round/results/remit/D5H-2.remit.json": "18983b67ead0f74d2905a0a6ccc64cf78bb86257efd18e46965a64b77d7974ef",
+    "studies/drivaerml/remit-v05/round/results/remit/D5H-3.remit.json": "321f85c32f8a36ff9c971cd62052d54b8ffcdb56030ce001b10e48083b83355c",
+    "studies/drivaerml/remit-v05/round/results/remit/D5H-4.remit.json": "9ffcb5333292a7dcb6434f2797b0ec5e1647971bfea62c808b4f9bd91d364212",
+    "studies/drivaerml/remit-v05/round/results/remit/D5H-5.remit.json": "662f074bea7cbe681e74706e11fd371d7e64b242bfca21a1eb6845c6c88227d8",
+    "studies/drivaerml/remit-v05/steps4to7.py": "73d2878d019cc9972ac8c1ccd98236ecfc25fab2c37cb7f96f7bece5767d1d2d",
+    "studies/drivaernet/results/counts-880.csv": "5177c1398dce45a1dbfa87dc054f7213e123afa14c5d94a19a5638452c026cb7",
+    "studies/interval-v07/cached_round.py": "9ef38d7cdd302c03d6b0d015923288676abbaec2b888a7a2be3a4a90dd41cf49",
+    "studies/interval-v07/instrument.py": "6fca552430dbc19b804fddf56b139ad737b8a34b1cdb4e794162bf004b2afc60",
+    "studies/rq1-throwaway/blind-runs/v0.5-pipe-held/results/fixes/P5H-1.remit.json": "4129827c935c38478a11587456e0a119eaf974d51cc574a1274b26c7609e0ae0",
+    "studies/rq1-throwaway/blind-runs/v0.5-pipe-held/results/fixes/P5H-2.remit.json": "8513ebbff2d18e4c60eb6c1085cf6be37e3b3e186b14f87f1e5745f7e611d53c",
+    "studies/rq1-throwaway/blind-runs/v0.5-pipe-held/results/fixes/P5H-3.remit.json": "92801c4c0a0b7a21e17b547543b903639f7ac9ff827f24b2840783cd7b1481f2",
+    "studies/rq1-throwaway/blind-runs/v0.5-pipe-held/results/fixes/P5H-4.remit.json": "3e2869c2f1e72975c2b304dce2c3e3c5c396af605569370379c2bdec5af22ec2",
+    "studies/rq1-throwaway/blind-runs/v0.5-pipe-held/results/fixes/P5H-5.remit.json": "f4b4416cb0cd2cd20f9cfea1dd861614535fe3ab473496b9ab726ec0315b3ca8",
+    "studies/rq1-throwaway/pipe-re4000/cases/gnielinski-2013.csv": "5dc422d0c94385483a6426136770253ceeeec944fc58be52cd4d950a0effcdb1",
+    "studies/rq1-throwaway/pipe-re4000/rerun.py": "84a4a3a98610928b4f212c800d52893b226ce52d265e035a0483a4112cb00e4b",
+    "studies/rq1-throwaway/steps4to7/cases/airfoil.csv": "9da27eff3d7f15d8005985f2ca92dccb0f7046a07245c22ef0d6be6235ed8324",
+    "studies/rq1-throwaway/steps4to7/cases/pipe.csv": "137a7ce50b80b9cb6b560d73c7e061402f77640b311460fb25593d140b5ad22f",
+    "studies/rq1-throwaway/steps4to7/cases/sphere.csv": "9d778f1f94604bdc9963e445fdc057df136acc455ea3d539ac567ac8214761de",
+    "studies/rq1-throwaway/steps4to7/contracts/airfoil.json": "fc81e82eba98cc437705c8f9fbdf5eff0eb12a2a90221c8718ddba3b9c666ac3",
+    "studies/rq1-throwaway/steps4to7/contracts/pipe-wall-known.json": "efa26ded41354aaf44ef5a3e62374eb54f8f0f4abf3d0945f1ff35ebc8ce3168",
+    "studies/rq1-throwaway/steps4to7/contracts/pipe-wall-unknown.json": "a5047216f764b72c3c0fb015fc176c57239e07b6b37cd00e9db12853257afc01",
+    "studies/rq1-throwaway/steps4to7/contracts/sphere-fluid-known.json": "97e0d233c200d24401a77d98bd64c75cb4bc4d3695dab1e7e7c8c6e11a62de22",
+    "studies/rq1-throwaway/steps4to7/contracts/sphere-fluid-unknown.json": "6f2359a4af3f80a0d33c83b3628c3a1fc2178b74e85e46a5a78d69d6ef399d1b",
+    "studies/rq1-throwaway/steps4to7/run.py": "1963bbbe18239bb479c0dcf75d09ccb5b0b90281d13d3fc8035faeb7ee2ccc69",
+    "studies/splits/drivaerml.json": "97334b0eb165cb1ec929c4e7e0ea956908c7f383270722a22cc65dbd416ac83f"
+  },
+  "commands": [
+    "python -I studies/rq1-throwaway/steps4to7/run.py",
+    "python -I studies/drivaerml/remit-v05/steps4to7.py --reference-only",
+    "python -I $root/studies/interval-v07/cached_round.py",
+    "python -I studies/rq1-throwaway/pipe-re4000/rerun.py route --rule gnielinski-2013"
+  ],
+  "drivaernet": "offline verify_results.py and verify_primary.py only, 500 cuts verified",
+  "order": [
+    "committed",
+    "baseline",
+    "point_adapter"
+  ],
+  "results": {
+    "studies/drivaerml/remit-v05/cases/steps4to7-reference-v0.6/reference.json": {
+      "raw": [
+        "eb593316e488115b3eef4c0d7a351868de65749848ae47fe0344254e25dcd24c",
+        "eb593316e488115b3eef4c0d7a351868de65749848ae47fe0344254e25dcd24c",
+        "eb593316e488115b3eef4c0d7a351868de65749848ae47fe0344254e25dcd24c"
+      ],
+      "canonical": [
+        "40f41a964ab24cf21846a9d529c37f8e89aa809ec29dab7187beb432075591f9",
+        "40f41a964ab24cf21846a9d529c37f8e89aa809ec29dab7187beb432075591f9",
+        "40f41a964ab24cf21846a9d529c37f8e89aa809ec29dab7187beb432075591f9"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/cases/steps4to7-reference-v0.6/summary.md": {
+      "raw": [
+        "3a4c129ef156e3947e30f30e4d73cd74260e9deb317a9cc1bb61ffd9e54873e1",
+        "3a4c129ef156e3947e30f30e4d73cd74260e9deb317a9cc1bb61ffd9e54873e1",
+        "3a4c129ef156e3947e30f30e4d73cd74260e9deb317a9cc1bb61ffd9e54873e1"
+      ],
+      "canonical": [
+        "3a4c129ef156e3947e30f30e4d73cd74260e9deb317a9cc1bb61ffd9e54873e1",
+        "3a4c129ef156e3947e30f30e4d73cd74260e9deb317a9cc1bb61ffd9e54873e1",
+        "3a4c129ef156e3947e30f30e4d73cd74260e9deb317a9cc1bb61ffd9e54873e1"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/fixed/D5H-1.json": {
+      "raw": [
+        "5dfc2780b70e810d018ed0919ee24e8cf88049d73192427fbac72507e983b544",
+        "5dfc2780b70e810d018ed0919ee24e8cf88049d73192427fbac72507e983b544",
+        "5dfc2780b70e810d018ed0919ee24e8cf88049d73192427fbac72507e983b544"
+      ],
+      "canonical": [
+        "48f36de4e0ff98d45c03cbd5cc8081865f6caa8c24ec7cd3744a0f6ebfaf1533",
+        "48f36de4e0ff98d45c03cbd5cc8081865f6caa8c24ec7cd3744a0f6ebfaf1533",
+        "48f36de4e0ff98d45c03cbd5cc8081865f6caa8c24ec7cd3744a0f6ebfaf1533"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/fixed/D5H-2.json": {
+      "raw": [
+        "88cb1caee884dd65611cc31b869361b8da2e7e6df2198ca1c70dbf061c6fc1d9",
+        "88cb1caee884dd65611cc31b869361b8da2e7e6df2198ca1c70dbf061c6fc1d9",
+        "88cb1caee884dd65611cc31b869361b8da2e7e6df2198ca1c70dbf061c6fc1d9"
+      ],
+      "canonical": [
+        "7829592e0907b41510ed9788400bffd08ef0a4177a0cf6866d46c86246e909cc",
+        "7829592e0907b41510ed9788400bffd08ef0a4177a0cf6866d46c86246e909cc",
+        "7829592e0907b41510ed9788400bffd08ef0a4177a0cf6866d46c86246e909cc"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/fixed/D5H-3.json": {
+      "raw": [
+        "fe99d3fc8218b149d9aba2a232930e613504749ec4bd15c31119fa37ad711cee",
+        "fe99d3fc8218b149d9aba2a232930e613504749ec4bd15c31119fa37ad711cee",
+        "fe99d3fc8218b149d9aba2a232930e613504749ec4bd15c31119fa37ad711cee"
+      ],
+      "canonical": [
+        "89038b85912c305038267866a7ab86941bfcc1024b5fe355b28d78e191d45943",
+        "89038b85912c305038267866a7ab86941bfcc1024b5fe355b28d78e191d45943",
+        "89038b85912c305038267866a7ab86941bfcc1024b5fe355b28d78e191d45943"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/fixed/D5H-4.json": {
+      "raw": [
+        "3a26ff4abb7bd48129005ab759afd5a3818806c88520b311370ee54f5a79328b",
+        "3a26ff4abb7bd48129005ab759afd5a3818806c88520b311370ee54f5a79328b",
+        "3a26ff4abb7bd48129005ab759afd5a3818806c88520b311370ee54f5a79328b"
+      ],
+      "canonical": [
+        "def3f9d5fc697846dcf194e635d634ee50a11ced4b477c8596b3957e61c201b2",
+        "def3f9d5fc697846dcf194e635d634ee50a11ced4b477c8596b3957e61c201b2",
+        "def3f9d5fc697846dcf194e635d634ee50a11ced4b477c8596b3957e61c201b2"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/fixed/D5H-5.json": {
+      "raw": [
+        "a32c641fc5edae30ab09d2d25616309b9d453a72f48369e2f427a5ae34784fdb",
+        "a32c641fc5edae30ab09d2d25616309b9d453a72f48369e2f427a5ae34784fdb",
+        "a32c641fc5edae30ab09d2d25616309b9d453a72f48369e2f427a5ae34784fdb"
+      ],
+      "canonical": [
+        "b60a53bfdd5afb3035f0ff8d0938efb42227cea7d15843f8af0b3dd498f23df3",
+        "b60a53bfdd5afb3035f0ff8d0938efb42227cea7d15843f8af0b3dd498f23df3",
+        "b60a53bfdd5afb3035f0ff8d0938efb42227cea7d15843f8af0b3dd498f23df3"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/raw/D5H-1.json": {
+      "raw": [
+        "f91714b5e0d889cba912f696bec7596a78043ff8f95e18cfb0488058c8fc4e3f",
+        "f91714b5e0d889cba912f696bec7596a78043ff8f95e18cfb0488058c8fc4e3f",
+        "f91714b5e0d889cba912f696bec7596a78043ff8f95e18cfb0488058c8fc4e3f"
+      ],
+      "canonical": [
+        "21f739560e8f3dcfd2a17834eb0f0a5e067f5ad7ecdf7b044b992f4d2cc7ee88",
+        "21f739560e8f3dcfd2a17834eb0f0a5e067f5ad7ecdf7b044b992f4d2cc7ee88",
+        "21f739560e8f3dcfd2a17834eb0f0a5e067f5ad7ecdf7b044b992f4d2cc7ee88"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/raw/D5H-2.json": {
+      "raw": [
+        "8c72c734491ecc99a8380144295a6376a9cd392a1871e72846aa680a7e46fae4",
+        "8c72c734491ecc99a8380144295a6376a9cd392a1871e72846aa680a7e46fae4",
+        "8c72c734491ecc99a8380144295a6376a9cd392a1871e72846aa680a7e46fae4"
+      ],
+      "canonical": [
+        "a89ecab1813c2865f13d994b33542a2645fbc5d20f089d939cf5a57f3977163e",
+        "a89ecab1813c2865f13d994b33542a2645fbc5d20f089d939cf5a57f3977163e",
+        "a89ecab1813c2865f13d994b33542a2645fbc5d20f089d939cf5a57f3977163e"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/raw/D5H-3.json": {
+      "raw": [
+        "1c8a1aa318bd9bb90867563c17e9d9b6720340d25adf4ce491f554c454274d30",
+        "1c8a1aa318bd9bb90867563c17e9d9b6720340d25adf4ce491f554c454274d30",
+        "1c8a1aa318bd9bb90867563c17e9d9b6720340d25adf4ce491f554c454274d30"
+      ],
+      "canonical": [
+        "dbc4ae6fc740ba2e327e0754d75e13674e3b30d7394b10ccfd373a743efaed3d",
+        "dbc4ae6fc740ba2e327e0754d75e13674e3b30d7394b10ccfd373a743efaed3d",
+        "dbc4ae6fc740ba2e327e0754d75e13674e3b30d7394b10ccfd373a743efaed3d"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/raw/D5H-4.json": {
+      "raw": [
+        "14096d2a59c891408778533643954cf8380658f2047f68af069a4adb9a28f94c",
+        "14096d2a59c891408778533643954cf8380658f2047f68af069a4adb9a28f94c",
+        "14096d2a59c891408778533643954cf8380658f2047f68af069a4adb9a28f94c"
+      ],
+      "canonical": [
+        "7a51b5113acdd2fa1aeec52a602d970f60aaf80f7d5275ef05b6fde454a1b287",
+        "7a51b5113acdd2fa1aeec52a602d970f60aaf80f7d5275ef05b6fde454a1b287",
+        "7a51b5113acdd2fa1aeec52a602d970f60aaf80f7d5275ef05b6fde454a1b287"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/raw/D5H-5.json": {
+      "raw": [
+        "d19b2579de0dccd65e8eab57351a9b015b4e416d2b3e0fa02d940ca3314b6998",
+        "d19b2579de0dccd65e8eab57351a9b015b4e416d2b3e0fa02d940ca3314b6998",
+        "d19b2579de0dccd65e8eab57351a9b015b4e416d2b3e0fa02d940ca3314b6998"
+      ],
+      "canonical": [
+        "92ee753071da8def6fcb0eb23dee190646100a85707dae87a7c3d8f6a7e9b946",
+        "92ee753071da8def6fcb0eb23dee190646100a85707dae87a7c3d8f6a7e9b946",
+        "92ee753071da8def6fcb0eb23dee190646100a85707dae87a7c3d8f6a7e9b946"
+      ],
+      "exact": true
+    },
+    "studies/drivaerml/remit-v05/round/results/steps4to7-v0.6/summary.md": {
+      "raw": [
+        "ac9579182e799233d0c22c37e70362fabd44022eac9dd599a2c272faca2cbdd4",
+        "ac9579182e799233d0c22c37e70362fabd44022eac9dd599a2c272faca2cbdd4",
+        "ac9579182e799233d0c22c37e70362fabd44022eac9dd599a2c272faca2cbdd4"
+      ],
+      "canonical": [
+        "ac9579182e799233d0c22c37e70362fabd44022eac9dd599a2c272faca2cbdd4",
+        "ac9579182e799233d0c22c37e70362fabd44022eac9dd599a2c272faca2cbdd4",
+        "ac9579182e799233d0c22c37e70362fabd44022eac9dd599a2c272faca2cbdd4"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/pipe-re4000/cuts/gnielinski-2013--as-written.csv.gz": {
+      "raw": [
+        "e47c699aa8b4a797ea20f82ab019051e41946380aa318049d37278e9dd600bba",
+        "e47c699aa8b4a797ea20f82ab019051e41946380aa318049d37278e9dd600bba",
+        "e47c699aa8b4a797ea20f82ab019051e41946380aa318049d37278e9dd600bba"
+      ],
+      "canonical": [
+        "395c0ead5775274c275e54fde17b57b2a2fa0b307da49618078228f24cfa69b1",
+        "395c0ead5775274c275e54fde17b57b2a2fa0b307da49618078228f24cfa69b1",
+        "395c0ead5775274c275e54fde17b57b2a2fa0b307da49618078228f24cfa69b1"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/pipe-re4000/cuts/gnielinski-2013--edge-4000.csv.gz": {
+      "raw": [
+        "c744756f33c9d6efc1ff832e813905efd91074a0a7645490b6315339e748a585",
+        "c744756f33c9d6efc1ff832e813905efd91074a0a7645490b6315339e748a585",
+        "c744756f33c9d6efc1ff832e813905efd91074a0a7645490b6315339e748a585"
+      ],
+      "canonical": [
+        "e1eed0f906efd8f0326b6688a2e1f044d1c996f29d25aafc163dfa983b9945a6",
+        "e1eed0f906efd8f0326b6688a2e1f044d1c996f29d25aafc163dfa983b9945a6",
+        "e1eed0f906efd8f0326b6688a2e1f044d1c996f29d25aafc163dfa983b9945a6"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/pipe-re4000/fixed-cuts/gnielinski-2013--as-written.json": {
+      "raw": [
+        "f75b78d35ca9b3c149d174884b8046d1c17dd034259635a00fde1cfb5393eba7",
+        "f75b78d35ca9b3c149d174884b8046d1c17dd034259635a00fde1cfb5393eba7",
+        "f75b78d35ca9b3c149d174884b8046d1c17dd034259635a00fde1cfb5393eba7"
+      ],
+      "canonical": [
+        "b64f1e1c4bed5eaff224afa619b0a6d7a4c02abf4d56f80f137cde83ed4ed0ee",
+        "b64f1e1c4bed5eaff224afa619b0a6d7a4c02abf4d56f80f137cde83ed4ed0ee",
+        "b64f1e1c4bed5eaff224afa619b0a6d7a4c02abf4d56f80f137cde83ed4ed0ee"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/pipe-re4000/fixed-cuts/gnielinski-2013--edge-4000.json": {
+      "raw": [
+        "8a59c5de86273c550253327665648c1c2453581a75d5675ba1188720061dd874",
+        "8a59c5de86273c550253327665648c1c2453581a75d5675ba1188720061dd874",
+        "8a59c5de86273c550253327665648c1c2453581a75d5675ba1188720061dd874"
+      ],
+      "canonical": [
+        "aeb1cb7d56c2fd752887531d3ff8dbae3a1210173eeca960569e8ed1a7a7f5c5",
+        "aeb1cb7d56c2fd752887531d3ff8dbae3a1210173eeca960569e8ed1a7a7f5c5",
+        "aeb1cb7d56c2fd752887531d3ff8dbae3a1210173eeca960569e8ed1a7a7f5c5"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/steps4to7/results-v0.6/airfoil.json": {
+      "raw": [
+        "84fedfd0db141590e856c076f021fcb0f1aef5aa82639408769062cc1077dd99",
+        "84fedfd0db141590e856c076f021fcb0f1aef5aa82639408769062cc1077dd99",
+        "84fedfd0db141590e856c076f021fcb0f1aef5aa82639408769062cc1077dd99"
+      ],
+      "canonical": [
+        "940d7022c0ba8fa15f4e1d335261509d37f35a8c062ab39b6fd87dc41e1e5879",
+        "940d7022c0ba8fa15f4e1d335261509d37f35a8c062ab39b6fd87dc41e1e5879",
+        "940d7022c0ba8fa15f4e1d335261509d37f35a8c062ab39b6fd87dc41e1e5879"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/steps4to7/results-v0.6/pipe-wall-known.json": {
+      "raw": [
+        "c3b83fb376519b3df47d8fa87ae19171c5079c572ce0e520d7d56480587f4716",
+        "c3b83fb376519b3df47d8fa87ae19171c5079c572ce0e520d7d56480587f4716",
+        "c3b83fb376519b3df47d8fa87ae19171c5079c572ce0e520d7d56480587f4716"
+      ],
+      "canonical": [
+        "b2e3e0c760a8d5b92802082b40d081847b4ce81ab4ee923572a5305fddfaa2dc",
+        "b2e3e0c760a8d5b92802082b40d081847b4ce81ab4ee923572a5305fddfaa2dc",
+        "b2e3e0c760a8d5b92802082b40d081847b4ce81ab4ee923572a5305fddfaa2dc"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/steps4to7/results-v0.6/pipe-wall-unknown.json": {
+      "raw": [
+        "c3345872598a2286c58393ff04522a9001129f18ae213bcee0bf54fcc8be63dc",
+        "c3345872598a2286c58393ff04522a9001129f18ae213bcee0bf54fcc8be63dc",
+        "c3345872598a2286c58393ff04522a9001129f18ae213bcee0bf54fcc8be63dc"
+      ],
+      "canonical": [
+        "006484dfb81886b0814d1221a351efd69b4f453d7b4e925e7e21a9fb4a9677ec",
+        "006484dfb81886b0814d1221a351efd69b4f453d7b4e925e7e21a9fb4a9677ec",
+        "006484dfb81886b0814d1221a351efd69b4f453d7b4e925e7e21a9fb4a9677ec"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/steps4to7/results-v0.6/results.md": {
+      "raw": [
+        "0a26c5b4e477482745aa3c8f06633391a4393aaef9005c3e6071b04c709e5c5f",
+        "0a26c5b4e477482745aa3c8f06633391a4393aaef9005c3e6071b04c709e5c5f",
+        "0a26c5b4e477482745aa3c8f06633391a4393aaef9005c3e6071b04c709e5c5f"
+      ],
+      "canonical": [
+        "0a26c5b4e477482745aa3c8f06633391a4393aaef9005c3e6071b04c709e5c5f",
+        "0a26c5b4e477482745aa3c8f06633391a4393aaef9005c3e6071b04c709e5c5f",
+        "0a26c5b4e477482745aa3c8f06633391a4393aaef9005c3e6071b04c709e5c5f"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/steps4to7/results-v0.6/sphere-fluid-known.json": {
+      "raw": [
+        "1bfed5e7c7df01b5526555040247cf10b03eb606eb8521b12ad3437ec3224151",
+        "cebf2831c2fd70047b4fe84a41c4937c18684c83a2c45b3db7121bfd096aa120",
+        "1bfed5e7c7df01b5526555040247cf10b03eb606eb8521b12ad3437ec3224151"
+      ],
+      "canonical": [
+        "ce1bf31dd97a86c5a4e7d07c45657a7bfb770bcee70359eb0376869b49856cd4",
+        "ce1bf31dd97a86c5a4e7d07c45657a7bfb770bcee70359eb0376869b49856cd4",
+        "ce1bf31dd97a86c5a4e7d07c45657a7bfb770bcee70359eb0376869b49856cd4"
+      ],
+      "exact": true
+    },
+    "studies/rq1-throwaway/steps4to7/results-v0.6/sphere-fluid-unknown.json": {
+      "raw": [
+        "ca128c03113efb69a6ed9c3da895e4120e8f4d1a9baf27921167371c3b5a975e",
+        "ca128c03113efb69a6ed9c3da895e4120e8f4d1a9baf27921167371c3b5a975e",
+        "ca128c03113efb69a6ed9c3da895e4120e8f4d1a9baf27921167371c3b5a975e"
+      ],
+      "canonical": [
+        "f0387ee672579520cbda31ab4365bdee38f301ae40b65cbde015e5234d544701",
+        "f0387ee672579520cbda31ab4365bdee38f301ae40b65cbde015e5234d544701",
+        "f0387ee672579520cbda31ab4365bdee38f301ae40b65cbde015e5234d544701"
+      ],
+      "exact": true
+    }
+  }
+}
