@@ -1,0 +1,62 @@
+{
+  "airfoil": {
+    "exact": 2450,
+    "sha256": "58aaccab9a626db95f3ee105abbb0b5e17c03de96fd03dd2e54d9548051a7fb4"
+  },
+  "pipe-wall-known": {
+    "exact": 4450,
+    "sha256": "c70895eee3841a56be0edf921a75cf8a6faae2cd4319c0ac3649232743541300"
+  },
+  "pipe-wall-unknown": {
+    "exact": 4450,
+    "sha256": "4178c1d74012509e762f8e1edb280bfd807f9758a263f79844931b25d88a61b3"
+  },
+  "sphere-fluid-known": {
+    "exact": 4450,
+    "sha256": "da2cf19087bec44ae649fbef7362d4f88316d2964a8610d6d7ed09fa93d08380"
+  },
+  "sphere-fluid-unknown": {
+    "exact": 4450,
+    "sha256": "6bbab4b3d33b20432f6b990dd30e1f3925f86a22dfe78183aa8ee56346cc3ae4"
+  },
+  "as-written/P5H-1": {
+    "exact": 4450,
+    "sha256": "ec6bf79e9f599693674e00c5b037162a4774344d8effd282ebbf17454c936cab"
+  },
+  "as-written/P5H-2": {
+    "exact": 4450,
+    "sha256": "ec6bf79e9f599693674e00c5b037162a4774344d8effd282ebbf17454c936cab"
+  },
+  "as-written/P5H-3": {
+    "exact": 4450,
+    "sha256": "a3663cf914747f0715b33228006c6575def9abfcbf01e0b3510ebef118ea52c5"
+  },
+  "as-written/P5H-4": {
+    "exact": 4450,
+    "sha256": "ec6bf79e9f599693674e00c5b037162a4774344d8effd282ebbf17454c936cab"
+  },
+  "as-written/P5H-5": {
+    "exact": 4450,
+    "sha256": "2105592e49cdc5abdda7612c54f742788ebea3bfe49fe98615cf81fecd998c07"
+  },
+  "edge-4000/P5H-1": {
+    "exact": 4450,
+    "sha256": "4e3aefc08a9357579637f7a54f62c412e8e4e2d21b19b4468bd3975e1fd1511e"
+  },
+  "edge-4000/P5H-2": {
+    "exact": 4450,
+    "sha256": "4e3aefc08a9357579637f7a54f62c412e8e4e2d21b19b4468bd3975e1fd1511e"
+  },
+  "edge-4000/P5H-3": {
+    "exact": 4450,
+    "sha256": "7a68d06c2136bab4e29c936b3f36d1b365e9e70e5593aeb05d302be927d44cb5"
+  },
+  "edge-4000/P5H-4": {
+    "exact": 4450,
+    "sha256": "4e3aefc08a9357579637f7a54f62c412e8e4e2d21b19b4468bd3975e1fd1511e"
+  },
+  "edge-4000/P5H-5": {
+    "exact": 4450,
+    "sha256": "16171ce4aece0b38d1bcf35634e6447b1d238f3a0eeef8be3cfad5e69f542fe5"
+  }
+}
