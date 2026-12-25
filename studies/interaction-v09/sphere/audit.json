@@ -1,0 +1,109 @@
+{
+ "rows": [
+  {
+   "i": 0,
+   "j": 0,
+   "exceedances": 0,
+   "answered": 200,
+   "missing": 0,
+   "interval": [
+    0.0,
+    0.018275340355136248
+   ]
+  },
+  {
+   "i": 0,
+   "j": 1,
+   "exceedances": 37,
+   "answered": 200,
+   "missing": 0,
+   "interval": [
+    0.13372866017976162,
+    0.24586346244867838
+   ]
+  },
+  {
+   "i": 1,
+   "j": 0,
+   "exceedances": 0,
+   "answered": 200,
+   "missing": 0,
+   "interval": [
+    0.0,
+    0.018275340355136248
+   ]
+  },
+  {
+   "i": 1,
+   "j": 1,
+   "exceedances": 48,
+   "answered": 200,
+   "missing": 0,
+   "interval": [
+    0.18257190389247274,
+    0.3053062856471394
+   ]
+  },
+  {
+   "i": 2,
+   "j": 0,
+   "exceedances": 0,
+   "answered": 200,
+   "missing": 0,
+   "interval": [
+    0.0,
+    0.018275340355136248
+   ]
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "exceedances": 124,
+   "answered": 200,
+   "missing": 0,
+   "interval": [
+    0.5488512420834482,
+    0.6875345648223296
+   ]
+  }
+ ],
+ "arms": {
+  "A": {
+   "exceedances": 0,
+   "answered": 600,
+   "incomplete": [],
+   "below_target": []
+  },
+  "B": {
+   "exceedances": 0,
+   "answered": 600,
+   "incomplete": [],
+   "below_target": []
+  },
+  "C": {
+   "exceedances": 0,
+   "answered": 600,
+   "incomplete": [],
+   "below_target": []
+  },
+  "D": {
+   "exceedances": 0,
+   "answered": 600,
+   "incomplete": [],
+   "below_target": []
+  },
+  "E": {
+   "exceedances": 0,
+   "answered": 600,
+   "incomplete": [],
+   "below_target": []
+  }
+ },
+ "model": "9acfa42cbe225ce0aac38f8061132def6aacb358d3fcaee390a521601643c1ab",
+ "sha256": "ae0fe8bdb95c21b18d0906d05c49bec0fd9ccd8220c5e3d831a75a39f66fdf60",
+ "draws_per_state": 200,
+ "attempts": 1200,
+ "missing": 0,
+ "seconds": 0.08016167499954463,
+ "previous": "b77e791e1c9855254c3fd9e104e5f5103b5614929a76f8a44f9b61203dfc07c2"
+}

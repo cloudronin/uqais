@@ -1,0 +1,87 @@
+{
+ "rows": [
+  {
+   "i": 0,
+   "j": 0,
+   "exceedances": 0,
+   "answered": 18,
+   "missing": 2,
+   "interval": [
+    0.0,
+    0.18530196813785224
+   ]
+  },
+  {
+   "i": 0,
+   "j": 1,
+   "exceedances": 0,
+   "answered": 20,
+   "missing": 0,
+   "interval": [
+    0.0,
+    0.16843347098308534
+   ]
+  },
+  {
+   "i": 1,
+   "j": 0,
+   "exceedances": 0,
+   "answered": 20,
+   "missing": 0,
+   "interval": [
+    0.0,
+    0.16843347098308534
+   ]
+  },
+  {
+   "i": 1,
+   "j": 1,
+   "exceedances": 0,
+   "answered": 20,
+   "missing": 0,
+   "interval": [
+    0.0,
+    0.16843347098308534
+   ]
+  }
+ ],
+ "arms": {
+  "A": {
+   "exceedances": 0,
+   "answered": 0,
+   "incomplete": [],
+   "below_target": []
+  },
+  "B": {
+   "exceedances": 0,
+   "answered": 0,
+   "incomplete": [],
+   "below_target": []
+  },
+  "C": {
+   "exceedances": 0,
+   "answered": 0,
+   "incomplete": [],
+   "below_target": []
+  },
+  "D": {
+   "exceedances": 0,
+   "answered": 0,
+   "incomplete": [],
+   "below_target": []
+  },
+  "E": {
+   "exceedances": 0,
+   "answered": 0,
+   "incomplete": [],
+   "below_target": []
+  }
+ },
+ "model": "cad1e63c6e1736620027ec6a5257d1b74e864d34d0cfdcec8ece0aaa5ad4b6c1",
+ "sha256": "62870bfe9decf44507245fcd653dd66358c41dc7a9c7154f7475b31cc18db2e4",
+ "draws_per_state": 20,
+ "attempts": 80,
+ "missing": 2,
+ "seconds": 34.09310540899969,
+ "previous": "9307b0879bb35f4408b43466fe0d75745bfb29e4a501f7f98bf0345634f08a69"
+}
