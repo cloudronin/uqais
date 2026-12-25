@@ -1,0 +1,12 @@
+Verified 27200 distinct cases, 12 conditional limits and 7 pairs
+Verified 420 transfer attempts and two industrial abstentions
+........................................................................ [ 35%]
+................................................................... [ 68%]
+.................................................................        [100%]
+204 passed, 5 subtests passed in 25.86s
+Checked both training scores and frozen scale {'option': 'B', 'Aref_m2': 2.1492484989700613}
+Checked validation record, passed = True
+Checked both training scores and frozen scale {'option': 'B', 'Aref_m2': 2.1492484989700613}
+Checked validation record, passed = True
+500 cuts verified. Fewer 260, equal 227, more 13.
+Coverage below 90% in 31 of 277 cuts with accepted audit cars.
