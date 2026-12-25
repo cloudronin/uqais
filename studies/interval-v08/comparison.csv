@@ -1,0 +1,321 @@
+mode,query,tolerance,content,decision,lower,upper,width,exceedance_bound,worst_upper,emp_min,emp_max,endpoints,legacy,checks,violations,min_hits,sampled_failure
+continuous,1200-1800,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,1200-1800,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,1200-1800,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,1200-1800,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,1200-1800,0.1,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.1,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.1,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.1,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.15,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.15,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.15,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.15,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.2,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.2,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.2,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.2,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.3,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.3,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.3,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,1200-1800,0.3,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,2000-2600,0.05,0.75,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4400,3381,0,True
+continuous,2000-2600,0.05,0.8,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4400,3381,0,True
+continuous,2000-2600,0.05,0.9,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4400,3381,0,True
+continuous,2000-2600,0.05,0.95,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4400,3381,0,True
+continuous,2000-2600,0.1,0.75,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4400,2530,0,True
+continuous,2000-2600,0.1,0.8,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4400,2530,0,True
+continuous,2000-2600,0.1,0.9,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4400,2530,0,True
+continuous,2000-2600,0.1,0.95,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4400,2530,0,True
+continuous,2000-2600,0.15,0.75,fails content,0.0,1.0,1.0,1.0,0.28125,,,True,defer,4400,1668,16,True
+continuous,2000-2600,0.15,0.8,fails content,0.0,1.0,1.0,1.0,0.28125,,,True,defer,4400,1668,16,True
+continuous,2000-2600,0.15,0.9,fails content,0.0,1.0,1.0,1.0,0.28125,,,False,defer,4400,1668,16,True
+continuous,2000-2600,0.15,0.95,fails content,0.0,1.0,1.0,1.0,0.28125,,,False,defer,4400,1668,16,True
+continuous,2000-2600,0.2,0.75,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4400,1013,42,True
+continuous,2000-2600,0.2,0.8,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4400,1013,42,True
+continuous,2000-2600,0.2,0.9,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4400,1013,42,True
+continuous,2000-2600,0.2,0.95,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4400,1013,42,True
+continuous,2000-2600,0.3,0.75,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4400,338,116,True
+continuous,2000-2600,0.3,0.8,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4400,338,116,True
+continuous,2000-2600,0.3,0.9,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4400,338,116,True
+continuous,2000-2600,0.3,0.95,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4400,338,116,True
+continuous,2600-3400,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,2552,9,True
+continuous,2600-3400,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,2552,9,True
+continuous,2600-3400,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,2552,9,True
+continuous,2600-3400,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,2552,9,True
+continuous,2600-3400,0.1,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.1,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.1,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.1,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.15,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.15,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.15,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.15,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.2,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.2,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.2,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.2,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.3,0.75,accept,0.80078125,1.0,0.19921875,0.19921875,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.3,0.8,accept,0.80078125,1.0,0.19921875,0.19921875,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.3,0.9,insufficient evidence,0.80078125,1.0,0.19921875,0.19921875,1.0,,,True,defer,4200,0,200,False
+continuous,2600-3400,0.3,0.95,insufficient evidence,0.80078125,1.0,0.19921875,0.19921875,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,470,68,True
+continuous,3500-4500,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,470,68,True
+continuous,3500-4500,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,470,68,True
+continuous,3500-4500,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,470,68,True
+continuous,3500-4500,0.1,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3500-4500,0.1,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3500-4500,0.1,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3500-4500,0.1,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3500-4500,0.15,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.15,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.15,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.15,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.2,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.2,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.2,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.2,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.3,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.3,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.3,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,3500-4500,0.3,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,1137,45,True
+continuous,4000-6000,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,1137,45,True
+continuous,4000-6000,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,1137,45,True
+continuous,4000-6000,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,1137,45,True
+continuous,4000-6000,0.1,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.1,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.1,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.1,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.15,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.15,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.15,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.15,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.2,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.2,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.2,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.2,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.3,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.3,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.3,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4000-6000,0.3,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.1,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.1,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.1,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.1,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,8000-12000,0.15,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.15,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.15,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.15,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.2,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.2,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.2,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.2,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.3,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.3,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.3,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,8000-12000,0.3,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,1800-4800,0.05,0.75,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4600,2136,0,True
+continuous,1800-4800,0.05,0.8,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4600,2136,0,True
+continuous,1800-4800,0.05,0.9,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4600,2136,0,True
+continuous,1800-4800,0.05,0.95,fails content,0.0,1.0,1.0,1.0,0.0,,,False,defer,4600,2136,0,True
+continuous,1800-4800,0.1,0.75,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4600,689,0,True
+continuous,1800-4800,0.1,0.8,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4600,689,0,True
+continuous,1800-4800,0.1,0.9,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4600,689,0,True
+continuous,1800-4800,0.1,0.95,fails content,0.0,1.0,1.0,1.0,0.10546875,,,False,defer,4600,689,0,True
+continuous,1800-4800,0.15,0.75,fails content,0.0,1.0,1.0,1.0,0.28125,,,True,defer,4600,482,16,True
+continuous,1800-4800,0.15,0.8,fails content,0.0,1.0,1.0,1.0,0.28125,,,True,defer,4600,482,16,True
+continuous,1800-4800,0.15,0.9,fails content,0.0,1.0,1.0,1.0,0.28125,,,True,defer,4600,482,16,True
+continuous,1800-4800,0.15,0.95,fails content,0.0,1.0,1.0,1.0,0.28125,,,True,defer,4600,482,16,True
+continuous,1800-4800,0.2,0.75,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4600,294,47,True
+continuous,1800-4800,0.2,0.8,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4600,294,47,True
+continuous,1800-4800,0.2,0.9,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4600,294,47,True
+continuous,1800-4800,0.2,0.95,fails content,0.0,1.0,1.0,1.0,0.4375,,,True,defer,4600,294,47,True
+continuous,1800-4800,0.3,0.75,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4600,143,113,True
+continuous,1800-4800,0.3,0.8,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4600,143,113,True
+continuous,1800-4800,0.3,0.9,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4600,143,113,True
+continuous,1800-4800,0.3,0.95,fails content,0.0,1.0,1.0,1.0,0.71484375,,,True,defer,4600,143,113,True
+continuous,300-400,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.1,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.1,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.1,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.1,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.15,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.15,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.15,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.15,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.2,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.2,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.2,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.2,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.3,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.3,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.3,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,300-400,0.3,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,2299-2301,0.05,0.75,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.05,0.8,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.05,0.9,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.05,0.95,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.1,0.75,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.1,0.8,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.1,0.9,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.1,0.95,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2299-2301,0.15,0.75,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3827,17,True
+continuous,2299-2301,0.15,0.8,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3827,17,True
+continuous,2299-2301,0.15,0.9,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3827,17,True
+continuous,2299-2301,0.15,0.95,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3827,17,True
+continuous,2299-2301,0.2,0.75,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3150,50,True
+continuous,2299-2301,0.2,0.8,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3150,50,True
+continuous,2299-2301,0.2,0.9,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3150,50,True
+continuous,2299-2301,0.2,0.95,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3150,50,True
+continuous,2299-2301,0.3,0.75,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1757,116,True
+continuous,2299-2301,0.3,0.8,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1757,116,True
+continuous,2299-2301,0.3,0.9,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1757,116,True
+continuous,2299-2301,0.3,0.95,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1757,116,True
+continuous,2300-2301,0.05,0.75,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.05,0.8,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.05,0.9,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.05,0.95,fails content,0.0,0.10546875,0.10546875,1.0,0.0,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.1,0.75,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.1,0.8,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.1,0.9,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.1,0.95,fails content,0.0,0.296875,0.296875,1.0,0.10546875,,,False,defer,4200,4200,0,True
+continuous,2300-2301,0.15,0.75,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3822,18,True
+continuous,2300-2301,0.15,0.8,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3822,18,True
+continuous,2300-2301,0.15,0.9,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3822,18,True
+continuous,2300-2301,0.15,0.95,fails content,0.0,0.46484375,0.46484375,1.0,0.28125,,,False,defer,4200,3822,18,True
+continuous,2300-2301,0.2,0.75,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3045,55,True
+continuous,2300-2301,0.2,0.8,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3045,55,True
+continuous,2300-2301,0.2,0.9,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3045,55,True
+continuous,2300-2301,0.2,0.95,fails content,0.0,0.6171875,0.6171875,1.0,0.4375,,,False,defer,4200,3045,55,True
+continuous,2300-2301,0.3,0.75,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1550,125,True
+continuous,2300-2301,0.3,0.8,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1550,125,True
+continuous,2300-2301,0.3,0.9,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1550,125,True
+continuous,2300-2301,0.3,0.95,fails content,0.19140625,0.890625,0.69921875,0.80859375,0.71484375,,,False,defer,4200,1550,125,True
+continuous,3999-4001,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3999-4001,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3999-4001,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3999-4001,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,3999-4001,0.1,0.75,insufficient evidence,0.328125,1.0,0.671875,0.671875,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.1,0.8,insufficient evidence,0.328125,1.0,0.671875,0.671875,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.1,0.9,insufficient evidence,0.328125,1.0,0.671875,0.671875,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.1,0.95,insufficient evidence,0.328125,1.0,0.671875,0.671875,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.15,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.15,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.15,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.15,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.2,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.2,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.2,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.2,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.3,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.3,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.3,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,3999-4001,0.3,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.1,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.1,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.1,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.1,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,4100-4200,0.15,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.15,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.15,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.15,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.2,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.2,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.2,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.2,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.3,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.3,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.3,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,4100-4200,0.3,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,15000-15500,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,15000-15500,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,15000-15500,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,False,defer,4200,0,200,False
+continuous,15000-15500,0.1,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.1,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.1,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.1,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.15,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.15,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.15,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.15,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.2,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.2,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.2,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.2,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.3,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.3,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.3,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,15000-15500,0.3,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.05,0.75,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.05,0.8,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.05,0.9,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.05,0.95,insufficient evidence,0.0,1.0,1.0,1.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.1,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.1,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.1,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.1,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.15,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.15,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.15,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.15,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.2,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.2,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.2,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.2,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.3,0.75,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.3,0.8,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.3,0.9,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,49000-50000,0.3,0.95,accept,1.0,1.0,0.0,0.0,1.0,,,True,defer,4200,0,200,False
+continuous,180-220,0.05,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.05,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.05,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.05,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.1,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.1,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.1,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.1,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.15,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.15,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.15,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.15,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.2,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.2,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.2,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.2,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.3,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.3,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.3,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,180-220,0.3,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.05,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.05,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.05,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.05,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.1,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.1,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.1,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.1,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.15,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.15,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.15,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.15,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.2,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.2,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.2,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.2,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.3,0.75,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.3,0.8,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.3,0.9,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,
+continuous,49999-50001,0.3,0.95,not assessed,0.0,1.0,1.0,1.0,1.0,,,,defer,0,,,

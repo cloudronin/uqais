@@ -1,0 +1,64 @@
+{
+  "version": "v0.8 candidate",
+  "baseline": "89bdda5166133e3fa03ef0fa406ebf2172f17a82",
+  "registered": "b83a2d2",
+  "locked": "17152ed9d736bd38b5e223d500a1c02ae1e31c11",
+  "signed": false,
+  "build": {
+    "points": 56,
+    "seed": 0,
+    "reference": "gnielinski-2013",
+    "wall": "uniform_heat_flux"
+  },
+  "calibration": {
+    "pipe": 70701,
+    "transfer": 70801,
+    "excluded_old_audits": [
+      70702,
+      70802
+    ]
+  },
+  "audit": {
+    "seed": 808101,
+    "key": "query index, draw",
+    "references": 59400,
+    "population": "common log-uniform Pr per interval across all its Re"
+  },
+  "sha256": {
+    "../../docs/protocols/uqais-v0.8.md": "621899f12427b76ba828157aac17aa9002590d8550ec866805e25ceb03120794",
+    "../interval-v07/run.py": "742fd3566603a6aa29867f88fdf5c9a7dcf39da5340b990708bc4cc80e720c56",
+    "../interval-v07/samples.csv": "1a4960cc3dd402aef840275741329631a9b90ffee798643c00ee7772a3a1023e",
+    "../interval-v07/results.json": "6924c1807b225d2c51641e092a3326e43818bf5636a8d3813841782d2aa0f595",
+    "../interval-v07/transfer/samples.csv": "fc599362d4aa4de34861fad93e25aac9301d9203ea594cb5dbf93bfa34bfb3a7",
+    "../interval-v07/transfer/results.json": "10ffe7602e75c5620b8c0c1ee74b194880e2a082d2e82368ffca83d008782d23",
+    "../rq1-throwaway/build.py": "043ecb495792b06e88d1bd984e4113bd580131796a8656e27f630709033a4fa1",
+    "../rq1-throwaway/steps4to7/draw.py": "4796b346edbcd331eb59902c3afabb9e93e72b87b2db2c4c49789d7ae887947a",
+    "../../src/uqais/route_bound.py": "8bcd8f8e756e13fec9febd516322dd77d9d8a1ac8aace29e825402212463b635",
+    "../rq1-throwaway/pipe-re4000/plan.md": "18289c669888312f1a162322def5b46dcd6a9ab1b648e4d1eb5b36e3911f001f",
+    "audit.csv": "2afb856f63af18963fc1edb58e944f7298fcb255e224b846e18aad27c5a4f971",
+    "audit.py": "6108fdc749b1a430d32577143bacb8cc2e291b0bb42aa0d789f789a620e4752b",
+    "boxes.json": "f3bd489a98b39014f2ebfb2ea06825dbbdf39709afd2aae573560af2d2a08a0e",
+    "calculator.py": "bb649846ece290323a311989d4a01f65cbc2e7fdc77c7dd886312e3026fb4310",
+    "certify.py": "d87e7bcca6da076abb29002bb66f43289a9ae97c529b5efa6a833e94fbcc5380",
+    "checks.py": "d730a777008a516cb1396557749a311c86edbf522fdbd3013f1ec337d303aad6",
+    "comparison.csv": "eef01ce70ed99a383740c435664e99e265d7beee29bb40a9761e31fe73f9e2c3",
+    "continuous.png": "c879671a969f48ac726b337f937732657f38ed25051bc97ea7d447a4f37a1efe",
+    "cost.txt": "5ea72642a7e90059d05c08d2b1ad666f1b2ff0a48adea176682d417645161cad",
+    "decisions.csv": "5face773f2627367b0def7fb50d966efe323ad2f66cdb24138e0a289e55c685b",
+    "decisions.py": "879f8b335263b5a795458eacfbeef79daff101ce0df6995fc67f002ea6879614",
+    "design.json": "923a4325bd1021a5f56f93a96c6c9b5e447c03aea50b66015daa21e24ad87830",
+    "enclosure.py": "06cc9a7c5e55313f3933b788a7d167ad99b75d1746cf2242f736abc6edcb881a",
+    "finite.json": "8b7b047bd2e72118c6e05b1c2006aaa4253ab3aa5a61cf060795ca1c660a3218",
+    "finite.png": "d4ba79287d639a662e101359f24e15b6c6a9be6c6e43a0bc6f0ea4641c7dfc91",
+    "freeze.py": "0575190e12b2a9ec6771889406069a0a8eed99dc192e9a9a843beb7d424f9eaa",
+    "legacy-tests.txt": "94157bc2b47dbc5863bb425a72b54dd2672b5cd06a259451b3353d3697bde712",
+    "lineage.py": "eaacbea01ce8944a9099914b836b9086e616efc2b8c825430b18936fbae33173",
+    "map.png": "3364509c82067738807e11da7537a678f57d18763e678b9ced5c6e453c0da91d",
+    "model.json": "834fa3d61befe1e2c80f3ee537c64e49eff6ab5f8213262f930efde80498247e",
+    "report.py": "39258dfa265db596806690cf9f0dbdca835040eca98fac56b503a2adc2855cf8",
+    "requirements.txt": "e6c0e74fe6dd15c1a8713a21826853f420698ae8894bc9bbf35f835fec4aab99",
+    "scores.csv": "7da9c392318aa6f82d7c5913d9d6fd726ba60f1de61a1800b993984f872498cc",
+    "sweep.csv": "7518415b0073b5c51c6c47be22d2f1c3b915ffeeaf2b369b4e90cb6b8ca3d4c1",
+    "tradeoff.png": "4d544fa12b5f5775a055990ae12efdfeff179b6da5b111c983c69dfe242722aa"
+  }
+}
