@@ -3508,3 +3508,48 @@ does not. Every case records its speed, and the reading scripts use it. The batc
   here halved. Skin friction coefficients rise by about 11–15 % (flat-plate scaling, Re to the −0.15 to −0.2).
   Downforce is mostly pressure, which moves less. That is under the 0.10 m² limit, and near what one pair of
   runs can resolve (about 0.02 m², from h05l's standard error of 21 N per run).
+
+### Convergence: h05l run to 5000 iterations, and the average rule D-105 (2026-12-25)
+
+**h05l failed D-45's convergence checks.** The h05l section above did not say so. Over its last 500 iterations its
+downforce scatter was 9.3 %, its drift 5.5 % and its final p residual 0.0113. So did every other whole-car run.
+
+**A longer run does not fix it (measured).** h05l was continued from iteration 2500 to 5000 in a copy, nothing else
+changed. Over the last 500: scatter 13.3 %, drift 9.4 %, p residual 0.0122. The scatter of successive
+500-iteration windows from 1001 on was 10, 8, 9, 9, 11, 10, 8 and 13 %, with no downward trend.
+
+**The average does hold (measured).** SE from block means of 250 iterations:
+
+| Window | Downforce | SE | Drag |
+|---|---|---|---|
+| 1001–2500 | 1271 N, 0.847 m² | 0.012 m² | 1720 N |
+| 2501–5000 | 1306 N, 0.871 m² | 0.016 m² | 1717 N |
+| 1001–5000 | 1293 N, 0.862 m² | 0.011 m² | 1718 N |
+
+The first two differ by 35 N; the 95 % error bar of that difference is 63 N.
+
+**Rule D-105 replaces the force part of D-45.** It was fixed before the long run was read, apart from the cap and the
+exact form of the trend test, which came after. On the finished whole-car runs at 2500 iterations:
+
+| Run | Downforce SE, m² | Halves differ by / allowed, N | D-105 |
+|---|---|---|---|
+| h05a | 0.016 | −45 / 139 | pass |
+| h05b | 0.013 | +29 / 111 | pass |
+| h05c | 0.015 | −2 / 139 | pass |
+| h05d | 0.011 | +5 / 105 | pass |
+| h05d_nofw | 0.024 | +27 / 222 | runs on (SE) |
+| h05d_wfix | 0.014 | +59 / 102 | pass |
+| h05e | 0.013 | −10 / 118 | pass |
+| h05f | 0.014 | +82 / 52 | runs on (trend) |
+| h05l | 0.012 | +15 / 111 | pass |
+
+Drag passes on all nine (SE at most 0.004 m²).
+
+- **Cost (estimate, from simulated histories):** with h05l's block scatter about a third of the cases run on, to 2750
+  iterations on average over all cases. With the scatter of h05d_nofw, the noisiest, about two thirds do, to 3350.
+  A case that goes all the way to 9000 adds about 5.8 h. Cases at the edges of the plan may swing more: not assessed.
+- **Another published car behaves alike (measured from L-15's logs).** Its downforce swings by 16–18 % and its p
+  residual stays level from iteration 1000 to 9000, at 0.008.
+- **The p residual check is unchanged** (final value below 0.01). Every whole-car run so far misses it, so the
+  batch's first case will most likely still pause there.
+- **The saved surface and plane fields are still the last iteration's snapshot,** not an average.

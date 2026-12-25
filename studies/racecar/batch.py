@@ -22,6 +22,10 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
   base-car-exception.json is active, and for the car it names only, a first case that misses
   the plausibility band's CLA or CLA/CDA does not pause for that. Every other check still pauses,
   and the case keeps its true result. Set "active" to false there to switch it off.
+- **The average rule** (D-105, cfd/average.py). A case runs --iters iterations. If its average downforce or
+  drag is not yet known well enough, it runs on, 500 iterations at a time, until it is or it has run
+  --max-iters (9000). A case that still misses then is kept, but marked: "excluded" in its summary.json,
+  status "excluded" in batch.log. Whatever builds the training data must skip those (excluded() below).
 - **One speed.** The batch trains at one free-stream speed (cfd/speed.py U_INF). It pauses before any
   CFD if the plan names a speed, or if a finished case it would count ran at another one. Speed is
   the experiment's hidden variable, so its cases are run apart (run_case --speed, another folder).
@@ -51,6 +55,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from cfd.average import MAX_ITER  # noqa: E402
 from cfd.speed import U_INF, case_speed  # noqa: E402
 
 MIN_FREE_GB = 15.0
@@ -70,6 +75,19 @@ def done(data_root, cid):
 
 def failed(data_root, cid):
     return (data_root / cid / "failed.json").exists()
+
+
+def excluded(data_root, cid):
+    """Why a finished case must stay out of the training data, or None."""
+    return json.loads((data_root / cid / "summary.json").read_text()).get("excluded") if done(data_root, cid) else None
+
+
+def exclusion(s):
+    """The reason to exclude this result, or None: its average missed the rule at the last iteration."""
+    av = s.get("average")
+    if not av or av["passes"]:
+        return None
+    return f"average misses {av['rule']} after {av['last_iteration']} iterations"
 
 
 def rejected(data_root, cid):
@@ -182,7 +200,7 @@ def case_line(s, free):
     f = s.get("forces", {}).get("all", {})
     ch = s.get("checks", {})
     bad = [k for k, v in ch.items() if k != "all_pass" and not v]
-    status = "ok" if ch.get("all_pass") else ("checks-failed" if ch else "run-failed")
+    status = "ok" if ch.get("all_pass") else ("excluded" if s.get("excluded") else "checks-failed" if ch else "run-failed")
     return (f"{s.get('finished_utc', '?'):20s}  {s['case_id']:4s}  {s.get('split', '?'):8s}  {status:12s}  "
             f"{s.get('cells') or 0:9d}  {s.get('wall_s', 0) / 3600:5.2f}  {s.get('solve_s_per_iter', float('nan')):10.2f}  "
             f"{f.get('downforce_N', float('nan')):11.0f}  "
@@ -225,6 +243,7 @@ def main(argv=None, run_case=None, preflight=None):
     ap.add_argument("--exception", default=str(HERE / "base-car-exception.json"))
     ap.add_argument("--h0", type=float, default=None)
     ap.add_argument("--iters", type=int, default=None)
+    ap.add_argument("--max-iters", type=int, default=None, help=f"cap for a case that misses the average rule (default {MAX_ITER})")
     ap.add_argument("--max-cases", type=int, default=None)
     a = ap.parse_args(argv)
     root = Path(a.root)
@@ -232,6 +251,7 @@ def main(argv=None, run_case=None, preflight=None):
     cfg = json.loads(cfg_path.read_text()) if cfg_path.exists() else {}
     h0 = a.h0 or cfg.get("h0")
     iters = a.iters or cfg.get("iters")
+    max_iter = a.max_iters or cfg.get("max_iters") or MAX_ITER
     if not h0 or not iters:
         print("batch: no mesh level / iteration count set (batch-config.json); refusing to start")
         return 2
@@ -331,7 +351,7 @@ def main(argv=None, run_case=None, preflight=None):
                         return 0
                     r = nxt
                     continue
-                s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters)
+                s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters, max_iter=max_iter)
                 s["split"] = split
                 s["plan_case"] = plan_row["case_id"]
                 s["preflight_geometry"] = pf
@@ -347,6 +367,7 @@ def main(argv=None, run_case=None, preflight=None):
                     r = nxt
                     continue
                 streak = 0
+                s["excluded"] = exclusion(s)
                 if s.get("kept_files_verified"):
                     (data_root / cid / "summary.json").write_text(json.dumps(s, indent=2))
                 n_run += 1
@@ -367,7 +388,8 @@ def main(argv=None, run_case=None, preflight=None):
                     except Exception as e:  # noqa: BLE001 - pictures must never stop the batch
                         log_line(log, f"# pictures for {cid} failed: {e}")
                 break
-        log_line(log, f"# {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}  batch complete")
+        out = [r["case_id"] for r in rows + reserve if excluded(data_root, r["case_id"])]
+        log_line(log, f"# {_utc()}  batch complete; excluded from the training data: {', '.join(out) or 'none'}")
         return 0
     finally:
         lock.unlink(missing_ok=True)

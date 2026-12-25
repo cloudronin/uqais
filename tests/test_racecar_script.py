@@ -7,6 +7,7 @@ installed (the package's own test run does not need them).
 import csv
 import importlib.util
 import json
+import os
 import math
 import re
 import sys
@@ -275,6 +276,161 @@ class _OldWing:
         D.DIMS["fw391"] = self._old
 
 
+@unittest.skipUnless(HAVE_GEOM, "numpy / scipy not installed")
+class AverageRule(unittest.TestCase):
+    """D-105: a case is judged by its average, and runs on (to a cap) while that is not known well enough."""
+
+    def _history(self, end, amplitude=0.0, slope=0.0, down=1300.0, seed=0):
+        """Whole-car forces: each block of 250 iterations sits a random step off the mean."""
+        import numpy as np
+
+        it = np.arange(1, end + 1.0)
+        steps = np.random.default_rng(seed).normal(0, 1, 40)[((it - 1) // 250).astype(int)]
+        f = np.zeros((end, 3))
+        f[:, 0] = 1700.0
+        f[:, 2] = -(down + amplitude * steps + slope * it)
+        return it, f
+
+    def test_error_bar_trend_and_length(self):
+        import numpy as np
+
+        from cfd.average import judge
+
+        quiet = judge(*self._history(2500, amplitude=20), 50.0)
+        self.assertTrue(quiet["passes"])
+        self.assertEqual((quiet["window"], quiet["blocks"]), ([1001, 2500], 6))
+        noisy = judge(*self._history(2500, amplitude=200), 50.0)["downforce"]
+        self.assertFalse(noisy["se_ok"] or noisy["passes"])
+        trend = judge(*self._history(2500, amplitude=1, slope=0.03), 50.0)["downforce"]
+        self.assertTrue(trend["se_ok"])
+        self.assertFalse(trend["no_trend"] or trend["passes"])
+        self.assertTrue(judge(*self._history(1999), 50.0)["too_short"])
+        self.assertFalse(judge(*self._history(1999), 50.0)["passes"])
+        # by hand: block means 1..6 N times 60, so SE = 60 * sqrt(3.5 / 6)
+        it = np.arange(1, 2501.0)
+        f = np.zeros((2500, 3))
+        f[1000:, 2] = -60 * np.repeat(np.arange(1, 7), 250)
+        d = judge(it, f, 50.0)["downforce"]
+        self.assertAlmostEqual(d["mean_N"], 210.0)
+        self.assertAlmostEqual(d["se_N"], 60 * (3.5 / 6) ** 0.5)
+        self.assertAlmostEqual(d["ci95_m2"], 2.5706 * d["se_N"] / 1500, places=5)
+        self.assertAlmostEqual(d["halves_change_N"], 180.0)
+        self.assertAlmostEqual(d["halves_allowed_N"], 2.7764 * 60 * (2 / 3) ** 0.5, places=2)
+
+    def test_the_limit_is_an_area_so_it_follows_the_speed(self):
+        from cfd.average import judge
+
+        it, f = self._history(2500, amplitude=40)
+        self.assertTrue(judge(it, f, 50.0)["downforce"]["se_ok"])
+        self.assertFalse(judge(it, f, 25.0)["downforce"]["se_ok"])     # the same newtons are 4 times the area
+
+    def test_the_reported_forces_are_the_window_mean(self):
+        from cfd.run_case import summarise_forces
+
+        it, f = self._history(2500, amplitude=100)
+        f[:1000, 2] = 1e6                                                # start-up, never averaged
+        r = summarise_forces(it, f, 50.0)
+        self.assertEqual((r["averaged_over"], r["scatter_over_last"], r["iterations"]), (1500, 500, 2500))
+        self.assertAlmostEqual(r["downforce_N"], -f[1000:, 2].mean())
+        self.assertEqual(summarise_forces(it[:900], f[:900], 50.0)["averaged_over"], 500)
+
+    def _run(self, d, amplitude, max_iter, fail_at=None):
+        """run_case with the solver, mesh and field files stood in for; returns (summary, phases run)."""
+        import types
+        from unittest import mock
+
+        import numpy as np
+
+        from cfd import run_case as rc
+
+        phases = []
+        it, f = self._history(9000, amplitude=amplitude)
+
+        def write(case, *a, end_iter, **k):
+            (case / "system").mkdir(parents=True)
+            (case / "system" / "controlDict").write_text(f"endTime         {end_iter};\nwriteInterval   {end_iter};\n")
+            return {}
+
+        def popen(cmd, cwd, **k):
+            phase = cmd[2].split()[1:]
+            phases.append(" ".join(phase))
+            code = 0
+            if phase[0] != "mesh":
+                end = int((cwd / "system" / "controlDict").read_text().split()[1].rstrip(";"))
+                start = 0 if phase[0] == "solve" else end - 500
+                if phase[0] == "continue":
+                    self.assertEqual(int(phase[1]), end)
+                    code = 1 if end == fail_at else 0
+                for name in ("forcesAll", "forcesBody", "forcesWheels"):
+                    for file in ("force.dat", "moment.dat"):
+                        p = cwd / "postProcessing" / name / str(start) / file
+                        p.parent.mkdir(parents=True, exist_ok=True)
+                        np.savetxt(p, np.column_stack([it, f / 2])[start:end])
+                p = cwd / "postProcessing" / "residuals" / str(start) / "solverInfo.dat"
+                p.parent.mkdir(parents=True)
+                p.write_text(f"# Time p_initial\n{end} {end / 1e6}\n")
+                with open(cwd / "stages.txt", "a") as s:
+                    s.write(f"{start} solve_start\n{end} solve_end\n")
+            return types.SimpleNamespace(communicate=lambda: ("", None), returncode=code, pid=0)
+
+        stand_ins = {"write_case": write, "geometry_hash": lambda c: "x", "n_cells": lambda c: 1_000_000,
+                     "wheel_contact": lambda c: {"front_contact_ux": 50.0, "rear_contact_ux": 50.0},
+                     "save_dataset": lambda case, out, *a: out.mkdir(parents=True), "verify_saved": lambda out: True}
+        with mock.patch.multiple(rc, **stand_ins), \
+                mock.patch.object(rc, "subprocess", mock.Mock(Popen=popen, run=mock.Mock(return_value=mock.Mock(stdout="")))):
+            s = rc.run_case("c", {}, 0.32, Path(d) / "runs", Path(d) / "dataset", mesh_gate=False, max_iter=max_iter)
+        return s, phases
+
+    def test_a_case_that_passes_stops_at_the_normal_length(self):
+        with tempfile.TemporaryDirectory() as d:
+            s, phases = self._run(d, amplitude=20, max_iter=9000)
+        self.assertEqual(phases, ["mesh", "solve"])
+        self.assertTrue(s["average"]["passes"] and s["checks"]["converged_forces"])
+        self.assertEqual((s["forces"]["all"]["iterations"], s["end_iter"], s["max_iter"]), (2500, 2500, 9000))
+
+    def test_a_case_that_misses_runs_on_until_it_passes(self):
+        from cfd.average import judge
+
+        with tempfile.TemporaryDirectory() as d:
+            s, phases = self._run(d, amplitude=100, max_iter=9000)
+        end = s["forces"]["all"]["iterations"]
+        self.assertTrue(2500 < end < 9000)
+        self.assertEqual(phases, ["mesh", "solve"] + [f"continue {n}" for n in range(3000, end + 1, 500)])
+        it, f = self._history(9000, amplitude=100)
+        for n in range(2500, end, 500):
+            self.assertFalse(judge(it[:n], f[:n], 50.0)["passes"])
+        # every part of the summary covers the whole run, not only its last piece
+        self.assertEqual(s["average"], judge(it[:end], f[:end], 50.0))
+        self.assertAlmostEqual(s["forces"]["all"]["downforce_N"], s["average"]["downforce"]["mean_N"])
+        self.assertAlmostEqual(s["balance"]["downforce_front_N"] + s["balance"]["downforce_rear_N"],
+                               s["average"]["downforce"]["mean_N"])
+        self.assertEqual((s["stage_s"]["solve_s"], s["solve_s_per_iter"]), (end, 1.0))
+        self.assertEqual(s["residuals"]["p"], end / 1e6)                  # the last piece's, as before
+
+    def test_the_cap_and_the_fixed_length(self):
+        with tempfile.TemporaryDirectory() as d:
+            s, phases = self._run(d, amplitude=2000, max_iter=9000)
+        self.assertEqual((phases[-1], len(phases)), ("continue 9000", 15))
+        self.assertFalse(s["average"]["passes"] or s["checks"]["converged_forces"])
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self._run(d, amplitude=2000, max_iter=None)[1], ["mesh", "solve"])
+
+    def test_a_continuation_that_crashes_is_a_failed_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            s, phases = self._run(d, amplitude=2000, max_iter=9000, fail_at=3500)
+            self.assertTrue((Path(d) / "dataset" / "c" / "failed.json").exists())
+        self.assertEqual(phases[-1], "continue 3500")
+        self.assertFalse(s["kept_files_verified"])
+
+    def test_field_averages_refuse_a_variable_length(self):
+        from unittest import mock
+
+        from cfd import case as C
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(C, "FIELD_AVG_START", 1500), self.assertRaises(ValueError):
+            self._run(d, amplitude=20, max_iter=9000)
+
+
 class BatchRunner(unittest.TestCase):
     """Resume without redoing finished cases; one log line per case; disk guard."""
 
@@ -292,7 +448,7 @@ class BatchRunner(unittest.TestCase):
         batch.MIN_FREE_GB = self._min_free
 
     def _fake_run_case(self, calls):
-        def run(cid, params, h0, runs_root, data_root, end_iter):
+        def run(cid, params, h0, runs_root, data_root, end_iter, max_iter=None):
             calls.append(cid)
             out = Path(data_root) / cid
             out.mkdir(parents=True, exist_ok=True)
@@ -329,6 +485,31 @@ class BatchRunner(unittest.TestCase):
             lines = [ln for ln in (Path(d) / "batch.log").read_text().splitlines() if not ln.startswith("#")]
             self.assertEqual(len(lines), 4)
             self.assertTrue(all(" ok " in ln for ln in lines))
+
+    def test_a_case_that_misses_at_the_cap_is_marked_and_the_batch_goes_on(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            calls, caps = [], []
+
+            def run(cid, *a, **k):
+                caps.append(k["max_iter"])
+                s = self._fake_run_case(calls)(cid, *a, **k)
+                ok = cid != "c001"
+                s["average"] = {"rule": "D-105", "passes": ok, "last_iteration": 2500 if ok else 9000}
+                s["checks"] = {"converged_forces": ok, "all_pass": ok}
+                return s
+
+            args = ["--root", d, "--design", str(self._design(d, 3)), "--h0", "0.32", "--iters", "2500"]
+            batch.main(args, run_case=run, preflight=_PASS)
+            batch.main(args, run_case=run, preflight=_PASS)               # a restart does not redo the marked case
+            self.assertEqual((calls, caps), (["c000", "c001", "c002"], [9000] * 3))
+            why = {c: batch.excluded(Path(d) / "dataset", c) for c in (*calls, "c999")}
+            self.assertEqual(why, {"c000": None, "c001": "average misses D-105 after 9000 iterations",
+                                   "c002": None, "c999": None})
+            log = (Path(d) / "batch.log").read_text()
+            self.assertRegex(log, r"c001 .* excluded .*converged_forces")
+            self.assertIn("excluded from the training data: c001", log)
 
     def test_disk_guard_pauses_before_a_case(self):
         import batch
@@ -628,22 +809,56 @@ class FreeStreamSpeed(unittest.TestCase):
     def test_coefficients_and_checks_use_the_cases_own_speed(self):
         import numpy as np
 
+        from cfd.average import judge
         from cfd.run_case import sanity, summarise_forces
 
-        it, out = np.arange(1, 1001.0), {}
+        it, out = np.arange(1, 2501.0), {}
         for speed in (50.0, 25.0):
             q = 0.5 * 1.2 * speed**2
             f = np.tile([1.15 * q, 0.0, -2.0 * q], (len(it), 1))            # the same car: force follows speed squared
             r = summarise_forces(it, f, speed)
             self.assertAlmostEqual(r["CLA_m2"], 2.0)
             self.assertAlmostEqual(r["CDA_m2"], 1.15)
-            s = {"forces": {"all": r}, "residuals": {"p": 1e-3}, "freestream_speed": speed,
+            s = {"forces": {"all": r}, "average": judge(it, f, speed), "residuals": {"p": 1e-3}, "freestream_speed": speed,
                  "wheel_contact": {"front_contact_ux": 0.98 * speed, "rear_contact_ux": 0.98 * speed}}
             self.assertTrue(sanity(s, 1000)["all_pass"])
             s["freestream_speed"] = 75.0 - speed                            # the other speed: the wheels do not match
             self.assertFalse(sanity(s, 1000)["wheel_contact_ok"])
             out[speed] = r["downforce_N"]
         self.assertAlmostEqual(out[50.0] / out[25.0], 4.0)
+
+    @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+    def test_a_written_case_can_be_continued(self):
+        """The continue phase of the real Allrun, with a stand-in for mpirun: no OpenFOAM is started."""
+        import subprocess
+
+        from cfd.run_case import drop_fields, set_end_time
+
+        with tempfile.TemporaryDirectory() as d:
+            before = self._write(d, "a")["system/controlDict"].decode()
+            case = Path(d) / "a"
+            set_end_time(case, 3000)
+            after = (case / "system" / "controlDict").read_text()
+            changed = [(a.split(), b.split()) for a, b in zip(before.splitlines(), after.splitlines()) if a != b]
+            self.assertEqual(changed, [(["endTime", "2500;"], ["endTime", "3000;"]),
+                                       (["writeInterval", "2500;"], ["writeInterval", "3000;"])])
+            for t in ("0", "2500"):
+                (case / "processor0" / t).mkdir(parents=True)
+            (case / "processor0" / "0" / "kept").touch()
+            fake = Path(d) / "bin"
+            fake.mkdir()
+            (fake / "mpirun").write_text("#!/bin/sh\necho ran \"$@\"\nmkdir processor0/3000\n")
+            (fake / "mpirun").chmod(0o755)
+            env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}"}
+            subprocess.run(["./Allrun", "continue", "3000"], cwd=case, env=env, check=True)
+            self.assertEqual((case / "log.simpleFoam.3000").read_text(), "ran -np 6 simpleFoam -parallel\n")
+            self.assertEqual([ln.split()[1] for ln in (case / "stages.txt").read_text().splitlines()],
+                             ["solve_start", "solve_end"])
+            self.assertTrue((case / "processor0" / "0" / "kept").exists())   # the start fields are left alone
+            drop_fields(case, 3000)                                          # nothing later: nothing deleted
+            self.assertTrue((case / "processor0" / "3000").exists())
+            drop_fields(case, 2500)
+            self.assertEqual(sorted(p.name for p in (case / "processor0").iterdir()), ["0", "3000"])
 
     def test_a_case_is_read_at_the_speed_it_ran(self):
         from cfd.speed import U_INF, case_speed
