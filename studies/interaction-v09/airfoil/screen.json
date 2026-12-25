@@ -1,0 +1,197 @@
+{
+ "owner": "research review only, no operating approval",
+ "states": [
+  {
+   "i": 0,
+   "j": 0,
+   "level": 7,
+   "alternative": "free",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 2,
+   "q90": 0.009986237750876537,
+   "closest": 0.08742534448669095,
+   "near": 0
+  },
+  {
+   "i": 0,
+   "j": 1,
+   "level": 7,
+   "alternative": "forced",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.021108421546448396,
+   "closest": 0.077402180011556,
+   "near": 0
+  },
+  {
+   "i": 1,
+   "j": 0,
+   "level": 9,
+   "alternative": "free",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.0141789972814059,
+   "closest": 0.08092861262421894,
+   "near": 0
+  },
+  {
+   "i": 1,
+   "j": 1,
+   "level": 9,
+   "alternative": "forced",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.013608997281405875,
+   "closest": 0.07862861262421897,
+   "near": 0
+  }
+ ],
+ "exclusions": [],
+ "contrasts": [
+  {
+   "level": 7,
+   "effect": {
+    "blocks": 6,
+    "loss": {
+     "mean": 0.0071757587717123,
+     "se": 0.003530788255822613
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": null
+   },
+   "interaction": {
+    "blocks": 6,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": null
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 4,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 2,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": null
+    }
+   }
+  },
+  {
+   "level": 9,
+   "effect": {
+    "blocks": 8,
+    "loss": {
+     "mean": -0.001187500000000008,
+     "se": 0.0007474808884322221
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 6,
+    "loss": {
+     "mean": -0.007875758771712335,
+     "se": 0.004221486612139181
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": null
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 4,
+     "loss": {
+      "mean": -0.012788638157568505,
+      "se": 0.0031436028981417638
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 2,
+     "loss": {
+      "mean": 0.0019500000000000073,
+      "se": 0.007950000000000013
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": null
+    }
+   }
+  }
+ ],
+ "proxy": false,
+ "planning": {
+  "A": {
+   "classes": 4,
+   "n": 297,
+   "hits": 283,
+   "tail": 0.0006944444444444445,
+   "power": 0.9988877206617682
+  },
+  "C": {
+   "classes": 4,
+   "n": 297,
+   "hits": 283,
+   "tail": 0.0006944444444444445,
+   "power": 0.9988877206617682
+  }
+ },
+ "samples": {
+  "A": 16,
+  "B": 16,
+  "C": 16,
+  "D": 16,
+  "E": 16
+ },
+ "material_omissions": [],
+ "model": "cad1e63c6e1736620027ec6a5257d1b74e864d34d0cfdcec8ece0aaa5ad4b6c1",
+ "sha256": "f14f9e89fe416ec6a481ded4aa03c21c2e716dff76f33132f2ad6b386d252bf1",
+ "draws_per_state": 8,
+ "attempts": 32,
+ "missing": 2,
+ "seconds": 13.564596455000355
+}

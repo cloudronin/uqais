@@ -1,0 +1,1311 @@
+{
+ "owner": "research review only, no operating approval",
+ "states": [
+  {
+   "i": 0,
+   "j": 0,
+   "level": 1200,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.007298719596877123,
+   "closest": 0.1417855867029288,
+   "near": 0
+  },
+  {
+   "i": 0,
+   "j": 1,
+   "level": 1200,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.20203762983887658,
+   "closest": 0.041567431822005896,
+   "near": 0
+  },
+  {
+   "i": 1,
+   "j": 0,
+   "level": 2000,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.12281445282247558,
+   "closest": 0.016380065018792273,
+   "near": 0
+  },
+  {
+   "i": 1,
+   "j": 1,
+   "level": 2000,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.33988577307008017,
+   "closest": 0.07839995694247007,
+   "near": 0
+  },
+  {
+   "i": 2,
+   "j": 0,
+   "level": 2250,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.3466691800159434,
+   "closest": 0.0016006346582124187,
+   "near": 4
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "level": 2250,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.6070178566009234,
+   "closest": 0.18169088030957284,
+   "near": 0
+  },
+  {
+   "i": 3,
+   "j": 0,
+   "level": 2299,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.40659546785279094,
+   "closest": 0.005998094526299402,
+   "near": 3
+  },
+  {
+   "i": 3,
+   "j": 1,
+   "level": 2299,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.6785295656848727,
+   "closest": 0.21131139939348195,
+   "near": 0
+  },
+  {
+   "i": 4,
+   "j": 0,
+   "level": 2300,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.40787747195952456,
+   "closest": 0.00656775115903982,
+   "near": 3
+  },
+  {
+   "i": 4,
+   "j": 1,
+   "level": 2300,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.6800594169076744,
+   "closest": 0.21194890166290634,
+   "near": 0
+  },
+  {
+   "i": 5,
+   "j": 0,
+   "level": 2301,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.4046866120182643,
+   "closest": 0.0056013534621261185,
+   "near": 3
+  },
+  {
+   "i": 5,
+   "j": 1,
+   "level": 2301,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.6750333617613593,
+   "closest": 0.2104222201943424,
+   "near": 0
+  },
+  {
+   "i": 6,
+   "j": 0,
+   "level": 2600,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.02531968951051261,
+   "closest": 0.12201160041505296,
+   "near": 0
+  },
+  {
+   "i": 6,
+   "j": 1,
+   "level": 2600,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.08464352967986555,
+   "closest": 0.058373604648241845,
+   "near": 0
+  },
+  {
+   "i": 7,
+   "j": 0,
+   "level": 3500,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.03125641282018924,
+   "closest": 0.11754877976827002,
+   "near": 0
+  },
+  {
+   "i": 7,
+   "j": 1,
+   "level": 3500,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.02159038470204025,
+   "closest": 0.12669308402883675,
+   "near": 0
+  },
+  {
+   "i": 8,
+   "j": 0,
+   "level": 3999,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.0030912989413677838,
+   "closest": 0.14665753271058032,
+   "near": 0
+  },
+  {
+   "i": 8,
+   "j": 1,
+   "level": 3999,
+   "alternative": "uniform_wall_temperature",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.003068746963887296,
+   "closest": 0.14668156263175278,
+   "near": 0
+  },
+  {
+   "i": 9,
+   "j": 0,
+   "level": 4000,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.003096828720886387,
+   "closest": 0.14665078508003118,
+   "near": 0
+  },
+  {
+   "i": 9,
+   "j": 1,
+   "level": 4000,
+   "alternative": "uniform_wall_temperature",
+   "representative": 0,
+   "rationale": "turbulent wall invariance",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.003096828720886387,
+   "closest": 0.14665078508003118,
+   "near": 0
+  },
+  {
+   "i": 10,
+   "j": 0,
+   "level": 4001,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.0030022672455022386,
+   "closest": 0.14682046182004624,
+   "near": 0
+  },
+  {
+   "i": 10,
+   "j": 1,
+   "level": 4001,
+   "alternative": "uniform_wall_temperature",
+   "representative": 0,
+   "rationale": "turbulent wall invariance",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.0030022672455022386,
+   "closest": 0.14682046182004624,
+   "near": 0
+  },
+  {
+   "i": 11,
+   "j": 0,
+   "level": 4500,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.0680998492577651,
+   "closest": 0.08083567672606638,
+   "near": 0
+  },
+  {
+   "i": 11,
+   "j": 1,
+   "level": 4500,
+   "alternative": "uniform_wall_temperature",
+   "representative": 0,
+   "rationale": "turbulent wall invariance",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.0680998492577651,
+   "closest": 0.08083567672606638,
+   "near": 0
+  },
+  {
+   "i": 12,
+   "j": 0,
+   "level": 8000,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.02590018434803179,
+   "closest": 0.12211088945822897,
+   "near": 0
+  },
+  {
+   "i": 12,
+   "j": 1,
+   "level": 8000,
+   "alternative": "uniform_wall_temperature",
+   "representative": 0,
+   "rationale": "turbulent wall invariance",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.02590018434803179,
+   "closest": 0.12211088945822897,
+   "near": 0
+  },
+  {
+   "i": 13,
+   "j": 0,
+   "level": 12000,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.024591232680948018,
+   "closest": 0.12527802780587607,
+   "near": 0
+  },
+  {
+   "i": 13,
+   "j": 1,
+   "level": 12000,
+   "alternative": "uniform_wall_temperature",
+   "representative": 0,
+   "rationale": "turbulent wall invariance",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.024591232680948018,
+   "closest": 0.12527802780587607,
+   "near": 0
+  },
+  {
+   "i": 14,
+   "j": 0,
+   "level": 30000,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.011975628364845744,
+   "closest": 0.1378393681793721,
+   "near": 0
+  },
+  {
+   "i": 14,
+   "j": 1,
+   "level": 30000,
+   "alternative": "uniform_wall_temperature",
+   "representative": 0,
+   "rationale": "turbulent wall invariance",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.011975628364845744,
+   "closest": 0.1378393681793721,
+   "near": 0
+  },
+  {
+   "i": 15,
+   "j": 0,
+   "level": 49000,
+   "alternative": "uniform_heat_flux",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.004163472654350546,
+   "closest": 0.14577531255375523,
+   "near": 0
+  },
+  {
+   "i": 15,
+   "j": 1,
+   "level": 49000,
+   "alternative": "uniform_wall_temperature",
+   "representative": 0,
+   "rationale": "turbulent wall invariance",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.004163472654350546,
+   "closest": 0.14577531255375523,
+   "near": 0
+  }
+ ],
+ "exclusions": [],
+ "contrasts": [
+  {
+   "level": 1200,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.1937954057999129,
+     "se": 0.0002086912037522293
+    },
+    "hit": {
+     "mean": -1.0,
+     "se": 0.0
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.1937954057999129,
+     "se": 0.0002086912037522293
+    },
+    "hit": {
+     "mean": -1.0,
+     "se": 0.0
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.19455868310721747,
+      "se": 5.578041705160015e-05
+     },
+     "hit": {
+      "mean": -1.0,
+      "se": 0.0
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.1929303581849677,
+      "se": 0.0003179443480814179
+     },
+     "hit": {
+      "mean": -1.0,
+      "se": 0.0
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 2000,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.2087182126305404,
+     "se": 0.0011235470441409246
+    },
+    "hit": {
+     "mean": -1.0,
+     "se": 0.0
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.2087182126305404,
+     "se": 0.0011235470441409246
+    },
+    "hit": {
+     "mean": -1.0,
+     "se": 0.0
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.20360968293093373,
+      "se": 0.0006745880109854601
+     },
+     "hit": {
+      "mean": -1.0,
+      "se": 0.0
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.21450787962342796,
+      "se": 0.0009310168220691697
+     },
+     "hit": {
+      "mean": -1.0,
+      "se": 0.0
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 2250,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24027479248394273,
+     "se": 0.002733313405046336
+    },
+    "hit": {
+     "mean": -0.09375,
+     "se": 0.0523514603733822
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24027479248394273,
+     "se": 0.002733313405046336
+    },
+    "hit": {
+     "mean": -0.09375,
+     "se": 0.0523514603733822
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.2278695335037575,
+      "se": 0.0017436951524180686
+     },
+     "hit": {
+      "mean": -0.17647058823529413,
+      "se": 0.09530501027070383
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.25433408599481927,
+      "se": 0.002185593401883325
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 2299,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24884313365180266,
+     "se": 0.003146404953086086
+    },
+    "hit": {
+     "mean": -0.0625,
+     "se": 0.04347552147751577
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24884313365180266,
+     "se": 0.003146404953086086
+    },
+    "hit": {
+     "mean": -0.0625,
+     "se": 0.04347552147751577
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.23456506522498513,
+      "se": 0.0020141069310343645
+     },
+     "hit": {
+      "mean": -0.11764705882352941,
+      "se": 0.08054743492723031
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.2650249445355291,
+      "se": 0.0025107603165903307
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 2300,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24902662402548706,
+     "se": 0.003155210689903855
+    },
+    "hit": {
+     "mean": -0.0625,
+     "se": 0.04347552147751577
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24902662402548706,
+     "se": 0.003155210689903855
+    },
+    "hit": {
+     "mean": -0.0625,
+     "se": 0.04347552147751577
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.23470863024103095,
+      "se": 0.002019854335242474
+     },
+     "hit": {
+      "mean": -0.11764705882352941,
+      "se": 0.08054743492723031
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.2652536836478706,
+      "se": 0.0025177057602529997
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 2301,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24775957191372022,
+     "se": 0.003080321236933994
+    },
+    "hit": {
+     "mean": -0.0625,
+     "se": 0.04347552147751577
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.24775957191372022,
+     "se": 0.003080321236933994
+    },
+    "hit": {
+     "mean": -0.0625,
+     "se": 0.04347552147751577
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.23378212063952225,
+      "se": 0.0019787976786883104
+     },
+     "hit": {
+      "mean": -0.11764705882352941,
+      "se": 0.08054743492723031
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.2636006833578112,
+      "se": 0.0024514622610206887
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 2600,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.04810258979643711,
+     "se": 0.0035909740057853937
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.04810258979643711,
+     "se": 0.0035909740057853937
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.06437724051557099,
+      "se": 0.0018847325557711134
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.029657985648085382,
+      "se": 0.0032513637424141212
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 3500,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": -0.012740109213399225,
+     "se": 0.00045263775114798445
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": -0.012740109213399225,
+     "se": 0.00045263775114798445
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": -0.014722660505524692,
+      "se": 0.0003897489386567537
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": -0.010493217748990358,
+      "se": 0.00030376566697734857
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 3999,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": -3.9694035134064996e-06,
+     "se": 3.719233467763838e-06
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": -3.9694035134064996e-06,
+     "se": 3.719233467763838e-06
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": -1.710434732421108e-05,
+      "se": 4.3959634488832244e-06
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 1.0916866138838692e-05,
+      "se": 3.2431637771780873e-06
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 4000,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 4001,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 4500,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 8000,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 12000,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 30000,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 49000,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  }
+ ],
+ "proxy": true,
+ "planning": {
+  "A": {
+   "classes": 32,
+   "n": 416,
+   "hits": 396,
+   "tail": 8.680555555555556e-05,
+   "power": 0.999868812218434
+  },
+  "C": {
+   "classes": 25,
+   "n": 398,
+   "hits": 379,
+   "tail": 0.00011111111111111112,
+   "power": 0.9998016552205583
+  }
+ },
+ "samples": {
+  "A": 416,
+  "B": 416,
+  "C": 398,
+  "D": 342,
+  "E": 398
+ },
+ "material_omissions": [
+  1200,
+  2000,
+  2250,
+  2299,
+  2300,
+  2301,
+  2600
+ ],
+ "model": "7e22b0b276adc398dc1c24fe1b8156e6d23b46b5c09dbb0a88f8b8aeec378430",
+ "sha256": "3821041563f6b41d5c29c6e3a9702d7d655a63fb2434f8257cc936aa1670c06e",
+ "draws_per_state": 32,
+ "attempts": 1024,
+ "missing": 0,
+ "seconds": 0.07447832899924833
+}

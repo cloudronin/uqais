@@ -1,0 +1,276 @@
+{
+ "owner": "research review only, no operating approval",
+ "states": [
+  {
+   "i": 0,
+   "j": 0,
+   "level": 0.02,
+   "alternative": "air",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.00012928582653199384,
+   "closest": 0.09985872101390973,
+   "near": 0
+  },
+  {
+   "i": 0,
+   "j": 1,
+   "level": 0.02,
+   "alternative": "water",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.15774595479137005,
+   "closest": 0.01557318153828477,
+   "near": 0
+  },
+  {
+   "i": 1,
+   "j": 0,
+   "level": 0.05,
+   "alternative": "air",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.00021417282561383706,
+   "closest": 0.09978137526219663,
+   "near": 0
+  },
+  {
+   "i": 1,
+   "j": 1,
+   "level": 0.05,
+   "alternative": "water",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.10220898019127958,
+   "closest": 0.0003035592438585394,
+   "near": 10
+  },
+  {
+   "i": 2,
+   "j": 0,
+   "level": 0.09,
+   "alternative": "air",
+   "representative": 0,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 0.00014967228069018293,
+   "closest": 0.09981441693486985,
+   "near": 0
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "level": 0.09,
+   "alternative": "water",
+   "representative": 1,
+   "rationale": "retain distinct state",
+   "feasible": true,
+   "screen_missing": 0,
+   "q90": 2.1549101580273904,
+   "closest": 0.0005055803685468374,
+   "near": 7
+  }
+ ],
+ "exclusions": [],
+ "contrasts": [
+  {
+   "level": 0.02,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.06745628800183272,
+     "se": 0.009164620021144324
+    },
+    "hit": {
+     "mean": -0.25,
+     "se": 0.07777137710478188
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "hit": {
+     "mean": 0.0,
+     "se": 0.0
+    },
+    "flag": false
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "hit": {
+      "mean": 0.0,
+      "se": 0.0
+     },
+     "flag": false
+    }
+   }
+  },
+  {
+   "level": 0.05,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.059893313204096486,
+     "se": 0.0063250662082807284
+    },
+    "hit": {
+     "mean": -0.1875,
+     "se": 0.0701021719786843
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": -0.007562974797736235,
+     "se": 0.015252827400843856
+    },
+    "hit": {
+     "mean": 0.0625,
+     "se": 0.11826620464566504
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": -0.0666043284690135,
+      "se": 0.017867129484083987
+     },
+     "hit": {
+      "mean": 0.47058823529411764,
+      "se": 0.12478354962115545
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 0.05935055936304466,
+      "se": 0.009137708234323024
+     },
+     "hit": {
+      "mean": -0.4,
+      "se": 0.13093073414159542
+     },
+     "flag": true
+    }
+   }
+  },
+  {
+   "level": 0.09,
+   "effect": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.7891284940003029,
+     "se": 0.17809318590355422
+    },
+    "hit": {
+     "mean": -0.625,
+     "se": 0.08695104295503155
+    },
+    "flag": true
+   },
+   "interaction": {
+    "blocks": 32,
+    "loss": {
+     "mean": 0.7216722059984704,
+     "se": 0.18243852362367677
+    },
+    "hit": {
+     "mean": -0.375,
+     "se": 0.15391398938703477
+    },
+    "flag": true
+   },
+   "nuisance_split": {
+    "low": {
+     "blocks": 17,
+     "loss": {
+      "mean": -0.01997095552116617,
+      "se": 0.014644462028261926
+     },
+     "hit": {
+      "mean": 0.11764705882352941,
+      "se": 0.2249567432467405
+     },
+     "flag": true
+    },
+    "high": {
+     "blocks": 15,
+     "loss": {
+      "mean": 1.5622011223873915,
+      "se": 0.248914696203426
+     },
+     "hit": {
+      "mean": -0.9333333333333333,
+      "se": 0.06666666666666667
+     },
+     "flag": true
+    }
+   }
+  }
+ ],
+ "proxy": false,
+ "planning": {
+  "A": {
+   "classes": 6,
+   "n": 318,
+   "hits": 303,
+   "tail": 0.000462962962962963,
+   "power": 0.9991932129167315
+  },
+  "C": {
+   "classes": 6,
+   "n": 318,
+   "hits": 303,
+   "tail": 0.000462962962962963,
+   "power": 0.9991932129167315
+  }
+ },
+ "samples": {
+  "A": 318,
+  "B": 318,
+  "C": 318,
+  "D": 350,
+  "E": 318
+ },
+ "material_omissions": [],
+ "model": "9acfa42cbe225ce0aac38f8061132def6aacb358d3fcaee390a521601643c1ab",
+ "sha256": "7331670099094ca012490143f90a5fc3057c3c21a68aaf277ff2b62c06cf279c",
+ "draws_per_state": 32,
+ "attempts": 192,
+ "missing": 0,
+ "seconds": 0.046963396000137436
+}

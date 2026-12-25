@@ -1,0 +1,224 @@
+{
+ "ml": {
+  "source": "../drivaerml/remit-v05/cases/drivaerml.csv",
+  "sha256": "0c38cd2c261ead9a10f15df120eac38d999d0d7ca3d1108beb77c7594d723fc7",
+  "n": {
+   "in_range": 20,
+   "out_of_range": 40
+  },
+  "hits": {
+   "in_range": 20,
+   "out_of_range": 31
+  },
+  "proposed": [
+   {
+    "cell": [
+     "in_range",
+     "fixed"
+    ],
+    "status": "unassessed",
+    "reason": "road treatment",
+    "observed": null
+   },
+   {
+    "cell": [
+     "in_range",
+     "moving+rotating"
+    ],
+    "status": "unassessed",
+    "reason": "road treatment",
+    "observed": null
+   },
+   {
+    "cell": [
+     "out_of_range",
+     "fixed"
+    ],
+    "status": "unassessed",
+    "reason": "road treatment",
+    "observed": null
+   },
+   {
+    "cell": [
+     "out_of_range",
+     "moving+rotating"
+    ],
+    "status": "unassessed",
+    "reason": "road treatment",
+    "observed": null
+   }
+  ],
+  "eligible_matched_blocks": 0,
+  "extra_observed": {},
+  "planning": {
+   "classes": 4,
+   "n": 297,
+   "hits": 283,
+   "tail": 0.0006944444444444445,
+   "power": 0.9988877206617682
+  },
+  "prospective": {
+   "screen": 128,
+   "calibration": 1188,
+   "audit": 800
+  },
+  "actual_new_calls": 0
+ },
+ "net": {
+  "source": "../drivaernet/results/study.csv",
+  "sha256": "39bf96f42b9e79227e04f152b9897f1bf25dddf41f9b62682ca726ec51e969f0",
+  "n": {
+   "E_S": 88,
+   "F_D": 88,
+   "F_S": 88,
+   "N_S": 88
+  },
+  "hits": {
+   "E_S": 49,
+   "F_D": 86,
+   "F_S": 34,
+   "N_S": 24
+  },
+  "proposed": [
+   {
+    "cell": [
+     "F",
+     "D",
+     "WW"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 88
+   },
+   {
+    "cell": [
+     "F",
+     "D",
+     "WWS"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 0
+   },
+   {
+    "cell": [
+     "F",
+     "S",
+     "WW"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 0
+   },
+   {
+    "cell": [
+     "F",
+     "S",
+     "WWS"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 35
+   },
+   {
+    "cell": [
+     "E",
+     "D",
+     "WW"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 0
+   },
+   {
+    "cell": [
+     "E",
+     "D",
+     "WWS"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 0
+   },
+   {
+    "cell": [
+     "E",
+     "S",
+     "WW"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 49
+   },
+   {
+    "cell": [
+     "E",
+     "S",
+     "WWS"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 0
+   },
+   {
+    "cell": [
+     "N",
+     "D",
+     "WW"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 0
+   },
+   {
+    "cell": [
+     "N",
+     "D",
+     "WWS"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 0
+   },
+   {
+    "cell": [
+     "N",
+     "S",
+     "WW"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 44
+   },
+   {
+    "cell": [
+     "N",
+     "S",
+     "WWS"
+    ],
+    "status": "unassessed",
+    "reason": "matched geometry variants",
+    "observed": 23
+   }
+  ],
+  "eligible_matched_blocks": 0,
+  "extra_observed": {
+   "E_S_WWC": 39,
+   "F_S_WWC": 53,
+   "N_S_WWC": 21
+  },
+  "planning": {
+   "classes": 12,
+   "n": 357,
+   "hits": 340,
+   "tail": 0.0002314814814814815,
+   "power": 0.9996139360514901
+  },
+  "prospective": {
+   "screen": 384,
+   "calibration": 4284,
+   "audit": 2400
+  },
+  "actual_new_calls": 0
+ }
+}

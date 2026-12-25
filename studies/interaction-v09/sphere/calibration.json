@@ -1,0 +1,553 @@
+{
+ "arms": {
+  "A": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.6540903784014237,
+     "upper": 0.8183687904930245,
+     "width": 0.16427841209160077,
+     "hits": 236
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.7229432509791709,
+     "upper": 0.8721986466998395,
+     "width": 0.1492553957206686,
+     "hits": 256
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.3578375722624424,
+     "upper": 0.5439824395433868,
+     "width": 0.18614486728094437,
+     "hits": 143
+    }
+   ],
+   "classes": 6,
+   "screen": 0,
+   "calibration": 1908,
+   "audit": 1200,
+   "total": 3108,
+   "accepted": [
+    0,
+    2,
+    4
+   ],
+   "both": [],
+   "counts": {
+    "accept": 3,
+    "fail": 3,
+    "insufficient": 0,
+    "unassessed": 0
+   },
+   "widths": [
+    0.023855084743881982,
+    0.18614486728094437
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "B": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.6540903784014237,
+     "upper": 0.8183687904930245,
+     "width": 0.16427841209160077,
+     "hits": 236
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.7229432509791709,
+     "upper": 0.8721986466998395,
+     "width": 0.1492553957206686,
+     "hits": 256
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.3578375722624424,
+     "upper": 0.5439824395433868,
+     "width": 0.18614486728094437,
+     "hits": 143
+    }
+   ],
+   "classes": 6,
+   "screen": 128,
+   "calibration": 1908,
+   "audit": 1200,
+   "total": 3236,
+   "accepted": [
+    0,
+    2,
+    4
+   ],
+   "both": [],
+   "counts": {
+    "accept": 3,
+    "fail": 3,
+    "insufficient": 0,
+    "unassessed": 0
+   },
+   "widths": [
+    0.023855084743881982,
+    0.18614486728094437
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "C": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.6540903784014237,
+     "upper": 0.8183687904930245,
+     "width": 0.16427841209160077,
+     "hits": 236
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.7229432509791709,
+     "upper": 0.8721986466998395,
+     "width": 0.1492553957206686,
+     "hits": 256
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.3578375722624424,
+     "upper": 0.5439824395433868,
+     "width": 0.18614486728094437,
+     "hits": 143
+    }
+   ],
+   "classes": 6,
+   "screen": 192,
+   "calibration": 1908,
+   "audit": 1200,
+   "total": 3300,
+   "accepted": [
+    0,
+    2,
+    4
+   ],
+   "both": [],
+   "counts": {
+    "accept": 3,
+    "fail": 3,
+    "insufficient": 0,
+    "unassessed": 0
+   },
+   "widths": [
+    0.023855084743881982,
+    0.18614486728094437
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "D": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.9783021079058293,
+     "upper": 1.0,
+     "width": 0.021697892094170723,
+     "hits": 350
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.6623291193451658,
+     "upper": 0.8182037958436947,
+     "width": 0.15587467649852893,
+     "hits": 261
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.9783021079058293,
+     "upper": 1.0,
+     "width": 0.021697892094170723,
+     "hits": 350
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.7310807528683159,
+     "upper": 0.8723481973368481,
+     "width": 0.14126744446853223,
+     "hits": 283
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.9783021079058293,
+     "upper": 1.0,
+     "width": 0.021697892094170723,
+     "hits": 350
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.3692444062411867,
+     "upper": 0.5469365099936816,
+     "width": 0.1776921037524949,
+     "hits": 160
+    }
+   ],
+   "classes": 6,
+   "screen": 0,
+   "calibration": 2100,
+   "audit": 1200,
+   "total": 3300,
+   "accepted": [
+    0,
+    2,
+    4
+   ],
+   "both": [],
+   "counts": {
+    "accept": 3,
+    "fail": 3,
+    "insufficient": 0,
+    "unassessed": 0
+   },
+   "widths": [
+    0.021697892094170723,
+    0.1776921037524949
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "E": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.6540903784014237,
+     "upper": 0.8183687904930245,
+     "width": 0.16427841209160077,
+     "hits": 236
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.7229432509791709,
+     "upper": 0.8721986466998395,
+     "width": 0.1492553957206686,
+     "hits": 256
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "accept",
+     "lower": 0.976144915256118,
+     "upper": 1.0,
+     "width": 0.023855084743881982,
+     "hits": 318
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "fail",
+     "lower": 0.3578375722624424,
+     "upper": 0.5439824395433868,
+     "width": 0.18614486728094437,
+     "hits": 143
+    }
+   ],
+   "classes": 6,
+   "screen": 0,
+   "calibration": 1908,
+   "audit": 1200,
+   "total": 3108,
+   "accepted": [
+    0,
+    2,
+    4
+   ],
+   "both": [],
+   "counts": {
+    "accept": 3,
+    "fail": 3,
+    "insufficient": 0,
+    "unassessed": 0
+   },
+   "widths": [
+    0.023855084743881982,
+    0.18614486728094437
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  }
+ },
+ "samples": {
+  "A": 318,
+  "B": 318,
+  "C": 318,
+  "D": 350,
+  "E": 318
+ },
+ "model": "9acfa42cbe225ce0aac38f8061132def6aacb358d3fcaee390a521601643c1ab",
+ "sha256": "7911b1fe795a3aa084b07e49d45972fb73ac42584f952db1ece8e5c1c2d1fd46",
+ "draws_per_state": 350,
+ "attempts": 2100,
+ "missing": 0,
+ "seconds": 0.08871125100085919,
+ "previous": "17ce677d025200e75b405393feb53b8580ff0e3209debb51f8335d9b53e324cc"
+}
