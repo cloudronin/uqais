@@ -7,9 +7,10 @@ p, wall shear stress and y+ per face), planes.npz (wake, symmetry and underfloor
 logs.tar.gz (the solver logs). Everything else (the volume mesh, processor directories,
 volume fields) is scratch and is deleted once the kept files are written and read back.
 
-A case runs on one of two OpenFOAM lines (cfd/case.py, D-106): v2606 from openfoam.com, the default,
-or version 12 from openfoam.org (`--line foundation`). The readers here take either line's output
-files and return the same numbers in the same units; summary.json records the line.
+A case runs on one of two OpenFOAM lines (cfd/case.py, D-106): the openfoam.com line, the default,
+or the openfoam.org line (`--line foundation`). The readers here take either line's output files and
+return the same numbers in the same units. summary.json records the line and the version that ran;
+no version is fixed in the code (cfd/line_check.py finds which ones work).
 """
 
 import gzip
@@ -45,17 +46,36 @@ BAND = {
 CONVERGENCE = {"p_residual": 1e-2}  # D-45; the forces are judged by their average, D-105 (cfd/average.py)
 
 PROCS = ("snappyHexMesh", "simpleFoam", "pimpleFoam", "potentialFoam", "checkMesh", "foamRun")
-# Where OpenFOAM 12's environment script is. The default is the usual place of its Ubuntu pack (not
-# read from an openfoam.org page, so check it on the machine); FOAM12_BASHRC names another place,
-# such as a source build's etc/bashrc.
-FOUNDATION_BASHRC = os.environ.get("FOAM12_BASHRC", "/opt/openfoam12/etc/bashrc")
+# The openfoam.org line has no wrapper command: its etc/bashrc is sourced first. FOUNDATION_BASHRC
+# names that file for the version to run (for example the one under an installed pack or a source
+# build). Unset, the case runs in the environment the caller already has.
+FOUNDATION_BASHRC = os.environ.get("FOUNDATION_BASHRC")
 
 
 def launch(line, script):
     """The command that runs a shell script line inside one OpenFOAM line's environment (D-106)."""
     if line == "foundation":
-        return ["bash", "-c", f'. "{FOUNDATION_BASHRC}" && {script}']
+        return ["bash", "-c", f'. "{FOUNDATION_BASHRC}" && {script}' if FOUNDATION_BASHRC else script]
     return ["openfoam", "-c", script]
+
+
+def openfoam_version(case):
+    """The version and build that ran, from the banner every OpenFOAM program prints at the top of
+    its log ("Version: 12", or "Version: 2606" with "Build: ..." on the other line). None where no log
+    has one. Recorded so that the versions a line is supported on come from runs, not from a list."""
+    out = {"version": None, "build": None}
+    for name in ("log.blockMesh", "log.checkMesh", *(f"log.{s}" for s in SOLVER.values())):
+        p = Path(case) / name
+        if not p.exists():
+            continue
+        head = p.read_text(errors="replace")[:3000]
+        for key, pat in (("version", r"Version:\s+(\S+)"), ("build", r"Build\s*:\s+(\S+)")):
+            m = re.search(pat, head)
+            if m and out[key] is None:
+                out[key] = m.group(1)
+        if out["version"]:
+            break
+    return out
 
 
 class MemSampler(threading.Thread):
@@ -484,6 +504,8 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "machine": platform.platform(),
         "openfoam_line": line,
         "openfoam": LINES[line],
+        "openfoam_version": openfoam_version(case)["version"],   # read from the logs: the version that ran
+        "openfoam_build": openfoam_version(case)["build"],
         "boot_time_unix": boot_time(),
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
@@ -593,6 +615,6 @@ if __name__ == "__main__":
     s = run_case(a.case_id, prm, a.h0, a.runs, a.data, end_iter=a.iters, keep_scratch=a.keep_scratch,
                  mem_limit_mb=a.mem_limit_mb, speed=a.speed, max_iter=a.max_iters, line=a.line)
     buf = io.StringIO()
-    json.dump({k: s.get(k) for k in ("case_id", "openfoam_line", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks", "average",
+    json.dump({k: s.get(k) for k in ("case_id", "openfoam_line", "openfoam_version", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks", "average",
                                      "kept_files_verified")} | {"forces_all": s.get("forces", {}).get("all")}, buf, indent=1)
     print(buf.getvalue())

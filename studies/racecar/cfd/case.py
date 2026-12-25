@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
-"""Write one OpenFOAM case for the scripted car: for v2606 (openfoam.com, the line every result so
-far ran on) or, behind the switch `line`, for version 12 of the other line (openfoam.org), D-106.
+"""Write one OpenFOAM case for the scripted car: for the openfoam.com line (v2606, the line every
+result so far ran on) or, behind the switch `line`, for the openfoam.org line (D-106).
 
 Setup (decided in H0.4, recorded in ../sources.md as D-40..D-49):
   steady RANS, simpleFoam, k-omega SST, wall functions (no prism layers), half car with a
@@ -12,12 +12,16 @@ The mesh level is set by one number, the background cell size h0. Every refineme
 relative to it, so changing h0 refines the whole mesh by the same ratio (the H0.6 study).
 
 The two lines (D-106). "opencfd" writes the v2606 case exactly as before. "foundation" writes the same
-setup in version 12's words; only what version 12 reads differently changes:
+setup in the openfoam.org line's words. No version of either line is fixed here: which versions the
+case runs on is found by running it (cfd/line_check.py), and every run records the version it used.
+The foundation case was written against version 12 and its words were read in the sources of 12, 13
+and 14 (openfoam-lines.md). Only what that line reads differently changes:
   - the solver is `foamRun -solver incompressibleFluid` (simpleFoam is only a wrapper script there);
   - constant/physicalProperties and constant/momentumTransport replace transportProperties and
     turbulenceProperties;
   - feature edges come from `surfaceFeatures` (system/surfaceFeaturesDict);
   - the mesh quality defaults are read from caseDicts/mesh/generation/meshQualityDict;
+  - a refinement box is given as `level N` (version 14 no longer reads `levels ((1e15 N))` for one);
   - potentialFoam's flag is -writePhi;
   - the function objects: `residuals` for `solverInfo`, `pressure` with calcTotal, cut planes with
     planeType and no bounds (cfd/run_case.py crops them to PLANE_BOUNDS), `forces` writing one
@@ -85,7 +89,8 @@ LOCATION_IN_MESH = (-5.0123, 3.0123, 2.0123)   # a point in the fluid, for snapp
 
 # Which OpenFOAM line a case is written for and run with (D-106). The default is the line every
 # result so far was run on; write_case(line=...) and run_case --line override it for one case.
-LINES = {"opencfd": "OpenFOAM v2606 (openfoam.com)", "foundation": "OpenFOAM 12 (openfoam.org)"}
+# The version is not part of the name: a run records the one it used (run_case.openfoam_version).
+LINES = {"opencfd": "OpenFOAM, openfoam.com line", "foundation": "OpenFOAM, openfoam.org line"}
 LINE = "opencfd"
 SOLVER = {"opencfd": "simpleFoam", "foundation": "foamRun"}   # the solver's program; its log is log.<name>
 # The kept planes: name -> (point, normal, (min corner, max corner)). The v2606 case hands the box
@@ -184,7 +189,10 @@ boundary
     feats = "\n".join(f'        {{ file "{n}.eMesh"; level {FEATURE_LEVEL if n in ("body", "front_wing") else SURF_LEVELS[n][1]}; }}'
                       for n in SURF_LEVELS)
     surfs = "\n".join(f"        {n} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for n, (a, b) in SURF_LEVELS.items())
-    regions = "\n".join(f"        {n} {{ mode inside; levels ((1e15 {lv})); }}" for n, lv, _, _ in BOXES)
+    if foundation:   # `level` is read by versions 12, 13 and 14; 14 dropped `levels` for mode inside
+        regions = "\n".join(f"        {n} {{ mode inside; level {lv}; }}" for n, lv, _, _ in BOXES)
+    else:
+        regions = "\n".join(f"        {n} {{ mode inside; levels ((1e15 {lv})); }}" for n, lv, _, _ in BOXES)
     if has_fine:
         regions += f"\n        fine {{ mode distance; levels (({FINE_DIST} {FINE_LEVEL})); }}"
     layers = f"ground {{ nSurfaceLayers {GROUND_LAYERS}; }}" if GROUND_LAYERS else ""
@@ -534,8 +542,8 @@ fi
 
 
 def _control_dict_foundation(end_iter, patches, wheel_patches):
-    """The controlDict for OpenFOAM 12 (openfoam.org): the v2606 one, object for object, in that
-    line's words (D-106). The names of the objects and of their output folders are the same."""
+    """The controlDict for the openfoam.org line: the v2606 one, object for object, in that line's
+    words (D-106). The names of the objects and of their output folders are the same."""
     def forces(name, on):
         return f"""    {name}
     {{
@@ -612,10 +620,11 @@ functions
 
 
 def _allrun_foundation(n_procs):
-    """Allrun for OpenFOAM 12 (openfoam.org): the same stages and the same stage marks as the v2606
-    script. What differs: surfaceFeatures, potentialFoam's -writePhi, and foamRun as the solver."""
+    """Allrun for the openfoam.org line: the same stages and the same stage marks as the v2606 script.
+    What differs: surfaceFeatures, potentialFoam's -writePhi, and foamRun as the solver. Versions 13
+    and 14 overwrite the mesh by default and still take -overwrite (they print a notice)."""
     return f"""#!/bin/sh
-# Runs inside the OpenFOAM 12 environment (its etc/bashrc sourced): ./Allrun [mesh|solve|all|continue N]
+# Runs inside the openfoam.org line's environment (its etc/bashrc sourced): ./Allrun [mesh|solve|all|continue N]
 # "mesh" stops after checkMesh so the mesh gate (carscript/preflight.py, stage 2) can look at the
 # mesh before any solver time is spent; "solve" carries on from there; "all" (default) does both.
 # "continue N" runs the solver on from its last written iteration to endTime = N (run_case.py sets it);

@@ -433,7 +433,8 @@ class AverageRule(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh / scipy not installed")
 class TwoOpenFoamLines(unittest.TestCase):
-    """D-106: one case, written and read for v2606 (openfoam.com) and for version 12 (openfoam.org)."""
+    """D-106: one case, written and read for the openfoam.com line and for the openfoam.org line.
+    No version of either line is fixed; a run records the one it used."""
 
     def _write(self, d, line, **k):
         from unittest import mock
@@ -485,9 +486,18 @@ class TwoOpenFoamLines(unittest.TestCase):
                    [f"0.orig/{n}" for n in ("U", "p", "k", "omega", "nut")]
             for f in same:
                 self.assertEqual((a / f).read_bytes(), (b / f).read_bytes(), f)
+            # the mesher's dictionary differs only in where the quality defaults live and in how a
+            # refinement box gives its level (`level N`: read by versions 12, 13 and 14)
+            from cfd import case as C
+
             snap = [(x / "system/snappyHexMeshDict").read_text().splitlines() for x in (a, b)]
-            self.assertEqual([i for i, (x, y) in enumerate(zip(*snap)) if x != y],
-                             [i for i, x in enumerate(snap[0]) if "meshQualityDict" in x])
+            self.assertEqual(len(snap[0]), len(snap[1]))
+            changed = [(x.strip(), y.strip()) for x, y in zip(*snap) if x != y]
+            self.assertEqual(len(changed), 1 + len(C.BOXES))
+            for (name, lv, _, _), (x, y) in zip(C.BOXES, changed[:-1]):
+                self.assertEqual(x, f"{name} {{ mode inside; levels ((1e15 {lv})); }}")
+                self.assertEqual(y, f"{name} {{ mode inside; level {lv}; }}")
+            self.assertIn("meshQualityDict", changed[-1][0])
             # the same objects under the same names, so the kept files have the same layout
             names = lambda text: re.findall(r"^    (\w+)\n    \{", text, flags=re.M)
             self.assertEqual(names((a / "system/controlDict").read_text()), names(cd))
@@ -632,8 +642,57 @@ class TwoOpenFoamLines(unittest.TestCase):
         self.assertEqual(rc.launch("opencfd", "./Allrun mesh"), ["openfoam", "-c", "./Allrun mesh"])
         with mock.patch.object(rc, "FOUNDATION_BASHRC", "/somewhere/etc/bashrc"):
             self.assertEqual(rc.launch("foundation", "./Allrun mesh"), ["bash", "-c", '. "/somewhere/etc/bashrc" && ./Allrun mesh'])
+        with mock.patch.object(rc, "FOUNDATION_BASHRC", None):     # the caller's own environment
+            self.assertEqual(rc.launch("foundation", "./Allrun mesh"), ["bash", "-c", "./Allrun mesh"])
         with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
             rc.run_case("c", {}, 0.32, Path(d) / "runs", Path(d) / "dataset", line="esi")
+
+    def test_the_version_that_ran_is_read_from_the_logs(self):
+        """No version is fixed in the code: each line's banner says which one ran."""
+        from cfd import run_case as rc
+
+        with tempfile.TemporaryDirectory() as d:
+            case = Path(d)
+            self.assertEqual(rc.openfoam_version(case), {"version": None, "build": None})
+            (case / "log.blockMesh").write_text(
+                "/*---*\\\n  =========                 |\n  \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox\n"
+                "   \\\\    /   O peration     | Website:  https://openfoam.org\n    \\\\  /    A nd           | Version:  14\n"
+                "\\*---*/\nBuild  : 14-9ab74f2c\nExec   : blockMesh\n")
+            self.assertEqual(rc.openfoam_version(case), {"version": "14", "build": "14-9ab74f2c"})
+            (case / "log.blockMesh").write_text(
+                "| \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |\n"
+                "|  \\\\    /   O peration     | Version:  2606                                  |\n"
+                "Build  : _481094fdf3-20260618 OPENFOAM=2606 version=2606\nExec   : blockMesh\n")
+            self.assertEqual(rc.openfoam_version(case), {"version": "2606", "build": "_481094fdf3-20260618"})
+
+    def test_the_line_check_says_yes_or_no_per_stage(self):
+        """cfd/line_check.py: one short case on whatever version is installed; the result names the version."""
+        from cfd import line_check as lc
+
+        good = {"allrun_returncode": 0, "cells": 400_000, "forces": {"all": {"iterations": 20, "drag_N": 1.0, "downforce_N": 2.0}},
+                "residuals": {"p": 0.1}, "yplus": {"body": {}}, "wheel_contact": {"front_contact_ux": 50.0, "rear_contact_ux": 50.0},
+                "kept_files_verified": True, "openfoam_version": "14", "openfoam_build": "14-x", "machine": "m", "finished_utc": "t"}
+        calls = []
+
+        def fake(case_id, params, h0, runs, data, **k):
+            calls.append((case_id, h0, k))
+            return dict(good)
+
+        with tempfile.TemporaryDirectory() as d:
+            args = ["--line", "foundation", "--runs", f"{d}/runs", "--data", f"{d}/data"]
+            self.assertEqual(lc.main(args, run_case=fake), 0)
+            out = json.loads((Path(d) / "data" / "line-check-foundation-14.json").read_text())
+            self.assertTrue(out["runs"])
+            self.assertEqual((out["openfoam_line"], out["openfoam_version"]), ("foundation", "14"))
+            self.assertEqual(calls[0][0], "linecheck_foundation")
+            self.assertEqual(calls[0][2]["line"], "foundation")
+            self.assertFalse(calls[0][2]["mesh_gate"])
+            good["forces"]["all"]["iterations"] = 7                       # the solver stopped early
+            self.assertEqual(lc.main(args, run_case=fake), 1)
+            out = json.loads((Path(d) / "data" / "line-check-foundation-14.json").read_text())
+            self.assertFalse(out["runs"])
+            self.assertFalse(out["stages"]["solver_ran_every_iteration"])
+            self.assertTrue(out["stages"]["mesh_built"])
 
     def test_a_version_12_case_runs_through_the_same_steps(self):
         """run_case on the version 12 line, with the solver and the field files stood in for."""
@@ -676,10 +735,11 @@ class TwoOpenFoamLines(unittest.TestCase):
                 mock.patch.object(rc, "subprocess", mock.Mock(Popen=popen, run=mock.Mock(return_value=mock.Mock(stdout="")))):
             s = rc.run_case("c", {}, 0.32, Path(d) / "runs", Path(d) / "dataset", mesh_gate=False, line="foundation")
         self.assertEqual([c[0] for c in seen], ["bash", "bash"])
-        self.assertTrue(seen[0][2].endswith("&& ./Allrun mesh") and seen[1][2].endswith("&& ./Allrun solve"))
+        self.assertTrue(seen[0][2].endswith("./Allrun mesh") and seen[1][2].endswith("./Allrun solve"))
         self.assertEqual(s["openfoam_line"], "foundation")
         self.assertEqual(kept["openfoam_line"], "foundation")           # save_dataset crops the planes by it
-        self.assertIn("12", s["openfoam"])
+        self.assertIn("openfoam.org", s["openfoam"])
+        self.assertIsNone(s["openfoam_version"])                        # no log here to read it from
         self.assertAlmostEqual(s["forces"]["all"]["drag_N"], 1700.0, places=6)
         self.assertTrue(s["checks"]["converged_p_residual"])
         self.assertTrue(s["average"]["passes"])

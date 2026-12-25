@@ -2,9 +2,16 @@
 <!-- SPDX-FileCopyrightText: 2026 Vishnu Vettrivel -->
 # The race car case on both OpenFOAM lines (D-106)
 
-Vishnu's instruction of 2026-12-25: "we need to ensure it runs on both then". The race car case runs
-on OpenFOAM v2606 (openfoam.com, the OpenCFD line). The FlowLearn plan names OpenFOAM Foundation v12
-(openfoam.org). The two lines split years ago and no longer read the same files.
+Vishnu's instructions of 2026-12-25: "we need to ensure it runs on both then", and "we should
+support both lines , the minimum versions of each line we support needs to be determined at
+build/test time". The race car case runs on OpenFOAM v2606 (openfoam.com, the OpenCFD line). The
+other line is OpenFOAM Foundation (openfoam.org). The two split years ago and no longer read the same
+files.
+
+**No version is fixed here.** The code names lines, not versions. Every run records the version it
+used (`summary.json`: `openfoam_version`, read from the logs). `python -m cfd.line_check --line <line>`
+runs one short case on whatever is installed and writes a yes or no per stage beside that version.
+The supported versions of a line are the ones that check has passed on.
 
 This page lists what differs **for this exact case**, what the code does about it, and what is still
 open. Labels: **read** (read in that line's own source or tutorial files), **claimed** (a
@@ -13,7 +20,10 @@ documentation page says so), **not run** (nothing here has run on version 12 yet
 ## State
 
 - `cfd/case.py` writes the case for either line: `write_case(..., line="opencfd")` (the default) or
-  `line="foundation"`. `python -m cfd.run_case <id> --line foundation` runs it.
+  `line="foundation"`. `python -m cfd.run_case <id> --line foundation` runs it. `FOUNDATION_BASHRC`
+  names the `etc/bashrc` of the version to run; unset, the caller's own environment is used.
+- The foundation case was written against version 12. Its words were then read in the sources of
+  versions 13 and 14 (table below, last section).
 - The v2606 case files are byte for byte what `main` (e429415) wrote. Checked for four cases (with
   and without field averaging, at 50 and 25 m/s) by writing each with both versions of the writer.
 - **Not run.** No machine that could be reached on 2026-12-25 had version 12 installed: the cloud
@@ -27,7 +37,7 @@ Version 12 source: github.com/OpenFOAM/OpenFOAM-12, commit 0b487fc. Paths below 
 | # | Part | v2606 (openfoam.com) | Version 12 (openfoam.org) | What the code does | Where read |
 |---|------|----------------------|---------------------------|--------------------|------------|
 | 1 | Starting the solver | `simpleFoam`; `application simpleFoam;` | `foamRun`, with `solver incompressibleFluid;` in `controlDict`. `simpleFoam` there is a shell script that prints a notice and calls `foamRun -solver incompressibleFluid` | Writes `application foamRun; solver incompressibleFluid;`. `Allrun` calls `foamRun`; the log is `log.foamRun` | read: `bin/simpleFoam`, `tutorials/incompressibleFluid/drivaerFastback/system/controlDict.orig`. claimed: https://doc.cfd.direct/openfoam/user-guide-v12/solvers-modules |
-| 2 | The environment | `openfoam -c "<command>"` (the Mac app's wrapper) | No wrapper. Its `etc/bashrc` is sourced first. On a Mac it runs inside an Ubuntu virtual machine (Multipass), with arm64 packs on Apple silicon | `run_case.launch()` picks the command; `FOAM12_BASHRC` names the script | claimed: https://openfoam.org/download/12-macos/ . The pack's folder (`/opt/openfoam12`) is **not checked** |
+| 2 | The environment | `openfoam -c "<command>"` (the Mac app's wrapper) | No wrapper. Its `etc/bashrc` is sourced first. On a Mac it runs inside an Ubuntu virtual machine (Multipass), with arm64 packs on Apple silicon | `run_case.launch()` picks the command; `FOUNDATION_BASHRC` names the script | claimed: https://openfoam.org/download/12-macos/ |
 | 3 | Fluid properties | `constant/transportProperties`: `transportModel Newtonian; nu ...;` | `constant/physicalProperties`: `viscosityModel constant; nu [0 2 -1 0 0 0 0] ...;` | Writes the file that line reads; same value (D-41) | read: `tutorials/incompressibleFluid/motorBikeSteady/constant/physicalProperties` |
 | 4 | Turbulence model file | `constant/turbulenceProperties`: `RAS { RASModel kOmegaSST; }` | `constant/momentumTransport`: `RAS { model kOmegaSST; }` | Writes the file that line reads; same model (D-40) | read: `tutorials/incompressibleFluid/drivaerFastback/constant/momentumTransport` |
 | 5 | Feature edges | `surfaceFeatureExtract`, `system/surfaceFeatureExtractDict` (one block per surface) | `surfaceFeatures`, `system/surfaceFeaturesDict` (`surfaces (...)`, then the same `includedAngle` and `subsetFeatures`). It writes `<name>.eMesh` beside the surfaces; `constant/triSurface` is still read when there is no `constant/geometry` | Writes the other dictionary with the same angle (150) and the same edge choices | read: `applications/utilities/surface/surfaceFeatures/surfaceFeatures.C`, `src/meshTools/searchableSurfaces/searchableSurface/searchableSurface.C` (`geometryDir`) |
@@ -52,6 +62,27 @@ Version 12 source: github.com/OpenFOAM/OpenFOAM-12, commit 0b487fc. Paths below 
 - `wallShearStress`, `yPlus` (same `yPlus.dat` columns: iteration, patch, min, max, average).
 - The lines the mesh gate reads in `log.snappyHexMesh` and `log.checkMesh`.
 
+## The openfoam.org line, version by version (read in source, not run)
+
+Sources: github.com/OpenFOAM/OpenFOAM-12 (0b487fc), OpenFOAM-13 (18870c24), OpenFOAM-14 (9ab74f2c).
+
+| Word the case uses | 12 | 13 | 14 |
+|--------------------|----|----|----|
+| `foamRun`, `solver incompressibleFluid;`, `SIMPLE { consistent yes; }` | read | read | read |
+| `physicalProperties`, `momentumTransport` | read | read | read |
+| `surfaceFeatures` and its dictionary | read | read | read |
+| `potentialFoam -writePhi`, `decomposePar -noFields -force`, `method scotch;` | read | read | read |
+| `snappyHexMesh -overwrite` | read | accepted; overwriting is now the default and the flag prints a notice | same as 13 |
+| `type triSurfaceMesh`, `type searchableBox`, `locationInMesh` | read | accepted as older names (new: `triSurface`, `box`) | same as 13 |
+| refinement box: `mode inside; levels ((1e15 N));` | read | read | **not read**: only `level N;` |
+| refinement box: `mode inside; level N;` (what the case now writes) | read | read | read |
+| `forces` (one `forces.dat`), `residuals`, `pressure` with `calcTotal`, `yPlus`, `wallShearStress` | read | read | read |
+| `surfaces ( ... )`, `cutPlane` with `planeType pointAndNormal` | read | read | read (`planeType` now optional) |
+| `caseDicts/mesh/generation/meshQualityDict`, same ten values | read | read | read |
+
+So one word had to change for version 14 (the refinement box level), and it was changed to the form
+all three read. Whether each version **runs** the case is what `cfd/line_check.py` answers.
+
 ## Still open
 
 1. **Run it.** First a coarse smoke test on version 12 (does every stage start and finish, do the
@@ -62,5 +93,5 @@ Version 12 source: github.com/OpenFOAM/OpenFOAM-12, commit 0b487fc. Paths below 
    drag and downforce beside the two error bars.
 3. Only `cfd/case.py` and `cfd/run_case.py` know both lines. The batch runner, the mesh study and the
    diagnostic scripts (wheel benchmark, floor alone, known answer, pictures) still call v2606.
-4. OpenFOAM Foundation has released versions 13 and 14 since 12 (openfoam.org download pages). This
-   work targets 12 because the FlowLearn plan names it.
+4. The openfoam.com line was not looked at beyond v2606, the version the car runs on: its source
+   site could not be reached from the machine this was written on.
