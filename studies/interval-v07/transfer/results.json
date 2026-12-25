@@ -1,0 +1,184 @@
+{
+  "protocol": "v0.7 candidate",
+  "xfoil": "b83d843c142f19e465f9cf3cd1ecde3581c12592ab0490579236ad409c44dfe0",
+  "signed": false,
+  "drivaerml/remit-v05": {
+    "feature": "ground/wheel treatment",
+    "tolerance": 0.01,
+    "decision": {
+      "scope": "unassessed",
+      "cells": [],
+      "reason": "unresolved or missing coordinate",
+      "limit": null
+    },
+    "new_calls": 0,
+    "conditional_samples": 0
+  },
+  "drivaernet": {
+    "feature": "wheel",
+    "tolerance": 0.02,
+    "decision": {
+      "scope": "unassessed",
+      "cells": [],
+      "reason": "unresolved or missing coordinate",
+      "limit": null
+    },
+    "new_calls": 0,
+    "conditional_samples": 0
+  },
+  "sphere": {
+    "ends": [
+      1.004e-06,
+      1.516e-05
+    ],
+    "calibration": {
+      "0": {
+        "n": 60,
+        "status": "bounded",
+        "bound": 0.17211303348847046,
+        "rank": 60,
+        "confidence": 0.9982029897000856,
+        "rule": "tolerance"
+      },
+      "1": {
+        "n": 60,
+        "status": "bounded",
+        "bound": 0.00014626734777925803,
+        "rank": 60,
+        "confidence": 0.9982029897000856,
+        "rule": "tolerance"
+      }
+    },
+    "audit": {
+      "0": {
+        "n": 30,
+        "within_tolerance": 25,
+        "within_limit": 30,
+        "worst": 0.1718137489892542
+      },
+      "1": {
+        "n": 30,
+        "within_tolerance": 30,
+        "within_limit": 28,
+        "worst": 0.00015033247187434394
+      },
+      "2": {
+        "n": 30,
+        "within_tolerance": 30,
+        "within_limit": null,
+        "worst": 0.08536022246727434
+      }
+    },
+    "missing": {
+      "70801/0": 0,
+      "70801/1": 0,
+      "70802/0": 0,
+      "70802/1": 0,
+      "70802/2": 0
+    },
+    "continuous": {
+      "scope": "unassessed",
+      "cells": [],
+      "reason": "unresolved or missing coordinate",
+      "limit": null
+    },
+    "finite_and_table_reason": "over tolerance",
+    "worst_limit": 0.17211303348847046,
+    "finite_calls": 2,
+    "reference_calls": 2
+  },
+  "airfoil": {
+    "ends": [
+      7.0,
+      9.0
+    ],
+    "calibration": {
+      "0": {
+        "n": 57,
+        "status": "bounded",
+        "bound": 0.013288030227422754,
+        "rank": 57,
+        "confidence": 0.9975349652950419,
+        "rule": "tolerance"
+      },
+      "1": {
+        "n": 60,
+        "status": "bounded",
+        "bound": 0.019766927354615715,
+        "rank": 60,
+        "confidence": 0.9982029897000856,
+        "rule": "tolerance"
+      }
+    },
+    "audit": {
+      "0": {
+        "n": 30,
+        "within_tolerance": 30,
+        "within_limit": 30,
+        "worst": 0.01326663836681452
+      },
+      "1": {
+        "n": 30,
+        "within_tolerance": 30,
+        "within_limit": 30,
+        "worst": 0.019729804089207992
+      },
+      "2": {
+        "n": 30,
+        "within_tolerance": 30,
+        "within_limit": null,
+        "worst": 0.01555706046490779
+      }
+    },
+    "missing": {
+      "70801/0": 3,
+      "70801/1": 0,
+      "70802/0": 0,
+      "70802/1": 0,
+      "70802/2": 0
+    },
+    "continuous": {
+      "scope": "continuous",
+      "cells": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "reason": "no uniform proof",
+      "limit": null
+    },
+    "finite_and_table_reason": "incomplete calibration",
+    "worst_limit": 0.019766927354615715,
+    "finite_calls": 2,
+    "reference_calls": 2
+  },
+  "sha256": {
+    "studies/interval-v07/transfer/plan.md": "2646a289e316c70c185f0245702ee2d4caa9c4745c7a2f3c4b2be4ed95a56a75",
+    "studies/interval-v07/transfer/transfer.py": "133ba182b618318df01e761ee6e6462cf067bc3e856c5c281e0591ecdf799997",
+    "src/uqais/interval.py": "4de252d3c4cc67dd3eeac0d6393448c26d504b120b5ac440938be82cd703845b",
+    "studies/rq1-throwaway/build.py": "043ecb495792b06e88d1bd984e4113bd580131796a8656e27f630709033a4fa1",
+    "studies/rq1-throwaway/steps4to7/draw.py": "4796b346edbcd331eb59902c3afabb9e93e72b87b2db2c4c49789d7ae887947a",
+    "docs/protocols/uqais-v0.7.md": "60b5833b4e3239ed2e39bfa1c072dd30b5131ee2e0c3332d0835ff4e84f1e9d0",
+    "studies/interval-v07/requirements.txt": "149da1070ea332fdbf5a7a855b32e69bfdc1a2cccc2259522311e759780deeca",
+    "studies/interval-v07/results.json": "6924c1807b225d2c51641e092a3326e43818bf5636a8d3813841782d2aa0f595",
+    "studies/interval-v07/regression.json": "921f1b147796b72c1454f46de644b0a4adca6567414f92086ce3d6541b2d04e5",
+    "studies/rq1-throwaway/steps4to7/contracts/sphere-fluid-known.json": "97e0d233c200d24401a77d98bd64c75cb4bc4d3695dab1e7e7c8c6e11a62de22",
+    "studies/rq1-throwaway/steps4to7/contracts/airfoil.json": "fc81e82eba98cc437705c8f9fbdf5eff0eb12a2a90221c8718ddba3b9c666ac3",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_clean_re1000000.csv": "440c07740d6dd88bb8ddca92f736d10767e30ae514719540830d8b1485e40e61",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_clean_re200000.csv": "4c5ecef9185a205932f2bf45846bfcffe37af7cb7e20fb575f19e6905b142612",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_clean_re2000000.csv": "9d80bb5826e8fdf684175d11e342993962945ca342cf1e0b4b3a4bd5090f7cc8",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_clean_re3000000.csv": "b05ff89dc7a40172022b2379a17d4e32e2e1df0c0b9c8d70b28cf376ad21732a",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_clean_re500000.csv": "766fc585aa72c2ae532ffc50f27c5f7f4eb34a85c4acca8116203e2988b926fb",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_tripped_re1000000.csv": "1cf4ae616ab152149a2d35a624c567054df8342dece8da793eef89eb743adb4f",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_tripped_re200000.csv": "cc6e6ac030f218ef2b348638d4dd054bfcf068ef5d5dce329c0bdbe947e7df7a",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_tripped_re2000000.csv": "c806acf7236b6a10b7ece94a58c775481a24907fb593b427e061240292c48048",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_tripped_re3000000.csv": "743c4dc2454a126afdd24cf5b4eb4de47d5d3048026ca53507ae1c3b006d8fbc",
+    "studies/rq1-throwaway/airfoil/polars/naca2412_tripped_re500000.csv": "0fc3bafc2678ec60e6a10c67190fd8af05a5a05dd4bb6c5fe17eaa63f20e3444",
+    "studies/drivaerml/remit-v05/reference.remit.json": "27b5b245e5264233b56b2f42d539baf559a4315776cf34de872b7d7a319e95b8",
+    "studies/drivaernet/reference.remit.json": "7260c0c4c631516c74d33bd5045127c3156d5da5fd8378b05fa3ac91d913531a",
+    "studies/interval-v07/transfer/samples.csv": "fc599362d4aa4de34861fad93e25aac9301d9203ea594cb5dbf93bfa34bfb3a7"
+  }
+}
