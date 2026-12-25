@@ -1,0 +1,3 @@
+certification seconds 5.348356370000147
+audit seconds including two GP rebuilds 5.565265864000139
+audit point references 59400 max outside 0.0 violations 0
