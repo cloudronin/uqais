@@ -1,0 +1,7 @@
+..........                                                               [100%]
+10 passed in 2.66s
+certification seconds 6.063671009000245
+audit seconds including two GP rebuilds 6.107236351999745
+audit point references 59400 max outside 0.0 violations 0
+..........                                                               [100%]
+10 passed in 1.98s

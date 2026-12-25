@@ -1,0 +1,48 @@
+{
+  "archives": {
+    "ml": {
+      "source": "../drivaerml/remit-v05/cases/drivaerml.csv",
+      "sha256": "0c38cd2c261ead9a10f15df120eac38d999d0d7ca3d1108beb77c7594d723fc7",
+      "n": {
+        "in_range": 20,
+        "out_of_range": 40
+      }
+    },
+    "net": {
+      "source": "../drivaernet/results/study.csv",
+      "sha256": "39bf96f42b9e79227e04f152b9897f1bf25dddf41f9b62682ca726ec51e969f0",
+      "n": {
+        "E_S": 88,
+        "F_D": 88,
+        "F_S": 88,
+        "N_S": 88
+      }
+    }
+  },
+  "sizing": {
+    "14": {
+      "n": 746,
+      "hits": 720,
+      "power": 0.9972040180715988,
+      "floors": {
+        "1": 317,
+        "0.99": 391,
+        "0.98": 495,
+        "0.95": 1266,
+        "0.9": null
+      }
+    },
+    "22": {
+      "n": 802,
+      "hits": 774,
+      "power": 0.9979631805720649,
+      "floors": {
+        "1": 339,
+        "0.99": 419,
+        "0.98": 530,
+        "0.95": 1356,
+        "0.9": null
+      }
+    }
+  }
+}

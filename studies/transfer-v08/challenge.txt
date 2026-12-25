@@ -1,0 +1,4 @@
+840 256-bit ungrouped edge comparisons passed
+binary64 0.7 is below the real endpoint. No deployment inclusion inferred.
+binary32 collapses neighbors at 2300 True
+binary32 collapses neighbors at 4000 True

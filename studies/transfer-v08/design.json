@@ -1,0 +1,13 @@
+{
+  "version":"v0.8-T1",
+  "parent":"075f1250679259cec8f6bafbb97e18069c537148",
+  "dependency":"89bdda5166133e3fa03ef0fa406ebf2172f17a82",
+  "alpha":0.05,"family":22,"design_hit":0.98,"power":0.95,
+  "calibration":81001,"audit":81002,
+  "tolerances":{"pipe":0.15,"sphere":0.10,"airfoil":0.10,"ml":0.01,"net":0.02},
+  "multipliers":[0.5,1,1.5,2],"contents":[0.75,0.8,0.9,0.95],
+  "viscosity_nano":[[1004,15160],[1004,1010],[15000,15300],[0,1004]],
+  "sphere_bins":256,"sphere_steps":256,"sphere_audit":200,"sphere_grid":11,
+  "airfoil_alpha":[7,9],"airfoil_attempts":60,"airfoil_audit":30,
+  "pipe_audit":200,"net_rep":0
+}
