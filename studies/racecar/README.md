@@ -42,7 +42,11 @@ python -m carscript.check design.csv          # gate H0.3: every planned car is 
 python -m cfd.run_case demo --h0 0.32          # one nominal case end to end
 python -m cfd.run_case slow --speed 25 --max-iters 9000   # at another speed, with the batch's average rule
 python batch.py                                # the batch (reads ../../../batch-config.json)
+python -m cfd.run_case demo12 --h0 0.32 --line foundation   # the same case on OpenFOAM 12 (openfoam.org), D-106
 ```
+
+The second OpenFOAM line needs OpenFOAM 12 from openfoam.org; `FOAM12_BASHRC` names its `etc/bashrc` if it is not
+`/opt/openfoam12/etc/bashrc`. What differs between the lines for this case is in [openfoam-lines.md](openfoam-lines.md).
 
 ## The batch on the Mac mini
 

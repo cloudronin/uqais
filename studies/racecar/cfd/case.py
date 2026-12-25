@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # SPDX-FileCopyrightText: 2026 Vishnu Vettrivel
-"""Write one OpenFOAM (v2606, openfoam.com) case for the scripted car.
+"""Write one OpenFOAM case for the scripted car: for v2606 (openfoam.com, the line every result so
+far ran on) or, behind the switch `line`, for version 12 of the other line (openfoam.org), D-106.
 
 Setup (decided in H0.4, recorded in ../sources.md as D-40..D-49):
   steady RANS, simpleFoam, k-omega SST, wall functions (no prism layers), half car with a
@@ -9,6 +10,20 @@ Setup (decided in H0.4, recorded in ../sources.md as D-40..D-49):
 
 The mesh level is set by one number, the background cell size h0. Every refinement level is
 relative to it, so changing h0 refines the whole mesh by the same ratio (the H0.6 study).
+
+The two lines (D-106). "opencfd" writes the v2606 case exactly as before. "foundation" writes the same
+setup in version 12's words; only what version 12 reads differently changes:
+  - the solver is `foamRun -solver incompressibleFluid` (simpleFoam is only a wrapper script there);
+  - constant/physicalProperties and constant/momentumTransport replace transportProperties and
+    turbulenceProperties;
+  - feature edges come from `surfaceFeatures` (system/surfaceFeaturesDict);
+  - the mesh quality defaults are read from caseDicts/mesh/generation/meshQualityDict;
+  - potentialFoam's flag is -writePhi;
+  - the function objects: `residuals` for `solverInfo`, `pressure` with calcTotal, cut planes with
+    planeType and no bounds (cfd/run_case.py crops them to PLANE_BOUNDS), `forces` writing one
+    forces.dat with the pressure and viscous parts (run_case adds them).
+The mesh, schemes, solver settings and boundary conditions are word for word the same. The two lines'
+codes differ underneath (mesher, wall functions), so equal words do not promise equal numbers.
 """
 
 import math
@@ -68,6 +83,20 @@ SURF_LEVELS = {"body": (5, 6), "wheel_front": (4, 5), "wheel_rear": (4, 5)}
 FEATURE_LEVEL = 6
 LOCATION_IN_MESH = (-5.0123, 3.0123, 2.0123)   # a point in the fluid, for snappyHexMesh
 
+# Which OpenFOAM line a case is written for and run with (D-106). The default is the line every
+# result so far was run on; write_case(line=...) and run_case --line override it for one case.
+LINES = {"opencfd": "OpenFOAM v2606 (openfoam.com)", "foundation": "OpenFOAM 12 (openfoam.org)"}
+LINE = "opencfd"
+SOLVER = {"opencfd": "simpleFoam", "foundation": "foamRun"}   # the solver's program; its log is log.<name>
+# The kept planes: name -> (point, normal, (min corner, max corner)). The v2606 case hands the box
+# to the cutting plane itself; version 12's cut plane takes none, so run_case crops to the same box.
+PLANES = {
+    "wake_x45": ((4.5, 0, 0), (1, 0, 0), ((4.4, 0, 0), (4.6, 1.6, 1.6))),
+    "sym_y0": ((0, 0.001, 0), (0, 1, 0), ((-2, -0.1, 0), (8, 0.1, 2))),
+    "floor_z": ((0, 0, 0.02), (0, 0, 1), ((-1, 0, 0), (6, 1.6, 0.1))),
+}
+PLANE_BOUNDS = {n: b for n, (_, _, b) in PLANES.items()}
+
 HEADER = """FoamFile
 {{
     version     2.0;
@@ -108,10 +137,15 @@ def write_geometry(case, params, parts=None):
     return out
 
 
-def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None, speed=None):
+def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None, speed=None, line=None):
     """parts: solids to mesh instead of the car (cfd/known_answer.py); the settings are the same.
     speed: free-stream speed (m/s; default U_INF). The inlet, the ground, the wheels' rotation and the
-    inlet turbulence follow it; the mesh does not."""
+    inlet turbulence follow it; the mesh does not.
+    line: the OpenFOAM line to write for, a key of LINES (default LINE), D-106."""
+    line = LINE if line is None else line
+    if line not in LINES:
+        raise ValueError(f"line must be one of {sorted(LINES)}, not {line!r}")
+    foundation = line == "foundation"
     case = Path(case)
     u = float(U_INF if speed is None else speed)
     if case.exists():
@@ -221,15 +255,23 @@ addLayersControls
 }}
 meshQualityControls
 {{
-    #includeEtc "caseDicts/meshQualityDict"
+    #includeEtc "{'caseDicts/mesh/generation/meshQualityDict' if foundation else 'caseDicts/meshQualityDict'}"
     nSmoothScale 4;
     errorReduction 0.75;
 }}
 mergeTolerance 1e-6;
 """)
 
-    _w(case / "system/surfaceFeatureExtractDict", "dictionary", "surfaceFeatureExtractDict",
-       "\n".join(f"""
+    if foundation:
+        _w(case / "system/surfaceFeaturesDict", "dictionary", "surfaceFeaturesDict", f"""
+surfaces ({" ".join(f'"{n}.stl"' for n in SURF_LEVELS)});
+includedAngle 150;
+subsetFeatures {{ nonManifoldEdges no; openEdges yes; }}
+writeObj no;
+""")
+    else:
+        _w(case / "system/surfaceFeatureExtractDict", "dictionary", "surfaceFeatureExtractDict",
+           "\n".join(f"""
 {n}.stl
 {{
     extractionMethod extractFromSurface;
@@ -290,7 +332,11 @@ cache { grad(U); }
     wc = wheel_centres()
     patches = "(" + " ".join(SURF_LEVELS) + ")"
     wheel_patches = [n for n in SURF_LEVELS if n.startswith("wheel")]
-    _w(case / "system/controlDict", "dictionary", "controlDict", f"""
+    if foundation:
+        _w(case / "system/controlDict", "dictionary", "controlDict",
+           _control_dict_foundation(end_iter, patches, wheel_patches))
+    else:
+        _w(case / "system/controlDict", "dictionary", "controlDict", f"""
 application     simpleFoam;
 startFrom       latestTime;
 startTime       0;
@@ -379,11 +425,21 @@ functions
 }}
 """)
 
-    _w(case / "constant/transportProperties", "dictionary", "transportProperties", f"""
+    if foundation:
+        _w(case / "constant/physicalProperties", "dictionary", "physicalProperties", f"""
+viscosityModel constant;
+nu [0 2 -1 0 0 0 0] {NU};
+""")
+        _w(case / "constant/momentumTransport", "dictionary", "momentumTransport", """
+simulationType RAS;
+RAS { model kOmegaSST; turbulence on; printCoeffs on; }
+""")
+    else:
+        _w(case / "constant/transportProperties", "dictionary", "transportProperties", f"""
 transportModel Newtonian;
 nu {NU};
 """)
-    _w(case / "constant/turbulenceProperties", "dictionary", "turbulenceProperties", """
+        _w(case / "constant/turbulenceProperties", "dictionary", "turbulenceProperties", """
 simulationType RAS;
 RAS { RASModel kOmegaSST; turbulence on; printCoeffs on; }
 """)
@@ -434,6 +490,10 @@ boundaryField
     "(ground|body|front_wing|wheel_front|wheel_rear)" { type nutkWallFunction; value uniform 0; }
 """ + "".join(f"    {n} {{ type nutLowReWallFunction; value uniform 0; }}\n" for n in LOW_RE_PATCHES))
 
+    if foundation:
+        (case / "Allrun").write_text(_allrun_foundation(n_procs))
+        (case / "Allrun").chmod(0o755)
+        return {"cells_background": nx * ny * nz, "h0": h0, "openfoam_line": line}
     (case / "Allrun").write_text(f"""#!/bin/sh
 # Runs inside the OpenFOAM environment: openfoam -c "./Allrun [mesh|solve|all|continue N]"
 # "mesh" stops after checkMesh so the mesh gate (carscript/preflight.py, stage 2) can look at the
@@ -470,4 +530,122 @@ mark solve_end
 fi
 """)
     (case / "Allrun").chmod(0o755)
-    return {"cells_background": nx * ny * nz, "h0": h0}
+    return {"cells_background": nx * ny * nz, "h0": h0, "openfoam_line": line}
+
+
+def _control_dict_foundation(end_iter, patches, wheel_patches):
+    """The controlDict for OpenFOAM 12 (openfoam.org): the v2606 one, object for object, in that
+    line's words (D-106). The names of the objects and of their output folders are the same."""
+    def forces(name, on):
+        return f"""    {name}
+    {{
+        type forces; libs ("libforces.so"); writeControl timeStep; writeInterval 1;
+        patches ({on}); rho rhoInf; rhoInf {RHO}; CofR (1.8 0 0);
+    }}
+"""
+    groups = [("forcesAll", patches.strip("()")), ("forcesBody", "body")]
+    if "front_wing" in SURF_LEVELS:
+        groups.append(("forcesWing", "front_wing"))
+    if wheel_patches:
+        groups.append(("forcesWheels", " ".join(wheel_patches)))
+    averaged = "" if FIELD_AVG_START is None else f"""    fieldAverage1
+    {{
+        type fieldAverage; libs ("libfieldFunctionObjects.so"); timeStart {FIELD_AVG_START}; writeControl writeTime;
+        restartOnRestart true; base iteration; mean yes; prime2Mean no;
+        fields (p U pTotal wallShearStress);
+    }}
+"""
+    planes = "\n".join(f"""            {n} {{ type cutPlane; planeType pointAndNormal; point ({pt[0]} {pt[1]} {pt[2]}); """
+                       f"""normal ({nm[0]} {nm[1]} {nm[2]}); interpolate true; }}"""
+                       for n, (pt, nm, _) in PLANES.items())
+    return f"""
+application     foamRun;
+solver          incompressibleFluid;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         {end_iter};
+deltaT          1;
+writeControl    timeStep;
+writeInterval   {end_iter};
+purgeWrite      1;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable false;
+functions
+{{
+{"".join(forces(n, on) for n, on in groups)}    residuals
+    {{
+        type residuals; libs ("libutilityFunctionObjects.so"); writeControl timeStep; fields (U p k omega);
+    }}
+    wallShearStress1
+    {{
+        type wallShearStress; libs ("libfieldFunctionObjects.so"); patches {patches};
+        writeControl writeTime;
+    }}
+    yPlus1
+    {{
+        type yPlus; libs ("libfieldFunctionObjects.so"); writeControl writeTime;
+    }}
+    totalPressure1
+    {{
+        type pressure; libs ("libfieldFunctionObjects.so"); calcTotal yes; calcCoeff no; pRef 0; rho rhoInf; rhoInf 1;
+        result pTotal; writeControl writeTime;
+    }}
+{averaged}    surfacesOut
+    {{
+        type surfaces; libs ("libsampling.so"); writeControl writeTime;
+        surfaceFormat vtk; writeFormat binary;
+        fields (p wallShearStress yPlus pTotal U{'' if FIELD_AVG_START is None else ' pMean wallShearStressMean pTotalMean UMean'});
+        interpolationScheme cellPoint;
+        surfaces
+        (
+            car {{ type patch; patches {patches}; interpolate false; }}
+{planes}
+        );
+    }}
+}}
+"""
+
+
+def _allrun_foundation(n_procs):
+    """Allrun for OpenFOAM 12 (openfoam.org): the same stages and the same stage marks as the v2606
+    script. What differs: surfaceFeatures, potentialFoam's -writePhi, and foamRun as the solver."""
+    return f"""#!/bin/sh
+# Runs inside the OpenFOAM 12 environment (its etc/bashrc sourced): ./Allrun [mesh|solve|all|continue N]
+# "mesh" stops after checkMesh so the mesh gate (carscript/preflight.py, stage 2) can look at the
+# mesh before any solver time is spent; "solve" carries on from there; "all" (default) does both.
+# "continue N" runs the solver on from its last written iteration to endTime = N (run_case.py sets it);
+# the start fields are left alone.
+# Each stage appends "<unix time> <stage>" to stages.txt so wall times are measured, not guessed.
+cd "${{0%/*}}" || exit 1
+set -e
+phase="${{1:-all}}"
+mark() {{ echo "$(date +%s) $1" >> stages.txt; }}
+if [ "$phase" = continue ]; then
+mark solve_start
+mpirun -np {n_procs} foamRun -parallel > "log.foamRun.$2" 2>&1
+mark solve_end
+exit 0
+fi
+if [ "$phase" != solve ]; then
+mark start
+blockMesh > log.blockMesh 2>&1
+surfaceFeatures > log.surfaceFeatures 2>&1
+decomposePar -noFields -force > log.decomposePar 2>&1
+mark mesh_start
+mpirun -np {n_procs} snappyHexMesh -overwrite -parallel > log.snappyHexMesh 2>&1
+mark mesh_end
+mpirun -np {n_procs} checkMesh -parallel -constant > log.checkMesh 2>&1 || true
+fi
+if [ "$phase" != mesh ]; then
+for d in processor*; do rm -rf "$d/0"; cp -r 0.orig "$d/0"; done
+mpirun -np {n_procs} potentialFoam -parallel -writePhi > log.potentialFoam 2>&1
+mark solve_start
+mpirun -np {n_procs} foamRun -parallel > log.foamRun 2>&1
+mark solve_end
+fi
+"""

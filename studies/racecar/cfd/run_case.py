@@ -6,6 +6,10 @@ Kept per case (the dataset): summary.json, forces.csv.gz, surface.npz (car surfa
 p, wall shear stress and y+ per face), planes.npz (wake, symmetry and underfloor planes),
 logs.tar.gz (the solver logs). Everything else (the volume mesh, processor directories,
 volume fields) is scratch and is deleted once the kept files are written and read back.
+
+A case runs on one of two OpenFOAM lines (cfd/case.py, D-106): v2606 from openfoam.com, the default,
+or version 12 from openfoam.org (`--line foundation`). The readers here take either line's output
+files and return the same numbers in the same units; summary.json records the line.
 """
 
 import gzip
@@ -13,6 +17,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import platform
 import re
 import shutil
@@ -26,7 +31,7 @@ import numpy as np
 
 from carscript.dims import PARAMS, shape_id
 from cfd import average
-from cfd.case import AVG_ITERS, END_ITER, N_PROCS, RHO, write_case
+from cfd.case import AVG_ITERS, END_ITER, LINE, LINES, N_PROCS, PLANE_BOUNDS, RHO, SOLVER, write_case
 from cfd.speed import U_INF
 from cfd.vtkio import read_polydata
 
@@ -39,7 +44,18 @@ BAND = {
 }
 CONVERGENCE = {"p_residual": 1e-2}  # D-45; the forces are judged by their average, D-105 (cfd/average.py)
 
-PROCS = ("snappyHexMesh", "simpleFoam", "pimpleFoam", "potentialFoam", "checkMesh")
+PROCS = ("snappyHexMesh", "simpleFoam", "pimpleFoam", "potentialFoam", "checkMesh", "foamRun")
+# Where OpenFOAM 12's environment script is. The default is the usual place of its Ubuntu pack (not
+# read from an openfoam.org page, so check it on the machine); FOAM12_BASHRC names another place,
+# such as a source build's etc/bashrc.
+FOUNDATION_BASHRC = os.environ.get("FOAM12_BASHRC", "/opt/openfoam12/etc/bashrc")
+
+
+def launch(line, script):
+    """The command that runs a shell script line inside one OpenFOAM line's environment (D-106)."""
+    if line == "foundation":
+        return ["bash", "-c", f'. "{FOUNDATION_BASHRC}" && {script}']
+    return ["openfoam", "-c", script]
 
 
 class MemSampler(threading.Thread):
@@ -103,12 +119,42 @@ def _latest(case, name, filename):
     return max((case / "postProcessing" / name).glob(f"*/{filename}"), key=lambda p: float(p.parent.name), default=None)
 
 
+def _foundation_layout(case, name):
+    """True where the forces were written by OpenFOAM 12: one forces.dat, not force.dat and moment.dat."""
+    return any((case / "postProcessing" / name).glob("*/forces.dat"))
+
+
+def _foundation_forces(case, name):
+    """OpenFOAM 12's forces.dat: iteration, then force (pressure, viscous) and moment (pressure,
+    viscous), three components each. Returns iteration, total force, total moment (half car)."""
+    a = _history(case, name, "forces.dat")
+    if a.shape[1] != 13:
+        raise ValueError(f"{name}/forces.dat has {a.shape[1]} columns, expected 13 (time, 2 force parts, 2 moment parts)")
+    return a[:, 0], a[:, 1:4] + a[:, 4:7], a[:, 7:10] + a[:, 10:13]
+
+
 def forces(case, name):
+    if _foundation_layout(case, name):
+        it, f, _ = _foundation_forces(case, name)
+        return it, f * 2.0
     a = _history(case, name, "force.dat")
     return a[:, 0], a[:, 1:4] * 2.0  # iteration, total force (N) for the FULL car (half x 2)
 
 
 def residuals(case):
+    """Initial residuals at the last iteration, by field (U by component), from either line's file."""
+    path = _latest(case, "residuals", "residuals.dat")
+    if path is not None:   # OpenFOAM 12: "# Time Ux Uy Uz p k omega", one initial residual per column
+        lines = open(path).read().splitlines()
+        hdr = [ln for ln in lines if ln.startswith("# Time")][-1].lstrip("#").split()
+        last = [ln for ln in lines if ln.strip() and not ln.startswith("#")][-1].split()
+        out = {}
+        for h, v in zip(hdr[1:], last[1:]):
+            try:
+                out[h] = float(v)
+            except ValueError:   # "N/A": the field was not solved
+                pass
+        return out
     path = _latest(case, "residuals", "solverInfo.dat")
     hdr = [ln for ln in open(path) if ln.startswith("# Time")][0].lstrip("#").split()
     rows = []
@@ -194,8 +240,12 @@ def balance(case, n=None):
     """Front/rear split of the downforce (lessons A10), from the pitching moment about the
     mid-wheelbase point on the ground (CofR (1.8, 0, 0)). With the aero load reacted at the two
     axles on the ground: Fz = Ff + Fr and My = 1.8 (Ff - Fr), forces positive up. Full car."""
-    m = _history(case, "forcesAll", "moment.dat")
-    f = _history(case, "forcesAll", "force.dat")
+    if _foundation_layout(case, "forcesAll"):
+        it, force, moment = _foundation_forces(case, "forcesAll")
+        f, m = np.column_stack([it, force]), np.column_stack([it, moment])
+    else:
+        m = _history(case, "forcesAll", "moment.dat")
+        f = _history(case, "forcesAll", "force.dat")
     n = n or averaged_rows(f[:, 0])     # the same iterations as the reported downforce
     my = 2.0 * m[-n:, 2].mean()
     fz = 2.0 * f[-n:, 3].mean()
@@ -250,9 +300,27 @@ def sanity(summary, end_iter):
     return checks
 
 
-def _surface_npz(vtk_path, fields):
+def _crop(m, lo, hi):
+    """Keep the faces whose centre lies in the box lo..hi, and only their points. OpenFOAM 12's cut
+    planes span the whole domain; v2606's are cut to the same box by the solver (cfd/case.py PLANES)."""
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    pts = m["points"]
+    keep = np.array([bool(np.all((c := pts[f].mean(0)) >= lo) and np.all(c <= hi)) for f in m["faces"]], bool)
+    used = np.unique(np.concatenate([m["faces"][i] for i in np.flatnonzero(keep)])) if keep.any() else np.zeros(0, int)
+    new = np.full(len(pts), -1, np.int64)
+    new[used] = np.arange(len(used))
+    return {"points": pts[used], "faces": [new[m["faces"][i]] for i in np.flatnonzero(keep)],
+            "cell_data": {k: v[keep] for k, v in m["cell_data"].items()},
+            "point_data": {k: v[used] for k, v in m["point_data"].items()}}
+
+
+def _surface_npz(vtk_path, fields, bounds=None):
     m = read_polydata(vtk_path)
+    if bounds is not None:
+        m = _crop(m, *bounds)
     faces = m["faces"]
+    if not faces:
+        raise ValueError(f"{vtk_path}: no faces" + (" inside the kept box" if bounds is not None else ""))
     sizes = np.array([len(f) for f in faces], np.int32)
     conn = np.concatenate(faces).astype(np.int32)
     data = {"points": m["points"].astype(np.float32), "face_sizes": sizes, "face_conn": conn}
@@ -266,12 +334,14 @@ def _surface_npz(vtk_path, fields):
 
 def save_dataset(case, out, summary, histories):
     out.mkdir(parents=True, exist_ok=True)
+    crop = summary.get("openfoam_line") == "foundation"   # its planes come uncut (cfd/case.py PLANES)
     tdir = sorted((case / "postProcessing" / "surfacesOut").iterdir(), key=lambda p: float(p.name))[-1]
     np.savez_compressed(out / "surface.npz", **_surface_npz(tdir / "car.vtk", ["p", "wallShearStress", "yPlus",
                                                                               "pMean", "wallShearStressMean"]))
     planes = {}
     for nm in ("wake_x45", "sym_y0", "floor_z"):
-        d = _surface_npz(tdir / f"{nm}.vtk", ["U", "p", "pTotal", "UMean", "pMean", "pTotalMean"])
+        d = _surface_npz(tdir / f"{nm}.vtk", ["U", "p", "pTotal", "UMean", "pMean", "pTotalMean"],
+                         bounds=PLANE_BOUNDS[nm] if crop else None)
         planes.update({f"{nm}/{k}": v for k, v in d.items()})
     np.savez_compressed(out / "planes.npz", **planes)
     with gzip.open(out / "forces.csv.gz", "wt") as g:
@@ -297,7 +367,7 @@ def verify_saved(out):
         with gzip.open(out / "forces.csv.gz", "rt") as g:
             assert len(g.read().splitlines()) > 10
         with tarfile.open(out / "logs.tar.gz") as tar:
-            assert any(n == "log.simpleFoam" for n in tar.getnames())
+            assert any(n in {f"log.{s}" for s in SOLVER.values()} for n in tar.getnames())
         json.loads((out / "summary.json").read_text())
         return True
     except Exception:  # noqa: BLE001 - any failure means "not verified"
@@ -331,22 +401,26 @@ def geometry_hash(case):
 
 
 def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_procs=N_PROCS, keep_scratch=False,
-             mem_limit_mb=None, mesh_gate=True, speed=U_INF, max_iter=None):
+             mem_limit_mb=None, mesh_gate=True, speed=U_INF, max_iter=None, line=None):
     """Run one case. mem_limit_mb: kill the run if the OpenFOAM processes together exceed it
     (used by the mesh study to find the largest level that fits in memory).
     mesh_gate: run the preflight's stage 2 between the mesh and the solver. A case the gate
     rejects is not solved; its summary says "rejected_at": "mesh" and it leaves rejected.json.
     speed: free-stream speed, m/s. It is recorded beside the parameters, never among them (cfd/speed.py).
     max_iter: if set, a case whose average misses the rule D-105 after end_iter iterations continues,
-    average.CHECK_EVERY at a time, until it passes or has run max_iter. None: every case stops at end_iter."""
+    average.CHECK_EVERY at a time, until it passes or has run max_iter. None: every case stops at end_iter.
+    line: the OpenFOAM line to write the case for and run it with, a key of cfd.case.LINES (default LINE)."""
     if not speed > 0:
         raise ValueError(f"speed must be positive, not {speed}")
+    line = LINE if line is None else line
+    if line not in LINES:
+        raise ValueError(f"line must be one of {sorted(LINES)}, not {line!r}")
     from cfd import case as _case
     if max_iter is not None and _case.FIELD_AVG_START is not None:
         raise ValueError("field averages restart with every continuation; use a fixed length (max_iter=None) with them")
     case = Path(runs_root) / case_id
     out = Path(data_root) / case_id
-    meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs, speed=speed)
+    meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs, speed=speed, line=line)
     ghash = geometry_hash(case)
     t0 = time.time()
     current = {}
@@ -358,10 +432,10 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
             os.killpg(current["proc"].pid, signal.SIGTERM)
         except (KeyError, OSError):
             pass
-        subprocess.run(["pkill", "-f", "snappyHexMesh|simpleFoam|potentialFoam|checkMesh"], capture_output=True)
+        subprocess.run(["pkill", "-f", "snappyHexMesh|simpleFoam|potentialFoam|checkMesh|foamRun"], capture_output=True)
 
     def _phase(name):
-        current["proc"] = subprocess.Popen(["openfoam", "-c", f"./Allrun {name}"], cwd=case, stdout=subprocess.PIPE,
+        current["proc"] = subprocess.Popen(launch(line, f"./Allrun {name}"), cwd=case, stdout=subprocess.PIPE,
                                            stderr=subprocess.STDOUT, text=True, start_new_session=True)
         out_text, _ = current["proc"].communicate()
         return current["proc"].returncode, out_text or ""
@@ -408,6 +482,8 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "peak_rss_MB_by_process": {k: round(v, 1) for k, v in mem.peak_by.items()},
         "geometry_sha256": ghash,
         "machine": platform.platform(),
+        "openfoam_line": line,
+        "openfoam": LINES[line],
         "boot_time_unix": boot_time(),
         "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
@@ -495,6 +571,8 @@ if __name__ == "__main__":
     ap.add_argument("--avg", type=int, default=0, help="average fields over the last N iterations (fieldAverage)")
     ap.add_argument("--speed", type=float, default=U_INF, help="free-stream speed, m/s (default: %(default)s, the training speed)")
     ap.add_argument("--omit", default="", help="comma-separated parts to leave out (isolation runs only): front_wing")
+    ap.add_argument("--line", choices=sorted(LINES), default=LINE,
+                    help="OpenFOAM line to write the case for and run it with (default: %(default)s), D-106")
     a = ap.parse_args()
     from carscript import dims as _dims
     from carscript.dims import NOMINAL
@@ -513,8 +591,8 @@ if __name__ == "__main__":
     if a.params:
         prm.update(json.loads(a.params))
     s = run_case(a.case_id, prm, a.h0, a.runs, a.data, end_iter=a.iters, keep_scratch=a.keep_scratch,
-                 mem_limit_mb=a.mem_limit_mb, speed=a.speed, max_iter=a.max_iters)
+                 mem_limit_mb=a.mem_limit_mb, speed=a.speed, max_iter=a.max_iters, line=a.line)
     buf = io.StringIO()
-    json.dump({k: s.get(k) for k in ("case_id", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks", "average",
+    json.dump({k: s.get(k) for k in ("case_id", "openfoam_line", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks", "average",
                                      "kept_files_verified")} | {"forces_all": s.get("forces", {}).get("all")}, buf, indent=1)
     print(buf.getvalue())
