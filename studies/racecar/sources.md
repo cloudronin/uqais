@@ -266,3 +266,23 @@ could not be read.
 | L-12 | Desai, M., Leylek, J., Lo, E., Doddegowda, P., Bychkovsky, A. and George, A.R. (2008), "Experimental and CFD Comparative Case Studies of Aerodynamics of Race Car Wings, Underbodies with Wheels, and Motorcycle Flows", SAE 2008-01-2997 (PDF supplied by Vishnu, 2026-12-07; read in the underbody sections and conclusions; not stored) | Same body and method as L-11, with wind-tunnel tests (Breslouer & George). The front side wheel's wake runs along the body, damages the diffuser vortex and blocks the diffuser exit; the rear side wheel's wake is drawn into the diffuser. In the tunnel, wheels near the body pushed more air to the sides and less into the underbody, by raising the frontal area the flow meets. "Vortex development is critical". Without strong side vortices the flow along the diffuser was not contained and separated. At a 13.5° diffuser the steady RANS code missed the partial separation the experiment showed and so over-predicted downforce; drag was 50–100 % off; CL within 25 % for unstalled cases |
 | L-13 | Li, X., Yang, K. and Wang, X. (2019), "Experimental and Numerical Analysis of the Effect of Vortex Generator Height on Vortex Characteristics and Airfoil Aerodynamic Performance", *Energies* 12(5), 959, doi:10.3390/en12050959 (open access; PDF supplied by Vishnu; conclusions read) | Wall-mounted vortex generators on an airfoil, not in ground effect. The vortex forms on the leeward side and is strongest at the generator's trailing edge. Circulation rises with height roughly as its logarithm, while profile drag keeps rising; a height near one boundary-layer thickness was the best balance in their case. Used qualitatively only |
 | L-14 | Granados-Ortiz, F.-J., Morales-Higueras, P. and Ortega-Casanova, J. (2023), "3D CFD simulation of the interaction between front wheels & brake ducts and optimised five-element F1 race car front wings under regulations", *Alexandria Engineering Journal* 69, 677–698, doi:10.1016/j.aej.2023.02.011 (CC BY-NC-ND; copy supplied by Vishnu 2026-12-08, text read) | **Cleanroom note:** its car is built on the PERRINN CAD (2017 rules), so no dimension, shape or figure of its geometry is used here, only its text findings. Five-element wing to the 2021 draft rules, steady RANS (SST k-ω), half car. Two optimised wings differ mainly in where the Y250 vortex runs: closer to the wheel and brake duct in the adjoint-refined design, with lower pressure on the tread and less drag. Front wing, full: 1545 N downforce and 262 N drag (parametric), 1595 N and 288 N (adjoint); its Table 6 gives half-wing totals of 772.5 / 131.0 N and 797.5 / 144.1 N. L/D 5.9 and 5.5 (Table 5, by coefficients: 5.74 and 5.58). 50 m/s, ρ 1.225. Mesh: 1 mm first layer and 8 layers on the wing, 2 mm and 5 layers on the tyres (Table 2). [Corrected 2026-12-08: an earlier version of this row called 1545 / 1594 N the half wing.] Nothing on tyre separation or a flap-angle sweep |
+
+## Solver log of another open-wheel car (L-15): read for the convergence rules (2026-12-25)
+
+| ID | Source | What we use it for |
+|---|---|---|
+| L-15 | Toffoli, M. (2026), simulation files for "Active Front Wing Deflection and Cooling-Inlet Capture on a 2026 F1 Car: An OpenFOAM Study", Zenodo, doi:10.5281/zenodo.23604411 (CC BY 4.0, licence read from the record) | Solver behaviour only: residual levels, iterations run and force scatter, set beside ours for the convergence rules. **Claimed** by the record: half car, steady compressible RANS (SST k-ω), about 38 million cells |
+
+**Cleanroom note for L-15.** No dimension, shape or picture in this study comes from it. Vishnu approved
+fetching the logs only.
+
+- **Fetched:** the record's metadata, the archive's list of file names, and two text files, taken by name with
+  byte-range requests:
+  - `Sample_Case/Example_case/postProcessing/residuals/0/residuals.dat`, 990,189 bytes, sha256
+    `8ee5167ce7f2c1ad22e1e6b11dad773ca619504c78ee73e2369babdb86ec55e6`
+  - `Sample_Case/Example_case/postProcessing/forceCoeffs/0/forceCoeffs.dat`, 1,965 bytes, sha256
+    `adea24238f0c852fba8d3c06800e839f213c495a3e21b0e8d45d87da075e4211`
+- **Also read:** the file names, description and licence (MIT) of the GitHub copy, `Seven1818/OpenFOAM_F1_2026`.
+- **Not fetched:** the rest of the 104.6 MB archive; about 0.3 MB of it was read. No request touched the data of its
+  STL, PNG or PDF files, so no shape, mesh or image of that car was downloaded, opened or measured.
+- **Kept:** the two text files, unchanged, outside this repository. There was no archive to delete.
