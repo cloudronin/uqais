@@ -543,11 +543,14 @@ class TwoOpenFoamLines(unittest.TestCase):
                 (fake / prog).write_text(f'#!/bin/sh\necho {prog} "$@" >> calls.txt\n')
                 (fake / prog).chmod(0o755)
             env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}"}
+            env["WM_PROJECT_VERSION"] = "12"
             subprocess.run(["./Allrun"], cwd=case, env=env, check=True)
             subprocess.run(["./Allrun", "continue", "3000"], cwd=case, env=env, check=True)
             self.assertEqual((case / "calls.txt").read_text().splitlines(), [
                 "blockMesh", "surfaceFeatures", "decomposePar -noFields -force",
-                "mpirun -np 6 snappyHexMesh -overwrite -parallel", "mpirun -np 6 checkMesh -parallel -constant",
+                "mpirun -np 6 snappyHexMesh -overwrite -parallel",
+                "mpirun -np 6 splitMeshRegions -parallel -largestOnly -overwrite",    # stray cells out (measured need)
+                "mpirun -np 6 checkMesh -parallel -constant",
                 "mpirun -np 6 potentialFoam -parallel -writePhi", "mpirun -np 6 foamRun -parallel",
                 "mpirun -np 6 foamRun -parallel"])
             self.assertEqual([ln.split()[1] for ln in (case / "stages.txt").read_text().splitlines()],
@@ -555,6 +558,10 @@ class TwoOpenFoamLines(unittest.TestCase):
             for log in ("log.foamRun", "log.foamRun.3000", "log.surfaceFeatures", "log.potentialFoam"):
                 self.assertTrue((case / log).exists(), log)
             self.assertTrue((case / "processor0" / "0").is_dir())          # the start fields were copied in
+            (case / "calls.txt").unlink()
+            env["WM_PROJECT_VERSION"] = "14"                               # its flags were renamed (read, not run)
+            subprocess.run(["./Allrun", "mesh"], cwd=case, env=env, check=True)
+            self.assertIn("mpirun -np 6 splitMeshRegions -parallel -disconnected -largest", (case / "calls.txt").read_text().splitlines())
 
     def _both_layouts(self, d, n=1200):
         """The same half-car force and moment history written in each line's file layout."""

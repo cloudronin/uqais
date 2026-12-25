@@ -22,6 +22,8 @@ and 14 (openfoam-lines.md). Only what that line reads differently changes:
   - feature edges come from `surfaceFeatures` (system/surfaceFeaturesDict);
   - the mesh quality defaults are read from caseDicts/mesh/generation/meshQualityDict;
   - a refinement box is given as `level N` (version 14 no longer reads `levels ((1e15 N))` for one);
+  - a surface is given as `name { file "name.stl"; }` (version 12's mesher stops without `file`);
+  - after the mesher, `splitMeshRegions` drops the few cells it left joined to nothing (measured);
   - potentialFoam's flag is -writePhi;
   - the function objects: `residuals` for `solverInfo`, `pressure` with calcTotal, cut planes with
     planeType and no bounds (cfd/run_case.py crops them to PLANE_BOUNDS), `forces` writing one
@@ -626,8 +628,9 @@ functions
 
 def _allrun_foundation(n_procs):
     """Allrun for the openfoam.org line: the same stages and the same stage marks as the v2606 script.
-    What differs: surfaceFeatures, potentialFoam's -writePhi, and foamRun as the solver. Versions 13
-    and 14 overwrite the mesh by default and still take -overwrite (they print a notice)."""
+    What differs: surfaceFeatures, a step that drops cells the mesher left unjoined, potentialFoam's
+    -writePhi, and foamRun as the solver. Versions 13 and 14 overwrite the mesh by default and still
+    take -overwrite (they print a notice)."""
     return f"""#!/bin/sh
 # Runs inside the openfoam.org line's environment (its etc/bashrc sourced): ./Allrun [mesh|solve|all|continue N]
 # "mesh" stops after checkMesh so the mesh gate (carscript/preflight.py, stage 2) can look at the
@@ -652,6 +655,14 @@ surfaceFeatures > log.surfaceFeatures 2>&1
 decomposePar -noFields -force > log.decomposePar 2>&1
 mark mesh_start
 mpirun -np {n_procs} snappyHexMesh -overwrite -parallel > log.snappyHexMesh 2>&1
+# Keep only the cells joined to the rest by a face. Measured on version 12 at the coarse mesh: its
+# mesher left four single cells apart from the other 2,178,386, and the mesh gate rejects a mesh in
+# more than one region (v2606's mesher leaves none). Version 14 renamed the flags (read, not run).
+case "$WM_PROJECT_VERSION" in
+12*|13*) keep="-largestOnly -overwrite" ;;
+*) keep="-disconnected -largest" ;;
+esac
+mpirun -np {n_procs} splitMeshRegions -parallel $keep > log.splitMeshRegions 2>&1
 mark mesh_end
 mpirun -np {n_procs} checkMesh -parallel -constant > log.checkMesh 2>&1 || true
 fi

@@ -45,7 +45,7 @@ BAND = {
 }
 CONVERGENCE = {"p_residual": 1e-2}  # D-45; the forces are judged by their average, D-105 (cfd/average.py)
 
-PROCS = ("snappyHexMesh", "simpleFoam", "pimpleFoam", "potentialFoam", "checkMesh", "foamRun")
+PROCS = ("snappyHexMesh", "simpleFoam", "pimpleFoam", "potentialFoam", "checkMesh", "foamRun", "splitMeshRegions")
 # The openfoam.org line has no wrapper command: its etc/bashrc is sourced first. FOUNDATION_BASHRC
 # names that file for the version to run (for example the one under an installed pack or a source
 # build). Unset, the case runs in the environment the caller already has.
