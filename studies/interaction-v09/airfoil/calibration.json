@@ -1,0 +1,403 @@
+{
+ "arms": {
+  "A": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 1,
+     "screen_clear": true,
+     "status": "unassessed",
+     "lower": 0.0,
+     "upper": 1.0,
+     "width": 1.0,
+     "hits": null
+    }
+   ],
+   "classes": 4,
+   "screen": 0,
+   "calibration": 64,
+   "audit": 80,
+   "total": 144,
+   "accepted": [],
+   "both": [],
+   "counts": {
+    "accept": 0,
+    "fail": 0,
+    "insufficient": 3,
+    "unassessed": 1
+   },
+   "widths": [
+    0.3652505339122978,
+    1.0
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "B": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 1,
+     "screen_clear": true,
+     "status": "unassessed",
+     "lower": 0.0,
+     "upper": 1.0,
+     "width": 1.0,
+     "hits": null
+    }
+   ],
+   "classes": 4,
+   "screen": 24,
+   "calibration": 64,
+   "audit": 80,
+   "total": 168,
+   "accepted": [],
+   "both": [],
+   "counts": {
+    "accept": 0,
+    "fail": 0,
+    "insufficient": 3,
+    "unassessed": 1
+   },
+   "widths": [
+    0.3652505339122978,
+    1.0
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "C": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": false,
+     "status": "unassessed",
+     "lower": 0.0,
+     "upper": 1.0,
+     "width": 1.0,
+     "hits": null
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 1,
+     "screen_clear": true,
+     "status": "unassessed",
+     "lower": 0.0,
+     "upper": 1.0,
+     "width": 1.0,
+     "hits": null
+    }
+   ],
+   "classes": 4,
+   "screen": 32,
+   "calibration": 64,
+   "audit": 80,
+   "total": 176,
+   "accepted": [],
+   "both": [],
+   "counts": {
+    "accept": 0,
+    "fail": 0,
+    "insufficient": 2,
+    "unassessed": 2
+   },
+   "widths": [
+    0.3652505339122978,
+    1.0
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "D": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 1,
+     "screen_clear": true,
+     "status": "unassessed",
+     "lower": 0.0,
+     "upper": 1.0,
+     "width": 1.0,
+     "hits": null
+    }
+   ],
+   "classes": 4,
+   "screen": 0,
+   "calibration": 64,
+   "audit": 80,
+   "total": 144,
+   "accepted": [],
+   "both": [],
+   "counts": {
+    "accept": 0,
+    "fail": 0,
+    "insufficient": 3,
+    "unassessed": 1
+   },
+   "widths": [
+    0.3652505339122978,
+    1.0
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  },
+  "E": {
+   "rows": [
+    {
+     "i": 0,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "rep": 0,
+     "justified": true,
+     "missing": 0,
+     "screen_clear": true,
+     "status": "insufficient",
+     "lower": 0.6347494660877022,
+     "upper": 1.0,
+     "width": 0.3652505339122978,
+     "hits": 16
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "rep": 1,
+     "justified": true,
+     "missing": 1,
+     "screen_clear": true,
+     "status": "unassessed",
+     "lower": 0.0,
+     "upper": 1.0,
+     "width": 1.0,
+     "hits": null
+    }
+   ],
+   "classes": 4,
+   "screen": 0,
+   "calibration": 64,
+   "audit": 80,
+   "total": 144,
+   "accepted": [],
+   "both": [],
+   "counts": {
+    "accept": 0,
+    "fail": 0,
+    "insufficient": 3,
+    "unassessed": 1
+   },
+   "widths": [
+    0.3652505339122978,
+    1.0
+   ],
+   "unjustified": [],
+   "missed_failures": [],
+   "lost_vs_A": [],
+   "added_vs_A": []
+  }
+ },
+ "samples": {
+  "A": 16,
+  "B": 16,
+  "C": 16,
+  "D": 16,
+  "E": 16
+ },
+ "model": "cad1e63c6e1736620027ec6a5257d1b74e864d34d0cfdcec8ece0aaa5ad4b6c1",
+ "sha256": "3c02e5e94107febd1cec3b8d64cf79dfbdc8f831a3bba62da6fd7e2679d77aa2",
+ "draws_per_state": 16,
+ "attempts": 64,
+ "missing": 1,
+ "seconds": 21.249794051000208,
+ "previous": "618131e67ae4d1d87358dedab2874051e057c9c98dfb694ad125479dc311aa1c"
+}
