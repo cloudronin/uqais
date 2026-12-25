@@ -1,0 +1,1 @@
+Synthetic surrogate evidence only. X-R right minus left = +0.008 except +0.100 on u0. All 10 atoms enumerated per state. No real validation.

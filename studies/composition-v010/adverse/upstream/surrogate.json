@@ -1,0 +1,1 @@
+{"by_state":{"base":{"alpha":"0.05","kind":"probability","miss":"0.10","radius":"0.008"}},"complete":true,"includes":["surrogate"],"link":"X-R","measure":"absolute-radius"}

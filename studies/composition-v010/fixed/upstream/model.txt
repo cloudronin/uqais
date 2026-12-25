@@ -1,0 +1,1 @@
+Synthetic model evidence only. M-Y right minus left = +0.010. All 1 atoms enumerated per state. No real validation.
