@@ -40,7 +40,7 @@ Run from this folder. Everything builds the reference car, revision D (`carscrip
 ```bash
 python -m carscript.check design.csv          # gate H0.3: every planned car is watertight
 python -m cfd.run_case demo --h0 0.32          # one nominal case end to end
-python -m cfd.run_case slow --speed 25         # the same at another free-stream speed (default 50 m/s)
+python -m cfd.run_case slow --speed 25 --max-iters 9000   # at another speed, with the batch's average rule
 python batch.py                                # the batch (reads ../../../batch-config.json)
 ```
 
@@ -51,6 +51,9 @@ Root folder `/Users/vishnu/racecar`:
 - `batch.log`: one line per finished case (`tail -f batch.log`)
 - `dataset/<case>/`: what is kept per case: `summary.json`, `surface.npz`, `planes.npz`,
   `forces.csv.gz`, `logs.tar.gz`
+- **How long a case runs:** 2500 iterations. If the average downforce or drag is not known to 0.02 m² by then,
+  or still drifts, the case runs on to at most 9000 (`--max-iters`; rule D-105, [`cfd/average.py`](cfd/average.py)).
+  A case that still misses is marked `excluded` in its `summary.json` and must stay out of the training data.
 - `touch STOP`: stop after the current case. `PAUSED`: written when free disk falls under
   15 GB, or the first case fails its checks; delete it to resume.
 - [`base-car-exception.json`](base-car-exception.json): the base car is accepted although it misses the

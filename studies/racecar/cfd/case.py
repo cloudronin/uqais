@@ -26,7 +26,7 @@ DOMAIN = {"x": (-18.0, 34.0), "y": (0.0, 9.0), "z": (0.0, 8.0)}  # D-43 (enlarge
 N_PROCS = 6           # D-47
 MESH_LEVELS = {"coarse": 0.32, "medium": 0.25, "fine": 0.20}       # h0 in metres, D-44
 END_ITER = 2500       # D-45
-AVG_ITERS = 500       # forces are averaged over the last AVG_ITERS iterations, D-45
+AVG_ITERS = 500       # the scatter window, and the averaging window of runs too short for D-105 (cfd/average.py)
 FIELD_AVG_START = None  # if set, fieldAverage of p, U, pTotal and wallShearStress from this iteration on
                         # (floor-alone front-end runs, 2026-12-07); None writes the case as before
 
@@ -435,14 +435,22 @@ boundaryField
 """ + "".join(f"    {n} {{ type nutLowReWallFunction; value uniform 0; }}\n" for n in LOW_RE_PATCHES))
 
     (case / "Allrun").write_text(f"""#!/bin/sh
-# Runs inside the OpenFOAM environment: openfoam -c "./Allrun [mesh|solve|all]"
+# Runs inside the OpenFOAM environment: openfoam -c "./Allrun [mesh|solve|all|continue N]"
 # "mesh" stops after checkMesh so the mesh gate (carscript/preflight.py, stage 2) can look at the
 # mesh before any solver time is spent; "solve" carries on from there; "all" (default) does both.
+# "continue N" runs the solver on from its last written iteration to endTime = N (run_case.py sets it);
+# the start fields are left alone.
 # Each stage appends "<unix time> <stage>" to stages.txt so wall times are measured, not guessed.
 cd "${{0%/*}}" || exit 1
 set -e
 phase="${{1:-all}}"
 mark() {{ echo "$(date +%s) $1" >> stages.txt; }}
+if [ "$phase" = continue ]; then
+mark solve_start
+mpirun -np {n_procs} simpleFoam -parallel > "log.simpleFoam.$2" 2>&1
+mark solve_end
+exit 0
+fi
 if [ "$phase" != solve ]; then
 mark start
 blockMesh > log.blockMesh 2>&1

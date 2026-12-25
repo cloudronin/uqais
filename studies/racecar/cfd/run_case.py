@@ -14,6 +14,7 @@ import io
 import json
 import math
 import platform
+import re
 import shutil
 import subprocess
 import tarfile
@@ -24,6 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from carscript.dims import PARAMS, shape_id
+from cfd import average
 from cfd.case import AVG_ITERS, END_ITER, N_PROCS, RHO, write_case
 from cfd.speed import U_INF
 from cfd.vtkio import read_polydata
@@ -35,7 +37,7 @@ BAND = {
     "CDA": (0.5, 2.0),    # drag coefficient times area
     "L_over_D": (1.0, 5.0),
 }
-CONVERGENCE = {"rel_std": 0.01, "rel_drift": 0.01, "p_residual": 1e-2}  # D-45
+CONVERGENCE = {"p_residual": 1e-2}  # D-45; the forces are judged by their average, D-105 (cfd/average.py)
 
 PROCS = ("snappyHexMesh", "simpleFoam", "pimpleFoam", "potentialFoam", "checkMesh")
 
@@ -82,13 +84,32 @@ def _dat(path):
     return np.array(rows)
 
 
+def _history(case, name, filename):
+    """A function object's rows over the whole run. Each continuation of the solver writes its own
+    time folder; where two overlap, the later one is kept."""
+    parts = sorted((case / "postProcessing" / name).glob(f"*/{filename}"), key=lambda p: float(p.parent.name))
+    out = None
+    for p in parts:
+        a = _dat(p)
+        if len(a):
+            out = a if out is None else np.vstack([out[out[:, 0] < a[0, 0]], a])
+    if out is None:
+        raise FileNotFoundError(f"no {filename} under {case / 'postProcessing' / name}")
+    return out
+
+
+def _latest(case, name, filename):
+    """The file of the last solver run, or None."""
+    return max((case / "postProcessing" / name).glob(f"*/{filename}"), key=lambda p: float(p.parent.name), default=None)
+
+
 def forces(case, name):
-    a = _dat(next((case / "postProcessing" / name).glob("*/force.dat")))
+    a = _history(case, name, "force.dat")
     return a[:, 0], a[:, 1:4] * 2.0  # iteration, total force (N) for the FULL car (half x 2)
 
 
 def residuals(case):
-    path = next((case / "postProcessing" / "residuals").glob("*/solverInfo.dat"))
+    path = _latest(case, "residuals", "solverInfo.dat")
     hdr = [ln for ln in open(path) if ln.startswith("# Time")][0].lstrip("#").split()
     rows = []
     for ln in open(path):
@@ -107,18 +128,23 @@ def residuals(case):
 
 
 def stage_times(case):
-    t = {}
+    """Seconds per stage; solve_s adds up the first solve and its continuations."""
+    t, solve, begun = {}, 0, None
     p = case / "stages.txt"
     if p.exists():
         for ln in p.read_text().split("\n"):
             if ln.strip():
                 s, k = ln.split()
                 t[k] = int(s)
+                if k == "solve_start":
+                    begun = int(s)
+                elif k == "solve_end" and begun is not None:
+                    solve, begun = solve + int(s) - begun, None
     out = {}
     if "mesh_start" in t and "mesh_end" in t:
         out["mesh_s"] = t["mesh_end"] - t["mesh_start"]
-    if "solve_start" in t and "solve_end" in t:
-        out["solve_s"] = t["solve_end"] - t["solve_start"]
+    if "solve_end" in t:
+        out["solve_s"] = solve
     if "start" in t:
         out["total_s"] = max(t.values()) - t["start"]
     return out
@@ -131,23 +157,33 @@ def n_cells(case):
     return None
 
 
+def averaged_rows(it):
+    """How many of the last iterations the reported forces average: the window of the average rule
+    (D-105), or the last AVG_ITERS when the run is too short for it."""
+    sel = average.window(it)
+    return min(AVG_ITERS, len(it)) if sel is None else int(sel.sum())
+
+
 def summarise_forces(it, f, speed):
-    """Mean of the last AVG_ITERS iterations, and the convergence measures. The coefficients use the
-    dynamic pressure at the case's own speed (m/s)."""
+    """Mean over the averaging window, and the scatter over the last AVG_ITERS iterations (recorded,
+    not graded, since D-105). The coefficients use the dynamic pressure at the case's own speed (m/s)."""
     q = 0.5 * RHO * speed**2  # Pa
-    n = min(AVG_ITERS, len(it))
-    drag, down = f[-n:, 0], -f[-n:, 2]
-    half = n // 2
+    n = averaged_rows(it)
+    drag, down, side = f[-n:, 0], -f[-n:, 2], f[-n:, 1]
+    last = min(AVG_ITERS, len(it))
+    drag_l, down_l = f[-last:, 0], -f[-last:, 2]
+    half = last // 2
     res = {
         "drag_N": float(drag.mean()),
         "downforce_N": float(down.mean()),
-        "side_N": float(f[-n:, 1].mean()),
+        "side_N": float(side.mean()),
         "CDA_m2": float(drag.mean() / q),
         "CLA_m2": float(down.mean() / q),
-        "rel_std_downforce": float(down.std() / abs(down.mean())) if down.mean() else math.inf,
-        "rel_std_drag": float(drag.std() / abs(drag.mean())),
-        "rel_drift_downforce": float(abs(down[half:].mean() - down[:half].mean()) / abs(down.mean())) if down.mean() else math.inf,
-        "rel_drift_drag": float(abs(drag[half:].mean() - drag[:half].mean()) / abs(drag.mean())),
+        "rel_std_downforce": float(down_l.std() / abs(down_l.mean())) if down_l.mean() else math.inf,
+        "rel_std_drag": float(drag_l.std() / abs(drag_l.mean())),
+        "rel_drift_downforce": float(abs(down_l[half:].mean() - down_l[:half].mean()) / abs(down_l.mean())) if down_l.mean() else math.inf,
+        "rel_drift_drag": float(abs(drag_l[half:].mean() - drag_l[:half].mean()) / abs(drag_l.mean())),
+        "scatter_over_last": last,
         "iterations": int(it[-1]),
         "averaged_over": n,
     }
@@ -158,9 +194,9 @@ def balance(case, n=None):
     """Front/rear split of the downforce (lessons A10), from the pitching moment about the
     mid-wheelbase point on the ground (CofR (1.8, 0, 0)). With the aero load reacted at the two
     axles on the ground: Fz = Ff + Fr and My = 1.8 (Ff - Fr), forces positive up. Full car."""
-    n = n or AVG_ITERS
-    m = _dat(next((case / "postProcessing" / "forcesAll").glob("*/moment.dat")))
-    f = _dat(next((case / "postProcessing" / "forcesAll").glob("*/force.dat")))
+    m = _history(case, "forcesAll", "moment.dat")
+    f = _history(case, "forcesAll", "force.dat")
+    n = n or averaged_rows(f[:, 0])     # the same iterations as the reported downforce
     my = 2.0 * m[-n:, 2].mean()
     fz = 2.0 * f[-n:, 3].mean()
     half_wb = 1.8
@@ -174,7 +210,7 @@ def balance(case, n=None):
 
 def yplus(case):
     """y+ min / max / area-weighted mean per wall patch at the last write (lessons B3)."""
-    path = next((case / "postProcessing" / "yPlus1").glob("*/yPlus.dat"), None)
+    path = _latest(case, "yPlus1", "yPlus.dat")
     if path is None:
         return {}
     rows = [ln.split() for ln in open(path) if ln.strip() and not ln.startswith("#")]
@@ -201,8 +237,7 @@ def sanity(summary, end_iter):
     f = summary["forces"]["all"]
     checks = {
         "finished_all_iterations": f["iterations"] >= end_iter,
-        "converged_forces": max(f["rel_std_downforce"], f["rel_std_drag"]) < CONVERGENCE["rel_std"]
-        and max(f["rel_drift_downforce"], f["rel_drift_drag"]) < CONVERGENCE["rel_drift"],
+        "converged_forces": bool(summary["average"]["passes"]),   # the average rule, D-105
         "converged_p_residual": summary["residuals"].get("p", 1.0) < CONVERGENCE["p_residual"],
         "downforce_points_down": f["downforce_N"] > 0,
         "CLA_in_band": BAND["CLA"][0] <= f["CLA_m2"] <= BAND["CLA"][1],
@@ -269,6 +304,25 @@ def verify_saved(out):
         return False
 
 
+def set_end_time(case, end):
+    """Point the case at a later last iteration. It is also the write interval, as write_case sets it:
+    the solver counts iterations from 0 across continuations, so it writes once, at the end."""
+    p = case / "system" / "controlDict"
+    text = p.read_text()
+    for key in ("endTime", "writeInterval"):
+        text, n = re.subn(rf"^({key}\s+)\d+;", rf"\g<1>{end};", text, flags=re.M)
+        if n != 1:
+            raise ValueError(f"{p}: {n} top-level {key} entries, expected 1")
+    p.write_text(text)
+
+
+def drop_fields(case, iteration):
+    """Delete the solver fields of an earlier end point, once a continuation has written later ones."""
+    for d in case.glob("processor*"):
+        if any(t.name.isdigit() and int(t.name) > iteration for t in d.iterdir()):
+            shutil.rmtree(d / str(iteration), ignore_errors=True)
+
+
 def geometry_hash(case):
     h = hashlib.sha256()
     for p in sorted((case / "constant" / "triSurface").glob("*.stl")):
@@ -277,14 +331,19 @@ def geometry_hash(case):
 
 
 def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_procs=N_PROCS, keep_scratch=False,
-             mem_limit_mb=None, mesh_gate=True, speed=U_INF):
+             mem_limit_mb=None, mesh_gate=True, speed=U_INF, max_iter=None):
     """Run one case. mem_limit_mb: kill the run if the OpenFOAM processes together exceed it
     (used by the mesh study to find the largest level that fits in memory).
     mesh_gate: run the preflight's stage 2 between the mesh and the solver. A case the gate
     rejects is not solved; its summary says "rejected_at": "mesh" and it leaves rejected.json.
-    speed: free-stream speed, m/s. It is recorded beside the parameters, never among them (cfd/speed.py)."""
+    speed: free-stream speed, m/s. It is recorded beside the parameters, never among them (cfd/speed.py).
+    max_iter: if set, a case whose average misses the rule D-105 after end_iter iterations continues,
+    average.CHECK_EVERY at a time, until it passes or has run max_iter. None: every case stops at end_iter."""
     if not speed > 0:
         raise ValueError(f"speed must be positive, not {speed}")
+    from cfd import case as _case
+    if max_iter is not None and _case.FIELD_AVG_START is not None:
+        raise ValueError("field averages restart with every continuation; use a fixed length (max_iter=None) with them")
     case = Path(runs_root) / case_id
     out = Path(data_root) / case_id
     meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs, speed=speed)
@@ -317,6 +376,15 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
     if rc == 0 and not mem.tripped and not (gate and gate["reject"]):
         rc, more = _phase("solve")
         stdout += more
+        end = end_iter
+        while max_iter is not None and rc == 0 and not mem.tripped and end < max_iter \
+                and not average.judge(*forces(case, "forcesAll"), speed)["passes"]:
+            before, end = end, min(end + average.CHECK_EVERY, max_iter)
+            set_end_time(case, end)
+            rc, more = _phase(f"continue {end}")
+            stdout += more
+            if rc == 0:
+                drop_fields(case, before)
     wall = time.time() - t0
     mem.stop_flag = True
     mem.join(timeout=10)
@@ -329,6 +397,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "freestream_speed": float(speed),  # m/s; the hidden variable of studies/domains/racecar.json
         "h0_m": h0,
         "end_iter": end_iter,
+        "max_iter": max_iter,
         "n_procs": n_procs,
         "allrun_returncode": proc.returncode,
         "killed_for_memory": mem.tripped,
@@ -367,10 +436,12 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         summary["cells"] = n_cells(case)
         st = summary["stage_s"]
         if st.get("solve_s") and summary["cells"]:
-            summary["solve_s_per_iter"] = round(st["solve_s"] / end_iter, 3)
-            summary["solve_s_per_iter_per_Mcell"] = round(st["solve_s"] / end_iter / (summary["cells"] / 1e6), 3)
+            ran = int(hist["all"][0][-1])
+            summary["solve_s_per_iter"] = round(st["solve_s"] / ran, 3)
+            summary["solve_s_per_iter_per_Mcell"] = round(st["solve_s"] / ran / (summary["cells"] / 1e6), 3)
         summary["residuals"] = residuals(case)
         summary["forces"] = {k: summarise_forces(*v, speed) for k, v in hist.items()}
+        summary["average"] = average.judge(*hist["all"], speed)
         summary["wheel_contact"] = wheel_contact(case)
         summary["balance"] = balance(case)
         summary["yplus"] = yplus(case)
@@ -415,6 +486,8 @@ if __name__ == "__main__":
     ap.add_argument("--iters", type=int, default=END_ITER)
     ap.add_argument("--runs", default="/Users/vishnu/racecar/runs")
     ap.add_argument("--data", default="/Users/vishnu/racecar/dataset")
+    ap.add_argument("--max-iters", type=int, default=None, help="let a case whose average misses the rule D-105 run on "
+                    f"to this many iterations (the batch uses {average.MAX_ITER}; use the same for the hidden-speed cases)")
     ap.add_argument("--params", default=None, help="JSON object; default is the nominal car")
     ap.add_argument("--keep-scratch", action="store_true")
     ap.add_argument("--mem-limit-mb", type=float, default=None)
@@ -440,8 +513,8 @@ if __name__ == "__main__":
     if a.params:
         prm.update(json.loads(a.params))
     s = run_case(a.case_id, prm, a.h0, a.runs, a.data, end_iter=a.iters, keep_scratch=a.keep_scratch,
-                 mem_limit_mb=a.mem_limit_mb, speed=a.speed)
+                 mem_limit_mb=a.mem_limit_mb, speed=a.speed, max_iter=a.max_iters)
     buf = io.StringIO()
-    json.dump({k: s.get(k) for k in ("case_id", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks",
+    json.dump({k: s.get(k) for k in ("case_id", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks", "average",
                                      "kept_files_verified")} | {"forces_all": s.get("forces", {}).get("all")}, buf, indent=1)
     print(buf.getvalue())
