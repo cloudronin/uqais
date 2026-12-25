@@ -486,15 +486,19 @@ class TwoOpenFoamLines(unittest.TestCase):
                    [f"0.orig/{n}" for n in ("U", "p", "k", "omega", "nut")]
             for f in same:
                 self.assertEqual((a / f).read_bytes(), (b / f).read_bytes(), f)
-            # the mesher's dictionary differs only in where the quality defaults live and in how a
-            # refinement box gives its level (`level N`: read by versions 12, 13 and 14)
+            # the mesher's dictionary differs only in how a surface names its file (version 12 stops
+            # without `file`: measured), in how a refinement box gives its level (`level N`: read by
+            # versions 12, 13 and 14) and in where the quality defaults live
             from cfd import case as C
 
             snap = [(x / "system/snappyHexMeshDict").read_text().splitlines() for x in (a, b)]
             self.assertEqual(len(snap[0]), len(snap[1]))
             changed = [(x.strip(), y.strip()) for x, y in zip(*snap) if x != y]
-            self.assertEqual(len(changed), 1 + len(C.BOXES))
-            for (name, lv, _, _), (x, y) in zip(C.BOXES, changed[:-1]):
+            self.assertEqual(len(changed), len(C.SURF_LEVELS) + len(C.BOXES) + 1)
+            for name, (x, y) in zip(C.SURF_LEVELS, changed):
+                self.assertEqual(x, f"{name}.stl {{ type triSurfaceMesh; name {name}; }}")
+                self.assertEqual(y, f'{name} {{ type triSurfaceMesh; file "{name}.stl"; }}')
+            for (name, lv, _, _), (x, y) in zip(C.BOXES, changed[len(C.SURF_LEVELS):-1]):
                 self.assertEqual(x, f"{name} {{ mode inside; levels ((1e15 {lv})); }}")
                 self.assertEqual(y, f"{name} {{ mode inside; level {lv}; }}")
             self.assertIn("meshQualityDict", changed[-1][0])
@@ -567,6 +571,7 @@ class TwoOpenFoamLines(unittest.TestCase):
         vec = lambda v: "(" + " ".join(repr(float(x)) for x in v) + ")"
         with open(b / "postProcessing/forcesAll/0/forces.dat", "w") as f:
             f.write("# Forces\n# CofR                : (1.8 0 0)\n# Time                \tforces(pressure viscous)\tmoments(pressure viscous)\n")
+            f.write("0               \t((0 0 0) (9.8 -0.1 0.2)) ((0 0 0) (0.06 4.6 -5.2))\n")   # the row before iteration 1
             for i in range(n):
                 f.write(f"{int(it[i])}              \t({vec(fp[i])} {vec(fv[i])}) ({vec(mp[i])} {vec(mv[i])})\n")
         return a, b

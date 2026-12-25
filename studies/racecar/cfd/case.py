@@ -181,9 +181,14 @@ boundary
 );
 """)
 
-    geom = "\n".join(f'    {n}.stl {{ type triSurfaceMesh; name {n}; }}' for n in SURF_LEVELS)
-    if has_fine:
-        geom += "\n    fine.stl { type triSurfaceMesh; name fine; }"
+    if foundation:   # that line's mesher wants the surface's name as the key and its file in `file`
+        geom = "\n".join(f'    {n} {{ type triSurfaceMesh; file "{n}.stl"; }}' for n in SURF_LEVELS)
+        if has_fine:
+            geom += '\n    fine { type triSurfaceMesh; file "fine.stl"; }'
+    else:
+        geom = "\n".join(f'    {n}.stl {{ type triSurfaceMesh; name {n}; }}' for n in SURF_LEVELS)
+        if has_fine:
+            geom += "\n    fine.stl { type triSurfaceMesh; name fine; }"
     boxes = "\n".join(f"    {n} {{ type searchableBox; min ({a[0]} {a[1]} {a[2]}); max ({b[0]} {b[1]} {b[2]}); }}"
                       for n, _, a, b in BOXES)
     feats = "\n".join(f'        {{ file "{n}.eMesh"; level {FEATURE_LEVEL if n in ("body", "front_wing") else SURF_LEVELS[n][1]}; }}'

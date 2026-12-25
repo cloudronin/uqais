@@ -14,8 +14,8 @@ runs one short case on whatever is installed and writes a yes or no per stage be
 The supported versions of a line are the ones that check has passed on.
 
 This page lists what differs **for this exact case**, what the code does about it, and what is still
-open. Labels: **read** (read in that line's own source or tutorial files), **claimed** (a
-documentation page says so), **not run** (nothing here has run on version 12 yet), **not checked**.
+open. Labels: **measured** (our run), **read** (read in that line's own source or tutorial files),
+**claimed** (a documentation page says so), **not run**, **not checked**.
 
 ## State
 
@@ -26,9 +26,18 @@ documentation page says so), **not run** (nothing here has run on version 12 yet
   versions 13 and 14 (table below, last section).
 - The v2606 case files are byte for byte what `main` (e429415) wrote. Checked for four cases (with
   and without field averaging, at 50 and 25 m/s) by writing each with both versions of the writer.
-- **Not run.** No machine that could be reached on 2026-12-25 had version 12 installed: the cloud
-  machine this was written on could not reach dl.openfoam.org, and the Mac mini has v2606 only and
-  was busy. The tests stand in for every OpenFOAM program.
+- **Measured, 2026-12-25: the case runs on OpenFOAM 12** (build 12-0b487fc98b88, compiled from the
+  Foundation's source on a 4-core Linux cloud machine, system Open MPI and scotch). `cfd.line_check`,
+  the nominal car, background cell 0.64 m, 4 processes, 20 iterations: every stage yes. 483,524 cells;
+  mesh 96 s; 20 iterations 17 s; peak memory 1.47 GB. The mesher finished "without any errors";
+  checkMesh marked 13 highly skew faces (max skewness 5.8) and passed the rest.
+- What that first run changed: version 12's mesher **stops** on `body.stl { type triSurfaceMesh; name
+  body; }` ("keyword file is undefined"), so the case now writes `body { type triSurfaceMesh; file
+  "body.stl"; }`. Reading its source had said the older form was accepted; the run said otherwise.
+- Seen in that run, to compare with a v2606 log: `surfaceFeatures` found 9320 feature edges on the body
+  and **none** on either wheel at the 150 degree angle. Version 12 also writes one row of forces
+  before the first iteration; the reader drops it.
+- Not run: versions 13 and 14, and v2606 with this branch (its case files are unchanged).
 
 ## What differs, part by part
 
@@ -42,9 +51,9 @@ Version 12 source: github.com/OpenFOAM/OpenFOAM-12, commit 0b487fc. Paths below 
 | 4 | Turbulence model file | `constant/turbulenceProperties`: `RAS { RASModel kOmegaSST; }` | `constant/momentumTransport`: `RAS { model kOmegaSST; }` | Writes the file that line reads; same model (D-40) | read: `tutorials/incompressibleFluid/drivaerFastback/constant/momentumTransport` |
 | 5 | Feature edges | `surfaceFeatureExtract`, `system/surfaceFeatureExtractDict` (one block per surface) | `surfaceFeatures`, `system/surfaceFeaturesDict` (`surfaces (...)`, then the same `includedAngle` and `subsetFeatures`). It writes `<name>.eMesh` beside the surfaces; `constant/triSurface` is still read when there is no `constant/geometry` | Writes the other dictionary with the same angle (150) and the same edge choices | read: `applications/utilities/surface/surfaceFeatures/surfaceFeatures.C`, `src/meshTools/searchableSurfaces/searchableSurface/searchableSurface.C` (`geometryDir`) |
 | 6 | Mesh quality defaults | `#includeEtc "caseDicts/meshQualityDict"` | The file is at `caseDicts/mesh/generation/meshQualityDict`: maxNonOrtho 65, maxBoundarySkewness 20, maxInternalSkewness 4, maxConcave 80, minVol -1e30, minTetQuality 1e-15, minTwist 0.02, minDeterminant 0.001, minFaceWeight 0.05, minVolRatio 0.01 | Includes that line's own file | read: `etc/caseDicts/mesh/generation/meshQualityDict`. v2606's values are **not checked** (its source could not be reached); print its file on the Mac mini and compare |
-| 7 | The mesher's code | `snappyHexMesh` | `snappyHexMesh`, developed apart since the split. It reads our dictionary as it is: the older spellings `name`, `levels` and `locationInMesh` are still accepted (its own are `file`, `level`, `insidePoint`) | The dictionary is the same but for row 6 | read: `src/meshTools/searchableSurfaces/triSurfaceMesh/triSurfaceMesh.C`, `src/mesh/snappyHexMesh/refinementRegions/refinementRegions.C`, `.../refinementParameters/refinementParameters.C`. Whether it builds the same mesh is **not run** |
+| 7 | The mesher's code | `snappyHexMesh`; a surface is `body.stl { type triSurfaceMesh; name body; }`; a refinement box is `mode inside; levels ((1e15 N));` | `snappyHexMesh`, developed apart since the split. A surface must be `body { type triSurfaceMesh; file "body.stl"; }` (**measured**: version 12 stops without `file`). A box is `mode inside; level N;` (the only form version 14 reads). `locationInMesh` is still accepted (its own word: `insidePoint`) | Writes those two forms; the rest of the dictionary is the same but for row 6 | measured: our run on version 12. read: `src/mesh/snappyHexMesh/refinementRegions/refinementRegions.C`, `.../refinementParameters/refinementParameters.C`. Whether it builds a like mesh at the real mesh size is **not run** |
 | 8 | Start field | `potentialFoam -writephi` | The flag is `-writePhi`; the lower-case one is not an option | `Allrun` uses `-writePhi` | read: `applications/solvers/potentialFoam/potentialFoam.C` |
-| 9 | Decomposition | `decomposePar -force`; `method scotch;` | Same program. `method` is still accepted (new names: `decomposer`, `distributor`) | `Allrun` adds `-noFields` (mesh only, as before; the start fields are copied in afterwards) | read: `applications/utilities/parallelProcessing/decomposePar/decomposePar.C`, `src/parallel/decompose/decompositionMethods/decompositionMethod/decompositionMethod.C`. **Not run** with no time folder present |
+| 9 | Decomposition | `decomposePar -force`; `method scotch;` | Same program. `method` is still accepted (new names: `decomposer`, `distributor`) | `Allrun` adds `-noFields` (mesh only, as before; the start fields are copied in afterwards) | measured on version 12 (it works with no time folder present). read: `applications/utilities/parallelProcessing/decomposePar/decomposePar.C`, `src/parallel/decompose/decompositionMethods/decompositionMethod/decompositionMethod.C` |
 | 10 | Wall functions | `kqRWallFunction`, `omegaWallFunction`, `nutkWallFunction`; several blending choices (`stepwise`, `max`, `binomial`) | Same names. `omegaWallFunction` switches between the viscous and the log-law value unless `blended` is on, and its blend is its own formula | Same words in the files; no setting was added | read: `src/MomentumTransportModels/momentumTransportModels/derivedFvPatchFields/wallFunctions/omegaWallFunctions/omegaWallFunction/omegaWallFunctionFvPatchScalarField.C`. claimed: https://doc.openfoam.com/2606/tools/processing/models/turbulence/ras/wall-functions/ (it does not state v2606's default). The effect on the forces is **not run** |
 | 11 | Forces | `forces` writes `force.dat` and `moment.dat` (total, pressure, viscous) | `forces` writes one `forces.dat`: iteration, force (pressure, viscous), moment (pressure, viscous). `libs ("libforces.so")` | `run_case.forces()` and `balance()` add the two parts; same units, same sign | read: `src/functionObjects/forces/forcesBase/forcesBase.C` (`writeFileHeader`, `writeForces`). claimed: https://doc.openfoam.com/2606/tools/post-processing/function-objects/forces/forces |
 | 12 | Residuals | `solverInfo` writes `solverInfo.dat` (`Ux_initial`, `p_initial`, ...) | No `solverInfo`. `residuals` writes `residuals.dat`: the first solve's initial residual per field, `Ux Uy Uz p k omega` | `run_case.residuals()` reads either into the same keys, so the pressure check (D-45) reads the same quantity | read: `src/functionObjects/utilities/residuals/residuals.H`, `residualsTemplates.C`. claimed: https://doc.openfoam.com/2606/tools/post-processing/function-objects/utilities/solverInfo |
@@ -73,7 +82,7 @@ Sources: github.com/OpenFOAM/OpenFOAM-12 (0b487fc), OpenFOAM-13 (18870c24), Open
 | `surfaceFeatures` and its dictionary | read | read | read |
 | `potentialFoam -writePhi`, `decomposePar -noFields -force`, `method scotch;` | read | read | read |
 | `snappyHexMesh -overwrite` | read | accepted; overwriting is now the default and the flag prints a notice | same as 13 |
-| `type triSurfaceMesh`, `type searchableBox`, `locationInMesh` | read | accepted as older names (new: `triSurface`, `box`) | same as 13 |
+| `type triSurfaceMesh` with `file`, `type searchableBox`, `locationInMesh` | measured | accepted as older names (new: `triSurface`, `box`) | same as 13 |
 | refinement box: `mode inside; levels ((1e15 N));` | read | read | **not read**: only `level N;` |
 | refinement box: `mode inside; level N;` (what the case now writes) | read | read | read |
 | `forces` (one `forces.dat`), `residuals`, `pressure` with `calcTotal`, `yPlus`, `wallShearStress` | read | read | read |
@@ -81,12 +90,14 @@ Sources: github.com/OpenFOAM/OpenFOAM-12 (0b487fc), OpenFOAM-13 (18870c24), Open
 | `caseDicts/mesh/generation/meshQualityDict`, same ten values | read | read | read |
 
 So one word had to change for version 14 (the refinement box level), and it was changed to the form
-all three read. Whether each version **runs** the case is what `cfd/line_check.py` answers.
+all three read. Reading source is not proof: the one run so far (version 12) overturned a reading
+(row 7 above). Whether each version **runs** the case is what `cfd/line_check.py` answers; version
+12 is the only "yes" so far.
 
 ## Still open
 
-1. **Run it.** First a coarse smoke test on version 12 (does every stage start and finish, do the
-   readers get their files). Rows 6, 7, 9 and 10 are the ones a run can still change.
+1. **Run the line check on the other versions**: 13 and 14 on the openfoam.org line, and the installed
+   version on the openfoam.com line. Rows 6 and 10 are the ones a run on v2606 can still settle.
 2. **The base car on both lines.** Same shape, same mesh size, the average rule as it stands (D-105).
    Two version 12 runs tell two things apart: on its own mesh (what a version 12 user gets), and on
    the v2606 mesh (the solver alone). No pass limit is set here: the result is the difference in

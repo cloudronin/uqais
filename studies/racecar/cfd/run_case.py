@@ -150,6 +150,7 @@ def _foundation_forces(case, name):
     a = _history(case, name, "forces.dat")
     if a.shape[1] != 13:
         raise ValueError(f"{name}/forces.dat has {a.shape[1]} columns, expected 13 (time, 2 force parts, 2 moment parts)")
+    a = a[a[:, 0] > 0]   # that line also writes a row before the first iteration (measured on version 12); v2606 does not
     return a[:, 0], a[:, 1:4] + a[:, 4:7], a[:, 7:10] + a[:, 10:13]
 
 
