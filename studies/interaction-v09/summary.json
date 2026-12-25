@@ -1,0 +1,971 @@
+{
+ "base": "b424b486b8cef2e91408cef735cc54cd7ff6ba40",
+ "local": {
+  "pipe": {
+   "arms": {
+    "A": {
+     "classes": 32,
+     "screen": 0,
+     "calibration": 13312,
+     "audit": 6400,
+     "total": 19712,
+     "accepted": [
+      0,
+      2,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "both": [
+      2600,
+      3500,
+      3999,
+      4000,
+      4001,
+      4500,
+      8000,
+      12000,
+      30000,
+      49000
+     ],
+     "counts": {
+      "accept": 22,
+      "fail": 10,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.022229583497445526,
+      0.1540664796523562
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 4400,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 416,
+     "deferred": 10
+    },
+    "B": {
+     "classes": 16,
+     "screen": 544,
+     "calibration": 6656,
+     "audit": 6400,
+     "total": 13600,
+     "accepted": [
+      0,
+      1,
+      2,
+      3,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "both": [
+      1200,
+      2000,
+      2600,
+      3500,
+      3999,
+      4000,
+      4001,
+      4500,
+      8000,
+      12000,
+      30000,
+      49000
+     ],
+     "counts": {
+      "accept": 24,
+      "fail": 8,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.022229583497445526,
+      0.1540664796523562
+     ],
+     "unjustified": [
+      1,
+      3,
+      13,
+      15,
+      17
+     ],
+     "missed_failures": [
+      1,
+      3
+     ],
+     "lost_vs_A": [],
+     "added_vs_A": [
+      1,
+      3
+     ],
+     "audit_accepted": {
+      "exceedances": 400,
+      "answered": 4800,
+      "incomplete": [],
+      "below_target": [
+       1,
+       3
+      ]
+     },
+     "n": 416,
+     "deferred": 8
+    },
+    "C": {
+     "classes": 25,
+     "screen": 1024,
+     "calibration": 9950,
+     "audit": 6400,
+     "total": 17374,
+     "accepted": [
+      0,
+      2,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "both": [
+      2600,
+      3500,
+      3999,
+      4000,
+      4001,
+      4500,
+      8000,
+      12000,
+      30000,
+      49000
+     ],
+     "counts": {
+      "accept": 22,
+      "fail": 10,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.022617143117018786,
+      0.15180062932794164
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 4400,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 398,
+     "deferred": 10
+    },
+    "D": {
+     "classes": 32,
+     "screen": 0,
+     "calibration": 10944,
+     "audit": 6400,
+     "total": 17344,
+     "accepted": [
+      0,
+      2,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "both": [
+      2600,
+      3500,
+      3999,
+      4000,
+      4001,
+      4500,
+      8000,
+      12000,
+      30000,
+      49000
+     ],
+     "counts": {
+      "accept": 22,
+      "fail": 10,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.02697408323076398,
+      0.16617633697773504
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 4400,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 342,
+     "deferred": 10
+    },
+    "E": {
+     "classes": 25,
+     "screen": 0,
+     "calibration": 9950,
+     "audit": 6400,
+     "total": 16350,
+     "accepted": [
+      0,
+      2,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+     ],
+     "both": [
+      2600,
+      3500,
+      3999,
+      4000,
+      4001,
+      4500,
+      8000,
+      12000,
+      30000,
+      49000
+     ],
+     "counts": {
+      "accept": 22,
+      "fail": 10,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.022617143117018786,
+      0.15180062932794164
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 4400,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 398,
+     "deferred": 10
+    }
+   },
+   "shared_attempts": 20736,
+   "missing": [
+    0,
+    0,
+    0
+   ],
+   "setup_calls": 168,
+   "paired_identity_checks": 4536,
+   "total_seconds": 0.5395950419988367
+  },
+  "sphere": {
+   "arms": {
+    "A": {
+     "classes": 6,
+     "screen": 0,
+     "calibration": 1908,
+     "audit": 1200,
+     "total": 3108,
+     "accepted": [
+      0,
+      2,
+      4
+     ],
+     "both": [],
+     "counts": {
+      "accept": 3,
+      "fail": 3,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.023855084743881982,
+      0.18614486728094437
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 600,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 318,
+     "deferred": 3
+    },
+    "B": {
+     "classes": 6,
+     "screen": 128,
+     "calibration": 1908,
+     "audit": 1200,
+     "total": 3236,
+     "accepted": [
+      0,
+      2,
+      4
+     ],
+     "both": [],
+     "counts": {
+      "accept": 3,
+      "fail": 3,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.023855084743881982,
+      0.18614486728094437
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 600,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 318,
+     "deferred": 3
+    },
+    "C": {
+     "classes": 6,
+     "screen": 192,
+     "calibration": 1908,
+     "audit": 1200,
+     "total": 3300,
+     "accepted": [
+      0,
+      2,
+      4
+     ],
+     "both": [],
+     "counts": {
+      "accept": 3,
+      "fail": 3,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.023855084743881982,
+      0.18614486728094437
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 600,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 318,
+     "deferred": 3
+    },
+    "D": {
+     "classes": 6,
+     "screen": 0,
+     "calibration": 2100,
+     "audit": 1200,
+     "total": 3300,
+     "accepted": [
+      0,
+      2,
+      4
+     ],
+     "both": [],
+     "counts": {
+      "accept": 3,
+      "fail": 3,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.021697892094170723,
+      0.1776921037524949
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 600,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 350,
+     "deferred": 3
+    },
+    "E": {
+     "classes": 6,
+     "screen": 0,
+     "calibration": 1908,
+     "audit": 1200,
+     "total": 3108,
+     "accepted": [
+      0,
+      2,
+      4
+     ],
+     "both": [],
+     "counts": {
+      "accept": 3,
+      "fail": 3,
+      "insufficient": 0,
+      "unassessed": 0
+     },
+     "widths": [
+      0.023855084743881982,
+      0.18614486728094437
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 600,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 318,
+     "deferred": 3
+    }
+   },
+   "shared_attempts": 3492,
+   "missing": [
+    0,
+    0,
+    0
+   ],
+   "setup_calls": 192,
+   "paired_identity_checks": 0,
+   "total_seconds": 0.21583632200054126
+  },
+  "airfoil": {
+   "arms": {
+    "A": {
+     "classes": 4,
+     "screen": 0,
+     "calibration": 64,
+     "audit": 80,
+     "total": 144,
+     "accepted": [],
+     "both": [],
+     "counts": {
+      "accept": 0,
+      "fail": 0,
+      "insufficient": 3,
+      "unassessed": 1
+     },
+     "widths": [
+      0.3652505339122978,
+      1.0
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 0,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 16,
+     "deferred": 4
+    },
+    "B": {
+     "classes": 4,
+     "screen": 24,
+     "calibration": 64,
+     "audit": 80,
+     "total": 168,
+     "accepted": [],
+     "both": [],
+     "counts": {
+      "accept": 0,
+      "fail": 0,
+      "insufficient": 3,
+      "unassessed": 1
+     },
+     "widths": [
+      0.3652505339122978,
+      1.0
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 0,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 16,
+     "deferred": 4
+    },
+    "C": {
+     "classes": 4,
+     "screen": 32,
+     "calibration": 64,
+     "audit": 80,
+     "total": 176,
+     "accepted": [],
+     "both": [],
+     "counts": {
+      "accept": 0,
+      "fail": 0,
+      "insufficient": 2,
+      "unassessed": 2
+     },
+     "widths": [
+      0.3652505339122978,
+      1.0
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 0,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 16,
+     "deferred": 4
+    },
+    "D": {
+     "classes": 4,
+     "screen": 0,
+     "calibration": 64,
+     "audit": 80,
+     "total": 144,
+     "accepted": [],
+     "both": [],
+     "counts": {
+      "accept": 0,
+      "fail": 0,
+      "insufficient": 3,
+      "unassessed": 1
+     },
+     "widths": [
+      0.3652505339122978,
+      1.0
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 0,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 16,
+     "deferred": 4
+    },
+    "E": {
+     "classes": 4,
+     "screen": 0,
+     "calibration": 64,
+     "audit": 80,
+     "total": 144,
+     "accepted": [],
+     "both": [],
+     "counts": {
+      "accept": 0,
+      "fail": 0,
+      "insufficient": 3,
+      "unassessed": 1
+     },
+     "widths": [
+      0.3652505339122978,
+      1.0
+     ],
+     "unjustified": [],
+     "missed_failures": [],
+     "lost_vs_A": [],
+     "added_vs_A": [],
+     "audit_accepted": {
+      "exceedances": 0,
+      "answered": 0,
+      "incomplete": [],
+      "below_target": []
+     },
+     "n": 16,
+     "deferred": 4
+    }
+   },
+   "shared_attempts": 176,
+   "missing": [
+    2,
+    1,
+    2
+   ],
+   "setup_calls": 0,
+   "paired_identity_checks": 0,
+   "total_seconds": 68.90749591500025
+  }
+ },
+ "archives": {
+  "ml": {
+   "source": "../drivaerml/remit-v05/cases/drivaerml.csv",
+   "sha256": "0c38cd2c261ead9a10f15df120eac38d999d0d7ca3d1108beb77c7594d723fc7",
+   "n": {
+    "in_range": 20,
+    "out_of_range": 40
+   },
+   "hits": {
+    "in_range": 20,
+    "out_of_range": 31
+   },
+   "proposed": [
+    {
+     "cell": [
+      "in_range",
+      "fixed"
+     ],
+     "status": "unassessed",
+     "reason": "road treatment",
+     "observed": null
+    },
+    {
+     "cell": [
+      "in_range",
+      "moving+rotating"
+     ],
+     "status": "unassessed",
+     "reason": "road treatment",
+     "observed": null
+    },
+    {
+     "cell": [
+      "out_of_range",
+      "fixed"
+     ],
+     "status": "unassessed",
+     "reason": "road treatment",
+     "observed": null
+    },
+    {
+     "cell": [
+      "out_of_range",
+      "moving+rotating"
+     ],
+     "status": "unassessed",
+     "reason": "road treatment",
+     "observed": null
+    }
+   ],
+   "eligible_matched_blocks": 0,
+   "extra_observed": {},
+   "planning": {
+    "classes": 4,
+    "n": 297,
+    "hits": 283,
+    "tail": 0.0006944444444444445,
+    "power": 0.9988877206617682
+   },
+   "prospective": {
+    "screen": 128,
+    "calibration": 1188,
+    "audit": 800
+   },
+   "actual_new_calls": 0
+  },
+  "net": {
+   "source": "../drivaernet/results/study.csv",
+   "sha256": "39bf96f42b9e79227e04f152b9897f1bf25dddf41f9b62682ca726ec51e969f0",
+   "n": {
+    "E_S": 88,
+    "F_D": 88,
+    "F_S": 88,
+    "N_S": 88
+   },
+   "hits": {
+    "E_S": 49,
+    "F_D": 86,
+    "F_S": 34,
+    "N_S": 24
+   },
+   "proposed": [
+    {
+     "cell": [
+      "F",
+      "D",
+      "WW"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 88
+    },
+    {
+     "cell": [
+      "F",
+      "D",
+      "WWS"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 0
+    },
+    {
+     "cell": [
+      "F",
+      "S",
+      "WW"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 0
+    },
+    {
+     "cell": [
+      "F",
+      "S",
+      "WWS"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 35
+    },
+    {
+     "cell": [
+      "E",
+      "D",
+      "WW"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 0
+    },
+    {
+     "cell": [
+      "E",
+      "D",
+      "WWS"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 0
+    },
+    {
+     "cell": [
+      "E",
+      "S",
+      "WW"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 49
+    },
+    {
+     "cell": [
+      "E",
+      "S",
+      "WWS"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 0
+    },
+    {
+     "cell": [
+      "N",
+      "D",
+      "WW"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 0
+    },
+    {
+     "cell": [
+      "N",
+      "D",
+      "WWS"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 0
+    },
+    {
+     "cell": [
+      "N",
+      "S",
+      "WW"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 44
+    },
+    {
+     "cell": [
+      "N",
+      "S",
+      "WWS"
+     ],
+     "status": "unassessed",
+     "reason": "matched geometry variants",
+     "observed": 23
+    }
+   ],
+   "eligible_matched_blocks": 0,
+   "extra_observed": {
+    "E_S_WWC": 39,
+    "F_S_WWC": 53,
+    "N_S_WWC": 21
+   },
+   "planning": {
+    "classes": 12,
+    "n": 357,
+    "hits": 340,
+    "tail": 0.0002314814814814815,
+    "power": 0.9996139360514901
+   },
+   "prospective": {
+    "screen": 384,
+    "calibration": 4284,
+    "audit": 2400
+   },
+   "actual_new_calls": 0
+  }
+ },
+ "sha256": {
+  "design.json": "3da47379343b7c38664b91511102b5be722a22ee92af5b7346ff55335b75cd18",
+  "pins.json": "8d2703ff7682e2d4500a64e6dc038f549849bf9432baec5faa09460bbc8f742a",
+  "../../docs/protocols/uqais-v0.9.md": "ac6eead662f173c8bcc73da7f40bb9fd5f40b604554d279f3660244aa48da08d",
+  "runner.py": "1ecd158d5dcd35a7ff2ce109c6dbbe4947e90a194c35f9a7f5ff416e639bfe71",
+  "policy.py": "5f9f4ab16554b9dd1f7c754491cfd932cd89d96eab6e9d18782a09cd54ae916a",
+  "industrial.py": "0231a2eb482394f40990819835e1a63b63552d4c8af95dc620d81549fe052a20",
+  "industrial.json": "d1239e060839354c9039ed3b6b040ec98766b7fef9627fecb9d45ee51c6d6962",
+  "summary.py": "f85775310d8d33277feb4aafef388b5f86f30ae29c2742fac2d65fdd6394b9fe",
+  "checks.py": "5c06f08f56cbb11cc86cde8220a3a22f09a0809726817993ea518b208466b4fb",
+  "pipe/screen.json": "544a54b38fcd5fae56d245be8f25afc09a33fd30c07c597102a9e6aac2e7cfec",
+  "pipe/screen.csv": "3821041563f6b41d5c29c6e3a9702d7d655a63fb2434f8257cc936aa1670c06e",
+  "pipe/calibration.json": "ffd401cec00a42edfed2d686c682b9b69dcc1e029784eb9ef8aefbf3d3712eab",
+  "pipe/calibration.csv": "d0ae98fc2a6201815af6bec98a2a17f5cbf39c7433bfc62a0bd8257404853e1d",
+  "pipe/audit.json": "b5305f2a613927dae5d1e8791e9e3693ba349d98da9677ae09685c88420295dd",
+  "pipe/audit.csv": "5800d602f48585e67449e19f5a374686a7434e09778700b9adcd67b42a678e2f",
+  "sphere/screen.json": "17ce677d025200e75b405393feb53b8580ff0e3209debb51f8335d9b53e324cc",
+  "sphere/screen.csv": "7331670099094ca012490143f90a5fc3057c3c21a68aaf277ff2b62c06cf279c",
+  "sphere/calibration.json": "b77e791e1c9855254c3fd9e104e5f5103b5614929a76f8a44f9b61203dfc07c2",
+  "sphere/calibration.csv": "7911b1fe795a3aa084b07e49d45972fb73ac42584f952db1ece8e5c1c2d1fd46",
+  "sphere/audit.json": "227f9e1dc75a61b9beea9665dd4e31c818ca16b7702b86653e0904b3023c51e2",
+  "sphere/audit.csv": "ae0fe8bdb95c21b18d0906d05c49bec0fd9ccd8220c5e3d831a75a39f66fdf60",
+  "airfoil/screen.json": "618131e67ae4d1d87358dedab2874051e057c9c98dfb694ad125479dc311aa1c",
+  "airfoil/screen.csv": "f14f9e89fe416ec6a481ded4aa03c21c2e716dff76f33132f2ad6b386d252bf1",
+  "airfoil/calibration.json": "9307b0879bb35f4408b43466fe0d75745bfb29e4a501f7f98bf0345634f08a69",
+  "airfoil/calibration.csv": "3c02e5e94107febd1cec3b8d64cf79dfbdc8f831a3bba62da6fd7e2679d77aa2",
+  "airfoil/audit.json": "b70a12a2e163437908b0160ada4b0d94068acfc343669bd67c35507cb876c7b9",
+  "airfoil/audit.csv": "62870bfe9decf44507245fcd653dd66358c41dc7a9c7154f7475b31cc18db2e4"
+ }
+}
