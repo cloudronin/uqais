@@ -64,9 +64,18 @@ def main():
                        help="routes in the router whose share of the miss chance is split across them (default 1)")
     cases.add_argument("--budget", type=int, help="total bound cases you can afford across all routes")
     cases.add_argument("--share", type=float, help="the smallest route's share of the budget, such as 0.1")
+    research = commands.add_parser("assess", help="look up frozen T1 research evidence only")
+    choice = research.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--template", choices=["pipe", "sphere", "airfoil", "ml", "net"])
+    choice.add_argument("--request", type=Path)
+    research.add_argument("--root", type=Path, default=Path.cwd(), help="checkout containing pinned study artifacts")
     args = parser.parse_args()
     try:
-        if args.command == "route-cases":
+        if args.command == "assess":
+            import json
+            from . import assess
+            print(json.dumps(assess.run(args), indent=2, allow_nan=False))
+        elif args.command == "route-cases":
             print_route_cases(args)
         elif args.command == "families":
             for family, entry in contract.REGISTRY.items():
