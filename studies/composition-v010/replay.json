@@ -1,0 +1,587 @@
+{
+  "base": "5d82cd01c9fa2ba5624caf5b971a711f7bf0d223",
+  "files": {
+    "studies/transfer-v08/manifest.json": "258859e33c5c21e17d121e07968b8c772c08e77bc303286c0616f5201626cc78",
+    "studies/transfer-v08/decisions.csv": "dd4877482f42b07693734aaff52751a32dca9ad513023b068a497fca9791e81e",
+    "studies/transfer-v08/counts.csv": "b6d80a87badbdf4ae9a771a663b619fbd221f57888b1b9aecbcde40c1fb37c3a",
+    "studies/interaction-v09/summary.json": "1c8812e0418a1fa3a03fc3d94c4e8cd97ecee929c741b1b490d94106a740004b",
+    "studies/interaction-v09/airfoil/audit.json": "b70a12a2e163437908b0160ada4b0d94068acfc343669bd67c35507cb876c7b9",
+    "studies/interaction-v09/airfoil/calibration.json": "9307b0879bb35f4408b43466fe0d75745bfb29e4a501f7f98bf0345634f08a69",
+    "studies/interaction-v09/airfoil/screen.json": "618131e67ae4d1d87358dedab2874051e057c9c98dfb694ad125479dc311aa1c",
+    "studies/interaction-v09/pipe/audit.json": "b5305f2a613927dae5d1e8791e9e3693ba349d98da9677ae09685c88420295dd",
+    "studies/interaction-v09/pipe/calibration.json": "ffd401cec00a42edfed2d686c682b9b69dcc1e029784eb9ef8aefbf3d3712eab",
+    "studies/interaction-v09/pipe/screen.json": "544a54b38fcd5fae56d245be8f25afc09a33fd30c07c597102a9e6aac2e7cfec",
+    "studies/interaction-v09/sphere/audit.json": "227f9e1dc75a61b9beea9665dd4e31c818ca16b7702b86653e0904b3023c51e2",
+    "studies/interaction-v09/sphere/calibration.json": "b77e791e1c9855254c3fd9e104e5f5103b5614929a76f8a44f9b61203dfc07c2",
+    "studies/interaction-v09/sphere/screen.json": "17ce677d025200e75b405393feb53b8580ff0e3209debb51f8335d9b53e324cc"
+  },
+  "v1": {
+    "pipe": {
+      "count": 584,
+      "statuses": {
+        "accept": 285,
+        "fails content": 76,
+        "insufficient evidence": 191,
+        "outside scope": 32
+      },
+      "sha256": "e88c29b858d23d33a96a0a2ecb69a32d9e3e5e21598e6b28096c0ef17543c2f8"
+    },
+    "sphere": {
+      "count": 161,
+      "statuses": {
+        "fails content": 14,
+        "accept": 36,
+        "insufficient evidence": 47,
+        "missing evidence": 64
+      },
+      "sha256": "f9ed6533cb1deb24d56058b2d05be467d554a239e875967437be0652b6fded2c"
+    },
+    "airfoil": {
+      "count": 65,
+      "statuses": {
+        "failed reference": 33,
+        "accept": 4,
+        "missing evidence": 16,
+        "insufficient evidence": 12
+      },
+      "sha256": "292cdf882b21dfb8b573532fd75fa4fb15298a6c56d2e09576071f4d2d4ddbf9"
+    },
+    "ml": {
+      "count": 128,
+      "statuses": {
+        "accept": 25,
+        "missing evidence": 80,
+        "fails content": 23
+      },
+      "sha256": "d0c620019018af3b9aca79077ad11d1d9d0cf8a48c944ff81e98122c5623c1ed"
+    },
+    "net": {
+      "count": 192,
+      "statuses": {
+        "fails content": 65,
+        "missing evidence": 112,
+        "accept": 15
+      },
+      "sha256": "29983ee0578cc126740cd126992ef4cb8e9ff35894aaf4f2afa10d0bb8fd6b4d"
+    }
+  },
+  "v09": {
+    "pipe": {
+      "A": {
+        "accepted": [
+          0,
+          2,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "counts": {
+          "accept": 22,
+          "fail": 10,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 19712
+      },
+      "B": {
+        "accepted": [
+          0,
+          1,
+          2,
+          3,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "counts": {
+          "accept": 24,
+          "fail": 8,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 13600
+      },
+      "C": {
+        "accepted": [
+          0,
+          2,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "counts": {
+          "accept": 22,
+          "fail": 10,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 17374
+      },
+      "D": {
+        "accepted": [
+          0,
+          2,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "counts": {
+          "accept": 22,
+          "fail": 10,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 17344
+      },
+      "E": {
+        "accepted": [
+          0,
+          2,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "counts": {
+          "accept": 22,
+          "fail": 10,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 16350
+      }
+    },
+    "sphere": {
+      "A": {
+        "accepted": [
+          0,
+          2,
+          4
+        ],
+        "counts": {
+          "accept": 3,
+          "fail": 3,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 3108
+      },
+      "B": {
+        "accepted": [
+          0,
+          2,
+          4
+        ],
+        "counts": {
+          "accept": 3,
+          "fail": 3,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 3236
+      },
+      "C": {
+        "accepted": [
+          0,
+          2,
+          4
+        ],
+        "counts": {
+          "accept": 3,
+          "fail": 3,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 3300
+      },
+      "D": {
+        "accepted": [
+          0,
+          2,
+          4
+        ],
+        "counts": {
+          "accept": 3,
+          "fail": 3,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 3300
+      },
+      "E": {
+        "accepted": [
+          0,
+          2,
+          4
+        ],
+        "counts": {
+          "accept": 3,
+          "fail": 3,
+          "insufficient": 0,
+          "unassessed": 0
+        },
+        "total": 3108
+      }
+    },
+    "airfoil": {
+      "A": {
+        "accepted": [],
+        "counts": {
+          "accept": 0,
+          "fail": 0,
+          "insufficient": 3,
+          "unassessed": 1
+        },
+        "total": 144
+      },
+      "B": {
+        "accepted": [],
+        "counts": {
+          "accept": 0,
+          "fail": 0,
+          "insufficient": 3,
+          "unassessed": 1
+        },
+        "total": 168
+      },
+      "C": {
+        "accepted": [],
+        "counts": {
+          "accept": 0,
+          "fail": 0,
+          "insufficient": 2,
+          "unassessed": 2
+        },
+        "total": 176
+      },
+      "D": {
+        "accepted": [],
+        "counts": {
+          "accept": 0,
+          "fail": 0,
+          "insufficient": 3,
+          "unassessed": 1
+        },
+        "total": 144
+      },
+      "E": {
+        "accepted": [],
+        "counts": {
+          "accept": 0,
+          "fail": 0,
+          "insufficient": 3,
+          "unassessed": 1
+        },
+        "total": 144
+      }
+    },
+    "archives": {
+      "ml": {
+        "source": "../drivaerml/remit-v05/cases/drivaerml.csv",
+        "sha256": "0c38cd2c261ead9a10f15df120eac38d999d0d7ca3d1108beb77c7594d723fc7",
+        "n": {
+          "in_range": 20,
+          "out_of_range": 40
+        },
+        "hits": {
+          "in_range": 20,
+          "out_of_range": 31
+        },
+        "proposed": [
+          {
+            "cell": [
+              "in_range",
+              "fixed"
+            ],
+            "status": "unassessed",
+            "reason": "road treatment",
+            "observed": null
+          },
+          {
+            "cell": [
+              "in_range",
+              "moving+rotating"
+            ],
+            "status": "unassessed",
+            "reason": "road treatment",
+            "observed": null
+          },
+          {
+            "cell": [
+              "out_of_range",
+              "fixed"
+            ],
+            "status": "unassessed",
+            "reason": "road treatment",
+            "observed": null
+          },
+          {
+            "cell": [
+              "out_of_range",
+              "moving+rotating"
+            ],
+            "status": "unassessed",
+            "reason": "road treatment",
+            "observed": null
+          }
+        ],
+        "eligible_matched_blocks": 0,
+        "extra_observed": {},
+        "planning": {
+          "classes": 4,
+          "n": 297,
+          "hits": 283,
+          "tail": 0.0006944444444444445,
+          "power": 0.9988877206617682
+        },
+        "prospective": {
+          "screen": 128,
+          "calibration": 1188,
+          "audit": 800
+        },
+        "actual_new_calls": 0
+      },
+      "net": {
+        "source": "../drivaernet/results/study.csv",
+        "sha256": "39bf96f42b9e79227e04f152b9897f1bf25dddf41f9b62682ca726ec51e969f0",
+        "n": {
+          "E_S": 88,
+          "F_D": 88,
+          "F_S": 88,
+          "N_S": 88
+        },
+        "hits": {
+          "E_S": 49,
+          "F_D": 86,
+          "F_S": 34,
+          "N_S": 24
+        },
+        "proposed": [
+          {
+            "cell": [
+              "F",
+              "D",
+              "WW"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 88
+          },
+          {
+            "cell": [
+              "F",
+              "D",
+              "WWS"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 0
+          },
+          {
+            "cell": [
+              "F",
+              "S",
+              "WW"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 0
+          },
+          {
+            "cell": [
+              "F",
+              "S",
+              "WWS"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 35
+          },
+          {
+            "cell": [
+              "E",
+              "D",
+              "WW"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 0
+          },
+          {
+            "cell": [
+              "E",
+              "D",
+              "WWS"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 0
+          },
+          {
+            "cell": [
+              "E",
+              "S",
+              "WW"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 49
+          },
+          {
+            "cell": [
+              "E",
+              "S",
+              "WWS"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 0
+          },
+          {
+            "cell": [
+              "N",
+              "D",
+              "WW"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 0
+          },
+          {
+            "cell": [
+              "N",
+              "D",
+              "WWS"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 0
+          },
+          {
+            "cell": [
+              "N",
+              "S",
+              "WW"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 44
+          },
+          {
+            "cell": [
+              "N",
+              "S",
+              "WWS"
+            ],
+            "status": "unassessed",
+            "reason": "matched geometry variants",
+            "observed": 23
+          }
+        ],
+        "eligible_matched_blocks": 0,
+        "extra_observed": {
+          "E_S_WWC": 39,
+          "F_S_WWC": 53,
+          "N_S_WWC": 21
+        },
+        "planning": {
+          "classes": 12,
+          "n": 357,
+          "hits": 340,
+          "tail": 0.0002314814814814815,
+          "power": 0.9996139360514901
+        },
+        "prospective": {
+          "screen": 384,
+          "calibration": 4284,
+          "audit": 2400
+        },
+        "actual_new_calls": 0
+      }
+    }
+  }
+}

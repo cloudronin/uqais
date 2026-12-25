@@ -1,0 +1,57 @@
+{
+  "@context": "https://raw.githubusercontent.com/cloudronin/uofa/main/spec/context/v0.10.jsonld",
+  "bindsRequirement": "urn:uqais:total:410a3b439937f3e7c2ecb614a9a9fe07587e0a30a1519ae67784294e325fc39e:scope",
+  "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
+  "generatedAtTime": "2026-01-01T00:00:00Z",
+  "hasContextOfUse": {
+    "id": "urn:uqais:total:410a3b439937f3e7c2ecb614a9a9fe07587e0a30a1519ae67784294e325fc39e:use",
+    "intendedUse": "synthetic demonstration only",
+    "type": "ContextOfUse"
+  },
+  "hasDecisionRecord": {
+    "actor": "sha256:f0340ba2e7f65fd8b3b705d84a117a6fc88d34463b3cba0a3df2ba7e42fd5040",
+    "decidedAt": "2026-01-01T00:00:00Z",
+    "decisionProvenance": "asserted",
+    "hasDecisionSignature": {
+      "measurementHash": "c1cfa3602c59b29f093c121c1e5850109107c5be20f36d2f7fd459936fbbc986",
+      "signatureAlgorithm": "ed25519",
+      "signatureRole": "reviewer",
+      "signatureValue": "ed25519:af979c13bce1a6f8e2933fed32208ab602e141fc63fcd1382d4f8bafbb9dc91b47e01b34614c316a286b2afe0e738ea80b171f09ed77c6ecb8e3d40666177405",
+      "signedAt": "2026-01-01T00:00:00Z",
+      "signerIdentity": "sha256:f0340ba2e7f65fd8b3b705d84a117a6fc88d34463b3cba0a3df2ba7e42fd5040",
+      "type": "DecisionSignature"
+    },
+    "id": "urn:uqais:total:410a3b439937f3e7c2ecb614a9a9fe07587e0a30a1519ae67784294e325fc39e:decision",
+    "outcome": "Accepted",
+    "rationale": "exact enumeration of synthetic increments only",
+    "role": "reviewer",
+    "type": "DecisionRecord"
+  },
+  "hasValidationResult": [
+    "urn:sha256:410a3b439937f3e7c2ecb614a9a9fe07587e0a30a1519ae67784294e325fc39e",
+    "urn:sha256:fd929cce3b499f20a83a0c524f7389bf5c0fdef3bfb1870803b8314b5936aafe",
+    "urn:sha256:c7d6a02c8e653cdc91bc721b1079d96adfdc4394840d0dc257ee4f9f7cd73716",
+    "urn:sha256:decfd9a4b24630e549f1c52284b1ab7f0df40d6aa6a04da453ec3f5f4d6445f7",
+    "urn:sha256:86725c9bfc6728543f754c93f879adaccf649a0166c53a0f5f2e4a782673c6c0",
+    "urn:sha256:6c4a2e452aa3ab7d946d3554726a9a5d5a691b06580f2dd2775f8efe26c854f0",
+    "urn:sha256:4815f80c07f4f275821610e0c12b3e024fcdcb5e256934b6ee66ba0c3f19aca8",
+    "urn:sha256:52dcfce8467f674e09141c46104e139c83385cb58a2a23fb30565e90cee283d9"
+  ],
+  "https://github.com/cloudronin/uqais#evidence": {
+    "claim.json": "410a3b439937f3e7c2ecb614a9a9fe07587e0a30a1519ae67784294e325fc39e",
+    "model.json": "86725c9bfc6728543f754c93f879adaccf649a0166c53a0f5f2e4a782673c6c0",
+    "model.txt": "52dcfce8467f674e09141c46104e139c83385cb58a2a23fb30565e90cee283d9",
+    "numerical.json": "decfd9a4b24630e549f1c52284b1ab7f0df40d6aa6a04da453ec3f5f4d6445f7",
+    "numerical.txt": "4815f80c07f4f275821610e0c12b3e024fcdcb5e256934b6ee66ba0c3f19aca8",
+    "propagation.json": "fd929cce3b499f20a83a0c524f7389bf5c0fdef3bfb1870803b8314b5936aafe",
+    "surrogate.json": "c7d6a02c8e653cdc91bc721b1079d96adfdc4394840d0dc257ee4f9f7cd73716",
+    "surrogate.txt": "6c4a2e452aa3ab7d946d3554726a9a5d5a691b06580f2dd2775f8efe26c854f0"
+  },
+  "id": "urn:uqais:total:410a3b439937f3e7c2ecb614a9a9fe07587e0a30a1519ae67784294e325fc39e",
+  "name": "Conditional VV&UQ evidence for research",
+  "type": "UnitOfAssurance",
+  "hash": "sha256:8e40c1d54520e4ccc1c6d2255dab3fc9da0695f40b55b49d9c5d4859363211bc",
+  "signature": "ed25519:f1661675d038b84f4f02bc9602720ce0006e241645c4899b44f4f6427e30472ca6d3af60b48f58241655900becafb3fbfada153d64a299293973856770163d01",
+  "signatureAlg": "ed25519",
+  "canonicalizationAlg": "json-sortkeys/v1"
+}

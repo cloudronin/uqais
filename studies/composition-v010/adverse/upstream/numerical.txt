@@ -1,0 +1,1 @@
+Synthetic numerical evidence only. R-M right minus left = +0.003 except +0.100 on u1. All 10 atoms enumerated per state. No real validation.
