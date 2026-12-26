@@ -17,7 +17,7 @@ pip install 'uqais[runners]'
 python -c "import importlib.metadata as m; print(m.version('uqais'), m.version('physmap'), m.version('vetoworld'))"
 ```
 
-Expected: the last line prints `0.1.0 0.2.7 0.3.4`.
+Expected: the last line prints `0.2.0 0.2.7 0.3.4`.
 
 **2. Get the signed demos.** They are data, so they live in the repository, not in the package. Clone it, but do not install from it:
 

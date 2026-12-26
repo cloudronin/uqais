@@ -34,14 +34,14 @@ def plan(family, cou, seed, tasks=36, runs=157):
     return {"version": 1, "families": [family], "origin": "simulation", "scope": "population",
             "qoi": contract.qoi(runner.QOI), "context_of_use": cou,
             "design": {"tasks": tasks, "runs": runs, "coverage": COVERAGE, "confidence": CONFIDENCE},
-            "seed": seed, "runner": entry, "uqais_version": "0.1.0", "method": METHOD}
+            "seed": seed, "runner": entry, "uqais_version": contract.__version__, "method": METHOD}
 
 
 def validate(p):
     family = (p.get("families") or [None])[0]
     design = p.get("design") or {}
     expected = plan(family, p.get("context_of_use"), p.get("seed"), design.get("tasks"), design.get("runs"))
-    if c.dump(p) != c.dump(expected):
+    if not contract.same_plan(p, expected):
         raise ValueError("unsupported population plan")
 
 
@@ -55,6 +55,7 @@ def draw(p, population):
 
 def run(p):
     validate(p)
+    contract.current(p)
     runner = contract.load(p["families"][0])
     lines = []
     for t, cell in enumerate(draw(p, runner.population(p["context_of_use"]["envelope"]))):
@@ -135,6 +136,7 @@ def document(folder, p, timestamp):
 
 def certify(p, receipts, key, folder):
     validate(p)
+    contract.current(p)
     result = replay(p, receipts)
     c.write(folder/"plan.json", p)
     (folder/"receipts.jsonl").write_text(receipts)

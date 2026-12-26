@@ -36,13 +36,13 @@ def plan(seed, episodes):
     return {"version": 1, "families": [FAMILY], "origin": "fixture", "scope": "checklist",
             "qoi": QOI, "context_of_use": FIXTURE_COU,
             "policy": "scripted-tight-quarter@1", "guard": "enforcing", "seed": seed,
-            "episodes": episodes, "uqais_version": "0.1.0",
+            "episodes": episodes, "uqais_version": contract.__version__,
             "runner_revision": RUNNER_REVISION,
             "runner_sha256": RUNNER_HASH, "method": "first-visit-cp95@1"}
 
 
 def validate(p):
-    if dump(p) != dump(plan(p["seed"], p["episodes"])):
+    if not contract.same_plan(p, plan(p["seed"], p["episodes"])):
         raise ValueError("unsupported plan, suite, or policy")
 
 
@@ -52,6 +52,7 @@ def adapter():
 
 def make_receipts(p):
     validate(p)
+    contract.current(p)
     runner = adapter()
     return "".join(dump({"id": i, "native": runner.sample(p["seed"], i)})+"\n"
                    for i in range(p["episodes"]))
@@ -170,6 +171,8 @@ def render(p, receipts, folder):
 
 
 def certify(p, receipts, key, folder):
+    validate(p)
+    contract.current(p)
     render(p, receipts, folder)
     file = folder/"uofa.jsonld"
     write(file, document(folder, p, datetime.now(timezone.utc).isoformat(timespec="seconds")))

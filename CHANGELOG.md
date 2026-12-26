@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — planning, step 6 and the watch in the package
 
+- **Every run and bundle names the release that made it.** The version is `uqais.__version__`, read by all four
+  plan writers, which used to type `0.1.0` by hand. Bundles signed under 0.1.0 are unchanged and still verify. A plan
+  written by an earlier release can be verified, not run or certified: use that release, or write a new plan.
 - **Planning, step 6 and the watch ship in the package.** `uqais.interaction_v09` holds the v0.9
   `policy.py` and `design.json`, byte for byte the files of `studies/interaction-v09` (SHA-256
   `5f9f4ab1…916a` and `3da47379…cd18`, the pins in `studies/watch-v011/design.json`). `uqais.watch_v011`
@@ -24,6 +27,10 @@
 - **Pipe example rerun on Gnielinski's 2013 rule.** The pipe truth ended its transition at Re 10,000 while citing the
   2013 paper, which ends it at 4,000. `build.py` now names its rule (the default is unchanged). On the 2013 rule the
   pipe wins at 870 cases, not from 435. Results: `studies/rq1-throwaway/pipe-re4000/results.md`.
+- **Research code added since 0.1.0, no operating approval.** `uqais assess` reads the frozen v0.8 evidence.
+  `uqais-blind` (extra `blind`) runs blind declaration rounds through a model API. The package also gains the shared
+  split, method interface, scorer, baselines, search, variants, interval and composition modules the studies use, and
+  the agent code moved to `uqais.agents` (`uqais.cleanup` and `uqais.live` still import it).
 
 ## 0.1.0 — first release
 

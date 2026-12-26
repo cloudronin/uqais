@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uqais"
-version = "0.1.0"
+version = "0.2.0"
 requires-python = ">=3.12"
 description = "Uncertainty quantification for AI systems: the Roy and Oberkampf framework, with signed evidence anyone can re-check"
 readme = "README.md"
