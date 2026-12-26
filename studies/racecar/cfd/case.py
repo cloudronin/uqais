@@ -108,11 +108,13 @@ def write_geometry(case, params, parts=None):
     return out
 
 
-def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None, speed=None):
+def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None, speed=None, field_avg_start=None):
     """parts: solids to mesh instead of the car (cfd/known_answer.py); the settings are the same.
     speed: free-stream speed (m/s; default U_INF). The inlet, the ground, the wheels' rotation and the
-    inlet turbulence follow it; the mesh does not."""
+    inlet turbulence follow it; the mesh does not.
+    field_avg_start: first iteration of the field averages (default FIELD_AVG_START; None there: no averages)."""
     case = Path(case)
+    avg_start = FIELD_AVG_START if field_avg_start is None else field_avg_start
     u = float(U_INF if speed is None else speed)
     if case.exists():
         shutil.rmtree(case)
@@ -346,10 +348,10 @@ functions
         type pressure; libs (fieldFunctionObjects); mode total; pRef 0; rho rhoInf; rhoInf 1; result pTotal;
         writeControl writeTime;
     }}
-{"" if FIELD_AVG_START is None else f'''    fieldAverage1
+{"" if avg_start is None else f'''    fieldAverage1
     {{
-        type fieldAverage; libs (fieldFunctionObjects); timeStart {FIELD_AVG_START}; writeControl writeTime;
-        restartOnRestart true;
+        type fieldAverage; libs (fieldFunctionObjects); timeStart {avg_start}; writeControl writeTime;
+        restartOnRestart false;
         fields
         (
             p {{ mean on; prime2Mean off; base iteration; }}
@@ -363,7 +365,7 @@ functions
         type surfaces; libs (sampling); writeControl writeTime;
         surfaceFormat vtk;
         formatOptions {{ vtk {{ format binary; legacy true; }} }}
-        fields (p wallShearStress yPlus pTotal U{'' if FIELD_AVG_START is None else ' pMean wallShearStressMean pTotalMean UMean'});
+        fields (p wallShearStress yPlus pTotal U{'' if avg_start is None else ' pMean wallShearStressMean pTotalMean UMean'});
         interpolationScheme cellPoint;
         surfaces
         {{

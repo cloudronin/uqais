@@ -54,6 +54,8 @@ Root folder `/Users/vishnu/racecar`:
 - **How long a case runs:** 2500 iterations. If the average downforce or drag is not known to 0.02 m² by then,
   or still drifts, the case runs on to at most 9000 (`--max-iters`; rule D-105, [`cfd/average.py`](cfd/average.py)).
   A case that still misses is marked `excluded` in its `summary.json` and must stay out of the training data.
+- **Averaged fields:** by default `surface.npz` and `planes.npz` hold the last iteration only. With `--avg-fields`
+  they also hold averages (`pMean`, `wallShearStressMean`) over the same iterations as the forces (D-106).
 - `touch STOP`: stop after the current case. `PAUSED`: written when free disk falls under
   15 GB, or the first case fails its checks; delete it to resume.
 - [`base-car-exception.json`](base-car-exception.json): the base car is accepted although it misses the

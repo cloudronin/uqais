@@ -334,8 +334,9 @@ class AverageRule(unittest.TestCase):
         self.assertAlmostEqual(r["downforce_N"], -f[1000:, 2].mean())
         self.assertEqual(summarise_forces(it[:900], f[:900], 50.0)["averaged_over"], 500)
 
-    def _run(self, d, amplitude, max_iter, fail_at=None):
-        """run_case with the solver, mesh and field files stood in for; returns (summary, phases run)."""
+    def _run(self, d, amplitude, max_iter, fail_at=None, avg_fields=False, restarts=False):
+        """run_case with the solver, mesh and field files stood in for; returns (summary, phases run).
+        restarts: the stand-in solver starts its field averages afresh at every continuation."""
         import types
         from unittest import mock
 
@@ -343,10 +344,11 @@ class AverageRule(unittest.TestCase):
 
         from cfd import run_case as rc
 
-        phases = []
+        phases, avg = [], {}
         it, f = self._history(9000, amplitude=amplitude)
 
-        def write(case, *a, end_iter, **k):
+        def write(case, *a, end_iter, field_avg_start=None, **k):
+            avg["start"] = field_avg_start
             (case / "system").mkdir(parents=True)
             (case / "system" / "controlDict").write_text(f"endTime         {end_iter};\nwriteInterval   {end_iter};\n")
             return {}
@@ -366,6 +368,11 @@ class AverageRule(unittest.TestCase):
                         p = cwd / "postProcessing" / name / str(start) / file
                         p.parent.mkdir(parents=True, exist_ok=True)
                         np.savetxt(p, np.column_stack([it, f / 2])[start:end])
+                if avg["start"] is not None:
+                    n = end - (start if restarts and start else avg["start"] - 1)
+                    p = cwd / "processor0" / str(end) / "uniform" / "functionObjects" / "functionObjectProperties"
+                    p.parent.mkdir(parents=True)
+                    p.write_text(self._averages(n))
                 p = cwd / "postProcessing" / "residuals" / str(start) / "solverInfo.dat"
                 p.parent.mkdir(parents=True)
                 p.write_text(f"# Time p_initial\n{end} {end / 1e6}\n")
@@ -378,8 +385,16 @@ class AverageRule(unittest.TestCase):
                      "save_dataset": lambda case, out, *a: out.mkdir(parents=True), "verify_saved": lambda out: True}
         with mock.patch.multiple(rc, **stand_ins), \
                 mock.patch.object(rc, "subprocess", mock.Mock(Popen=popen, run=mock.Mock(return_value=mock.Mock(stdout="")))):
-            s = rc.run_case("c", {}, 0.32, Path(d) / "runs", Path(d) / "dataset", mesh_gate=False, max_iter=max_iter)
+            s = rc.run_case("c", {}, 0.32, Path(d) / "runs", Path(d) / "dataset", mesh_gate=False, max_iter=max_iter,
+                            avg_fields=avg_fields)
         return s, phases
+
+    @staticmethod
+    def _averages(n):
+        """The state OpenFOAM v2606 keeps for the averages, in its own layout (from a finished case)."""
+        items = "".join(f"    {k}\n    {{\n        totalIter       {n};\n        totalTime       {n};\n    }}\n"
+                        for k in ("p", "U", "pTotal", "wallShearStress"))
+        return f"fieldAverage1\n{{\n{items}}}\n\nsurfacesOut\n{{\n    p\n    {{\n        file            \"x.vtk\";\n    }}\n}}\n"
 
     def test_a_case_that_passes_stops_at_the_normal_length(self):
         with tempfile.TemporaryDirectory() as d:
@@ -422,13 +437,46 @@ class AverageRule(unittest.TestCase):
         self.assertEqual(phases[-1], "continue 3500")
         self.assertFalse(s["kept_files_verified"])
 
-    def test_field_averages_refuse_a_variable_length(self):
+    def test_field_averages_cover_the_iterations_the_forces_do(self):
+        for amplitude, longer in ((20, False), (100, True)):
+            with tempfile.TemporaryDirectory() as d:
+                s, phases = self._run(d, amplitude=amplitude, max_iter=9000, avg_fields=True)
+            self.assertEqual(any(p.startswith("continue") for p in phases), longer)
+            fa = s["field_average"]
+            self.assertEqual(fa["window"], s["average"]["window"])
+            self.assertEqual(set(fa["iterations"].values()), {s["forces"]["all"]["averaged_over"]})
+            self.assertTrue(fa["complete"] and s["checks"]["field_average_complete"])
+            self.assertEqual(s["field_avg_start"], 1001)
+        with tempfile.TemporaryDirectory() as d:                          # off: as before
+            s, _ = self._run(d, amplitude=20, max_iter=9000)
+        self.assertIsNone(s["field_avg_start"])
+        self.assertFalse("field_average" in s or "field_average_complete" in s["checks"])
+
+    def test_field_averages_that_restarted_are_reported(self):
+        with tempfile.TemporaryDirectory() as d:
+            s, _ = self._run(d, amplitude=100, max_iter=9000, avg_fields=True, restarts=True)
+        self.assertEqual(set(s["field_average"]["iterations"].values()), {500})
+        self.assertFalse(s["field_average"]["complete"] or s["checks"]["field_average_complete"] or s["checks"]["all_pass"])
+
+    def test_missing_field_averages_are_not_complete(self):
+        from cfd.run_case import field_average
+
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(field_average(Path(d), 1001, 2500)["complete"])
+            p = Path(d) / "processor0/2500/uniform/functionObjects/functionObjectProperties"
+            p.parent.mkdir(parents=True)
+            p.write_text(self._averages(1500).replace("wallShearStress", "other"))
+            self.assertFalse(field_average(Path(d), 1001, 2500)["complete"])
+
+    def test_other_field_windows_are_refused(self):
         from unittest import mock
 
         from cfd import case as C
 
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(C, "FIELD_AVG_START", 1500), self.assertRaises(ValueError):
-            self._run(d, amplitude=20, max_iter=9000)
+        for start, max_iter in ((1500, 9000), (2500, None)):              # not the forces' window; nothing left to average
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(C, "FIELD_AVG_START", start), \
+                    self.assertRaises(ValueError):
+                self._run(d, amplitude=20, max_iter=max_iter)
 
 
 class BatchRunner(unittest.TestCase):
@@ -448,7 +496,7 @@ class BatchRunner(unittest.TestCase):
         batch.MIN_FREE_GB = self._min_free
 
     def _fake_run_case(self, calls):
-        def run(cid, params, h0, runs_root, data_root, end_iter, max_iter=None):
+        def run(cid, params, h0, runs_root, data_root, end_iter, max_iter=None, avg_fields=False):
             calls.append(cid)
             out = Path(data_root) / cid
             out.mkdir(parents=True, exist_ok=True)
@@ -510,6 +558,21 @@ class BatchRunner(unittest.TestCase):
             log = (Path(d) / "batch.log").read_text()
             self.assertRegex(log, r"c001 .* excluded .*converged_forces")
             self.assertIn("excluded from the training data: c001", log)
+
+    def test_field_averages_are_an_option_of_the_batch(self):
+        import batch
+
+        asked = []
+
+        def run(*a, **k):
+            asked.append(k["avg_fields"])
+            return self._fake_run_case([])(*a, **k)
+
+        for extra in ([], ["--avg-fields"]):
+            with tempfile.TemporaryDirectory() as d:
+                batch.main(["--root", d, "--design", str(self._design(d, 1)), "--h0", "0.32", "--iters", "2500", *extra],
+                           run_case=run, preflight=_PASS)
+        self.assertEqual(asked, [False, True])
 
     def test_disk_guard_pauses_before_a_case(self):
         import batch
@@ -826,6 +889,23 @@ class FreeStreamSpeed(unittest.TestCase):
             self.assertFalse(sanity(s, 1000)["wheel_contact_ok"])
             out[speed] = r["downforce_N"]
         self.assertAlmostEqual(out[50.0] / out[25.0], 4.0)
+
+    @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
+    def test_a_written_case_carries_its_field_averages_on(self):
+        from cfd.run_case import set_end_time
+
+        with tempfile.TemporaryDirectory() as d:
+            plain = self._write(d, "plain")
+            files = self._write(d, "avg", field_avg_start=1001)
+            self.assertEqual([k for k in plain if plain[k] != files[k]], ["system/controlDict"])
+            self.assertNotIn(b"Mean", plain["system/controlDict"])
+            set_end_time(Path(d) / "avg", 3000)
+            text = (Path(d) / "avg" / "system" / "controlDict").read_text()
+        self.assertRegex(text, r"type fieldAverage;.*timeStart 1001; writeControl writeTime;\s+restartOnRestart false;")
+        self.assertIn("pMean wallShearStressMean", text)
+        # averaged after the wall shear stress is computed, and before the surfaces are saved
+        order = [text.index(k) for k in ("wallShearStress1", "totalPressure1", "fieldAverage1", "surfacesOut")]
+        self.assertEqual(order, sorted(order))
 
     @unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh not installed")
     def test_a_written_case_can_be_continued(self):

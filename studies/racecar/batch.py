@@ -244,6 +244,8 @@ def main(argv=None, run_case=None, preflight=None):
     ap.add_argument("--h0", type=float, default=None)
     ap.add_argument("--iters", type=int, default=None)
     ap.add_argument("--max-iters", type=int, default=None, help=f"cap for a case that misses the average rule (default {MAX_ITER})")
+    ap.add_argument("--avg-fields", action="store_true", help="also save the surface fields averaged over the same "
+                    "iterations as the forces (default: the last iteration only)")
     ap.add_argument("--max-cases", type=int, default=None)
     a = ap.parse_args(argv)
     root = Path(a.root)
@@ -351,7 +353,8 @@ def main(argv=None, run_case=None, preflight=None):
                         return 0
                     r = nxt
                     continue
-                s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters, max_iter=max_iter)
+                s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters, max_iter=max_iter,
+                             avg_fields=a.avg_fields)
                 s["split"] = split
                 s["plan_case"] = plan_row["case_id"]
                 s["preflight_geometry"] = pf
