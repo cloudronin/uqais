@@ -28,13 +28,14 @@ Technical Regulations (Issue 13). CFD against reality: **not assessed**.
 | [carscript/](carscript/) | The car: `dims.py` (every number, with its source), `geometry.py` (the solids), `check.py` (the watertight gate), `render.py` (pictures) |
 | [cfd/](cfd/) | `case.py` writes an OpenFOAM case; `run_case.py` runs, checks, keeps the dataset files and deletes the scratch; `mesh_study.py` is gate H0.6; `pictures.py` draws a finished case |
 | [field-map.md](field-map.md), `cfd/field_map.py` | The field map (D-108): every case's surface on the reference car, how it was judged and what the check found |
+| [field-model.md](field-model.md), `cfd/field_model.py` | The reduced field model (D-110): surface fields and forces of a new shape from the finished cases, on an ordinary machine. Built and timed on made-up fields; accuracy on CFD not assessed |
 | [batch.py](batch.py) | The resumable batch runner |
 | [heartbeat.py](heartbeat.py) | The batch's sign of life, for watching it from elsewhere |
 | [launchd/](launchd/) | The LaunchAgent that restarts the batch after a reboot |
 
 ## Running it
 
-Needs Python 3.12 with `numpy scipy manifold3d trimesh matplotlib`, and OpenFOAM v2606 on
+Needs Python 3.12 with `numpy scipy manifold3d trimesh matplotlib` (and `scikit-learn` for the field model), and OpenFOAM v2606 on
 the path as `openfoam` (on Apple silicon: `brew install --cask gerlero/openfoam/openfoam`).
 Run from this folder. Everything builds the reference car, revision D (`carscript/dims.py`), unless
 `--revision` says otherwise.

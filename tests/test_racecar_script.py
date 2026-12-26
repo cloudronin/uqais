@@ -2257,3 +2257,249 @@ class FieldMap(unittest.TestCase):
         shapes = self.fm.check_shapes()
         self.assertEqual(len(shapes), 1 + 40 + 24)
         self.assertEqual([n for n, _ in shapes[1:4]], ["c215", "c099", "c179"])
+
+
+HAVE_SKLEARN = HAVE_GEOM and importlib.util.find_spec("sklearn") is not None
+
+
+@unittest.skipUnless(HAVE_SKLEARN, "manifold3d / trimesh / scipy / scikit-learn not installed")
+class FieldModelMaths(unittest.TestCase):
+    """D-110: the reduced field model (studies/racecar/field-model.md). The parts that need no car."""
+
+    @classmethod
+    def setUpClass(cls):
+        import numpy as np
+        from cfd import field_model as M
+
+        cls.np, cls.M = np, M
+
+    def test_face_geometry_is_the_breakdowns(self):
+        np = self.np
+        from cfd.breakdown import face_geometry
+
+        rng = np.random.default_rng(0)
+        sizes = rng.integers(3, 7, 200).astype(np.int32)
+        points = rng.random((sizes.sum(), 3))
+        conn = rng.permutation(sizes.sum()).astype(np.int32)
+        av, cen = self.M.face_geometry(points, sizes, conn)
+        av0, cen0 = face_geometry(points, sizes, conn)
+        np.testing.assert_allclose(av, av0, atol=1e-14)
+        np.testing.assert_allclose(cen, cen0, atol=1e-14)
+
+    def test_a_rejected_case_gives_its_place_to_the_reserve_case_that_ran(self):
+        M = self.M
+        first = [c for c, _, _ in M.plan(3)]
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "dataset"
+            for cid, files in ((first[0], {"summary.json": {"kept_files_verified": True, "h0_m": 0.32}}),
+                               (first[1], {"rejected.json": {"replaced_by": "r000"}}),
+                               ("r000", {"summary.json": {"kept_files_verified": True, "h0_m": 0.25}}),
+                               (first[2], {"summary.json": {"kept_files_verified": True, "excluded": "average misses D-105"}})):
+                (d / cid).mkdir(parents=True)
+                for name, body in files.items():
+                    (d / cid / name).write_text(json.dumps(body))
+            got = M.finished_cases(tmp, 3)
+            self.assertEqual([c for c, _ in got], [first[0], "r000"])            # the excluded case stays out
+            self.assertEqual(got[1][1], M.plan(3)[1][1])                         # the reserve case takes the split
+            self.assertEqual(M.one_mesh(tmp, [c for c, _ in got]), [0.25, 0.32])
+            with self.assertRaises(SystemExit):
+                M.run(tmp, Path(tmp) / "out", first=3)                            # too few cases, and two mesh sizes
+
+    def test_the_held_out_cases_stay_closed_unless_asked_for(self):
+        """test_in and test_out are the study's build and bound pool: a run on real cases must not read
+        their answers by default. Made-up cases are scored."""
+        from unittest import mock
+
+        np, M = self.np, self.M
+        plan = M.plan(12)
+        self.assertTrue(any(s != "train" for _, s, _ in plan))
+        for made, opened, want in ((False, False, set()), (False, True, {"test"}), (True, False, {"test"})):
+            seen = set()
+
+            def score(job):
+                seen.add("train" if job[2].startswith("training") else "test")
+                raise KeyboardInterrupt                               # one look is enough
+
+            with tempfile.TemporaryDirectory() as tmp:
+                for cid, _, _ in plan:
+                    (Path(tmp) / "dataset" / cid).mkdir(parents=True)
+                    (Path(tmp) / "dataset" / cid / "summary.json").write_text(json.dumps(
+                        {"kept_files_verified": True, "h0_m": 0.32, **({"made_up": "yes"} if made else {})}))
+                ref = mock.Mock(centres=np.zeros((4, 3)), area=np.ones(4))
+                rng = np.random.default_rng(0)
+                train = [(c, p) for c, s, p in plan if s == "train"]
+                infos = [{"case_id": c, "params": p, "CDA_m2": rng.random(), "CLA_m2": rng.random(), "fields": "mean",
+                          "faces": 4, "covered_share": 0.0} for c, p in train]
+                snap = rng.random((len(train), 16)).astype(np.float32)
+                with mock.patch.object(M, "reference_faces", return_value=ref), mock.patch.object(M, "map_cases", return_value=[]), \
+                        mock.patch.object(M, "load_rows", return_value=(snap, infos)), mock.patch.object(M, "_score_one", score), \
+                        mock.patch.object(M, "peak_mb", return_value=0.0):
+                    try:
+                        M.run(tmp, Path(tmp) / "out", first=12, open_held_out=opened, cv=False)
+                    except (KeyboardInterrupt, FileNotFoundError):
+                        pass
+            self.assertEqual(seen, want)
+
+    def test_patterns_are_orthonormal_and_rebuild_the_table(self):
+        np, M = self.np, self.M
+        rng = np.random.default_rng(1)
+        snap = rng.normal(size=(12, 300)).astype(np.float32)
+        w = rng.random(300) + 0.5
+        mean, lam, weights, vec = M.pod(snap, (0, 300), w)
+        self.assertEqual(len(lam), 11)                                   # the mean takes one direction
+        modes = M.patterns(snap, (0, 300), mean, lam, vec, np.arange(11)).astype(float)
+        np.testing.assert_allclose((modes * w) @ modes.T, np.eye(11), atol=1e-5)
+        np.testing.assert_allclose(mean + weights @ modes, snap, atol=1e-4)
+
+    def test_leave_one_out_in_closed_form_is_leave_one_out(self):
+        np, M = self.np, self.M
+        from sklearn.gaussian_process import GaussianProcessRegressor
+
+        rng = np.random.default_rng(2)
+        x = rng.uniform(-1, 1, (25, 5))
+        y = np.sin(2 * x[:, 0]) + 0.5 * x[:, 1] ** 2 + 0.05 * rng.normal(size=25)
+        gp = GaussianProcessRegressor(M._kernel(5), normalize_y=True, random_state=0).fit(x, y)
+        miss = []
+        for i in range(25):
+            k = np.arange(25) != i
+            # the kernel's settings held, and y scaled as in the full fit: what the closed form assumes
+            ys = (y - y.mean()) / y.std()
+            one = GaussianProcessRegressor(gp.kernel_, optimizer=None).fit(x[k], ys[k])
+            miss.append(ys[i] - one.predict(x[i:i + 1])[0])
+        self.assertAlmostEqual(M.loo_ratio(gp), float(np.mean(np.square(miss)) / (25 / 24) ** 2), places=6)
+        self.assertLess(M.loo_ratio(gp), 0.5)
+
+    def test_cross_validation_tells_a_weight_that_follows_the_parameters_from_noise(self):
+        np, M = self.np, self.M
+        rng = np.random.default_rng(4)
+        x = rng.uniform(-1, 1, (120, 5))
+        self.assertLess(M.cv_ratio(x, np.sin(2 * x[:, 0]) + x[:, 1] * x[:, 3]), 0.05)
+        self.assertGreaterEqual(M.cv_ratio(x, rng.normal(size=120)), 1.0)     # nothing to learn: no better than the mean
+
+    def test_a_pattern_that_follows_the_parameters_is_kept_and_noise_is_dropped(self):
+        np, M = self.np, self.M
+        rng = np.random.default_rng(3)
+        n_ref, n = 50, 80
+        area = rng.random(n_ref) + 0.5
+        params = [{k: rng.uniform(*M.PARAMS[k]["train"]) for k in M.NAMES} for _ in range(n + 5)]
+        u = np.array([M.unit(p) for p in params])
+        shapes = rng.normal(size=(3, 4 * n_ref))
+        table = (1.0 + np.outer(np.sin(2 * u[:, 0]), shapes[0]) + np.outer(u[:, 1] * u[:, 3], shapes[1])
+                 + 0.3 * np.outer(rng.normal(size=n + 5), shapes[2])).astype(np.float32)      # the third follows nothing
+        force = np.column_stack([u[:, 0], u[:, 1] ** 2])
+        model = M.FieldModel().fit(table[:n], params[:n], area, force[:n])
+        s = model.summary()
+        for block in ("cp", "cf"):                  # the two that follow the parameters carry the most and are kept;
+            self.assertEqual(s[block]["kept"][:2], [0, 1])     # the third is mostly noise and may pass by chance
+            self.assertLessEqual(s[block]["patterns_kept"], 3)
+        clean = 1.0 + np.outer(np.sin(2 * u[:, 0]), shapes[0]) + np.outer(u[:, 1] * u[:, 3], shapes[1])
+        for i in range(n, n + 5):
+            cp, cf = model.predict(params[i])
+            self.assertEqual((cp.shape, cf.shape), ((n_ref,), (n_ref, 3)))
+            got = np.concatenate([cp, cf.ravel()])
+            self.assertLess(np.abs(got - clean[i]).max(), 0.5 * np.abs(clean[i] - table[:n].mean(0)).max())
+        with tempfile.TemporaryDirectory() as tmp:
+            model.info = {"reference": "x"}
+            model.save(Path(tmp) / "model.npz")
+            again = M.FieldModel.load(Path(tmp) / "model.npz")
+            np.testing.assert_allclose(again.predict(params[n])[0], model.predict(params[n])[0], rtol=1e-9, atol=1e-9)
+            self.assertAlmostEqual(again.predict_forces_alone(params[n])["CDA_m2"], model.predict_forces_alone(params[n])["CDA_m2"], places=9)
+
+
+@unittest.skipUnless(HAVE_SKLEARN, "manifold3d / trimesh / scipy / scikit-learn not installed")
+class FieldModelFiles(unittest.TestCase):
+    """D-110: made-up cases in the batch's file format, read back and carried through the map."""
+
+    MOVED = FieldMap.MOVED
+
+    @classmethod
+    def setUpClass(cls):
+        import numpy as np
+        from cfd import field_map as fm
+        from cfd import field_model as M
+
+        cls.np, cls.fm, cls.M = np, fm, M
+        cls.ref_shape, cls.shape = fm.Shape(max_edge=0.02), fm.Shape(cls.MOVED, max_edge=0.02)
+        cls.ref = fm.grid_faces(cls.ref_shape, 0.03, seed=0)
+        cls.faces = fm.grid_faces(cls.shape, 0.03, seed=1)
+        cls.cp, cls.cf = M.made_up_fields(cls.faces, cls.MOVED)
+
+    def test_a_written_case_reads_back_as_it_was_made(self):
+        np, M = self.np, self.M
+        with tempfile.TemporaryDirectory() as tmp:
+            s = M.write_case(Path(tmp) / "x", "x", self.faces, self.cp, self.cf, self.MOVED)
+            case = M.read_case(Path(tmp) / "x", shape=self.shape)
+            self.assertTrue(case.mean)
+            np.testing.assert_allclose(case.faces.centres, self.faces.centres, atol=2e-6)       # 32-bit points
+            np.testing.assert_allclose(case.area_vec, -self.faces.area_vec, atol=1e-7)          # saved into the solid
+            np.testing.assert_allclose(case.faces.normal, self.faces.normal, atol=1e-3)         # and matched from outside
+            np.testing.assert_allclose(case.cp, self.cp, atol=1e-5)
+            np.testing.assert_allclose(case.cf, self.cf, atol=1e-7)
+            cda, cla = M.forces(case.area_vec, case.cp, case.cf)
+            self.assertAlmostEqual(cda, s["forces"]["all"]["CDA_m2"], places=4)
+            self.assertAlmostEqual(cla, s["forces"]["all"]["CLA_m2"], places=4)
+            # a case that kept the last iteration only is refused unless asked for
+            z = dict(np.load(Path(tmp) / "x" / "surface.npz"))
+            del z["pMean"], z["wallShearStressMean"]
+            np.savez(Path(tmp) / "x" / "surface.npz", **z)
+            with self.assertRaises(M.NotAveraged):
+                M.read_case(Path(tmp) / "x", shape=self.shape)
+            self.assertFalse(M.read_case(Path(tmp) / "x", shape=self.shape, allow_last=True).mean)
+
+    def test_the_made_up_fields_change_with_every_parameter_that_moves_the_surface(self):
+        np, M = self.np, self.M
+        base = M.made_up_fields(self.faces, self.MOVED)[0]
+        for name in M.NAMES:
+            other = M.made_up_fields(self.faces, dict(self.MOVED, **{name: self.MOVED[name] * 1.1}))[0]
+            if name == "diffuser_exit_height":      # it does not change the shape in revision D, nor the field
+                np.testing.assert_array_equal(other, base)
+            else:
+                self.assertGreater(np.abs(other - base).max(), 1e-3)
+
+    def test_one_way_link_is_the_first_half_of_the_full_link(self):
+        np, fm = self.np, self.fm
+        full, half = fm.Link(self.ref, self.faces), fm.Link(self.ref, self.faces, back=False)
+        np.testing.assert_array_equal(half.from_case, full.from_case)
+        np.testing.assert_array_equal(half.open, full.open)
+        np.testing.assert_array_equal(half.to_reference(self.cp), full.to_reference(self.cp))
+
+    def test_vectors_come_back_turned_with_their_piece(self):
+        np, fm = self.np, self.fm
+        same = fm.Link(self.ref, self.ref)
+        v = self.M.made_up_fields(self.ref, dict(self.fm.NOMINAL))[1]
+        again = same.vectors_to_case(same.vectors_to_reference(v))      # a few faces at edges read a neighbour
+        self.assertLess(np.mean(np.abs(again - v).max(1) > 1e-12), 1e-3)
+        link = fm.Link(self.ref, self.faces)
+        back = link.vectors_to_case(self.ref.normal)          # the reference car's normals, on the moved car
+        cos = (back * self.faces.normal).sum(1)[link.matched]
+        self.assertGreater(np.mean(cos > 0.9), 0.9)                                     # coarse faces: edges aside
+        body = link.matched & (self.faces.labels == fm.BODY)
+        turned = link.vectors_to_case(np.tile([1.0, 0.0, 0.0], (len(self.ref.centres), 1)))[body]
+        a = self.shape.alpha - self.ref_shape.alpha        # the body's pitch against the reference car
+        np.testing.assert_allclose(turned, np.tile([np.cos(a), 0.0, np.sin(a)], (len(turned), 1)), atol=1e-12)
+
+    def test_forces_follow_the_breakdowns_signs(self):
+        """A uniform pressure coefficient on a closed half car presses on the cut faces only; friction
+        against the flow drags the car back."""
+        np, M = self.np, self.M
+        av = -self.faces.normal * self.faces.area[:, None]
+        cda, _ = M.forces(av, np.zeros(len(av)), self.cf)
+        self.assertGreater(cda, 0.0)
+
+
+@unittest.skipUnless(HAVE_SKLEARN and os.environ.get("RACECAR_SLOW_TESTS"), "set RACECAR_SLOW_TESTS=1 (about 10 minutes)")
+class FieldModelEndToEnd(unittest.TestCase):
+    def test_eight_made_up_cases_from_files_to_scores(self):
+        from cfd import field_model as M
+
+        with tempfile.TemporaryDirectory() as tmp:
+            made = M.make_up(Path(tmp), first=8, h=0.05)
+            self.assertEqual(len(made), 8)
+            r = M.run(Path(tmp), Path(tmp) / "out", first=8, h=0.05)
+            self.assertEqual(r["training_cases"] + r["held_out_cases"], 8)
+            self.assertEqual(r["fields_used"], ["mean"])
+            for name in ("the map alone", f"{r['training_cases']} training cases"):
+                self.assertIn(name, r["scores"])
+            self.assertTrue((Path(tmp) / "out" / "model.npz").exists())
+            p = M.predict(Path(tmp) / "out", {"rear_ride_height": 100.0}, h=0.05)
+            self.assertTrue(math.isfinite(p["CDA_m2"]) and math.isfinite(p["CLA_m2"]))

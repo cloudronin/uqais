@@ -116,17 +116,33 @@ class Soup:
             dist[sl], which[sl], near[sl] = self._nearest(pts[sl], 16)
         return dist, self.owner[which], near, self.normal[which]
 
+    def within(self, pts, tol, chunk=20000):
+        """Whether each point lies within tol of the triangles. Points whose nearest centroid is farther
+        than tol + cover cannot, and are not looked at further."""
+        pts = np.asarray(pts, float)
+        out = self.tree.query(pts, distance_upper_bound=(tol + self.cover) * (1 + 1e-9))[0] < np.inf
+        out[out] = self.nearest(pts[out], chunk)[0] <= tol
+        return out
+
     def _nearest(self, p, k):
         k = min(k, len(self.tri))
         d, i = self.tree.query(p, k=k)
         d, i = d.reshape(len(p), k), i.reshape(len(p), k)
-        t = self.tri[i]
-        q = _closest_on_triangle(np.repeat(p, k, 0), t[:, :, 0].reshape(-1, 3), t[:, :, 1].reshape(-1, 3),
-                                 t[:, :, 2].reshape(-1, 3)).reshape(len(p), k, 3)
-        dd = np.linalg.norm(q - p[:, None], axis=2)
-        j = dd.argmin(1)
-        r = np.arange(len(p))
-        dist, own, near = dd[r, j], i[r, j], q[r, j]
+        # the triangle with the nearest centroid first: it bounds the distance, and only a triangle whose
+        # centroid lies within that bound + cover can do better
+        t = self.tri[i[:, 0]]
+        near = _closest_on_triangle(p, t[:, 0], t[:, 1], t[:, 2])
+        dist, own = np.linalg.norm(near - p, axis=1), i[:, 0].copy()
+        r, c = np.nonzero(d[:, 1:] <= dist[:, None] + self.cover)
+        if len(r):
+            j = i[r, c + 1]
+            t = self.tri[j]
+            q = _closest_on_triangle(p[r], t[:, 0], t[:, 1], t[:, 2])
+            dd = np.linalg.norm(q - p[r], axis=1)
+            o = np.lexsort((c, dd, r))                       # per point: nearest first, then lowest column
+            o = o[np.concatenate([[True], r[o][1:] != r[o][:-1]])]
+            o = o[dd[o] < dist[r[o]]]
+            dist[r[o]], own[r[o]], near[r[o]] = dd[o], j[o], q[o]
         # the nearest split triangle's centroid lies within (its distance + cover) of the point, and its
         # distance is at most the best found so far: if the k-th centroid is farther, none was missed
         more = (d[:, -1] < dist + self.cover) & (k < len(self.tri))
@@ -250,8 +266,7 @@ class Shape:
             lo, hi = t.reshape(-1, 3).min(0) - 1e-3, t.reshape(-1, 3).max(0) + 1e-3
             inside = np.all((cen >= lo) & (cen <= hi), axis=1)
             if inside.any():
-                d = Soup(t, np.zeros(len(t), np.int16), 0.02).nearest(cen[inside])[0]
-                owner[np.flatnonzero(inside)[d <= SAME_SURFACE]] = lab
+                owner[np.flatnonzero(inside)[Soup(t, np.zeros(len(t), np.int16), 0.02).within(cen[inside], SAME_SURFACE)]] = lab
         self.surface = Soup(tri, owner, max_edge)
 
     # -- which piece, and where on the script's surface
@@ -394,16 +409,19 @@ class Link:
     two points plus the difference of their unit normals times one face size, so the two sides
     of a thin part (a wing's trailing edge, a fairing) are not mixed."""
 
-    def __init__(self, ref, case, sides=True):
-        self.ref, self.case = ref, case
+    def __init__(self, ref, case, sides=True, back=True):
+        """back=False: only the way to the reference car is tied (to_reference); to_case is not
+        available. Half the work, for cases whose fields are only ever read onto the reference car."""
+        self.ref, self.case, self.back = ref, case, back
         # reference points on the case, and whether they are open there
         self.x = carry(ref.on, ref.labels, ref.shape, case.shape)
         self.d_fwd = case.shape.locate(self.x)[0]
         self.n_fwd = carry_vectors(ref.normal, ref.on, ref.labels, ref.shape, case.shape)
-        # the case's faces on the reference car, and whether the reference car has surface there
-        self.xi = carry(case.on, case.labels, case.shape, ref.shape)
-        self.d_back = ref.shape.locate(self.xi)[0]
-        self.n_back = carry_vectors(case.normal, case.on, case.labels, case.shape, ref.shape)
+        if back:
+            # the case's faces on the reference car, and whether the reference car has surface there
+            self.xi = carry(case.on, case.labels, case.shape, ref.shape)
+            self.d_back = ref.shape.locate(self.xi)[0]
+            self.n_back = carry_vectors(case.normal, case.on, case.labels, case.shape, ref.shape)
         self.match(sides)
 
     def match(self, sides=True):
@@ -413,6 +431,8 @@ class Link:
         self.from_case = _nearest_same_piece(np.hstack([self.x, lam * self.n_fwd]), ref.labels,
                                              np.hstack([case.centres, lam * case.normal]), case.labels)
         self.open = (self.d_fwd <= ON_SURFACE) & (self.from_case >= 0)
+        if not self.back:
+            return
         self.from_ref = _nearest_same_piece(np.hstack([self.xi, lam * self.n_back]), case.labels,
                                             np.hstack([ref.on, lam * ref.normal]), ref.labels, self.open)
         self.matched = (self.d_back <= ON_SURFACE) & (self.from_ref >= 0)
@@ -429,6 +449,13 @@ class Link:
         c = self.case
         v = carry_vectors(vectors, c.on, c.labels, c.shape, self.ref.shape)
         return np.where((self.from_case >= 0)[:, None], v[np.maximum(self.from_case, 0)], np.nan)
+
+    def vectors_to_case(self, ref_vectors):
+        """Vectors held at the reference faces, in the reference car's frame (wall shear stress), on
+        the case's faces: from the same face to_case reads, turned with its piece onto the case."""
+        r, i = self.ref, np.maximum(self.from_ref, 0)
+        v = carry_vectors(np.asarray(ref_vectors, float)[i], r.on[i], r.labels[i], r.shape, self.case.shape)
+        return np.where((self.from_ref >= 0)[:, None], v, np.nan)
 
     def to_case(self, ref_values):
         """Scalars held at the reference faces, on the case's faces: from the nearest reference
