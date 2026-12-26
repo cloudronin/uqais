@@ -116,17 +116,33 @@ class Soup:
             dist[sl], which[sl], near[sl] = self._nearest(pts[sl], 16)
         return dist, self.owner[which], near, self.normal[which]
 
+    def within(self, pts, tol, chunk=20000):
+        """Whether each point lies within tol of the triangles. Points whose nearest centroid is farther
+        than tol + cover cannot, and are not looked at further."""
+        pts = np.asarray(pts, float)
+        out = self.tree.query(pts, distance_upper_bound=(tol + self.cover) * (1 + 1e-9))[0] < np.inf
+        out[out] = self.nearest(pts[out], chunk)[0] <= tol
+        return out
+
     def _nearest(self, p, k):
         k = min(k, len(self.tri))
         d, i = self.tree.query(p, k=k)
         d, i = d.reshape(len(p), k), i.reshape(len(p), k)
-        t = self.tri[i]
-        q = _closest_on_triangle(np.repeat(p, k, 0), t[:, :, 0].reshape(-1, 3), t[:, :, 1].reshape(-1, 3),
-                                 t[:, :, 2].reshape(-1, 3)).reshape(len(p), k, 3)
-        dd = np.linalg.norm(q - p[:, None], axis=2)
-        j = dd.argmin(1)
-        r = np.arange(len(p))
-        dist, own, near = dd[r, j], i[r, j], q[r, j]
+        # the triangle with the nearest centroid first: it bounds the distance, and only a triangle whose
+        # centroid lies within that bound + cover can do better
+        t = self.tri[i[:, 0]]
+        near = _closest_on_triangle(p, t[:, 0], t[:, 1], t[:, 2])
+        dist, own = np.linalg.norm(near - p, axis=1), i[:, 0].copy()
+        r, c = np.nonzero(d[:, 1:] <= dist[:, None] + self.cover)
+        if len(r):
+            j = i[r, c + 1]
+            t = self.tri[j]
+            q = _closest_on_triangle(p[r], t[:, 0], t[:, 1], t[:, 2])
+            dd = np.linalg.norm(q - p[r], axis=1)
+            o = np.lexsort((c, dd, r))                       # per point: nearest first, then lowest column
+            o = o[np.concatenate([[True], r[o][1:] != r[o][:-1]])]
+            o = o[dd[o] < dist[r[o]]]
+            dist[r[o]], own[r[o]], near[r[o]] = dd[o], j[o], q[o]
         # the nearest split triangle's centroid lies within (its distance + cover) of the point, and its
         # distance is at most the best found so far: if the k-th centroid is farther, none was missed
         more = (d[:, -1] < dist + self.cover) & (k < len(self.tri))
@@ -250,8 +266,7 @@ class Shape:
             lo, hi = t.reshape(-1, 3).min(0) - 1e-3, t.reshape(-1, 3).max(0) + 1e-3
             inside = np.all((cen >= lo) & (cen <= hi), axis=1)
             if inside.any():
-                d = Soup(t, np.zeros(len(t), np.int16), 0.02).nearest(cen[inside])[0]
-                owner[np.flatnonzero(inside)[d <= SAME_SURFACE]] = lab
+                owner[np.flatnonzero(inside)[Soup(t, np.zeros(len(t), np.int16), 0.02).within(cen[inside], SAME_SURFACE)]] = lab
         self.surface = Soup(tri, owner, max_edge)
 
     # -- which piece, and where on the script's surface
