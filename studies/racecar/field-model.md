@@ -114,3 +114,77 @@ pass or a fail of the model's accuracy.**
   size; a solved mesh is finer near edges.
 - The out-of-range claim. `test_out` is scored, but on made-up fields the result says nothing
   about extrapolating real flow.
+
+## Part 2. What the first runs found (2026-12-26)
+
+### In short
+
+- **The pipeline runs end to end**, from the batch's own files to a saved model, scores, and fields
+  and forces for a new shape.
+- **The training itself is cheap. Getting the cases onto the reference car is what costs:** about a
+  minute a case on one processor, once per case.
+- **It says nothing about accuracy on real flow.** Every field was made up.
+
+### What changed after the first look at results
+
+Part 1 was committed before the code first ran. These changes came after, and Part 1's text is
+left as it was (only its row number changed, D-109 to D-110, because pull request 83 took D-109).
+
+1. **The rule for keeping a pattern.** Part 1 said leave-one-out in closed form. A test on pure
+   noise showed that it flatters: the process's settings were searched with every case in, so it
+   seems to predict noise (score 0.38 with 27 cases, where 1 means "no better than the mean").
+   The rule is now five-fold cross-validation with the settings searched again in each fold (five
+   is scikit-learn's default). On the 40-case run the old rule would have kept 24 of 25 pressure
+   patterns; the new one keeps 10. A noise pattern can still pass by chance.
+2. **The size of the made-up fields.** The first sizes gave the reference car a downforce area of
+   5.0 m². All parts but the sphere rule were cut to a quarter, so that the made-up downforce is
+   roughly the size of the solved car's. The sizes stay arbitrary.
+3. **Held-out cases stay closed.** The first version scored `test_in` and `test_out` whenever they
+   were finished. Those 88 cases are the study's build and bound pool
+   ([`docs/shared-split-spec.md`](../../docs/shared-split-spec.md)); on real CFD that command would
+   have opened them before the 2027-01-30 freeze. On real cases the run now scores the training
+   cases by cross-validation (the whole model is built again without each fold) and leaves the
+   held-out cases unread. `--open-held-out` reads them; each such read has to be
+   logged with `log_touch` ([`../splits/README.md`](../splits/README.md)). The command does not log it itself.
+4. **A faster map.** `cfd/field_map.py` now skips triangles that cannot be the nearest one. The
+   mapped rows of two cases (c099, c179) are the same as before bit for bit; peak memory of a map
+   process fell from 3.1 to 2.5 GB. The change came part-way through run A, so its first 104 cases
+   were mapped by the older code.
+
+@@RESULTS@@
+
+### What the January 16 run needs
+
+One command, from `studies/racecar`:
+
+```bash
+python -m cfd.field_model run <root> <out> --jobs 1
+```
+
+`<root>` is the batch's root folder. For each case it reads two of the files the batch already keeps:
+
+| File | What it must hold |
+|---|---|
+| `dataset/<case>/surface.npz` | `points`, `face_sizes`, `face_conn`; **`pMean` and `wallShearStressMean`** per face (kinematic, m²/s², as OpenFOAM writes them). Only a batch started with `--avg-fields` keeps these two |
+| `dataset/<case>/summary.json` | `params` (the five parameters), `freestream_speed`, `shape_revision` (D), `h0_m`, `kept_files_verified`, and no `excluded` mark |
+
+- **Cases without the averages are refused.** The three pilot cases at 0.32 m kept the last iteration
+  only, so they cannot be used unless they are run again.
+- **One mesh size only.** The run stops if the finished cases were meshed at different sizes.
+- **Replaced cases are followed:** a reserve case takes the place and the split of the planned case
+  it replaced.
+- **Map ahead of the session.** Mapped cases are kept in `<out>/rows` and not mapped again. Running
+  the same command earlier leaves only the newest cases, the fit and the scores for the session.
+- **`--no-cv`** skips the cross-validated scores, which cost about two minutes a training case.
+- **What it gives is a pilot model.** The experiment design fits the study's own surrogate after the
+  freeze.
+
+### Not shown by these runs
+
+- **Accuracy on CFD: not assessed.**
+- **The Mac mini.** Times are from a 4-core cloud machine (Intel Xeon, 2.3 GHz). The mini was not
+  touched. While the batch runs, its solver holds most of the mini's 8 GB (3.6 GB peak at 0.32 m,
+  as the pilot recorded).
+- **A solved surface mesh,** and real averaged fields, which carry the error of their average.
+- **Other speeds.** Fields are scaled by U², which is a rule of thumb and not tested here. Every
+  made-up case is at 50 m/s.
