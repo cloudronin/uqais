@@ -46,18 +46,19 @@ def plan(family, context, cou):
     return {"version": 1, "families": [family], "origin": "reference-data", "scope": "validation",
             "qoi": contract.qoi(runner.QOI, contract.VALIDATION_QOI_FIELDS), "context_of_use": cou,
             "context": context, "drop_one_group_factor": DROP_FACTOR, "runner": entry,
-            "uqais_version": "0.1.0", "method": METHOD}
+            "uqais_version": contract.__version__, "method": METHOD}
 
 
 def validate(p):
     family = (p.get("families") or [None])[0]
     expected = plan(family, p.get("context"), p.get("context_of_use"))
-    if c.dump(p) != c.dump(expected):
+    if not contract.same_plan(p, expected):
         raise ValueError("unsupported validation plan")
 
 
 def run(p):
     validate(p)
+    contract.current(p)
     runner = contract.load(p["families"][0])
     return "".join(c.dump({"point": i, "native": r}) + "\n" for i, r in enumerate(runner.run(p["context"])))
 
@@ -244,6 +245,7 @@ def document(folder, p, timestamp):
 
 def certify(p, receipts, key, folder):
     validate(p)
+    contract.current(p)
     result = replay(p, receipts)
     c.write(folder/"plan.json", p)
     (folder/"receipts.jsonl").write_text(receipts)

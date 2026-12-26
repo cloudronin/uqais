@@ -163,17 +163,27 @@ class PlanTest(unittest.TestCase):
     def test_a_fresh_plan_matches_the_committed_one(self):
         for name in ("entrance", "fully-developed"):
             committed = json.loads((DEMO/name/"plan.json").read_text())
-            self.assertEqual(validation.plan(FAMILY, name, cou(name)), committed)
+            fresh = validation.plan(FAMILY, name, cou(name))
+            self.assertEqual(fresh["uqais_version"], contract.__version__)
+            self.assertEqual({**fresh, "uqais_version": committed["uqais_version"]}, committed)
 
     def test_certify_then_verify_round_trip_with_a_new_key(self):
-        p, receipts = bundle("entrance")
+        committed, receipts = bundle("entrance")
+        p = {**committed, "uqais_version": contract.__version__}
+
+        def plan_hash(plan):
+            return contract.digest((json.dumps(plan, sort_keys=True, separators=(",", ":")) + "\n").encode())
+
         with TemporaryDirectory() as scratch:
             private, public = generate_keypair(Path(scratch)/"k.key")
             folder = Path(scratch)/"bundle"
             folder.mkdir()
             validation.certify(p, receipts, private, folder)
             self.assertEqual(validation.verify(folder, public)[-1], "report")
-            self.assertEqual((folder/"report.md").read_text(), (DEMO/"entrance"/"report.md").read_text())
+            # Same report as the 0.1.0 demo, apart from the hash of a plan that names this release.
+            demo = (DEMO/"entrance"/"report.md").read_text()
+            self.assertIn(plan_hash(committed), demo)
+            self.assertEqual((folder/"report.md").read_text(), demo.replace(plan_hash(committed), plan_hash(p)))
 
 
 class ReperformanceTest(unittest.TestCase):
