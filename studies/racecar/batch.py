@@ -29,6 +29,8 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
 - **One speed.** The batch trains at one free-stream speed (cfd/speed.py U_INF). It pauses before any
   CFD if the plan names a speed, or if a finished case it would count ran at another one. Speed is
   the experiment's hidden variable, so its cases are run apart (run_case --speed, another folder).
+- **Sign of life.** While it runs it writes <root>/heartbeat.json every 10 minutes and, with
+  --heartbeat-cmd, sends it off the machine (heartbeat.py).
 - **Stop at any time:** `touch <root>/STOP` (the batch finishes the current case, then exits),
   or kill the process; a killed case is redone on the next start.
 - **A failed case is run once more, the next time the batch is started**, never in a loop. An orderly
@@ -65,6 +67,7 @@ sys.path.insert(0, str(HERE))
 
 from cfd.average import MAX_ITER  # noqa: E402
 from cfd.speed import U_INF, case_speed  # noqa: E402
+from heartbeat import Heartbeat  # noqa: E402
 
 MIN_FREE_GB = 15.0
 MAX_REJECT_STREAK = 3
@@ -283,6 +286,8 @@ def main(argv=None, run_case=None, preflight=None):
     ap.add_argument("--avg-fields", action="store_true", help="also save the surface fields averaged over the same "
                     "iterations as the forces (default: the last iteration only)")
     ap.add_argument("--max-cases", type=int, default=None)
+    ap.add_argument("--heartbeat-cmd", default=None, help="shell command that carries the file $HEARTBEAT off this "
+                    "machine; run after every write of it (default: \"heartbeat_cmd\" in batch-config.json, or none)")
     a = ap.parse_args(argv)
     root = Path(a.root)
     cfg_path = root / "batch-config.json"
@@ -311,13 +316,19 @@ def main(argv=None, run_case=None, preflight=None):
         preflight = _default_preflight
     from carscript.dims import PARAMS
 
+    beat, ended = None, "stopped"
     try:
         with open(a.design) as f:
             rows = sorted(csv.DictReader(f), key=lambda r: int(r["run_order"]))
         reserve = read_reserve(a.reserve)
         by_id = {r["case_id"]: r for r in reserve}
+        ids = [r["case_id"] for r in rows + reserve]
+        beat = Heartbeat(root, runs_root, lambda: (sum(done(data_root, c) for c in ids), sum(
+            failed(data_root, c) and not done(data_root, c) for c in ids)), len(rows), a.heartbeat_cmd or cfg.get("heartbeat_cmd"))
+        beat.start()
 
         def pause(msg):
+            beat.note(msg)
             (root / "PAUSED").write_text(msg + "\n")
             log_line(log, f"# {_utc()}  PAUSED: {msg}")
             notify(msg)
@@ -374,10 +385,7 @@ def main(argv=None, run_case=None, preflight=None):
                     return 0
                 free = free_gb(root)
                 if free < MIN_FREE_GB:
-                    msg = f"free disk {free:.1f} GB is under {MIN_FREE_GB:.0f} GB; paused before {cid}"
-                    (root / "PAUSED").write_text(msg + "\n")
-                    log_line(log, f"# {_utc()}  PAUSED: {msg}")
-                    notify(msg)
+                    pause(f"free disk {free:.1f} GB is under {MIN_FREE_GB:.0f} GB; paused before {cid}")
                     return 0
                 if a.max_cases is not None and n_run >= a.max_cases:
                     return 0
@@ -400,6 +408,7 @@ def main(argv=None, run_case=None, preflight=None):
                     again.discard(cid)
                     (data_root / cid / "failed.json").rename(data_root / cid / "failed-1.json")
                     log_line(log, f"# {_utc()}  {cid} failed when the batch last ran; running it once more")
+                beat.case = cid
                 try:
                     s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters, max_iter=max_iter,
                                  avg_fields=a.avg_fields)
@@ -429,6 +438,8 @@ def main(argv=None, run_case=None, preflight=None):
                 n_run += 1
                 log_line(log, case_line(s, free_gb(root)))
                 fails = 0 if s.get("kept_files_verified") else fails + 1
+                if fails:
+                    beat.note(f"{cid} failed at {_utc()}, return code {s.get('allrun_returncode')}")
                 if fails >= MAX_FAIL_STREAK:
                     pause(f"{fails} cases failed in a row (last {cid}); looks systematic. Each runs once more when the "
                           f"batch is started again, unless it had failed before")
@@ -450,9 +461,17 @@ def main(argv=None, run_case=None, preflight=None):
                         log_line(log, f"# pictures for {cid} failed: {e}")
                 break
         out = [r["case_id"] for r in rows + reserve if excluded(data_root, r["case_id"])]
+        ended = "finished"
         log_line(log, f"# {_utc()}  batch complete; excluded from the training data: {', '.join(out) or 'none'}")
         return 0
+    except BaseException as e:
+        ended = "crashed"
+        if beat:
+            beat.note(f"{type(e).__name__}: {e}")
+        raise
     finally:
+        if beat:
+            beat.end("paused" if ended == "stopped" and (root / "PAUSED").exists() else ended)
         release_lock(root, lock)
 
 

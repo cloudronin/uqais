@@ -1050,6 +1050,87 @@ class BatchRunner(unittest.TestCase):
         started = set(re.findall(r'^(?:mpirun -np \S+ )?(\w+)\b.*> "?log\.', src, flags=re.M))
         self.assertEqual(started, set(batch.FOAM))
 
+    def _beat(self, d, run, *extra, n=3):
+        """Start the batch once; (exit code or exception, the last heartbeat it left)."""
+        from unittest import mock
+
+        import batch
+
+        with mock.patch.object(batch, "notify", lambda msg: None):
+            try:
+                end = batch.main(["--root", d, "--design", str(self._design(d, n)), "--h0", "0.32", "--iters", "10", *extra],
+                                 run_case=run, preflight=_PASS)
+            except ValueError as e:
+                end = e
+        return end, json.loads((Path(d) / "heartbeat.json").read_text())
+
+    def test_the_heartbeat_says_how_the_batch_ended(self):
+        ok, bad = self._fake_run_case([]), self._failing([], {"c001", "c002", "c003"})
+
+        def crash(*a, **k):
+            raise ValueError(f"{d}/runs/c000 and /Users/someone/secret.txt are odd")
+
+        with tempfile.TemporaryDirectory() as d:
+            end, b = self._beat(d, ok)
+            self.assertEqual((end, b["state"], b["cases_finished"], b["cases_failed"], b["cases_planned"]), (0, "finished", 3, 0, 3))
+            self.assertIsNone(b["last_error"])
+            self.assertRegex(b["written"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}$")          # with its time zone
+        with tempfile.TemporaryDirectory() as d:
+            _, b = self._beat(d, bad, n=5)
+            self.assertEqual((b["state"], b["case"], b["cases_finished"], b["cases_failed"]), ("paused", "c003", 1, 3))
+            self.assertIn("3 cases failed in a row", b["last_error"])
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "STOP").touch()
+            self.assertEqual(self._beat(d, ok)[1]["state"], "stopped")
+        with tempfile.TemporaryDirectory() as d:
+            end, b = self._beat(d, crash)
+            self.assertIsInstance(end, ValueError)                             # the crash itself is not hidden
+            self.assertEqual((b["state"], b["last_error"]), ("crashed", "ValueError: <root>/runs/c000 and <path> are odd"))
+
+    def test_the_heartbeat_follows_the_running_case_and_is_sent(self):
+        from unittest import mock
+
+        import heartbeat
+
+        seen, ok = [], self._fake_run_case([])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(heartbeat, "EVERY_S", 0.05):
+            def run(cid, params, h0, runs_root, data_root, **k):
+                case = Path(runs_root) / cid
+                case.mkdir(parents=True)
+                (case / "stages.txt").write_text("1 mesh_start\n2 solve_start\n")
+                (case / "log.simpleFoam").write_text("Time = 2500\n")
+                os.utime(case / "log.simpleFoam", (1, 1))
+                (case / "log.simpleFoam.3000").write_text("x" * 70000 + "\nTime = 2616\n\nExecutionTime = 9 s\nTime = 2617\nsmooth")
+                for _ in range(200):
+                    b = json.loads((Path(d) / "sent.json").read_text() or "{}") if (Path(d) / "sent.json").exists() else {}
+                    if b.get("case") == cid and b["iteration"]:
+                        break
+                    heartbeat.time.sleep(0.02)
+                seen.append((b["state"], b["case"], b["stage"], b["iteration"], b["cases_finished"]))
+                return ok(cid, params, h0, runs_root, data_root, **k)
+
+            send = f'cp "$HEARTBEAT" "{d}/sent.tmp" && mv "{d}/sent.tmp" "{d}/sent.json"'
+            _, last = self._beat(d, run, "--heartbeat-cmd", send, n=2)
+            self.assertEqual(seen, [("running", "c000", "solve_start", 2617, 0), ("running", "c001", "solve_start", 2617, 1)])
+            self.assertEqual(json.loads((Path(d) / "sent.json").read_text()), last)   # the last word is sent too
+            self.assertNotIn(str(Path.home()), json.dumps(last))
+
+    def test_a_heartbeat_that_cannot_be_sent_never_stops_the_batch(self):
+        from unittest import mock
+
+        import heartbeat
+
+        for cmd, limit in (("exit 7", 60), ("sleep 30", 0.2)):
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(heartbeat, "CMD_TIMEOUT_S", limit):
+                end, b = self._beat(d, self._fake_run_case([]), "--heartbeat-cmd", cmd)
+                self.assertEqual((end, b["state"], b["cases_finished"]), (0, "finished", 3))
+                self.assertTrue(b["last_send_error"].startswith("exit code 7" if limit == 60 else "no answer"))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(heartbeat.Heartbeat, "write", side_effect=OSError("disk full")):
+            import batch
+
+            self.assertEqual(batch.main(["--root", d, "--design", str(self._design(d, 1)), "--h0", "0.32", "--iters", "10"],
+                                        run_case=self._fake_run_case([]), preflight=_PASS), 0)
+
     def test_a_case_that_misses_at_the_cap_is_marked_and_the_batch_goes_on(self):
         import batch
 
