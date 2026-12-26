@@ -29,6 +29,7 @@ Technical Regulations (Issue 13). CFD against reality: **not assessed**.
 | [cfd/](cfd/) | `case.py` writes an OpenFOAM case; `run_case.py` runs, checks, keeps the dataset files and deletes the scratch; `mesh_study.py` is gate H0.6; `pictures.py` draws a finished case |
 | [field-map.md](field-map.md), `cfd/field_map.py` | The field map (D-108): every case's surface on the reference car, how it was judged and what the check found |
 | [batch.py](batch.py) | The resumable batch runner |
+| [heartbeat.py](heartbeat.py) | The batch's sign of life, for watching it from elsewhere |
 | [launchd/](launchd/) | The LaunchAgent that restarts the batch after a reboot |
 
 ## Running it
@@ -63,7 +64,13 @@ Root folder `/Users/vishnu/racecar`:
 - **Averaged fields:** by default `surface.npz` and `planes.npz` hold the last iteration only. With `--avg-fields`
   they also hold averages (`pMean`, `wallShearStressMean`) over the same iterations as the forces (D-107).
 - `touch STOP`: stop after the current case. `PAUSED`: written when free disk falls under
-  15 GB, or the first case fails its checks; delete it to resume.
+  15 GB, the first case fails its checks, three runs in a row fail, or OpenFOAM cannot be started; delete it to resume.
+- **After a restart** the batch skips finished cases and starts a cut-off case over. A failed case runs once more
+  the next time the batch is started (an orderly restart stops the solver first, which looks like a failure). One that
+  fails twice is left alone; delete its `dataset/` folder to run it again. The batch waits while another OpenFOAM
+  program is running.
+- **Sign of life:** `heartbeat.json` is written every 10 minutes while the batch runs and once more when it ends
+  ([`heartbeat.py`](heartbeat.py) says how to read it). `--heartbeat-cmd` names a command that carries it off the machine.
 - [`base-car-exception.json`](base-car-exception.json): the base car is accepted although it misses the
   plausibility band's CLA and CLA/CDA, so those two alone do not pause the batch. Set `"active"` to
   `false` to switch that off.

@@ -29,10 +29,19 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
 - **One speed.** The batch trains at one free-stream speed (cfd/speed.py U_INF). It pauses before any
   CFD if the plan names a speed, or if a finished case it would count ran at another one. Speed is
   the experiment's hidden variable, so its cases are run apart (run_case --speed, another folder).
+- **Sign of life.** While it runs it writes <root>/heartbeat.json every 10 minutes and, with
+  --heartbeat-cmd, sends it off the machine (heartbeat.py).
 - **Stop at any time:** `touch <root>/STOP` (the batch finishes the current case, then exits),
   or kill the process; a killed case is redone on the next start.
-- A failed case is logged and skipped, never retried in a loop. Delete its dataset folder to
+- **A failed case is run once more, the next time the batch is started**, never in a loop. An orderly
+  restart stops the solver first, which looks just like a case that failed by itself. Its first
+  record is kept as failed-1.json. One that fails again is left alone: delete its dataset folder to
   retry it.
+- **Failures in a row pause the batch.** After MAX_FAIL_STREAK failed cases in a row, or if OpenFOAM
+  cannot be started at all, it writes PAUSED: that points at the machine rather than at the cases.
+- **One batch, one solver.** batch.lock is held with a lock of the operating system, which ends with the
+  process that holds it, so a file left by a power cut never blocks a start. Before every case the
+  batch waits until no other OpenFOAM program is running: a solver can outlive a batch that was killed.
 - **Preflight** (carscript/preflight.py; Vishnu, 2026-12-06). Before a case's CFD, stage 1
   checks its geometry and the parameter-dependent rules (seconds). Between the mesh and the
   solver, stage 2 checks the mesh (cfd/run_case.py). A rejected case leaves
@@ -44,6 +53,7 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
 
 import argparse
 import csv
+import fcntl
 import json
 import os
 import shutil
@@ -57,9 +67,15 @@ sys.path.insert(0, str(HERE))
 
 from cfd.average import MAX_ITER  # noqa: E402
 from cfd.speed import U_INF, case_speed  # noqa: E402
+from heartbeat import Heartbeat  # noqa: E402
 
 MIN_FREE_GB = 15.0
 MAX_REJECT_STREAK = 3
+MAX_FAIL_STREAK = MAX_REJECT_STREAK   # the same rule for cases whose run failed
+WAIT_S = 60                           # between looks while another solver is running
+# every program Allrun starts, on either OpenFOAM line (cfd/case.py)
+FOAM = ("blockMesh", "surfaceFeatureExtract", "surfaceFeatures", "decomposePar", "snappyHexMesh", "splitMeshRegions",
+        "checkMesh", "potentialFoam", "simpleFoam", "foamRun")
 EXCUSABLE = {"CLA_in_band", "L_over_D_in_band"}   # the only checks base-car-exception.json may excuse
 
 
@@ -75,6 +91,11 @@ def done(data_root, cid):
 
 def failed(data_root, cid):
     return (data_root / cid / "failed.json").exists()
+
+
+def retry_once(data_root, cid):
+    """A failed case that has had one try only."""
+    return failed(data_root, cid) and not (data_root / cid / "failed-1.json").exists()
 
 
 def excluded(data_root, cid):
@@ -214,16 +235,34 @@ def _boot(s):
 
 
 def acquire_lock(root):
-    lock = root / "batch.lock"
-    if lock.exists():
+    """The open batch.lock, held until release_lock or the end of this process, or None if another batch
+    holds it. The process number inside is for people only."""
+    while True:
+        lock = open(root / "batch.lock", "a+")
         try:
-            pid = int(lock.read_text().split()[0])
-            os.kill(pid, 0)
-            return None  # another batch is alive
-        except (ValueError, OSError):
-            pass  # stale lock from before a restart
-    lock.write_text(f"{os.getpid()} {time.strftime('%Y-%m-%dT%H:%M:%S')}\n")
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            lock.close()
+            return None
+        if os.fstat(lock.fileno()).st_nlink:
+            break
+        lock.close()  # the batch that held it removed the file just now; take the new one
+    lock.truncate(0)
+    lock.write(f"{os.getpid()} {time.strftime('%Y-%m-%dT%H:%M:%S')}\n")
+    lock.flush()
     return lock
+
+
+def release_lock(root, lock):
+    (root / "batch.lock").unlink(missing_ok=True)
+    lock.close()
+
+
+def running_solver():
+    """"<process number> <name>" of an OpenFOAM program that is running, or None. Exact names only, so
+    that reading a solver's log does not count."""
+    out = subprocess.run(["pgrep", "-lx", "|".join(FOAM)], capture_output=True, text=True).stdout.splitlines()
+    return out[0] if out else None
 
 
 def _utc():
@@ -247,6 +286,8 @@ def main(argv=None, run_case=None, preflight=None):
     ap.add_argument("--avg-fields", action="store_true", help="also save the surface fields averaged over the same "
                     "iterations as the forces (default: the last iteration only)")
     ap.add_argument("--max-cases", type=int, default=None)
+    ap.add_argument("--heartbeat-cmd", default=None, help="shell command that carries the file $HEARTBEAT off this "
+                    "machine; run after every write of it (default: \"heartbeat_cmd\" in batch-config.json, or none)")
     a = ap.parse_args(argv)
     root = Path(a.root)
     cfg_path = root / "batch-config.json"
@@ -275,13 +316,19 @@ def main(argv=None, run_case=None, preflight=None):
         preflight = _default_preflight
     from carscript.dims import PARAMS
 
+    beat, ended = None, "stopped"
     try:
         with open(a.design) as f:
             rows = sorted(csv.DictReader(f), key=lambda r: int(r["run_order"]))
         reserve = read_reserve(a.reserve)
         by_id = {r["case_id"]: r for r in reserve}
+        ids = [r["case_id"] for r in rows + reserve]
+        beat = Heartbeat(root, runs_root, lambda: (sum(done(data_root, c) for c in ids), sum(
+            failed(data_root, c) and not done(data_root, c) for c in ids)), len(rows), a.heartbeat_cmd or cfg.get("heartbeat_cmd"))
+        beat.start()
 
         def pause(msg):
+            beat.note(msg)
             (root / "PAUSED").write_text(msg + "\n")
             log_line(log, f"# {_utc()}  PAUSED: {msg}")
             notify(msg)
@@ -305,6 +352,8 @@ def main(argv=None, run_case=None, preflight=None):
         first_in_this_batch = not any(done(data_root, r["case_id"]) for r in rows + reserve)
         n_run = 0
         streak = 0
+        fails = 0
+        again = {r["case_id"] for r in rows + reserve if retry_once(data_root, r["case_id"])}
         for plan_row in rows:
             split = plan_row["split"]
             pool = "out" if split == "test_out" else "in"
@@ -324,17 +373,19 @@ def main(argv=None, run_case=None, preflight=None):
                         rb = rj["replaced_by"]
                     r = by_id[rb]
                     continue
-                if done(data_root, cid) or failed(data_root, cid):
+                if done(data_root, cid) or (failed(data_root, cid) and cid not in again):
                     break
+                other = running_solver()
+                if other and not (root / "STOP").exists():
+                    log_line(log, f"# {_utc()}  waiting before {cid}: another OpenFOAM program is running ({other})")
+                    while running_solver() and not (root / "STOP").exists():
+                        time.sleep(WAIT_S)
                 if (root / "STOP").exists():
                     log_line(log, f"# {_utc()}  STOP file found; batch stopped before {cid}")
                     return 0
                 free = free_gb(root)
                 if free < MIN_FREE_GB:
-                    msg = f"free disk {free:.1f} GB is under {MIN_FREE_GB:.0f} GB; paused before {cid}"
-                    (root / "PAUSED").write_text(msg + "\n")
-                    log_line(log, f"# {_utc()}  PAUSED: {msg}")
-                    notify(msg)
+                    pause(f"free disk {free:.1f} GB is under {MIN_FREE_GB:.0f} GB; paused before {cid}")
                     return 0
                 if a.max_cases is not None and n_run >= a.max_cases:
                     return 0
@@ -353,8 +404,19 @@ def main(argv=None, run_case=None, preflight=None):
                         return 0
                     r = nxt
                     continue
-                s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters, max_iter=max_iter,
-                             avg_fields=a.avg_fields)
+                if cid in again:
+                    again.discard(cid)
+                    (data_root / cid / "failed.json").rename(data_root / cid / "failed-1.json")
+                    log_line(log, f"# {_utc()}  {cid} failed when the batch last ran; running it once more")
+                beat.case = cid
+                try:
+                    s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters, max_iter=max_iter,
+                                 avg_fields=a.avg_fields)
+                except FileNotFoundError as e:
+                    if e.filename not in ("openfoam", "bash"):
+                        raise
+                    pause(f"cannot start OpenFOAM ({e}); paused at {cid}, which counts as not run")
+                    return 0
                 s["split"] = split
                 s["plan_case"] = plan_row["case_id"]
                 s["preflight_geometry"] = pf
@@ -375,6 +437,13 @@ def main(argv=None, run_case=None, preflight=None):
                     (data_root / cid / "summary.json").write_text(json.dumps(s, indent=2))
                 n_run += 1
                 log_line(log, case_line(s, free_gb(root)))
+                fails = 0 if s.get("kept_files_verified") else fails + 1
+                if fails:
+                    beat.note(f"{cid} failed at {_utc()}, return code {s.get('allrun_returncode')}")
+                if fails >= MAX_FAIL_STREAK:
+                    pause(f"{fails} cases failed in a row (last {cid}); looks systematic. Each runs once more when the "
+                          f"batch is started again, unless it had failed before")
+                    return 0
                 if first_in_this_batch:
                     first_in_this_batch = False
                     bad = failed_checks(s)
@@ -392,10 +461,18 @@ def main(argv=None, run_case=None, preflight=None):
                         log_line(log, f"# pictures for {cid} failed: {e}")
                 break
         out = [r["case_id"] for r in rows + reserve if excluded(data_root, r["case_id"])]
+        ended = "finished"
         log_line(log, f"# {_utc()}  batch complete; excluded from the training data: {', '.join(out) or 'none'}")
         return 0
+    except BaseException as e:
+        ended = "crashed"
+        if beat:
+            beat.note(f"{type(e).__name__}: {e}")
+        raise
     finally:
-        lock.unlink(missing_ok=True)
+        if beat:
+            beat.end("paused" if ended == "stopped" and (root / "PAUSED").exists() else ended)
+        release_lock(root, lock)
 
 
 if __name__ == "__main__":

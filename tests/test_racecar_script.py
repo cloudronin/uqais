@@ -831,13 +831,14 @@ class BatchRunner(unittest.TestCase):
         # sets it (test_disk_guard_pauses_before_a_case)
         import batch
 
-        self._min_free = batch.MIN_FREE_GB
+        self._was = batch.MIN_FREE_GB, batch.running_solver
         batch.MIN_FREE_GB = 0.0
+        batch.running_solver = lambda: None       # nor on a solver that happens to run here
 
     def tearDown(self):
         import batch
 
-        batch.MIN_FREE_GB = self._min_free
+        batch.MIN_FREE_GB, batch.running_solver = self._was
 
     def _fake_run_case(self, calls):
         def run(cid, params, h0, runs_root, data_root, end_iter, max_iter=None, avg_fields=False):
@@ -877,6 +878,258 @@ class BatchRunner(unittest.TestCase):
             lines = [ln for ln in (Path(d) / "batch.log").read_text().splitlines() if not ln.startswith("#")]
             self.assertEqual(len(lines), 4)
             self.assertTrue(all(" ok " in ln for ln in lines))
+
+    def _start(self, d, run, n=3):
+        """Start the batch once on n planned cases; the text of batch.log so far."""
+        from unittest import mock
+
+        import batch
+
+        args = ["--root", d, "--design", str(self._design(d, n)), "--h0", "0.32", "--iters", "10"]
+        with mock.patch.object(batch, "notify", lambda msg: None):
+            self.assertEqual(batch.main(args, run_case=run, preflight=_PASS), 0)
+        log = Path(d) / "batch.log"
+        return log.read_text() if log.exists() else ""
+
+    def _failing(self, calls, bad):
+        """A run_case whose cases named in `bad` (a set the test may change) fail as the real one does."""
+        ok = self._fake_run_case(calls)
+
+        def run(cid, params, h0, runs_root, data_root, **k):
+            if cid not in bad:
+                return ok(cid, params, h0, runs_root, data_root, **k)
+            calls.append(cid)
+            (Path(data_root) / cid).mkdir(parents=True, exist_ok=True)
+            (Path(data_root) / cid / "failed.json").write_text(json.dumps({"try": calls.count(cid)}))
+            return {"case_id": cid, "kept_files_verified": False}
+        return run
+
+    def test_a_failed_case_runs_once_more_at_the_next_start_and_no_oftener(self):
+        with tempfile.TemporaryDirectory() as d:
+            calls, bad, c1 = [], {"c001"}, Path(d) / "dataset" / "c001"
+            run = self._failing(calls, bad)
+            self._start(d, run)
+            self.assertEqual(calls, ["c000", "c001", "c002"])                 # not again within the same start
+            self.assertIn("running it once more", self._start(d, run))
+            self.assertEqual(calls[3:], ["c001"])
+            self.assertEqual([json.loads((c1 / f).read_text())["try"] for f in ("failed-1.json", "failed.json")], [1, 2])
+            self._start(d, run)
+            self.assertEqual(calls[4:], [])                                   # twice failed: left alone
+        with tempfile.TemporaryDirectory() as d:
+            calls, bad = [], {"c001"}
+            run = self._failing(calls, bad)
+            self._start(d, run)
+            bad.clear()                                                       # it was the restart, not the case
+            self._start(d, run)
+            self._start(d, run)
+            self.assertEqual(calls, ["c000", "c001", "c002", "c001"])
+            self.assertFalse((Path(d) / "dataset" / "c001" / "failed.json").exists())
+
+    def test_failures_in_a_row_pause_the_batch(self):
+        with tempfile.TemporaryDirectory() as d:
+            calls, bad = [], {"c001", "c002", "c004", "c005", "c006"}
+            run = self._failing(calls, bad)
+            log = self._start(d, run, n=9)
+            self.assertEqual(calls, [f"c{i:03d}" for i in range(7)])          # two in a row do not pause; three do
+            self.assertIn("3 cases failed in a row (last c006)", (Path(d) / "PAUSED").read_text())
+            self.assertIn("PAUSED", log)
+            bad.clear()                                                       # repaired
+            (Path(d) / "PAUSED").unlink()
+            self.assertIn("batch complete", self._start(d, run, n=9))
+            self.assertEqual(calls[7:], ["c001", "c002", "c004", "c005", "c006", "c007", "c008"])
+
+    def test_openfoam_that_cannot_start_pauses_and_costs_no_case(self):
+        import subprocess
+
+        calls = []
+        ok = self._fake_run_case(calls)
+
+        def missing(*a, **k):
+            subprocess.Popen(["openfoam", "-c", "true"], env={"PATH": "/nowhere"}, executable=None)
+
+        def other_file(*a, **k):
+            open("/nowhere/at/all")
+
+        with tempfile.TemporaryDirectory() as d:
+            from unittest import mock
+
+            with mock.patch.dict(os.environ, {"PATH": "/nowhere"}):
+                self._start(d, missing)
+            self.assertIn("cannot start OpenFOAM", (Path(d) / "PAUSED").read_text())
+            self.assertEqual(list((Path(d) / "dataset").iterdir()), [])
+            (Path(d) / "PAUSED").unlink()
+            with self.assertRaises(FileNotFoundError):                        # any other missing file is still an error
+                self._start(d, other_file)
+            self._start(d, ok)
+        self.assertEqual(calls, ["c000", "c001", "c002"])
+
+    def test_the_lock_ends_with_its_process(self):
+        import subprocess
+
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            root, lock = Path(d), Path(d) / "batch.lock"
+            for left in (f"{os.getpid()} own number\n", f"{os.getppid()} another live program\n", "", "not a number"):
+                lock.write_text(left)                                         # left by a power cut
+                calls = []
+                self._start(d, self._fake_run_case(calls), n=1)
+                self.assertFalse(lock.exists())
+                self.assertEqual(calls, ["c000"])
+                (root / "dataset" / "c000" / "summary.json").unlink()
+            held = batch.acquire_lock(root)
+            self.assertEqual(lock.read_text().split()[0], str(os.getpid()))
+            calls = []
+            self._start(d, self._fake_run_case(calls), n=1)                   # a second batch does nothing
+            self.assertEqual(calls, [])
+            self.assertTrue(lock.exists())
+            batch.release_lock(root, held)
+            child = subprocess.Popen([sys.executable, "-c", f"import sys, time; sys.path.insert(0, {str(RACECAR)!r}); import batch, pathlib; "
+                                      f"l = batch.acquire_lock(pathlib.Path({d!r})); print('held', flush=True); time.sleep(60)"],
+                                     stdout=subprocess.PIPE, text=True)
+            self.assertEqual(child.stdout.readline(), "held\n")
+            self.assertIsNone(batch.acquire_lock(root))
+            child.kill()
+            child.wait()
+            child.stdout.close()
+            self.assertTrue(lock.exists())                                    # the file is left, the lock is not
+            again = batch.acquire_lock(root)
+            self.assertIsNotNone(again)
+            batch.release_lock(root, again)
+
+    def test_the_batch_waits_for_a_solver_that_is_still_running(self):
+        from unittest import mock
+
+        import batch
+
+        for stop in (False, True):
+            with tempfile.TemporaryDirectory() as d:
+                calls, waits, looks = [], [], iter(["7 simpleFoam"] * 3)
+
+                def sleep(s):
+                    self.assertEqual(calls, [])                               # nothing starts beside it
+                    waits.append(s)
+                    if stop:
+                        (Path(d) / "STOP").touch()
+
+                with mock.patch.object(batch, "running_solver", lambda: next(looks, None)), \
+                        mock.patch.object(batch.time, "sleep", sleep):
+                    log = self._start(d, self._fake_run_case(calls), n=2)
+            self.assertEqual(waits, [batch.WAIT_S] * (1 if stop else 2))
+            self.assertEqual(calls, [] if stop else ["c000", "c001"])
+            self.assertEqual(log.count("waiting before c000: another OpenFOAM program is running (7 simpleFoam)"), 1)
+            self.assertEqual("STOP file found" in log, stop)
+
+    @unittest.skipUnless(sys.platform == "darwin", "how a process is named differs between systems")
+    def test_a_running_solver_is_found_by_its_exact_name(self):
+        import subprocess
+        import time
+
+        import batch
+
+        def seen(argv0, *args, program):
+            p = subprocess.Popen([argv0, *args], executable=program, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                time.sleep(0.3)
+                self.assertIsNone(p.poll())
+                return any(ln.startswith(f"{p.pid} ") for ln in subprocess.run(
+                    ["pgrep", "-lx", "|".join(batch.FOAM)], capture_output=True, text=True).stdout.splitlines())
+            finally:
+                p.kill()
+                p.wait()
+
+        with tempfile.NamedTemporaryFile(suffix="log.simpleFoam") as log:
+            self.assertFalse(seen("tail", "-f", log.name, program="/usr/bin/tail"))   # reading a log is not solving
+        for name in ("simpleFoam", "surfaceFeatureExtract"):
+            self.assertTrue(seen(name, "30", program="/bin/sleep"), name)
+
+    def test_the_batch_knows_every_program_a_case_starts(self):
+        import batch
+
+        src = (RACECAR / "cfd" / "case.py").read_text()
+        started = set(re.findall(r'^(?:mpirun -np \S+ )?(\w+)\b.*> "?log\.', src, flags=re.M))
+        self.assertEqual(started, set(batch.FOAM))
+
+    def _beat(self, d, run, *extra, n=3):
+        """Start the batch once; (exit code or exception, the last heartbeat it left)."""
+        from unittest import mock
+
+        import batch
+
+        with mock.patch.object(batch, "notify", lambda msg: None):
+            try:
+                end = batch.main(["--root", d, "--design", str(self._design(d, n)), "--h0", "0.32", "--iters", "10", *extra],
+                                 run_case=run, preflight=_PASS)
+            except ValueError as e:
+                end = e
+        return end, json.loads((Path(d) / "heartbeat.json").read_text())
+
+    def test_the_heartbeat_says_how_the_batch_ended(self):
+        ok, bad = self._fake_run_case([]), self._failing([], {"c001", "c002", "c003"})
+
+        def crash(*a, **k):
+            raise ValueError(f"{d}/runs/c000 and /Users/someone/secret.txt are odd")
+
+        with tempfile.TemporaryDirectory() as d:
+            end, b = self._beat(d, ok)
+            self.assertEqual((end, b["state"], b["cases_finished"], b["cases_failed"], b["cases_planned"]), (0, "finished", 3, 0, 3))
+            self.assertIsNone(b["last_error"])
+            self.assertRegex(b["written"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}$")          # with its time zone
+        with tempfile.TemporaryDirectory() as d:
+            _, b = self._beat(d, bad, n=5)
+            self.assertEqual((b["state"], b["case"], b["cases_finished"], b["cases_failed"]), ("paused", "c003", 1, 3))
+            self.assertIn("3 cases failed in a row", b["last_error"])
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "STOP").touch()
+            self.assertEqual(self._beat(d, ok)[1]["state"], "stopped")
+        with tempfile.TemporaryDirectory() as d:
+            end, b = self._beat(d, crash)
+            self.assertIsInstance(end, ValueError)                             # the crash itself is not hidden
+            self.assertEqual((b["state"], b["last_error"]), ("crashed", "ValueError: <root>/runs/c000 and <path> are odd"))
+
+    def test_the_heartbeat_follows_the_running_case_and_is_sent(self):
+        from unittest import mock
+
+        import heartbeat
+
+        seen, ok = [], self._fake_run_case([])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(heartbeat, "EVERY_S", 0.05):
+            def run(cid, params, h0, runs_root, data_root, **k):
+                case = Path(runs_root) / cid
+                case.mkdir(parents=True)
+                (case / "stages.txt").write_text("1 mesh_start\n2 solve_start\n")
+                (case / "log.simpleFoam").write_text("Time = 2500\n")
+                os.utime(case / "log.simpleFoam", (1, 1))
+                (case / "log.simpleFoam.3000").write_text("x" * 70000 + "\nTime = 2616\n\nExecutionTime = 9 s\nTime = 2617\nsmooth")
+                for _ in range(200):
+                    b = json.loads((Path(d) / "sent.json").read_text() or "{}") if (Path(d) / "sent.json").exists() else {}
+                    if b.get("case") == cid and b["iteration"]:
+                        break
+                    heartbeat.time.sleep(0.02)
+                seen.append((b["state"], b["case"], b["stage"], b["iteration"], b["cases_finished"]))
+                return ok(cid, params, h0, runs_root, data_root, **k)
+
+            send = f'cp "$HEARTBEAT" "{d}/sent.tmp" && mv "{d}/sent.tmp" "{d}/sent.json"'
+            _, last = self._beat(d, run, "--heartbeat-cmd", send, n=2)
+            self.assertEqual(seen, [("running", "c000", "solve_start", 2617, 0), ("running", "c001", "solve_start", 2617, 1)])
+            self.assertEqual(json.loads((Path(d) / "sent.json").read_text()), last)   # the last word is sent too
+            self.assertNotIn(str(Path.home()), json.dumps(last))
+
+    def test_a_heartbeat_that_cannot_be_sent_never_stops_the_batch(self):
+        from unittest import mock
+
+        import heartbeat
+
+        for cmd, limit in (("exit 7", 60), ("sleep 30", 0.2)):
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(heartbeat, "CMD_TIMEOUT_S", limit):
+                end, b = self._beat(d, self._fake_run_case([]), "--heartbeat-cmd", cmd)
+                self.assertEqual((end, b["state"], b["cases_finished"]), (0, "finished", 3))
+                self.assertTrue(b["last_send_error"].startswith("exit code 7" if limit == 60 else "no answer"))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(heartbeat.Heartbeat, "write", side_effect=OSError("disk full")):
+            import batch
+
+            self.assertEqual(batch.main(["--root", d, "--design", str(self._design(d, 1)), "--h0", "0.32", "--iters", "10"],
+                                        run_case=self._fake_run_case([]), preflight=_PASS), 0)
 
     def test_a_case_that_misses_at_the_cap_is_marked_and_the_batch_goes_on(self):
         import batch
@@ -1110,6 +1363,7 @@ class ReferenceCar(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(run_case, "subprocess", mock.Mock(Popen=no_openfoam)), \
                 mock.patch.object(run_case.MemSampler, "run", lambda self: None), \
                 mock.patch.object(batch, "notify", lambda msg: None), \
+                mock.patch.object(batch, "running_solver", lambda: None), \
                 mock.patch.object(run_case, "boot_time", lambda: None):
             root = Path(d)
             with open(root / "design.csv", "w", newline="") as f:
