@@ -394,16 +394,19 @@ class Link:
     two points plus the difference of their unit normals times one face size, so the two sides
     of a thin part (a wing's trailing edge, a fairing) are not mixed."""
 
-    def __init__(self, ref, case, sides=True):
-        self.ref, self.case = ref, case
+    def __init__(self, ref, case, sides=True, back=True):
+        """back=False: only the way to the reference car is tied (to_reference); to_case is not
+        available. Half the work, for cases whose fields are only ever read onto the reference car."""
+        self.ref, self.case, self.back = ref, case, back
         # reference points on the case, and whether they are open there
         self.x = carry(ref.on, ref.labels, ref.shape, case.shape)
         self.d_fwd = case.shape.locate(self.x)[0]
         self.n_fwd = carry_vectors(ref.normal, ref.on, ref.labels, ref.shape, case.shape)
-        # the case's faces on the reference car, and whether the reference car has surface there
-        self.xi = carry(case.on, case.labels, case.shape, ref.shape)
-        self.d_back = ref.shape.locate(self.xi)[0]
-        self.n_back = carry_vectors(case.normal, case.on, case.labels, case.shape, ref.shape)
+        if back:
+            # the case's faces on the reference car, and whether the reference car has surface there
+            self.xi = carry(case.on, case.labels, case.shape, ref.shape)
+            self.d_back = ref.shape.locate(self.xi)[0]
+            self.n_back = carry_vectors(case.normal, case.on, case.labels, case.shape, ref.shape)
         self.match(sides)
 
     def match(self, sides=True):
@@ -413,6 +416,8 @@ class Link:
         self.from_case = _nearest_same_piece(np.hstack([self.x, lam * self.n_fwd]), ref.labels,
                                              np.hstack([case.centres, lam * case.normal]), case.labels)
         self.open = (self.d_fwd <= ON_SURFACE) & (self.from_case >= 0)
+        if not self.back:
+            return
         self.from_ref = _nearest_same_piece(np.hstack([self.xi, lam * self.n_back]), case.labels,
                                             np.hstack([ref.on, lam * ref.normal]), ref.labels, self.open)
         self.matched = (self.d_back <= ON_SURFACE) & (self.from_ref >= 0)
@@ -429,6 +434,13 @@ class Link:
         c = self.case
         v = carry_vectors(vectors, c.on, c.labels, c.shape, self.ref.shape)
         return np.where((self.from_case >= 0)[:, None], v[np.maximum(self.from_case, 0)], np.nan)
+
+    def vectors_to_case(self, ref_vectors):
+        """Vectors held at the reference faces, in the reference car's frame (wall shear stress), on
+        the case's faces: from the same face to_case reads, turned with its piece onto the case."""
+        r, i = self.ref, np.maximum(self.from_ref, 0)
+        v = carry_vectors(np.asarray(ref_vectors, float)[i], r.on[i], r.labels[i], r.shape, self.case.shape)
+        return np.where((self.from_ref >= 0)[:, None], v, np.nan)
 
     def to_case(self, ref_values):
         """Scalars held at the reference faces, on the case's faces: from the nearest reference
