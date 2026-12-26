@@ -1659,3 +1659,143 @@ class TestFloorFences(unittest.TestCase):
         self.assertAlmostEqual(fx1 - fx0, 0.0439, delta=0.002)
         self.assertAlmostEqual(fy1 - fy0, 0.1293, delta=0.002)
         self.assertEqual(len(wb.THETA_CHECK), len(wb.CP_MEASURED))
+
+
+@unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh / scipy not installed")
+class FieldMap(unittest.TestCase):
+    """D-108: the map from any case's surface to the reference car (studies/racecar/field-map.md)."""
+
+    MOVED = {"front_ride_height": 18.0, "rear_ride_height": 125.0, "fw_flap_angle": 12.5,
+             "rw_flap_angle": 48.0, "diffuser_exit_height": 215.0}
+
+    @classmethod
+    def setUpClass(cls):
+        import numpy as np
+        from cfd import field_map as fm
+
+        cls.np, cls.fm = np, fm
+        cls.ref = fm.Shape(max_edge=0.02)
+        cls.case = fm.Shape(cls.MOVED, max_edge=0.02)
+
+    def _surface_points(self, shape, n=20000, seed=0):
+        """Random points on the shape's built surface, with the piece each lies on."""
+        np = self.np
+        rng = np.random.default_rng(seed)
+        tri, own = shape.surface.tri0, shape.surface.owner0
+        area = 0.5 * np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
+        i = rng.choice(len(tri), n, p=area / area.sum())
+        w = rng.dirichlet([1, 1, 1], n)
+        return (tri[i] * w[:, :, None]).sum(1), own[i].astype(int)
+
+    def test_nearest_point_is_exact(self):
+        np, fm = self.np, self.fm
+        rng = np.random.default_rng(1)
+        tri = rng.random((300, 3, 3)) * [1.0, 1.0, 0.2]
+        tri[:, 1:] = tri[:, :1] + 0.15 * (tri[:, 1:] - 0.5)
+        soup = fm.Soup(tri, np.arange(300), 0.03)
+        p = rng.random((400, 3)) * [1.0, 1.0, 0.2]
+        d, own, near, _ = soup.nearest(p)
+        brute = np.array([[np.linalg.norm(fm._closest_on_triangle(q[None], t[None, 0], t[None, 1], t[None, 2]) - q)
+                           for t in tri] for q in p])
+        np.testing.assert_allclose(d, brute.min(1), atol=1e-12)
+        np.testing.assert_allclose(np.linalg.norm(near - p, axis=1), d, atol=1e-12)
+        self.assertTrue((brute[np.arange(400), own] <= brute.min(1) + 1e-12).all())
+
+    def test_the_split_out_flaps_are_the_scripts_flaps(self):
+        from carscript import geometry as g
+
+        fm = self.fm
+        for angle in (12.0, 22.0):
+            flap = fm.front_flap_solid(angle)
+            self.assertGreater(flap.volume(), 1e5)
+            self.assertLess((flap - g.front_wing(angle)).volume(), 1e-3 * flap.volume())
+        for angle in (20.0, 50.0):
+            flap = fm.rear_flap_solid(angle)
+            self.assertLess((flap - g.rear_wing(angle)).volume(), 1e-6 * flap.volume())
+            self.assertLess((g.rear_wing(angle) - g.rear_wing(35.0) - flap).volume(), 1e-6 * flap.volume())
+
+    def test_every_piece_is_found_on_the_built_surface(self):
+        np = self.np
+        for shape in (self.ref, self.case):
+            self.assertEqual(sorted(np.unique(shape.surface.owner0).tolist()), list(range(len(shape.labels))))
+            self.assertEqual(len(shape.labels), 5 + 12)
+
+    def test_member_frames_are_the_scripts(self):
+        """Each built member, in its own frame, is its section pushed along the load line."""
+        np, fm = self.np, self.fm
+        from carscript import geometry as g
+
+        car = g.build_car(self.MOVED, half=True, detail=True)
+        frames = fm.member_frames(dict(self.MOVED), self.case.alpha_deg, car["_nudge"])
+        for (name, a, u, v, t, length), (name2, solid) in zip(frames, car["_members"]):
+            self.assertEqual(name, name2)
+            s = (fm._triangles(solid).reshape(-1, 3) * 1e3 - a) @ np.column_stack([u, v, t])
+            self.assertLess(np.abs(s[:, 1]).max(), 26.0)                    # half the thickest fairing (50 mm)
+            self.assertGreater(s[:, 2].min(), -40.0 - 1e-3)                 # the burial (D-60)
+            self.assertLess(s[:, 2].max(), length + 1e-3)
+
+    def test_the_reference_car_maps_to_itself(self):
+        np, fm = self.np, self.fm
+        p, lab = self._surface_points(self.ref)
+        np.testing.assert_allclose(fm.carry(p, lab, self.ref, self.ref), p, atol=1e-12)
+
+    def test_there_and_back(self):
+        np, fm = self.np, self.fm
+        p, lab = self._surface_points(self.case)
+        there = fm.carry(p, lab, self.case, self.ref)
+        np.testing.assert_allclose(fm.carry(there, lab, self.ref, self.case), p, atol=1e-12)
+        self.assertGreater(np.abs(there - p).max(), 0.01)                   # and it did move something
+
+    def test_carried_points_land_on_the_other_surface(self):
+        """All four shape parameters changed: points of every piece land on the case's own built
+        surface, except near the lines where pieces meet."""
+        np, fm = self.np, self.fm
+        p, lab = self._surface_points(self.ref, 40000)
+        d = self.case.locate(fm.carry(p, lab, self.ref, self.case))[0]
+        on = d <= fm.ON_SURFACE
+        self.assertGreater(on.mean(), 0.98)
+        for piece in (fm.BODY, fm.FRONT_WING, fm.FRONT_FLAP, fm.REAR_FLAP, fm.FIXED):
+            self.assertGreater(on[lab == piece].mean(), 0.95, self.ref.labels[piece])
+        self.assertGreater(on[lab >= fm.MEMBER0].mean(), 0.80)
+        self.assertLess(np.quantile(d[on], 0.99), 1e-5)                      # on means on, not merely near
+
+    def test_vectors_turn_with_their_piece(self):
+        """The reference surface's own normals, carried as vectors, are the case's normals there."""
+        np, fm = self.np, self.fm
+        p, lab = self._surface_points(self.ref, 20000, seed=3)
+        n_ref = self.ref.locate(p)[3]
+        d, _, _, n_case = self.case.locate(fm.carry(p, lab, self.ref, self.case))
+        carried = fm.carry_vectors(n_ref, p, lab, self.ref, self.case)
+        np.testing.assert_allclose(np.linalg.norm(carried, axis=1), 1.0, atol=1e-9)
+        ok = d <= 1e-6
+        cos = (carried[ok] * n_case[ok]).sum(1)
+        self.assertGreater(np.mean(cos > 0.999), 0.97)                       # edges aside, where the normal jumps
+
+    def test_values_keep_to_their_side_of_a_thin_part(self):
+        """A value that is +1 on faces looking up and -1 on faces looking down survives the trip to
+        the reference car and back; picked by distance alone it does not."""
+        np, fm = self.np, self.fm
+        ref = fm.grid_faces(self.ref, 0.02, seed=0)
+        case = fm.grid_faces(self.case, 0.02, seed=1)
+        link = fm.Link(ref, case)
+        cp = fm.two_sides(case)
+        lost = {}
+        for sides in (True, False):
+            link.match(sides)
+            again = link.to_case(link.to_reference(cp))
+            self.assertFalse(np.isnan(again).any())
+            lost[sides] = abs(2 * ((again - cp) * case.area_vec[:, 2]).sum())
+        self.assertLess(lost[True], 0.25 * lost[False])
+        self.assertGreater(link.open.mean(), 0.95)
+        self.assertEqual(link.vectors_to_reference(case.area_vec).shape, (len(ref.centres), 3))
+
+    def test_a_surface_whose_area_vectors_point_inward_is_matched_the_same(self):
+        np, fm = self.np, self.fm
+        out = fm.grid_faces(self.case, 0.03, seed=2)
+        inward = fm.Faces(self.case, out.centres, -out.area_vec)
+        np.testing.assert_allclose(inward.normal, out.normal)
+
+    def test_the_check_shapes_are_the_ones_written_down(self):
+        shapes = self.fm.check_shapes()
+        self.assertEqual(len(shapes), 1 + 40 + 24)
+        self.assertEqual([n for n, _ in shapes[1:4]], ["c215", "c099", "c179"])
