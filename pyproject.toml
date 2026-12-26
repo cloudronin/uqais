@@ -38,3 +38,7 @@ uqais-blind = "uqais.blindrun.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+# The v0.9 design that uqais.interaction_v09 and uqais.watch_v011 read their values from.
+"uqais.interaction_v09" = ["design.json"]

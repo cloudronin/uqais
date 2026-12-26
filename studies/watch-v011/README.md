@@ -1,7 +1,7 @@
 # v0.11 · Watch after approval
 
 [Preregistered protocol](../../docs/protocols/uqais-v0.11.md) ·
-[sidecar and pins](design.json) · [rule](watch.py) · [offline gates](checks.py)
+[sidecar and pins](design.json) · [rule](../../src/uqais/watch_v011.py) · [offline gates](checks.py)
 
 **Result.** Step 8 is defined, coded and gated. It adds a watch on a
 state that step 6 already accepted. It changes no earlier step, file,
@@ -81,6 +81,11 @@ which positions were picked.
 ## Reproduce
 
 Python 3.12 with the [pinned study environment](../interval-v08/requirements.txt).
+Since the release packaging change the rule is `uqais.watch_v011` in the installed package,
+and step 6 is `uqais.interaction_v09.policy`, byte for byte the file of
+`studies/interaction-v09`. `watch.py` here passes through to the package. The commands
+below need uqais importable (`pip install -e .` or `PYTHONPATH="$PWD/src"`).
+
 From the checkout root:
 
 ```sh
