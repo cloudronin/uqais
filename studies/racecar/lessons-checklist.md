@@ -104,7 +104,7 @@ shape freezes. The preflight checks what the five parameters can break:
 | S2 no hard checkMesh error | reject | the mesh | lessons B7 (residuals alone prove nothing) |
 | S3 ≤ 100 highly skewed faces, non-orthogonality ≤ 80 (warn on any skewed face) | reject / warn | the mesh | |
 | S4 every car patch has faces | reject | no part lost in meshing | |
-| S5 memory estimate fits | reject | the run can finish on this machine | measured 1.9 GB per million cells |
+| S5 memory estimate fits | reject | the run can finish on this machine | read off the measured runs (D-109) |
 | S6 ground layers cover ≥ 80 % (only when layers are on; they are off, D-44) | warn | lessons B4 | lessons B4 |
 
 Stages: P, R and M run before any OpenFOAM work (seconds). S runs between the mesh and the
