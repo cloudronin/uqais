@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Planning, step 6 and the watch ship in the package.** `uqais.interaction_v09` holds the v0.9
+  `policy.py` and `design.json`, byte for byte the files of `studies/interaction-v09` (SHA-256
+  `5f9f4ab1…916a` and `3da47379…cd18`, the pins in `studies/watch-v011/design.json`). `uqais.watch_v011`
+  is the v0.11 step 8 rule, moved from `studies/watch-v011/watch.py` and importing step 6 as a normal
+  import. `uqais.field_error.rel_l2` is the area-weighted relative L2 error, moved from
+  `studies/drivaerml/surface_error.py`. The watch and drivaerml studies import these from the package,
+  so the watch rule and the error function have one copy each. `studies/interaction-v09` is unchanged and
+  stays the record: its `policy.py` and `design.json` are frozen at their paths by `summary.json` and
+  `studies/composition-v010/replay.py`, so the package carries identical bytes and
+  `tests/test_interaction_v09_package.py` fails if either side changes alone. No rule, number or receipt changed.
 - **`uqais route-cases`.** The bound cases one route needs under the route bound rule, with cases
   allowed over the bound, and what a case budget buys for the smallest route.
 - **Selection v0.6: keep the one-entry table as a candidate.** Steps 4 to 7 bound the derived router and the

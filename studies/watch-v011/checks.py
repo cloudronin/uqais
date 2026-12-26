@@ -1,6 +1,7 @@
 """Offline gates for v0.11 step 8, run from this directory. No solver, no fitting, no data.
 
 Written as plain functions so tests/test_watch.py can run the same gates under unittest.
+The rule under test is the packaged one, uqais.watch_v011 (pip install -e . or PYTHONPATH=src).
 """
 import inspect
 import json
@@ -12,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import hypergeom
 
-import watch as w
+from uqais import watch_v011 as w
 
 HERE = Path(__file__).resolve().parent
 DESIGN = json.loads((HERE/"design.json").read_text())
