@@ -35,6 +35,7 @@ CFD against reality: **not assessed**.
 | Force breakdown | front wing +1282 N, rear wing +992 N, underfloor +918 N, upper body −1459 N, wheels −794 N (downforce positive; corrected 2026-12-06 for the wall-shear sign) | measured |
 | Wheel lift and drag coefficients on frontal area | 0.46 and 0.47 (measured). Against Fackrell and Harvey's wheel (CL 0.476, CD 0.602, quoted second-hand in L-01): different wheel, hub and Reynolds number | measured; comparison not assessed |
 | Memory per million cells, simpleFoam | 1.9 GB | measured |
+| Memory, whole car, runs of 2026-12-25 and 26 (D-109) | 3537 MB at 1.32 M cells (0.40 m); 3444–3638 MB at 2.14–2.19 M (0.32 m, three pilot cars); 4776 MB at 3.76 M (0.25 m). The rate per cell falls as the mesh grows, so the mesh gate no longer uses the 1.9 GB rate | measured on the mini; figures read from its session's run output |
 | H0.5 rerun, revision A (finer gap mesh only) | 1,785,058 cells; CLA 0.47 m², CDA 1.01 m²; downforce scatter 24 %; **fails the band** | measured |
 | Revision A force breakdown | front wing +1272 N, rear wing +978 N, underfloor +541 N, upper body −1419 N, wheels −825 N (corrected) | measured |
 | Revision A aero balance | 97 % front (front 685 N, rear 20 N) | measured |
