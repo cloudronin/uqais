@@ -19,7 +19,10 @@ The steps, all on an ordinary machine (no GPU):
 Usage (from studies/racecar):
     python -m cfd.field_model run <root> <out> [--jobs 2] [--first 40] [--ref <dataset_dir>]
         # <root>/dataset/<case>/ as the batch keeps them; trains on design.csv's train rows that
-        # are finished, scores its test rows that are finished, writes model.npz and report.json
+        # are finished, scores them by cross-validation, writes model.npz and report.json. The
+        # held-out rows (test_in, test_out) are the build and bound pool of the study
+        # (docs/shared-split-spec.md) and stay closed: --open-held-out reads and scores them, and
+        # each such read belongs in studies/splits/touched.jsonl. Made-up cases need no such care
     python -m cfd.field_model made-up <root> [--first 40] [--h 0.0063] [--jobs 2]
         # stand-in cases with made-up fields, in the batch's own file format
     python -m cfd.field_model tables <out>          # the run's scores and cost as tables
@@ -559,10 +562,10 @@ def _rms(err, area):
 
 
 def _score_one(job):
-    """One held-out case: its own fields against each model's, on the reference car and on the
+    """One case no named model was trained on (names: {key in _MODELS: how to call it}): its own fields against each model's, on the reference car and on the
     case's own faces, and the forces. Also what the map alone loses (the case's own fields carried
     to the reference car and back) and what predicting the training mean field gives."""
-    root, cid, split, allow_last = job
+    root, cid, split, allow_last, names = job
     clock = Clock()
     case = read_case(Path(root) / "dataset" / cid, allow_last=allow_last, clock=clock)
     link = fm.Link(_REF, case.faces)
@@ -590,7 +593,8 @@ def _score_one(job):
     out["by"]["the map alone"] = entry(cp_ref, cf_ref)
     clock.lap("carry back and sum the forces")
     times = {}
-    for name, model in _MODELS.items():
+    for key, name in names.items():
+        model = _MODELS[key]
         t0 = time.perf_counter()
         cp_p, cf_p = model.predict(case.params)
         times[name] = time.perf_counter() - t0
@@ -600,7 +604,6 @@ def _score_one(job):
         out["by"][name + ", training mean field"] = entry(*model.mean_field())
     clock.t = time.perf_counter()
     out["seconds"], out["model_seconds"], out["peak_MB"] = clock.s, times, peak_mb()
-    # how much the field itself differs from the training mean, to read the errors against
     return out
 
 
@@ -626,7 +629,27 @@ def table(scores, name):
 
 
 # ----------------------------------------------------------------------------- one command ---
-def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=False, name=None, mixed_mesh=False):
+def made_up(root, cid):
+    return "made_up" in json.loads((Path(root) / "dataset" / cid / "summary.json").read_text())
+
+
+def cross_validation(snap, infos, area, jobs):
+    """Models that each leave one fold of the training cases out, for scoring those cases: every
+    choice (mean, patterns, which are kept, kernel settings) is made again without the fold.
+    Returns {case_id: key in _MODELS}."""
+    from sklearn.model_selection import KFold
+    where = {}
+    for k, (tr, te) in enumerate(KFold(min(CV_FOLDS, len(infos)), shuffle=True, random_state=1).split(infos)):
+        m = FieldModel().fit(snap[tr], [infos[i]["params"] for i in tr], area,
+                             [(infos[i]["CDA_m2"], infos[i]["CLA_m2"]) for i in tr], jobs)
+        m._ready()
+        _MODELS[f"fold {k}"] = m
+        where.update({infos[i]["case_id"]: f"fold {k}" for i in te})
+    return where
+
+
+def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=False, name=None, mixed_mesh=False,
+        open_held_out=False, cv=True):
     """Map the finished training cases, fit, score the finished held-out cases, time every step."""
     global _REF
     root, out = Path(root), Path(out)
@@ -634,10 +657,11 @@ def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=Fal
     clock, t_all = Clock(), time.perf_counter()
     rows = finished_cases(root, first)
     train = [cid for cid, split in rows if split == "train"]
-    test = [(cid, split) for cid, split in rows if split != "train"]
+    held = [(cid, split) for cid, split in rows if split != "train"]
+    test = [(cid, split) for cid, split in held if open_held_out or made_up(root, cid)]
     if len(train) < 3:
         raise SystemExit(f"{len(train)} finished training cases under {root}/dataset: nothing to fit")
-    meshes = one_mesh(root, [cid for cid, _ in rows])
+    meshes = one_mesh(root, train + [cid for cid, _ in test])
     if len(meshes) > 1 and not mixed_mesh:
         raise SystemExit(f"the finished cases were meshed at different sizes (h0_m {meshes}): move the others aside, or --mixed-mesh")
     _REF = reference_faces(ref_dir, h)
@@ -659,8 +683,13 @@ def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=Fal
     _MODELS.clear()
     _MODELS[name] = model
     model._ready()
-    scores = list(_pool(_score_one, [(str(root), cid, split, allow_last) for cid, split in test], jobs))
-    clock.lap("score the held-out cases")
+    work = [(str(root), cid, split, allow_last, {name: name}) for cid, split in test]
+    if cv:
+        where = cross_validation(snap, infos, _REF.area, jobs)
+        clock.lap("fit again without each fold")
+        work += [(str(root), cid, "training cases, cross-validated", allow_last, {where[cid]: "left out of the fit"}) for cid in train]
+    scores = list(_pool(_score_one, work, jobs))
+    clock.lap("score the cases left out")
     one = lambda rows, k: float(np.median([r[k] for r in rows])) if rows else None      # noqa: E731
     per_case = lambda rows, i: {k: float(np.median([r[i].get(k, 0.0) for r in rows])) for k in rows[0][i]} if rows else {}  # noqa: E731
     import sklearn
@@ -671,10 +700,11 @@ def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=Fal
         "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__, "scikit-learn": sklearn.__version__},
         "reference": model.info, "fields_used": kinds, "mesh_h0_m": meshes,
         "training_cases": len(train), "held_out_cases": len(test),
+        "held_out_cases_finished_but_left_closed": len(held) - len(test),
         "case_faces_median": one(infos, "faces"),
         "covered_share_median_and_largest": [one(infos, "covered_share"), max(i["covered_share"] for i in infos)],
         "model": model.summary(),
-        "scores": {k: table(scores, k) for k in (scores[0]["by"] if scores else [])},
+        "scores": {k: table(scores, k) for k in dict.fromkeys(k for s in scores for k in s["by"])},
         "seconds": {"whole run, wall clock": time.perf_counter() - t_all, "steps, wall clock": clock.s,
                     "fit, by step": fit_clock.s,
                     "map one training case, median by step (one processor)": per_case([(m[2],) for m in mapped], 0),
@@ -759,6 +789,8 @@ def main(argv=None):
     a.add_argument("--ref", help="the reference car's own solved case (dataset folder); default: the grid cut")
     a.add_argument("--allow-last-iteration", action="store_true", help="take cases without averaged fields")
     a.add_argument("--mixed-mesh", action="store_true", help="take cases meshed at different sizes")
+    a.add_argument("--open-held-out", action="store_true", help="read and score the finished test_in and test_out cases (log it in studies/splits/touched.jsonl)")
+    a.add_argument("--no-cv", action="store_true", help="skip the cross-validated scores: about two minutes a training case on one processor")
     b = sub.add_parser("made-up")
     b.add_argument("root")
     for s in (a, b):
@@ -776,8 +808,9 @@ def main(argv=None):
         for cid, faces, secs, mb in make_up(Path(o.root), o.first, o.h, o.jobs):
             print(f"{cid}  {faces} faces  {sum(secs.values()):.0f} s  peak {mb:.0f} MB")
     elif o.cmd == "run":
-        r = run(o.root, o.out, o.first, o.jobs, o.ref, o.h, o.allow_last_iteration, mixed_mesh=o.mixed_mesh)
-        print(json.dumps({k: r[k] for k in ("training_cases", "held_out_cases", "model", "seconds", "peak_memory_MB")}, indent=1))
+        r = run(o.root, o.out, o.first, o.jobs, o.ref, o.h, o.allow_last_iteration, mixed_mesh=o.mixed_mesh,
+                open_held_out=o.open_held_out, cv=not o.no_cv)
+        print(json.dumps({k: r[k] for k in ("training_cases", "held_out_cases", "held_out_cases_finished_but_left_closed", "model", "seconds", "peak_memory_MB")}, indent=1))
         print(f"scores and the rest: {o.out}/report.json")
     elif o.cmd == "tables":
         print(report_md(json.loads((Path(o.out) / "report.json").read_text())))

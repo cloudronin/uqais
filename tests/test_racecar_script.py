@@ -2101,6 +2101,41 @@ class FieldModelMaths(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 M.run(tmp, Path(tmp) / "out", first=3)                            # too few cases, and two mesh sizes
 
+    def test_the_held_out_cases_stay_closed_unless_asked_for(self):
+        """test_in and test_out are the study's build and bound pool: a run on real cases must not read
+        their answers by default. Made-up cases are scored."""
+        from unittest import mock
+
+        np, M = self.np, self.M
+        plan = M.plan(12)
+        self.assertTrue(any(s != "train" for _, s, _ in plan))
+        for made, opened, want in ((False, False, set()), (False, True, {"test"}), (True, False, {"test"})):
+            seen = set()
+
+            def score(job):
+                seen.add("train" if job[2].startswith("training") else "test")
+                raise KeyboardInterrupt                               # one look is enough
+
+            with tempfile.TemporaryDirectory() as tmp:
+                for cid, _, _ in plan:
+                    (Path(tmp) / "dataset" / cid).mkdir(parents=True)
+                    (Path(tmp) / "dataset" / cid / "summary.json").write_text(json.dumps(
+                        {"kept_files_verified": True, "h0_m": 0.32, **({"made_up": "yes"} if made else {})}))
+                ref = mock.Mock(centres=np.zeros((4, 3)), area=np.ones(4))
+                rng = np.random.default_rng(0)
+                train = [(c, p) for c, s, p in plan if s == "train"]
+                infos = [{"case_id": c, "params": p, "CDA_m2": rng.random(), "CLA_m2": rng.random(), "fields": "mean",
+                          "faces": 4, "covered_share": 0.0} for c, p in train]
+                snap = rng.random((len(train), 16)).astype(np.float32)
+                with mock.patch.object(M, "reference_faces", return_value=ref), mock.patch.object(M, "map_cases", return_value=[]), \
+                        mock.patch.object(M, "load_rows", return_value=(snap, infos)), mock.patch.object(M, "_score_one", score), \
+                        mock.patch.object(M, "peak_mb", return_value=0.0):
+                    try:
+                        M.run(tmp, Path(tmp) / "out", first=12, open_held_out=opened, cv=False)
+                    except (KeyboardInterrupt, FileNotFoundError):
+                        pass
+            self.assertEqual(seen, want)
+
     def test_patterns_are_orthonormal_and_rebuild_the_table(self):
         np, M = self.np, self.M
         rng = np.random.default_rng(1)
