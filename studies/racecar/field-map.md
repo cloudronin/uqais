@@ -99,3 +99,105 @@ not in full. J2 is therefore reported, not passed or failed.
 - A real surface mesh sits slightly off the script's surface (snapping). The grid-cut faces here
   do not reproduce that.
 - Whether a reduced model built in this frame predicts well. The map only supplies the frame.
+
+## Part 2. What the check found (2026-12-26)
+
+Run: `python -m cfd.field_map check field-map-check.json --jobs 3` on a 4-core cloud machine, about
+40 minutes. All 65 shapes ran. Numbers per shape: [`field-map-check.json`](field-map-check.json).
+The grid was 6.3 mm, which gives the reference car 344,600 faces (target 341,844).
+
+### Three things changed after the first two shapes were seen
+
+Stated here because Part 1 was written first. The first two shapes were c215 and one corner.
+
+1. **The rule for picking a source face.** Part 1 said "the nearest face on the same piece". On a
+   thin part the nearest face is often on the other side (a wing near its trailing edge, a
+   fairing). The rule is now "the nearest face on the same piece and the same side": distance
+   plus the difference of the two unit normals times one face size. Both rules are reported below.
+2. **A third made-up field, "two sides":** cp = nz (+1 on faces that look up, −1 on faces that
+   look down). Neither Part 1 field can see a mix-up of sides: the sphere rule gives both sides
+   the same value, and the waves depend on position only. A real wing has very different
+   pressures on its two sides.
+3. **A control.** With the same grid, the reference car onto itself gives identical faces and
+   shows nothing. It is now cut by a grid moved half a cell. The map is then exact, so whatever
+   J3 shows there comes from passing values between two different sets of faces, not from the map.
+
+### J1. There and back
+
+Largest miss over all 65 shapes: 3.6e-15 m. Rounding only.
+
+### J2. Lands on the surface
+
+Points that land on open surface sit within 0.005 mm of the built surface (99.9 % of them, worst
+shape). The rest is surface that one shape has open and the other has covered.
+
+| Shapes | Reference area covered in the case, % (median / worst) | Case area with no point on the reference car, % (median / worst) |
+|---|---|---|
+| 40 planned cases | 0.06 / 0.51 | 0.04 / 0.09 |
+| 24 corners | 0.31 / 0.55 | 0.09 / 0.11 |
+
+The "on the surface" setting does not move this: over all 64 shapes the covered share is
+0.09 / 0.55 % at 0.01 mm, 0.09 / 0.55 % at 0.1 mm and 0.08 / 0.52 % at 1 mm.
+
+The three pilot cases: c215 0.07 %, c099 0.02 %, c179 0.38 % covered.
+
+**Where the unmatched surface is** (worst planned case, c098, rear ride height 129.7 mm; 0.083 m²
+of the half car's 16.2 m²):
+
+- **Rear lower suspension members against the body: 0.071 m² of it.** The lower rear member (the
+  driveshaft fairing) and the lower front member run close along the body between X 3.0 and 4.0 m.
+  When the rear rides high the body rises over them: 23 % of the driveshaft fairing's surface and
+  18 % of the lower front member's is inside the body, and the same strip of body is covered.
+  This follows the rear ride height: all 18 shapes above 0.3 % have it at 117 mm or more, and no
+  shape below 116 mm is above 0.27 %.
+- **Member ends on the brake drums: about 0.01 m²** in every shape.
+- **Front flap on the nose, rear flap ends on the endplates, front flap ends on the endplates:
+  under 0.004 m² together.** Both flaps themselves stay fully open in all 65 shapes.
+
+No piece appears or vanishes as a whole. Wheels, wings and the body keep their full surface.
+
+### J3. Forces carried through the map
+
+Change in the full-car coefficient after carrying the field to the reference car and back, m².
+Yardstick 0.02 m² (D-105); surrogate tier 0.10 m².
+
+| Field | Rule | Control: same car, other cut (CLA / CDA) | 64 shapes, largest \|change\| (CLA / CDA) | Over 0.02 | Over 0.10 |
+|---|---|---|---|---|---|
+| Sphere rule | same side | −0.003 / +0.019 | 0.003 / 0.016 | 0 of 64 | 0 |
+| Waves in space | same side | +0.001 / −0.001 | 0.002 / 0.001 | 0 of 64 | 0 |
+| Two sides | same side | −0.009 / +0.001 | 0.002 / 0.002 | 0 of 64 | 0 |
+| Sphere rule | distance alone (Part 1's rule) | +0.042 / +0.004 | 0.026 / 0.007 | 20 of 64 | 0 |
+| Waves in space | distance alone | +0.002 / −0.001 | 0.002 / 0.001 | 0 of 64 | 0 |
+| Two sides | distance alone | −0.322 / +0.061 | 0.150 / 0.037 | 64 of 64 | 54 |
+
+For scale, the fields' own totals on the reference car: sphere rule CLA −0.44, CDA −0.65 m²; waves
+−0.13, +0.04; two sides +16.1, −0.76. The largest area-weighted root-mean-square change in cp
+with the same-side rule is 0.026 (sphere rule), 0.020 (waves), 0.016 (two sides).
+
+**Reading.** With the same-side rule every shape is inside 0.02 m² for all three fields. With
+Part 1's rule the map fails: sides get mixed. The control matters as much: the same car cut two
+ways already moves the sphere rule's CDA by 0.019 m², more than any changed shape does. So what
+J3 measures here is mostly the cost of handing values from one set of faces to another, and the
+map's own unmatched strips add little on top. Averaging over the 3 or 6 nearest faces instead of
+taking one was tried on the control and made the force change larger (sphere rule CDA 0.027 and
+0.031; two sides CLA −0.023 and −0.075), so one nearest face is kept.
+
+### Not shown by this check
+
+- **Solved fields.** Everything above is made-up pressure. `python -m cfd.field_map check-case
+  <dataset_dir>` runs J3 on a solved case; no solved surface was on the machine that ran this.
+- **The nudge (D-60).** All 65 shapes built with a nudge of 0, so the code that carries a nudged
+  front wing and members was not exercised by a real shape.
+- **Wall shear stress.** Vectors are turned with their piece (tested on surface normals). No
+  force check was run on a vector field.
+- **Faces off the script's surface.** Grid-cut faces sit at most 2 mm off it; a snapped mesh was
+  not tried.
+
+### What a reduced field model needs next
+
+1. J3 on solved cases, with averaged fields (`--avg-fields`, D-107). The pilot cases saved the
+   last iteration only.
+2. One fixed list of reference faces. The reference car's own solved surface is the natural one
+   (`npz_faces`); the grid cut is the stand-in.
+3. A rule for the points a case has covered (at most 0.55 % of the area here, nearly all on two
+   rear members and the body beside them): leave them out of that case's fit, or fill them.

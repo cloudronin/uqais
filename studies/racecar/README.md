@@ -27,6 +27,7 @@ Technical Regulations (Issue 13). CFD against reality: **not assessed**.
 | [design.csv](design.csv), [design.py](design.py) | The 280-case plan and the split |
 | [carscript/](carscript/) | The car: `dims.py` (every number, with its source), `geometry.py` (the solids), `check.py` (the watertight gate), `render.py` (pictures) |
 | [cfd/](cfd/) | `case.py` writes an OpenFOAM case; `run_case.py` runs, checks, keeps the dataset files and deletes the scratch; `mesh_study.py` is gate H0.6; `pictures.py` draws a finished case |
+| [field-map.md](field-map.md), `cfd/field_map.py` | The field map (D-108): every case's surface on the reference car, how it was judged and what the check found |
 | [batch.py](batch.py) | The resumable batch runner |
 | [launchd/](launchd/) | The LaunchAgent that restarts the batch after a reboot |
 
