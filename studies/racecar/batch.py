@@ -29,10 +29,13 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
 - **One speed.** The batch trains at one free-stream speed (cfd/speed.py U_INF). It pauses before any
   CFD if the plan names a speed, or if a finished case it would count ran at another one. Speed is
   the experiment's hidden variable, so its cases are run apart (run_case --speed, another folder).
-- **One kind of fields, and a restart keeps it.** --avg-fields (D-107) may be given on the command line or as
-  "avg_fields" in <root>/batch-config.json. A start that names it on the command line saves it to that file,
-  before any case runs: a restart is started with --root alone (launchd/), so the file is all it knows. The
-  batch pauses before any CFD if a finished case it would count was saved the other way.
+- **A restart runs the cases as the start did.** A restart is started with --root alone (launchd/), so
+  <root>/batch-config.json is all it knows. A start that names --h0, --iters, --max-iters, --avg-fields,
+  --no-avg-fields or --heartbeat-cmd on the command line saves it to that file ("h0", "iters", "max_iters",
+  "avg_fields", "heartbeat_cmd") before any case runs. --max-cases is not saved: it limits one start, and a
+  restart runs on through the plan.
+- **One kind of fields.** The batch pauses before any CFD if a finished case it would count was saved with
+  averaged fields (D-107) and this start would save none, or the other way round.
 - **Sign of life.** While it runs it writes <root>/heartbeat.json every 10 minutes and, with
   --heartbeat-cmd, sends it off the machine (heartbeat.py).
 - **Stop at any time:** `touch <root>/STOP` (the batch finishes the current case, then exits),
@@ -216,7 +219,9 @@ def fields_problem(rows, data_root, avg_fields):
     return None
 
 
-SAVED = ("avg_fields",)   # what a start may name on the command line and a restart must still know
+# what a start may name on the command line and a restart must still know: every setting that changes how a
+# case is run or where the sign of life goes. Not --max-cases, which limits one start, nor the plan's files.
+SAVED = ("h0", "iters", "max_iters", "avg_fields", "heartbeat_cmd")
 
 
 def save_settings(cfg_path, cfg, given):
@@ -320,7 +325,8 @@ def main(argv=None, run_case=None, preflight=None):
     ap.add_argument("--design", default=str(HERE / "design.csv"))
     ap.add_argument("--reserve", default=str(HERE / "reserve.csv"))
     ap.add_argument("--exception", default=str(HERE / "base-car-exception.json"))
-    ap.add_argument("--h0", type=float, default=None)
+    ap.add_argument("--h0", type=float, default=None, help="mesh size, m. This, --iters, --max-iters and "
+                    "--heartbeat-cmd are saved to batch-config.json when given, so a restart keeps them")
     ap.add_argument("--iters", type=int, default=None)
     ap.add_argument("--max-iters", type=int, default=None, help=f"cap for a case that misses the average rule (default {MAX_ITER})")
     ap.add_argument("--avg-fields", action=argparse.BooleanOptionalAction, default=None, help="also save the surface "
@@ -363,7 +369,8 @@ def main(argv=None, run_case=None, preflight=None):
 
     beat, ended = None, "stopped"
     try:
-        saved = save_settings(cfg_path, cfg, {"avg_fields": a.avg_fields})
+        saved = save_settings(cfg_path, cfg, {"h0": a.h0, "iters": a.iters, "max_iters": a.max_iters,
+                                              "avg_fields": a.avg_fields, "heartbeat_cmd": a.heartbeat_cmd})
         if saved:
             log_line(log, f"# {_utc()}  saved to {cfg_path.name}, for every restart: {json.dumps(saved)}")
         with open(a.design) as f:

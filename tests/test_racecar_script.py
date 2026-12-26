@@ -1219,6 +1219,30 @@ class BatchRunner(unittest.TestCase):
             self.assertEqual((Path(d) / "batch.log").read_text().count("saved to batch-config.json"), 1)
             self.assertEqual(list(Path(d).glob("*.tmp")), [])
 
+    def test_a_restart_keeps_every_setting_the_start_named(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d) / "batch-config.json"
+            cfg.write_text(json.dumps({"h0": 0.32, "iters": 2500}))                  # what the folder held before
+            ran = []
+
+            def run(cid, params, h0, runs_root, data_root, end_iter, max_iter=None, avg_fields=False):
+                ran.append((cid, h0, end_iter, max_iter, avg_fields))
+                return self._averaging([])(cid, params, h0, runs_root, data_root, end_iter=end_iter, avg_fields=avg_fields)
+
+            sent = Path(d) / "sent"
+            batch.main(["--root", d, "--design", str(self._design(d, 3)), "--h0", "0.25", "--iters", "3000", "--max-iters",
+                        "6000", "--avg-fields", "--heartbeat-cmd", f"echo x >> '{sent}'", "--max-cases", "1"],
+                       run_case=run, preflight=_PASS)
+            before = len(sent.read_text().splitlines())
+            self.assertEqual(json.loads(cfg.read_text()), {"h0": 0.25, "iters": 3000, "max_iters": 6000, "avg_fields": True,
+                                                           "heartbeat_cmd": f"echo x >> '{sent}'"})
+            self.assertEqual(self._at_login(d, run), 0)
+            self.assertEqual(ran, [(c, 0.25, 3000, 6000, True) for c in ("c000", "c001", "c002")])
+            self.assertGreater(len(sent.read_text().splitlines()), before, "the restart sends its sign of life too")
+            self.assertNotIn("max_cases", json.loads(cfg.read_text()))                # one start's limit, not the batch's
+
     def test_a_restart_before_any_case_finished_keeps_them_too(self):
         import batch
 
