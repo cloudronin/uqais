@@ -22,6 +22,7 @@ Usage (from studies/racecar):
         # are finished, scores its test rows that are finished, writes model.npz and report.json
     python -m cfd.field_model made-up <root> [--first 40] [--h 0.0063] [--jobs 2]
         # stand-in cases with made-up fields, in the batch's own file format
+    python -m cfd.field_model tables <out>          # the run's scores and cost as tables
     python -m cfd.field_model predict <out> front_ride_height=30 rear_ride_height=90 ... [--to file.npz]
 """
 import argparse
@@ -690,6 +691,43 @@ def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=Fal
     return report
 
 
+def report_md(report):
+    """The scores and the cost of one run as tables, for a write-up."""
+    out, sc = [], report["scores"]
+    force = [k for k in next(iter(next(iter(sc.values())).values())) if k.endswith("_m2")] if sc else []
+    out.append("| Split | Cases | By | " + " | ".join(f"{k.split('_')[0]} error, m2: median / largest (over D-105 / over tier)" for k in force)
+               + " | cp error on the case's faces: median / largest | cf error: median / largest |")
+    out.append("|---" * (5 + len(force)) + "|")
+    for split in sorted({sp for t in sc.values() for sp in t}):
+        for name, t in sc.items():
+            o = t.get(split)
+            if not o:
+                continue
+            cells = []
+            for k in force:
+                v = o[k]
+                over = [v[x] for x in v if x.startswith("over")]
+                cells.append(f"{v['median']:.4f} / {v['largest']:.4f} ({over[0]} / {over[1]})")
+            for k in ("cp_rms_error_on_case", "cf_rms_error_on_case"):
+                cells.append(f"{o[k]['median']:.4f} / {o[k]['largest']:.4f}" if k in o else "")
+            out.append(f"| {split} | {o['cases']} | {name} | " + " | ".join(cells) + " |")
+    sec, mem = report["seconds"], report["peak_memory_MB"]
+    out.append("")
+    out.append("| Step | Seconds |")
+    out.append("|---|---|")
+    for k, v in sec["steps, wall clock"].items():
+        out.append(f"| {k} (wall clock, {report['jobs']} at a time) | {v:.0f} |")
+    for group in ("fit, by step", "map one training case, median by step (one processor)", "predict one new shape, median by step (one processor)"):
+        for k, v in sec[group].items():
+            out.append(f"| {group.split(',')[0]}: {k} | {v:.1f} |")
+    out.append(f"| whole run, wall clock | {sec['whole run, wall clock']:.0f} |")
+    out.append("")
+    out.append("| Peak memory | MB |")
+    out.append("|---|---|")
+    out += [f"| {k} | {v:.0f} |" for k, v in mem.items() if v is not None]
+    return "\n".join(out)
+
+
 def predict(out, params, to=None, h=fm.GRID_H):
     """A new shape: fields on its own faces (the shape cut by the grid; no CFD mesh is needed) and
     its forces. `to`: an .npz with the faces' centres, area vectors (out of the car) and the fields."""
@@ -727,6 +765,8 @@ def main(argv=None):
         s.add_argument("--first", type=int, help="only the first N planned cases in run order")
         s.add_argument("--jobs", type=int, default=1)
         s.add_argument("--h", type=float, default=fm.GRID_H, help="grid size of the cut faces, m")
+    d = sub.add_parser("tables")
+    d.add_argument("out")
     c = sub.add_parser("predict")
     c.add_argument("out")
     c.add_argument("params", nargs="*", help="name=value; the rest stay nominal")
@@ -739,6 +779,8 @@ def main(argv=None):
         r = run(o.root, o.out, o.first, o.jobs, o.ref, o.h, o.allow_last_iteration, mixed_mesh=o.mixed_mesh)
         print(json.dumps({k: r[k] for k in ("training_cases", "held_out_cases", "model", "seconds", "peak_memory_MB")}, indent=1))
         print(f"scores and the rest: {o.out}/report.json")
+    elif o.cmd == "tables":
+        print(report_md(json.loads((Path(o.out) / "report.json").read_text())))
     else:
         print(json.dumps(predict(o.out, {k: float(v) for k, v in (s.split("=") for s in o.params)}, o.to), indent=1))
 
