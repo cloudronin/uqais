@@ -42,7 +42,12 @@ python -m carscript.check design.csv          # gate H0.3: every planned car is 
 python -m cfd.run_case demo --h0 0.32          # one nominal case end to end
 python -m cfd.run_case slow --speed 25 --max-iters 9000   # at another speed, with the batch's average rule
 python batch.py                                # the batch (reads ../../../batch-config.json)
+python -m cfd.run_case demo_org --h0 0.32 --line foundation   # the same case on the openfoam.org line, D-106
+python -m cfd.line_check --line foundation     # does the installed version run the case? one short case, yes or no per stage
 ```
+
+The second line is OpenFOAM from openfoam.org; `FOUNDATION_BASHRC` names the `etc/bashrc` of the version to run. No
+version is fixed: a run records the one it used. What differs between the lines is in [openfoam-lines.md](openfoam-lines.md).
 
 ## The batch on the Mac mini
 
@@ -55,7 +60,7 @@ Root folder `/Users/vishnu/racecar`:
   or still drifts, the case runs on to at most 9000 (`--max-iters`; rule D-105, [`cfd/average.py`](cfd/average.py)).
   A case that still misses is marked `excluded` in its `summary.json` and must stay out of the training data.
 - **Averaged fields:** by default `surface.npz` and `planes.npz` hold the last iteration only. With `--avg-fields`
-  they also hold averages (`pMean`, `wallShearStressMean`) over the same iterations as the forces (D-106).
+  they also hold averages (`pMean`, `wallShearStressMean`) over the same iterations as the forces (D-107).
 - `touch STOP`: stop after the current case. `PAUSED`: written when free disk falls under
   15 GB, or the first case fails its checks; delete it to resume.
 - [`base-car-exception.json`](base-car-exception.json): the base car is accepted although it misses the
