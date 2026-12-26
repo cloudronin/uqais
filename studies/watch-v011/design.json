@@ -1,0 +1,25 @@
+{
+ "schema":"uqais-watch/0.11-draft",
+ "base":"e4294151837bc3f767339bda2b620b56ef730933",
+ "owner":"research review only, no operating approval",
+ "pins":{
+  "../interaction-v09/policy.py":"5f9f4ab16554b9dd1f7c754491cfd932cd89d96eab6e9d18782a09cd54ae916a",
+  "../interaction-v09/design.json":"3da47379343b7c38664b91511102b5be722a22ee92af5b7346ff55335b75cd18",
+  "../../docs/protocols/uqais-v0.8.md":"621899f12427b76ba828157aac17aa9002590d8550ec866805e25ceb03120794",
+  "../../docs/protocols/uqais-v0.9.md":"ac6eead662f173c8bcc73da7f40bb9fd5f40b604554d279f3660244aa48da08d"},
+ "values":"content, alpha, planning_rate and max_n are read from ../interaction-v09/design.json",
+ "band":"docs/protocols/uqais-v0.8.md step 4, two-sided DKW, family read as comparisons made together",
+ "window_length":null,
+ "window_length_reason":"no source gives one, it is the owner's checking budget",
+ "check_count_default":"the state's step 6 calibration count",
+ "rounds_default":1,
+ "seed":{"test":110101,"key":"[seed, zero-based state index, zero-based window index]"},
+ "frozen":{
+  "slots":[1,2,3,4],
+  "checks":[36,42,46,49],
+  "accept_up_to_misses":[0,0,0,0],
+  "fail_from_misses":[8,10,11,12],
+  "no_accept_below":36,
+  "synthetic_window":360,
+  "synthetic_picks_sha256":"e9336a71ffaf8581ff6471f6dcaaf09a1517a4264e5e2b554f2f21287712cbcd"}
+}
