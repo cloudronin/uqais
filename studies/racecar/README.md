@@ -63,6 +63,12 @@ Root folder `/Users/vishnu/racecar`:
   A case that still misses is marked `excluded` in its `summary.json` and must stay out of the training data.
 - **Averaged fields:** by default `surface.npz` and `planes.npz` hold the last iteration only. With `--avg-fields`
   they also hold averages (`pMean`, `wallShearStressMean`) over the same iterations as the forces (D-107).
+  The batch pauses before any CFD if a finished case was saved the other way, so one dataset never mixes the two.
+- **Settings and restarts:** the start-at-login file passes `--root` and nothing else, so a restart knows only
+  what `batch-config.json` says. A start that names `--h0`, `--iters`, `--max-iters`, `--avg-fields`
+  (or `--no-avg-fields`) or `--heartbeat-cmd` saves it there before any case runs, and every restart keeps it.
+  `--max-cases` is not saved: it limits one start. If the start-at-login file is installed, a batch that stopped
+  at its `--max-cases` runs on through the plan at the next login; leave a `STOP` file to hold it.
 - `touch STOP`: stop after the current case. `PAUSED`: written when free disk falls under
   15 GB, the first case fails its checks, three runs in a row fail, or OpenFOAM cannot be started; delete it to resume.
 - **After a restart** the batch skips finished cases and starts a cut-off case over. A failed case runs once more

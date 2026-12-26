@@ -7,6 +7,10 @@
   and starts it again if it crashes. It does not restart it after a clean exit (finished,
   stopped with the STOP file, or paused for disk space). The batch itself skips finished cases.
 
+  It passes the root and nothing else. Every other setting of the batch is read from
+  batch-config.json in that folder; the batch writes there what a start names on its command
+  line (batch.py, SAVED), so a restart runs the cases as that start did. Do not add settings here.
+
   Install:   cp com.uqais.racecar-batch.plist ~/Library/LaunchAgents/
              launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.uqais.racecar-batch.plist
   Remove:    launchctl bootout gui/$(id -u)/com.uqais.racecar-batch

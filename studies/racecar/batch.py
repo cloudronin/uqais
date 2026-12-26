@@ -29,6 +29,13 @@ Behaviour (spec "Where the CFD runs", and Vishnu's instructions of 2026-12-06):
 - **One speed.** The batch trains at one free-stream speed (cfd/speed.py U_INF). It pauses before any
   CFD if the plan names a speed, or if a finished case it would count ran at another one. Speed is
   the experiment's hidden variable, so its cases are run apart (run_case --speed, another folder).
+- **A restart runs the cases as the start did.** A restart is started with --root alone (launchd/), so
+  <root>/batch-config.json is all it knows. A start that names --h0, --iters, --max-iters, --avg-fields,
+  --no-avg-fields or --heartbeat-cmd on the command line saves it to that file ("h0", "iters", "max_iters",
+  "avg_fields", "heartbeat_cmd") before any case runs. --max-cases is not saved: it limits one start, and a
+  restart runs on through the plan.
+- **One kind of fields.** The batch pauses before any CFD if a finished case it would count was saved with
+  averaged fields (D-107) and this start would save none, or the other way round.
 - **Sign of life.** While it runs it writes <root>/heartbeat.json every 10 minutes and, with
   --heartbeat-cmd, sends it off the machine (heartbeat.py).
 - **Stop at any time:** `touch <root>/STOP` (the batch finishes the current case, then exits),
@@ -193,6 +200,44 @@ def speed_problem(rows, data_root):
     return None
 
 
+def has_avg_fields(data_root, cid):
+    """Whether a finished case was run with averaged fields (cfd/run_case.py records where they start)."""
+    return json.loads((data_root / cid / "summary.json").read_text()).get("field_avg_start") is not None
+
+
+def fields_problem(rows, data_root, avg_fields):
+    """Why this start and its finished cases would mix cases with and without averaged fields, or None."""
+    for r in rows:
+        cid = r["case_id"]
+        if not done(data_root, cid) or has_avg_fields(data_root, cid) == avg_fields:
+            continue
+        if avg_fields:
+            return (f"finished case {cid} has no averaged fields, but this batch saves them; move dataset/{cid} away "
+                    f"so that it runs again, or start once with --no-avg-fields to run every case without them")
+        return (f"finished case {cid} has averaged fields, but this start would save none; start once with "
+                f"--avg-fields, or set \"avg_fields\": true in batch-config.json")
+    return None
+
+
+# what a start may name on the command line and a restart must still know: every setting that changes how a
+# case is run or where the sign of life goes. Not --max-cases, which limits one start, nor the plan's files.
+SAVED = ("h0", "iters", "max_iters", "avg_fields", "heartbeat_cmd")
+
+
+def save_settings(cfg_path, cfg, given):
+    """Write the settings named on the command line into batch-config.json; returns the ones that changed it.
+    The file is replaced in one step and forced to disk first, so a power cut leaves the old or the new one."""
+    new = {k: given[k] for k in SAVED if given.get(k) is not None and cfg.get(k) != given[k]}
+    if new:
+        tmp = cfg_path.with_name(cfg_path.name + ".tmp")
+        with open(tmp, "w") as f:
+            f.write(json.dumps({**cfg, **new}, indent=2) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, cfg_path)
+    return new
+
+
 def free_gb(path):
     return shutil.disk_usage(path).free / 1024**3
 
@@ -280,11 +325,13 @@ def main(argv=None, run_case=None, preflight=None):
     ap.add_argument("--design", default=str(HERE / "design.csv"))
     ap.add_argument("--reserve", default=str(HERE / "reserve.csv"))
     ap.add_argument("--exception", default=str(HERE / "base-car-exception.json"))
-    ap.add_argument("--h0", type=float, default=None)
+    ap.add_argument("--h0", type=float, default=None, help="mesh size, m. This, --iters, --max-iters and "
+                    "--heartbeat-cmd are saved to batch-config.json when given, so a restart keeps them")
     ap.add_argument("--iters", type=int, default=None)
     ap.add_argument("--max-iters", type=int, default=None, help=f"cap for a case that misses the average rule (default {MAX_ITER})")
-    ap.add_argument("--avg-fields", action="store_true", help="also save the surface fields averaged over the same "
-                    "iterations as the forces (default: the last iteration only)")
+    ap.add_argument("--avg-fields", action=argparse.BooleanOptionalAction, default=None, help="also save the surface "
+                    "fields averaged over the same iterations as the forces. Saved to batch-config.json, so a restart "
+                    "keeps it (default: \"avg_fields\" in batch-config.json, or the last iteration only)")
     ap.add_argument("--max-cases", type=int, default=None)
     ap.add_argument("--heartbeat-cmd", default=None, help="shell command that carries the file $HEARTBEAT off this "
                     "machine; run after every write of it (default: \"heartbeat_cmd\" in batch-config.json, or none)")
@@ -298,6 +345,10 @@ def main(argv=None, run_case=None, preflight=None):
     if not h0 or not iters:
         print("batch: no mesh level / iteration count set (batch-config.json); refusing to start")
         return 2
+    if not isinstance(cfg.get("avg_fields", False), bool):
+        print("batch: \"avg_fields\" in batch-config.json must be true or false; refusing to start")
+        return 2
+    avg_fields = cfg.get("avg_fields", False) if a.avg_fields is None else a.avg_fields
     exception = read_exception(a.exception)
     data_root, runs_root, log = root / "dataset", root / "runs", root / "batch.log"
     data_root.mkdir(parents=True, exist_ok=True)
@@ -318,6 +369,10 @@ def main(argv=None, run_case=None, preflight=None):
 
     beat, ended = None, "stopped"
     try:
+        saved = save_settings(cfg_path, cfg, {"h0": a.h0, "iters": a.iters, "max_iters": a.max_iters,
+                                              "avg_fields": a.avg_fields, "heartbeat_cmd": a.heartbeat_cmd})
+        if saved:
+            log_line(log, f"# {_utc()}  saved to {cfg_path.name}, for every restart: {json.dumps(saved)}")
         with open(a.design) as f:
             rows = sorted(csv.DictReader(f), key=lambda r: int(r["run_order"]))
         reserve = read_reserve(a.reserve)
@@ -333,7 +388,7 @@ def main(argv=None, run_case=None, preflight=None):
             log_line(log, f"# {_utc()}  PAUSED: {msg}")
             notify(msg)
 
-        mixed = speed_problem(rows + reserve, data_root)
+        mixed = speed_problem(rows + reserve, data_root) or fields_problem(rows + reserve, data_root, avg_fields)
         if mixed:
             pause(mixed)
             return 0
@@ -411,7 +466,7 @@ def main(argv=None, run_case=None, preflight=None):
                 beat.case = cid
                 try:
                     s = run_case(cid, params, h0, runs_root, data_root, end_iter=iters, max_iter=max_iter,
-                                 avg_fields=a.avg_fields)
+                                 avg_fields=avg_fields)
                 except FileNotFoundError as e:
                     if e.filename not in ("openfoam", "bash"):
                         raise

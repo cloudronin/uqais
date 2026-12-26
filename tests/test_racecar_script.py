@@ -1223,6 +1223,158 @@ class BatchRunner(unittest.TestCase):
                            run_case=run, preflight=_PASS)
         self.assertEqual(asked, [False, True])
 
+    def _averaging(self, asked, cut=()):
+        """A run_case that records, as the real one does, where a case's field averages start, and adds
+        (case, avg_fields) to `asked`. A case named in `cut` (a set the test may change) is cut off as by a
+        power cut: nothing of it is saved."""
+        ok = self._fake_run_case([])
+
+        def run(cid, params, h0, runs_root, data_root, avg_fields=False, **k):
+            asked.append((cid, avg_fields))
+            if cid in cut:
+                raise KeyboardInterrupt
+            s = ok(cid, params, h0, runs_root, data_root, **k)
+            s["field_avg_start"] = 1001 if avg_fields else None
+            (Path(data_root) / cid / "summary.json").write_text(json.dumps(s))
+            return s
+        return run
+
+    def _at_login(self, d, run):
+        """Start the batch as the start-at-login file does, on the plan in folder d, which is also its root."""
+        import plistlib
+        from unittest import mock
+
+        import batch
+
+        args = plistlib.loads((RACECAR / "launchd" / "com.uqais.racecar-batch.plist").read_bytes())["ProgramArguments"]
+        self.assertEqual(args[1:], ["/Users/vishnu/racecar/uqais/studies/racecar/batch.py", "--root", "/Users/vishnu/racecar"],
+                         "a restart knows the root only; what else it needs must be in batch-config.json")
+        with mock.patch.object(batch, "HERE", Path(d)), mock.patch.object(batch, "notify", lambda msg: None):
+            return batch.main(["--root", d], run_case=run, preflight=_PASS)
+
+    def test_a_restart_keeps_the_averaged_fields(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d) / "batch-config.json"
+            cfg.write_text(json.dumps({"h0": 0.32, "iters": 10, "note": "kept"}))
+            asked = []
+            run = self._averaging(asked)
+            # started by hand with averaged fields; one case finishes, then the machine restarts
+            batch.main(["--root", d, "--design", str(self._design(d, 3)), "--avg-fields", "--max-cases", "1"],
+                       run_case=run, preflight=_PASS)
+            self.assertEqual(json.loads(cfg.read_text()), {"h0": 0.32, "iters": 10, "note": "kept", "avg_fields": True})
+            self.assertEqual(self._at_login(d, run), 0)
+            self.assertEqual(self._at_login(d, run), 0)                    # and once more: nothing left to run
+            self.assertEqual(asked, [("c000", True), ("c001", True), ("c002", True)])
+            self.assertFalse((Path(d) / "PAUSED").exists())
+            self.assertEqual((Path(d) / "batch.log").read_text().count("saved to batch-config.json"), 1)
+            self.assertEqual(list(Path(d).glob("*.tmp")), [])
+
+    def test_a_restart_keeps_every_setting_the_start_named(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d) / "batch-config.json"
+            cfg.write_text(json.dumps({"h0": 0.32, "iters": 2500}))                  # what the folder held before
+            ran = []
+
+            def run(cid, params, h0, runs_root, data_root, end_iter, max_iter=None, avg_fields=False):
+                ran.append((cid, h0, end_iter, max_iter, avg_fields))
+                return self._averaging([])(cid, params, h0, runs_root, data_root, end_iter=end_iter, avg_fields=avg_fields)
+
+            sent = Path(d) / "sent"
+            batch.main(["--root", d, "--design", str(self._design(d, 3)), "--h0", "0.25", "--iters", "3000", "--max-iters",
+                        "6000", "--avg-fields", "--heartbeat-cmd", f"echo x >> '{sent}'", "--max-cases", "1"],
+                       run_case=run, preflight=_PASS)
+            before = len(sent.read_text().splitlines())
+            self.assertEqual(json.loads(cfg.read_text()), {"h0": 0.25, "iters": 3000, "max_iters": 6000, "avg_fields": True,
+                                                           "heartbeat_cmd": f"echo x >> '{sent}'"})
+            self.assertEqual(self._at_login(d, run), 0)
+            self.assertEqual(ran, [(c, 0.25, 3000, 6000, True) for c in ("c000", "c001", "c002")])
+            self.assertGreater(len(sent.read_text().splitlines()), before, "the restart sends its sign of life too")
+            self.assertNotIn("max_cases", json.loads(cfg.read_text()))                # one start's limit, not the batch's
+
+    def test_a_restart_before_any_case_finished_keeps_them_too(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "batch-config.json").write_text(json.dumps({"h0": 0.32, "iters": 10}))
+            asked, cut = [], {"c000"}
+            run = self._averaging(asked, cut)
+            with self.assertRaises(KeyboardInterrupt):                      # the power goes during the first case
+                batch.main(["--root", d, "--design", str(self._design(d, 2)), "--avg-fields"], run_case=run, preflight=_PASS)
+            cut.clear()
+            self.assertEqual(self._at_login(d, run), 0)
+            self.assertEqual(asked, [("c000", True), ("c000", True), ("c001", True)])
+
+    def test_averaged_fields_can_be_set_in_the_file_and_switched_off(self):
+        import batch
+
+        for in_file, flag, want, after in ((True, [], True, True), (True, ["--no-avg-fields"], False, False),
+                                           (False, [], False, False), (None, [], False, None),
+                                           (None, ["--no-avg-fields"], False, False)):
+            with tempfile.TemporaryDirectory() as d:
+                cfg = Path(d) / "batch-config.json"
+                cfg.write_text(json.dumps({"h0": 0.32, "iters": 10, **({} if in_file is None else {"avg_fields": in_file})}))
+                asked = []
+                batch.main(["--root", d, "--design", str(self._design(d, 1)), *flag], run_case=self._averaging(asked), preflight=_PASS)
+                self.assertEqual(asked, [("c000", want)], (in_file, flag))
+                self.assertEqual(json.loads(cfg.read_text()).get("avg_fields"), after, (in_file, flag))
+        with tempfile.TemporaryDirectory() as d:                            # "yes" is not a yes: say so, run nothing
+            (Path(d) / "batch-config.json").write_text(json.dumps({"h0": 0.32, "iters": 10, "avg_fields": "false"}))
+            asked = []
+            self.assertEqual(batch.main(["--root", d, "--design", str(self._design(d, 1))], run_case=self._averaging(asked),
+                                        preflight=_PASS), 2)
+            self.assertEqual(asked, [])
+
+    def test_a_start_that_names_no_setting_writes_no_file(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(batch.save_settings(Path(d) / "batch-config.json", {}, {"avg_fields": None}), {})
+            self.assertEqual(list(Path(d).iterdir()), [])
+            self.assertEqual(batch.save_settings(Path(d) / "batch-config.json", {"avg_fields": True}, {"avg_fields": True}), {})
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_the_batch_does_not_mix_cases_with_and_without_averaged_fields(self):
+        import batch
+
+        for first, then, why in (([], ["--avg-fields"], "c000 has no averaged fields"),
+                                 (["--avg-fields"], ["--no-avg-fields"], "c000 has averaged fields")):
+            with tempfile.TemporaryDirectory() as d:
+                args = ["--root", d, "--design", str(self._design(d, 2)), "--h0", "0.32", "--iters", "10"]
+                asked = []
+                run = self._averaging(asked)
+                batch.main(args + first + ["--max-cases", "1"], run_case=run, preflight=_PASS)
+                self.assertEqual(len(asked), 1)
+                self._start_with(args + then, run)
+                self.assertEqual(len(asked), 1, "no case may run")
+                self.assertIn(why, (Path(d) / "PAUSED").read_text())
+                (Path(d) / "PAUSED").unlink()
+                self._start_with(args + first if first else args + ["--no-avg-fields"], run)   # the way it began: goes on
+                self.assertEqual([c for c, _ in asked], ["c000", "c001"])
+                self.assertFalse((Path(d) / "PAUSED").exists())
+
+    def _start_with(self, args, run):
+        from unittest import mock
+
+        import batch
+
+        with mock.patch.object(batch, "notify", lambda msg: None):
+            self.assertEqual(batch.main(args, run_case=run, preflight=_PASS), 0)
+
+    def test_a_case_from_before_the_option_counts_as_one_without_averages(self):
+        import batch
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "c000").mkdir()
+            (root / "c000" / "summary.json").write_text(json.dumps({"kept_files_verified": True}))
+            rows = [{"case_id": "c000"}, {"case_id": "c001"}]            # c001 has not run
+            self.assertIsNone(batch.fields_problem(rows, root, False))
+            self.assertIn("c000 has no averaged fields", batch.fields_problem(rows, root, True))
+
     def test_disk_guard_pauses_before_a_case(self):
         import batch
 
