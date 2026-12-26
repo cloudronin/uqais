@@ -419,11 +419,13 @@ def drop_fields(case, iteration):
 
 def field_average(case, start, end):
     """How many iterations each saved field average covers, from the state OpenFOAM keeps beside the last
-    written fields. "complete" is False if any average does not cover every iteration from start to end:
+    written fields (in one file of all function objects, or on the openfoam.org line in one of its own).
+    "complete" is False if any average does not cover every iteration from start to end:
     a continuation that restarts the averages says so only in the solver's log (h05l_long)."""
-    p = case / "processor0" / str(end) / "uniform" / "functionObjects" / "functionObjectProperties"
-    m = re.search(r"^fieldAverage1\s*\{(.*?)^\}", p.read_text() if p.exists() else "", re.S | re.M)
-    n = {k: int(v) for k, v in re.findall(r"(\w+)\s*\{\s*totalIter\s+(\d+);", m.group(1) if m else "")}
+    state = case / "processor0" / str(end) / "uniform"
+    files = [state / "functionObjects" / "functionObjectProperties", state / "fieldAverage1Properties"]
+    text = "".join(p.read_text(errors="replace") for p in files if p.exists())
+    n = {k: int(v) for k, v in re.findall(r"(\w+)\s*\{\s*totalIter\s+(\d+);", text)}
     want = end - start + 1
     return {"window": [start, end], "iterations": n,
             "complete": {"p", "wallShearStress"} <= set(n) and all(v == want for v in n.values())}

@@ -26,6 +26,7 @@ open. Labels: **measured** (our run), **read** (read in that line's own source o
   versions 13 and 14 (table below, last section).
 - The v2606 case files are byte for byte what `main` (e429415) wrote. Checked for four cases (with
   and without field averaging, at 50 and 25 m/s) by writing each with both versions of the writer.
+  Since D-107 a case with field averaging differs from that by one word (`restartOnRestart false`).
 - **Measured, 2026-12-25: the case runs on OpenFOAM 12** (build 12-0b487fc98b88, compiled from the
   Foundation's source on a 4-core Linux cloud machine, system Open MPI and scotch). `cfd.line_check`,
   the nominal car, background cell 0.64 m, 4 processes, 20 iterations: every stage yes. 483,524 cells;
@@ -95,7 +96,7 @@ Version 12 source: github.com/OpenFOAM/OpenFOAM-12, commit 0b487fc. Paths below 
 | 12 | Residuals | `solverInfo` writes `solverInfo.dat` (`Ux_initial`, `p_initial`, ...) | No `solverInfo`. `residuals` writes `residuals.dat`: the first solve's initial residual per field, `Ux Uy Uz p k omega` | `run_case.residuals()` reads either into the same keys, so the pressure check (D-45) reads the same quantity | read: `src/functionObjects/utilities/residuals/residuals.H`, `residualsTemplates.C`. claimed: https://doc.openfoam.com/2606/tools/post-processing/function-objects/utilities/solverInfo |
 | 13 | Total pressure | `pressure` with `mode total;` | `pressure` with `calcTotal yes; calcCoeff no;` | Same result name (`pTotal`), same reference (0), same density (1) | read: `src/functionObjects/field/pressure/pressure.H`, `pressure.C` |
 | 14 | Kept surfaces | `surfaces { ... }` (a dictionary); `cuttingPlane` with `bounds`; `formatOptions` | `surfaces ( ... )` (a list); `cutPlane` with `planeType pointAndNormal`, no `bounds`; `writeFormat binary;`. One VTK file per surface, same file names | The planes come whole, so `run_case` crops each to the same box (`case.PLANES`) by face centre. v2606 cuts by cell, so the edge faces can differ by one row | read: `src/sampling/sampledSurface/sampledSurfaces/sampledSurfaces.C`, `.../sampledCutPlane/sampledCutPlane.C`, `.../writers/vtk/vtkSurfaceWriter.C` |
-| 15 | Field averages (floor-alone runs only) | per field: `p { mean on; prime2Mean off; base iteration; }` | for all fields: `base iteration; mean yes; prime2Mean no; fields (...);` | Written in that line's form | read: `src/functionObjects/field/fieldAverage/fieldAverage.H` |
+| 15 | Field averages (`--avg-fields`, D-107, and the floor-alone runs) | per field: `p { mean on; prime2Mean off; base iteration; }`; the first iteration is `timeStart`; how many iterations they cover is kept in `uniform/functionObjects/functionObjectProperties` | for all fields: `base iteration; mean yes; prime2Mean no; fields (...);`; the first iteration is `startTime` (`timeStart` is not read, so the averages would begin at iteration 1); the count is kept in `uniform/fieldAverage1Properties` | Written in that line's form (until D-107 it said `timeStart`); `run_case.field_average()` reads either count and fails the case's check if it is wrong | read in 12, 13 and 14, **not run**: `src/functionObjects/field/fieldAverage/fieldAverage.C`, `src/OpenFOAM/db/functionObjects/timeControl/timeControlFunctionObject.C` (12) and `timeControl.C` (13, 14) |
 
 ### The same in both, checked
 

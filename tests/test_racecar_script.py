@@ -467,6 +467,12 @@ class AverageRule(unittest.TestCase):
             p.parent.mkdir(parents=True)
             p.write_text(self._averages(1500).replace("wallShearStress", "other"))
             self.assertFalse(field_average(Path(d), 1001, 2500)["complete"])
+            p.unlink()                                                    # the openfoam.org line keeps its own file
+            (Path(d) / "processor0/2500/uniform/fieldAverage1Properties").write_text(
+                "".join(f"{k}\n{{\n    totalIter       1500;\n    totalTime       1500;\n}}\n\n" for k in ("p", "U", "pTotal", "wallShearStress")))
+            fa = field_average(Path(d), 1001, 2500)
+            self.assertEqual((fa["complete"], fa["iterations"]["wallShearStress"]), (True, 1500))
+            self.assertFalse(field_average(Path(d), 1, 2500)["complete"])
 
     def test_other_field_windows_are_refused(self):
         from unittest import mock
@@ -553,6 +559,18 @@ class TwoOpenFoamLines(unittest.TestCase):
             # the same objects under the same names, so the kept files have the same layout
             names = lambda text: re.findall(r"^    (\w+)\n    \{", text, flags=re.M)
             self.assertEqual(names((a / "system/controlDict").read_text()), names(cd))
+
+    def test_field_averages_start_and_carry_on_in_each_lines_words(self):
+        """The openfoam.org line reads startTime; with timeStart it would average from iteration 1 (read in 12, 13, 14)."""
+        with tempfile.TemporaryDirectory() as d:
+            for line, start in (("opencfd", "timeStart"), ("foundation", "startTime")):
+                self.assertNotIn("Mean", (self._write(d, line)[0] / "system/controlDict").read_text().replace("prime2Mean", ""))
+                cd = (self._write(d, line, field_avg_start=1001)[0] / "system/controlDict").read_text()
+                block = cd[cd.index("    fieldAverage1"):cd.index("    surfacesOut")]
+                self.assertIn(f"{start} 1001;", block)
+                self.assertNotIn({"timeStart": "startTime", "startTime": "timeStart"}[start], block)
+                self.assertIn("restartOnRestart false;", block)
+                self.assertIn("fields (p wallShearStress yPlus pTotal U pMean wallShearStressMean pTotalMean UMean);", cd)
 
     def test_the_cut_planes_are_the_same_three(self):
         """v2606 cuts each plane to a box in the solver; version 12 cannot, so the reader crops to the same box."""
