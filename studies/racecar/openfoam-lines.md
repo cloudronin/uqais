@@ -46,6 +46,34 @@ open. Labels: **measured** (our run), **read** (read in that line's own source o
   before the first iteration; the reader drops it.
 - Not run: versions 13 and 14, and v2606 with this branch (its case files are unchanged).
 
+## The base car on both lines (measured, 2026-12-25)
+
+Same car (revision D, the nominal parameters), same mesh size (0.32 m), 2500 iterations, 50 m/s, the
+average over iterations 1001 to 2500 with its standard error (D-105). Full car.
+
+| | v2606 (h05l, Mac mini, 6 processes; gate report) | Version 12 (cloud machine, 4 processes) | Difference |
+|---|---|---|---|
+| Cells | about 2.18 million | 2,178,426 | |
+| Drag | 1720 N (SE at most 0.004 m²) | 1722 N, 1.148 m² (SE 0.002 m²) | 2 N, 0.1 %: inside the error bars |
+| Downforce | 1271 N, 0.847 m² (SE 0.012 m²) | 1506 N, 1.004 m² (SE 0.013 m²) | 235 N, 0.157 m², 18 %: about nine times the error bar of the difference (0.018 m²) |
+| D-105 | passes | drag passes; downforce misses the trend check (halves differ by 77 N, 64 N allowed), so the batch would run it on | |
+| Final p residual | 0.0113 | 0.0107 | both above 0.01 |
+| Time | 2.0 to 2.25 h (the mini session's figure) | mesh 449 s, solve 9622 s (2.7 h), peak memory 4.7 GB | |
+
+Version 12, by part: body drag 781 N and downforce 2279 N; wheels drag 941 N and lift 773 N; 97 % of
+the downforce on the front axle. The run's `summary.json` and force history are kept beside this
+branch's patch (not in the repository).
+
+**What this shows.** Drag, the first output of the FlowLearn plan, agrees between the lines on this car.
+Downforce does not: the same words give a different number on the two codes. A reference made on one
+line cannot stand for the other on downforce; each line needs its own reference runs (Vishnu,
+2026-12-25: "reference runs on each line separately and clears separately").
+
+**What it does not show.** Why. The two runs differ in the mesher (row 7), the wall functions (row 10),
+the machine and the number of processes (4 against 6), and nothing here tells them apart. Not
+assessed: version 12's solver on the v2606 mesh (the solver alone), a v2606 run on 4 processes, and
+h05l's split by part beside version 12's. No pass limit is set for the gap.
+
 ## What differs, part by part
 
 Version 12 source: github.com/OpenFOAM/OpenFOAM-12, commit 0b487fc. Paths below are in that tree.
@@ -107,10 +135,8 @@ all three read. Reading source is not proof: the one run so far (version 12) ove
 
 1. **Run the line check on the other versions**: 13 and 14 on the openfoam.org line, and the installed
    version on the openfoam.com line. Rows 6 and 10 are the ones a run on v2606 can still settle.
-2. **The base car on both lines.** Same shape, same mesh size, the average rule as it stands (D-105).
-   Two version 12 runs tell two things apart: on its own mesh (what a version 12 user gets), and on
-   the v2606 mesh (the solver alone). No pass limit is set here: the result is the difference in
-   drag and downforce beside the two error bars.
+2. **Find where the downforce gap comes from**: version 12's solver on a v2606 mesh, and the split by
+   part from the h05l run beside version 12's (table above).
 3. Only `cfd/case.py` and `cfd/run_case.py` know both lines. The batch runner, the mesh study and the
    diagnostic scripts (wheel benchmark, floor alone, known answer, pictures) still call v2606.
 4. The openfoam.com line was not looked at beyond v2606, the version the car runs on: its source
