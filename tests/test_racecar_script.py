@@ -431,6 +431,332 @@ class AverageRule(unittest.TestCase):
             self._run(d, amplitude=20, max_iter=9000)
 
 
+@unittest.skipUnless(HAVE_GEOM, "manifold3d / trimesh / scipy not installed")
+class TwoOpenFoamLines(unittest.TestCase):
+    """D-106: one case, written and read for the openfoam.com line and for the openfoam.org line.
+    No version of either line is fixed; a run records the one it used."""
+
+    def _write(self, d, line, **k):
+        from unittest import mock
+
+        from cfd import case as C
+
+        with mock.patch.object(C, "write_geometry", lambda case, params, parts=None: {n: None for n in C.SURF_LEVELS}):
+            meta = C.write_case(Path(d) / line, {}, 0.32, line=line, **k)
+        return Path(d) / line, meta
+
+    def test_the_default_line_is_the_one_the_results_ran_on(self):
+        from cfd import case as C
+
+        self.assertEqual(C.LINE, "opencfd")
+        with tempfile.TemporaryDirectory() as d:
+            case, meta = self._write(d, "opencfd")
+            self.assertEqual(meta["openfoam_line"], "opencfd")
+            self.assertIn("application     simpleFoam;", (case / "system/controlDict").read_text())
+            for f in ("constant/transportProperties", "constant/turbulenceProperties", "system/surfaceFeatureExtractDict"):
+                self.assertTrue((case / f).exists(), f)
+            with self.assertRaises(ValueError):
+                C.write_case(Path(d) / "x", {}, 0.32, line="v12")
+
+    def test_version_12_gets_its_own_words_and_the_same_setup(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, _ = self._write(d, "opencfd")
+            b, meta = self._write(d, "foundation")
+            self.assertEqual(meta["openfoam_line"], "foundation")
+            cd = (b / "system/controlDict").read_text()
+            self.assertIn("application     foamRun;", cd)
+            self.assertIn("solver          incompressibleFluid;", cd)
+            for word in ("solverInfo", "mode total", "cuttingPlane", "bounds"):   # v2606's words only
+                self.assertNotIn(word, cd)
+            for word in ("type residuals;", "calcTotal yes;", "type cutPlane; planeType pointAndNormal;",
+                         'libs ("libforces.so")'):
+                self.assertIn(word, cd)
+            for f in ("constant/physicalProperties", "constant/momentumTransport", "system/surfaceFeaturesDict"):
+                self.assertTrue((b / f).exists(), f)
+            for f in ("constant/transportProperties", "constant/turbulenceProperties", "system/surfaceFeatureExtractDict"):
+                self.assertFalse((b / f).exists(), f)
+            self.assertIn("caseDicts/mesh/generation/meshQualityDict", (b / "system/snappyHexMeshDict").read_text())
+            run = (b / "Allrun").read_text()
+            self.assertIn("potentialFoam -parallel -writePhi", run)
+            self.assertIn("foamRun -parallel > log.foamRun 2>&1", run)
+            self.assertIn("surfaceFeatures > log.surfaceFeatures", run)
+            self.assertNotIn("simpleFoam", run)
+            # the numerics, the mesh blocks and every boundary condition are word for word the same
+            same = ["system/fvSchemes", "system/fvSolution", "system/blockMeshDict", "system/decomposeParDict"] + \
+                   [f"0.orig/{n}" for n in ("U", "p", "k", "omega", "nut")]
+            for f in same:
+                self.assertEqual((a / f).read_bytes(), (b / f).read_bytes(), f)
+            # the mesher's dictionary differs only in how a surface names its file (version 12 stops
+            # without `file`: measured), in how a refinement box gives its level (`level N`: read by
+            # versions 12, 13 and 14) and in where the quality defaults live
+            from cfd import case as C
+
+            snap = [(x / "system/snappyHexMeshDict").read_text().splitlines() for x in (a, b)]
+            self.assertEqual(len(snap[0]), len(snap[1]))
+            changed = [(x.strip(), y.strip()) for x, y in zip(*snap) if x != y]
+            self.assertEqual(len(changed), len(C.SURF_LEVELS) + len(C.BOXES) + 1)
+            for name, (x, y) in zip(C.SURF_LEVELS, changed):
+                self.assertEqual(x, f"{name}.stl {{ type triSurfaceMesh; name {name}; }}")
+                self.assertEqual(y, f'{name} {{ type triSurfaceMesh; file "{name}.stl"; }}')
+            for (name, lv, _, _), (x, y) in zip(C.BOXES, changed[len(C.SURF_LEVELS):-1]):
+                self.assertEqual(x, f"{name} {{ mode inside; levels ((1e15 {lv})); }}")
+                self.assertEqual(y, f"{name} {{ mode inside; level {lv}; }}")
+            self.assertIn("meshQualityDict", changed[-1][0])
+            # the same objects under the same names, so the kept files have the same layout
+            names = lambda text: re.findall(r"^    (\w+)\n    \{", text, flags=re.M)
+            self.assertEqual(names((a / "system/controlDict").read_text()), names(cd))
+
+    def test_the_cut_planes_are_the_same_three(self):
+        """v2606 cuts each plane to a box in the solver; version 12 cannot, so the reader crops to the same box."""
+        from cfd import case as C
+
+        with tempfile.TemporaryDirectory() as d:
+            a, _ = self._write(d, "opencfd")
+            text = (a / "system/controlDict").read_text()
+            for name, (pt, nm, (lo, hi)) in C.PLANES.items():
+                vec = lambda v: "(" + " ".join(str(x) for x in v) + ")"
+                self.assertIn(f"{name} {{ type cuttingPlane; point {vec(pt)}; normal {vec(nm)};", text)
+                self.assertIn(f"bounds {vec(lo)} {vec(hi)};", text)
+
+    def test_continuing_a_version_12_case_moves_its_end(self):
+        from cfd.run_case import set_end_time
+
+        with tempfile.TemporaryDirectory() as d:
+            b, _ = self._write(d, "foundation")
+            set_end_time(b, 3000)
+            cd = (b / "system/controlDict").read_text()
+            self.assertIn("endTime         3000;", cd)
+            self.assertIn("writeInterval   3000;", cd)
+            self.assertIn("writeControl timeStep; writeInterval 1;", cd)     # the forces still write every iteration
+
+    def test_the_version_12_script_runs_its_stages_in_order(self):
+        """The real Allrun for version 12, with stand-ins for every program: no OpenFOAM is started."""
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as d:
+            case, _ = self._write(d, "foundation")
+            (case / "0.orig").mkdir(exist_ok=True)
+            (case / "processor0").mkdir()
+            fake = Path(d) / "bin"
+            fake.mkdir()
+            for prog in ("blockMesh", "surfaceFeatures", "decomposePar", "mpirun"):
+                (fake / prog).write_text(f'#!/bin/sh\necho {prog} "$@" >> calls.txt\n')
+                (fake / prog).chmod(0o755)
+            env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}"}
+            env["WM_PROJECT_VERSION"] = "12"
+            subprocess.run(["./Allrun"], cwd=case, env=env, check=True)
+            subprocess.run(["./Allrun", "continue", "3000"], cwd=case, env=env, check=True)
+            self.assertEqual((case / "calls.txt").read_text().splitlines(), [
+                "blockMesh", "surfaceFeatures", "decomposePar -noFields -force",
+                "mpirun -np 6 snappyHexMesh -overwrite -parallel",
+                "mpirun -np 6 splitMeshRegions -parallel -largestOnly -overwrite",    # stray cells out (measured need)
+                "mpirun -np 6 checkMesh -parallel -constant",
+                "mpirun -np 6 potentialFoam -parallel -writePhi", "mpirun -np 6 foamRun -parallel",
+                "mpirun -np 6 foamRun -parallel"])
+            self.assertEqual([ln.split()[1] for ln in (case / "stages.txt").read_text().splitlines()],
+                             ["start", "mesh_start", "mesh_end", "solve_start", "solve_end", "solve_start", "solve_end"])
+            for log in ("log.foamRun", "log.foamRun.3000", "log.surfaceFeatures", "log.potentialFoam"):
+                self.assertTrue((case / log).exists(), log)
+            self.assertTrue((case / "processor0" / "0").is_dir())          # the start fields were copied in
+            (case / "calls.txt").unlink()
+            env["WM_PROJECT_VERSION"] = "14"                               # its flags were renamed (read, not run)
+            subprocess.run(["./Allrun", "mesh"], cwd=case, env=env, check=True)
+            self.assertIn("mpirun -np 6 splitMeshRegions -parallel -disconnected -largest", (case / "calls.txt").read_text().splitlines())
+
+    def _both_layouts(self, d, n=1200):
+        """The same half-car force and moment history written in each line's file layout."""
+        import numpy as np
+
+        rng = np.random.default_rng(1)
+        it = np.arange(1.0, n + 1)
+        fp, fv, mp, mv = (rng.normal(0, 50, (n, 3)) for _ in range(4))
+        a, b = Path(d) / "a", Path(d) / "b"
+        for case in (a, b):
+            (case / "postProcessing/forcesAll/0").mkdir(parents=True)
+        np.savetxt(a / "postProcessing/forcesAll/0/force.dat", np.column_stack([it, fp + fv, fp, fv]), header="Time total pressure viscous")
+        np.savetxt(a / "postProcessing/forcesAll/0/moment.dat", np.column_stack([it, mp + mv, mp, mv]), header="Time total pressure viscous")
+        vec = lambda v: "(" + " ".join(repr(float(x)) for x in v) + ")"
+        with open(b / "postProcessing/forcesAll/0/forces.dat", "w") as f:
+            f.write("# Forces\n# CofR                : (1.8 0 0)\n# Time                \tforces(pressure viscous)\tmoments(pressure viscous)\n")
+            f.write("0               \t((0 0 0) (9.8 -0.1 0.2)) ((0 0 0) (0.06 4.6 -5.2))\n")   # the row before iteration 1
+            for i in range(n):
+                f.write(f"{int(it[i])}              \t({vec(fp[i])} {vec(fv[i])}) ({vec(mp[i])} {vec(mv[i])})\n")
+        return a, b
+
+    def test_forces_and_balance_read_the_same_from_either_layout(self):
+        import numpy as np
+
+        from cfd import run_case as rc
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b = self._both_layouts(d)
+            (ia, fa), (ib, fb) = rc.forces(a, "forcesAll"), rc.forces(b, "forcesAll")
+            np.testing.assert_array_equal(ia, ib)
+            np.testing.assert_allclose(fa, fb, rtol=1e-12, atol=1e-9)
+            ba, bb = rc.balance(a, n=500), rc.balance(b, n=500)
+            for k in ba:
+                self.assertAlmostEqual(ba[k], bb[k], places=6, msg=k)
+            # a continuation writes a second folder; the later rows win, as for v2606
+            (b / "postProcessing/forcesAll/1000").mkdir()
+            (b / "postProcessing/forcesAll/1000/forces.dat").write_text(
+                "# Time forces(pressure viscous) moments(pressure viscous)\n"
+                "1001 ((1 2 3) (10 20 30)) ((0 0 0) (0 0 0))\n1002 ((1 2 3) (10 20 30)) ((0 0 0) (0 0 0))\n")
+            it, f = rc.forces(b, "forcesAll")
+            self.assertEqual(int(it[-1]), 1002)
+            self.assertEqual(len(it), 1002)
+            np.testing.assert_allclose(f[-1], [22.0, 44.0, 66.0])          # pressure + viscous, half car doubled
+            # a porous part (19 columns) is not this case; say so instead of misreading it
+            (b / "postProcessing/forcesAll/1000/forces.dat").write_text("1001 ((1 2 3) (1 2 3) (1 2 3)) ((0 0 0) (0 0 0) (0 0 0))\n")
+            (b / "postProcessing/forcesAll/0/forces.dat").unlink()
+            with self.assertRaises(ValueError):
+                rc.forces(b, "forcesAll")
+
+    def test_residuals_read_from_either_file(self):
+        from cfd import run_case as rc
+
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a", Path(d) / "b"
+            for case in (a, b):
+                (case / "postProcessing/residuals/0").mkdir(parents=True)
+            (a / "postProcessing/residuals/0/solverInfo.dat").write_text(
+                "# Solver information\n# Time U_solver Ux_initial Ux_final Ux_iters p_solver p_initial p_final p_iters\n"
+                "2500 smoothSolver 1e-5 1e-7 2 GAMG 8e-3 4e-4 3\n")
+            (b / "postProcessing/residuals/0/residuals.dat").write_text(
+                "# Residuals\n# Time          \tUx\tUy\tUz\tp\tk\tomega\n2499\t1\t1\t1\t1\t1\t1\n2500\t1e-5\t2e-5\t3e-5\t8e-3\t1e-4\tN/A\n")
+            ra, rb = rc.residuals(a), rc.residuals(b)
+            self.assertEqual(ra["p"], rb["p"])
+            self.assertEqual(ra["Ux"], rb["Ux"])
+            self.assertEqual(rb["k"], 1e-4)
+            self.assertNotIn("omega", rb)
+
+    def test_a_version_12_plane_is_cropped_to_the_kept_box(self):
+        import numpy as np
+
+        from cfd import run_case as rc
+
+        pts = np.array([[x, y, 0.0] for y in (0.0, 1.0) for x in (0.0, 1.0, 2.0, 3.0)])
+        quads = [np.array([i, i + 1, i + 5, i + 4]) for i in range(3)]       # centres at x = 0.5, 1.5, 2.5
+        m = {"points": pts, "faces": quads, "cell_data": {"p": np.array([1.0, 2.0, 3.0])},
+             "point_data": {"U": np.arange(24.0).reshape(8, 3)}}
+        c = rc._crop(m, (1.0, -1.0, -1.0), (3.0, 2.0, 1.0))
+        self.assertEqual(len(c["faces"]), 2)
+        np.testing.assert_array_equal(c["cell_data"]["p"], [2.0, 3.0])
+        self.assertEqual(len(c["points"]), 6)
+        for f_new, f_old in zip(c["faces"], quads[1:]):
+            np.testing.assert_array_equal(c["points"][f_new], pts[f_old])
+            np.testing.assert_array_equal(c["point_data"]["U"][f_new], m["point_data"]["U"][f_old])
+
+    def test_each_line_is_launched_in_its_own_environment(self):
+        from unittest import mock
+
+        from cfd import run_case as rc
+
+        self.assertEqual(rc.launch("opencfd", "./Allrun mesh"), ["openfoam", "-c", "./Allrun mesh"])
+        with mock.patch.object(rc, "FOUNDATION_BASHRC", "/somewhere/etc/bashrc"):
+            self.assertEqual(rc.launch("foundation", "./Allrun mesh"), ["bash", "-c", '. "/somewhere/etc/bashrc" && ./Allrun mesh'])
+        with mock.patch.object(rc, "FOUNDATION_BASHRC", None):     # the caller's own environment
+            self.assertEqual(rc.launch("foundation", "./Allrun mesh"), ["bash", "-c", "./Allrun mesh"])
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
+            rc.run_case("c", {}, 0.32, Path(d) / "runs", Path(d) / "dataset", line="esi")
+
+    def test_the_version_that_ran_is_read_from_the_logs(self):
+        """No version is fixed in the code: each line's banner says which one ran."""
+        from cfd import run_case as rc
+
+        with tempfile.TemporaryDirectory() as d:
+            case = Path(d)
+            self.assertEqual(rc.openfoam_version(case), {"version": None, "build": None})
+            (case / "log.blockMesh").write_text(
+                "/*---*\\\n  =========                 |\n  \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox\n"
+                "   \\\\    /   O peration     | Website:  https://openfoam.org\n    \\\\  /    A nd           | Version:  14\n"
+                "\\*---*/\nBuild  : 14-9ab74f2c\nExec   : blockMesh\n")
+            self.assertEqual(rc.openfoam_version(case), {"version": "14", "build": "14-9ab74f2c"})
+            (case / "log.blockMesh").write_text(
+                "| \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |\n"
+                "|  \\\\    /   O peration     | Version:  2606                                  |\n"
+                "Build  : _481094fdf3-20260618 OPENFOAM=2606 version=2606\nExec   : blockMesh\n")
+            self.assertEqual(rc.openfoam_version(case), {"version": "2606", "build": "_481094fdf3-20260618"})
+
+    def test_the_line_check_says_yes_or_no_per_stage(self):
+        """cfd/line_check.py: one short case on whatever version is installed; the result names the version."""
+        from cfd import line_check as lc
+
+        good = {"allrun_returncode": 0, "cells": 400_000, "forces": {"all": {"iterations": 20, "drag_N": 1.0, "downforce_N": 2.0}},
+                "residuals": {"p": 0.1}, "yplus": {"body": {}}, "wheel_contact": {"front_contact_ux": 50.0, "rear_contact_ux": 50.0},
+                "kept_files_verified": True, "openfoam_version": "14", "openfoam_build": "14-x", "machine": "m", "finished_utc": "t"}
+        calls = []
+
+        def fake(case_id, params, h0, runs, data, **k):
+            calls.append((case_id, h0, k))
+            return dict(good)
+
+        with tempfile.TemporaryDirectory() as d:
+            args = ["--line", "foundation", "--runs", f"{d}/runs", "--data", f"{d}/data"]
+            self.assertEqual(lc.main(args, run_case=fake), 0)
+            out = json.loads((Path(d) / "data" / "line-check-foundation-14.json").read_text())
+            self.assertTrue(out["runs"])
+            self.assertEqual((out["openfoam_line"], out["openfoam_version"]), ("foundation", "14"))
+            self.assertEqual(calls[0][0], "linecheck_foundation")
+            self.assertEqual(calls[0][2]["line"], "foundation")
+            self.assertFalse(calls[0][2]["mesh_gate"])
+            good["forces"]["all"]["iterations"] = 7                       # the solver stopped early
+            self.assertEqual(lc.main(args, run_case=fake), 1)
+            out = json.loads((Path(d) / "data" / "line-check-foundation-14.json").read_text())
+            self.assertFalse(out["runs"])
+            self.assertFalse(out["stages"]["solver_ran_every_iteration"])
+            self.assertTrue(out["stages"]["mesh_built"])
+
+    def test_a_version_12_case_runs_through_the_same_steps(self):
+        """run_case on the version 12 line, with the solver and the field files stood in for."""
+        import types
+        from unittest import mock
+
+        import numpy as np
+
+        from cfd import run_case as rc
+
+        it, f = AverageRule._history(self, 2500, amplitude=20)
+        seen = []
+
+        def write(case, *a, end_iter, line, **k):
+            (case / "system").mkdir(parents=True)
+            (case / "system" / "controlDict").write_text(f"endTime         {end_iter};\nwriteInterval   {end_iter};\n")
+            return {"openfoam_line": line}
+
+        def popen(cmd, cwd, **k):
+            seen.append(cmd)
+            phase = cmd[2].split("./Allrun ")[1]
+            if phase == "solve":
+                for name in ("forcesAll", "forcesBody", "forcesWheels"):
+                    p = cwd / "postProcessing" / name / "0" / "forces.dat"
+                    p.parent.mkdir(parents=True)
+                    vec = lambda v: "(" + " ".join(repr(float(x)) for x in v) + ")"
+                    p.write_text("".join(f"{int(t)}\t({vec(row / 2)} (0 0 0)) ((0 0 0) (0 0 0))\n" for t, row in zip(it, f)))
+                p = cwd / "postProcessing" / "residuals" / "0" / "residuals.dat"
+                p.parent.mkdir(parents=True)
+                p.write_text("# Time\tp\n2500\t0.004\n")
+                (cwd / "stages.txt").write_text("0 solve_start\n2500 solve_end\n")
+            return types.SimpleNamespace(communicate=lambda: ("", None), returncode=0, pid=0)
+
+        kept = {}
+        stand_ins = {"write_case": write, "geometry_hash": lambda c: "x", "n_cells": lambda c: 1_000_000,
+                     "wheel_contact": lambda c: {"front_contact_ux": 50.0, "rear_contact_ux": 50.0},
+                     "save_dataset": lambda case, out, summary, *a: (out.mkdir(parents=True), kept.update(summary)),
+                     "verify_saved": lambda out: True}
+        with tempfile.TemporaryDirectory() as d, mock.patch.multiple(rc, **stand_ins), \
+                mock.patch.object(rc, "subprocess", mock.Mock(Popen=popen, run=mock.Mock(return_value=mock.Mock(stdout="")))):
+            s = rc.run_case("c", {}, 0.32, Path(d) / "runs", Path(d) / "dataset", mesh_gate=False, line="foundation")
+        self.assertEqual([c[0] for c in seen], ["bash", "bash"])
+        self.assertTrue(seen[0][2].endswith("./Allrun mesh") and seen[1][2].endswith("./Allrun solve"))
+        self.assertEqual(s["openfoam_line"], "foundation")
+        self.assertEqual(kept["openfoam_line"], "foundation")           # save_dataset crops the planes by it
+        self.assertIn("openfoam.org", s["openfoam"])
+        self.assertIsNone(s["openfoam_version"])                        # no log here to read it from
+        self.assertAlmostEqual(s["forces"]["all"]["drag_N"], 1700.0, places=6)
+        self.assertTrue(s["checks"]["converged_p_residual"])
+        self.assertTrue(s["average"]["passes"])
+
+
 class BatchRunner(unittest.TestCase):
     """Resume without redoing finished cases; one log line per case; disk guard."""
 

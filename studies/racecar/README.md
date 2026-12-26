@@ -42,7 +42,12 @@ python -m carscript.check design.csv          # gate H0.3: every planned car is 
 python -m cfd.run_case demo --h0 0.32          # one nominal case end to end
 python -m cfd.run_case slow --speed 25 --max-iters 9000   # at another speed, with the batch's average rule
 python batch.py                                # the batch (reads ../../../batch-config.json)
+python -m cfd.run_case demo_org --h0 0.32 --line foundation   # the same case on the openfoam.org line, D-106
+python -m cfd.line_check --line foundation     # does the installed version run the case? one short case, yes or no per stage
 ```
+
+The second line is OpenFOAM from openfoam.org; `FOUNDATION_BASHRC` names the `etc/bashrc` of the version to run. No
+version is fixed: a run records the one it used. What differs between the lines is in [openfoam-lines.md](openfoam-lines.md).
 
 ## The batch on the Mac mini
 
