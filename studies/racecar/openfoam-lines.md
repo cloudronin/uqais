@@ -70,10 +70,55 @@ Downforce does not: the same words give a different number on the two codes. A r
 line cannot stand for the other on downforce; each line needs its own reference runs (Vishnu,
 2026-12-25: "reference runs on each line separately and clears separately").
 
-**What it does not show.** Why. The two runs differ in the mesher (row 7), the wall functions (row 10),
-the machine and the number of processes (4 against 6), and nothing here tells them apart. Not
-assessed: version 12's solver on the v2606 mesh (the solver alone), a v2606 run on 4 processes, and
-h05l's split by part beside version 12's. No pass limit is set for the gap.
+**What it did not show: why.** That is the next section.
+
+## Why downforce differs between the lines (measured, 2026-12-26)
+
+**Most of the gap is the wall model.** The two lines' `omegaWallFunction` set the turbulence production
+in the cell next to a wall by different formulas (row 10). Version 12 was run again with v2606's two
+formulas in place of its own and nothing else changed: the same mesh files, 4 processes, machine, start
+field and 2500 iterations.
+
+| Average over 1001 to 2500 | v2606 (h05l, gate report) | Version 12 as it is | Version 12 with v2606's wall formulas |
+|---|---|---|---|
+| Downforce | 1271 N (SE 18 N) | 1506 N (SE 20 N) | **1329 N** (SE 14 N) |
+| Drag | 1720 N | 1722 N (SE 3 N) | 1706 N (SE 5 N) |
+| Downforce, front / rear axle | 1351 / −61 N (last 1000 iterations) | 1464 / +42 N | 1390 / −61 N |
+| Body downforce, last 1000 | 2086 N (1291 less the tyres' −795) | 2304 N | 2128 N |
+| Tyre lift, last 1000 | 795 N | 774 N | 791 N |
+| Final p residual | 0.0113 | 0.0107 | 0.0113 |
+| D-105 | passes | downforce misses the trend check | passes |
+
+- **The wall formulas account for 177 N of the 235 N, three quarters of the gap.** They take 74 N off the
+  front axle and 103 N off the rear; 157 N of it is on the body and 20 N on the tyres.
+- **58 N is left** (4.6 % of v2606's figure). The 95 % error bar of that difference is about 51 N (SE 14 and
+  18 N, six blocks each; v2606's SE is the gate report's), so what is left is about the size of its own
+  error bar. It is not told apart: the mesher, the number of processes (4 against 6) and the machine all
+  still differ.
+- **Run length does not explain the gap.** All three figures are the same window. v2606's own later
+  window (2501 to 5000) gives 1306 N, 35 N more (gate report).
+- **The difference, read in both sources.** With u* = Cmu^0.25 sqrt(k) and y the wall cell's distance:
+  - v2606, default `blending binomial; n 2;`: omega = sqrt(omegaVis² + omegaLog²), and
+    G = (nut_w + nu_w) |dU/dn|_w u* / (kappa y), on every wall face.
+  - Version 12, default `blended no;`: above y-plus 11.5, omega = omegaLog and
+    G = (u* |dU/dn|_w y / u+)² / (nu kappa y+); below it, omega = omegaVis and the cell's own G.
+  - The two G are equal only where the wall cell's speed follows the log law: their ratio (12 over v2606)
+    is U_cell / (u+ u*). Where the air speeds up, slows or separates they differ. The car has no wall
+    layers, so every wall face is in this range (y-plus on the body averages about 250).
+  - The omega blend changes omega by under 0.1 % at y-plus 250 and 5 % at y-plus 30. The two formulas
+    were changed together; their shares are not told apart.
+  - No setting on either line gives the other's G: version 12's `blended yes;` is a third blend, and
+    v2606's `blending stepwise;` keeps v2606's G.
+- **The same in both, read:** the k-omega SST equations (v2606's decay terms are off by default),
+  `nutkWallFunction` (same formula; Cmu 0.09, kappa 0.41, E 9.8), and the mesh quality limits but one
+  (row 6).
+- **How it was run:** a copy of version 12's `omegaWallFunction` with those two formulas changed,
+  compiled as a small library and named in `0/omega`. It is a changed copy of OpenFOAM's own code (GPL),
+  so it is not in this repository; the patch and the run's `summary.json` are kept beside the results.
+- **What it means.** The gap comes from how each code models the wall, not from the case files. Neither
+  number is the right one: nothing here is assessed against experiment. Each line keeps its own
+  reference runs (Vishnu, 2026-12-25). Field averages of that run are not used: it was written before
+  D-107, so its averages began at iteration 1 (row 15).
 
 ## What differs, part by part
 
@@ -86,12 +131,12 @@ Version 12 source: github.com/OpenFOAM/OpenFOAM-12, commit 0b487fc. Paths below 
 | 3 | Fluid properties | `constant/transportProperties`: `transportModel Newtonian; nu ...;` | `constant/physicalProperties`: `viscosityModel constant; nu [0 2 -1 0 0 0 0] ...;` | Writes the file that line reads; same value (D-41) | read: `tutorials/incompressibleFluid/motorBikeSteady/constant/physicalProperties` |
 | 4 | Turbulence model file | `constant/turbulenceProperties`: `RAS { RASModel kOmegaSST; }` | `constant/momentumTransport`: `RAS { model kOmegaSST; }` | Writes the file that line reads; same model (D-40) | read: `tutorials/incompressibleFluid/drivaerFastback/constant/momentumTransport` |
 | 5 | Feature edges | `surfaceFeatureExtract`, `system/surfaceFeatureExtractDict` (one block per surface) | `surfaceFeatures`, `system/surfaceFeaturesDict` (`surfaces (...)`, then the same `includedAngle` and `subsetFeatures`). It writes `<name>.eMesh` beside the surfaces; `constant/triSurface` is still read when there is no `constant/geometry` | Writes the other dictionary with the same angle (150) and the same edge choices | read: `applications/utilities/surface/surfaceFeatures/surfaceFeatures.C`, `src/meshTools/searchableSurfaces/searchableSurface/searchableSurface.C` (`geometryDir`) |
-| 6 | Mesh quality defaults | `#includeEtc "caseDicts/meshQualityDict"` | The file is at `caseDicts/mesh/generation/meshQualityDict`: maxNonOrtho 65, maxBoundarySkewness 20, maxInternalSkewness 4, maxConcave 80, minVol -1e30, minTetQuality 1e-15, minTwist 0.02, minDeterminant 0.001, minFaceWeight 0.05, minVolRatio 0.01 | Includes that line's own file | read: `etc/caseDicts/mesh/generation/meshQualityDict`. v2606's values are **not checked** (its source could not be reached); print its file on the Mac mini and compare |
+| 6 | Mesh quality defaults | `#includeEtc "caseDicts/meshQualityDict"` | The file is at `caseDicts/mesh/generation/meshQualityDict`: maxNonOrtho 65, maxBoundarySkewness 20, maxInternalSkewness 4, maxConcave 80, minVol -1e30, minTetQuality 1e-15, minTwist 0.02, minDeterminant 0.001, minFaceWeight 0.05, minVolRatio 0.01 | Includes that line's own file | read: `etc/caseDicts/mesh/generation/meshQualityDict` (12) and `etc/caseDicts/meshQualityDict` (v2606, tag `OpenFOAM-v2606`). v2606 has the same values but `minVol 1e-13`, and adds `minArea -1`, `minTriangleTwist -1`, `minEdgeLength -1` |
 | 7 | The mesher's code | `snappyHexMesh`; a surface is `body.stl { type triSurfaceMesh; name body; }`; a refinement box is `mode inside; levels ((1e15 N));` | `snappyHexMesh`, developed apart since the split. A surface must be `body { type triSurfaceMesh; file "body.stl"; }` (**measured**: version 12 stops without `file`). A box is `mode inside; level N;` (the only form version 14 reads). `locationInMesh` is still accepted (its own word: `insidePoint`) | Writes those two forms; the rest of the dictionary is the same but for row 6 | measured: our run on version 12. read: `src/mesh/snappyHexMesh/refinementRegions/refinementRegions.C`, `.../refinementParameters/refinementParameters.C`. Whether it builds a like mesh at the real mesh size is **not run** |
 | 7b | Cells the mesher leaves unjoined | none on v2606 (the gate's "one region" check passes there) | **measured** on version 12: four single cells at the coarse mesh | `Allrun` runs `splitMeshRegions -parallel -largestOnly -overwrite` after the mesher (version 14 words: `-disconnected -largest`, read, not run). The gate is unchanged | measured: our runs. read: `applications/utilities/mesh/manipulation/splitMeshRegions/splitMeshRegions.C` in 12, 13, 14 |
 | 8 | Start field | `potentialFoam -writephi` | The flag is `-writePhi`; the lower-case one is not an option | `Allrun` uses `-writePhi` | read: `applications/solvers/potentialFoam/potentialFoam.C` |
 | 9 | Decomposition | `decomposePar -force`; `method scotch;` | Same program. `method` is still accepted (new names: `decomposer`, `distributor`) | `Allrun` adds `-noFields` (mesh only, as before; the start fields are copied in afterwards) | measured on version 12 (it works with no time folder present). read: `applications/utilities/parallelProcessing/decomposePar/decomposePar.C`, `src/parallel/decompose/decompositionMethods/decompositionMethod/decompositionMethod.C` |
-| 10 | Wall functions | `kqRWallFunction`, `omegaWallFunction`, `nutkWallFunction`; several blending choices (`stepwise`, `max`, `binomial`) | Same names. `omegaWallFunction` switches between the viscous and the log-law value unless `blended` is on, and its blend is its own formula | Same words in the files; no setting was added | read: `src/MomentumTransportModels/momentumTransportModels/derivedFvPatchFields/wallFunctions/omegaWallFunctions/omegaWallFunction/omegaWallFunctionFvPatchScalarField.C`. claimed: https://doc.openfoam.com/2606/tools/processing/models/turbulence/ras/wall-functions/ (it does not state v2606's default). The effect on the forces is **not run** |
+| 10 | Wall functions | `kqRWallFunction`, `omegaWallFunction`, `nutkWallFunction`. `omegaWallFunction` blends by default (`binomial`, n 2) and sets the wall cell's production by its own formula | Same names. `omegaWallFunction` switches between the viscous and the log-law value unless `blended` is on, and sets the production by another formula. `nutkWallFunction` is the same in both | Same words in the files; no setting was added, and none makes the two agree | read: `src/MomentumTransportModels/momentumTransportModels/derivedFvPatchFields/wallFunctions/omegaWallFunctions/omegaWallFunction/omegaWallFunctionFvPatchScalarField.C` (12); `src/TurbulenceModels/turbulenceModels/derivedFvPatchFields/wallFunctions/omegaWallFunctions/omegaWallFunction/omegaWallFunctionFvPatchScalarField.C` and `.../nutWallFunctions/nutkWallFunction/` (v2606). **measured**: three quarters of the downforce gap on the base car (section above) |
 | 11 | Forces | `forces` writes `force.dat` and `moment.dat` (total, pressure, viscous) | `forces` writes one `forces.dat`: iteration, force (pressure, viscous), moment (pressure, viscous). `libs ("libforces.so")` | `run_case.forces()` and `balance()` add the two parts; same units, same sign | read: `src/functionObjects/forces/forcesBase/forcesBase.C` (`writeFileHeader`, `writeForces`). claimed: https://doc.openfoam.com/2606/tools/post-processing/function-objects/forces/forces |
 | 12 | Residuals | `solverInfo` writes `solverInfo.dat` (`Ux_initial`, `p_initial`, ...) | No `solverInfo`. `residuals` writes `residuals.dat`: the first solve's initial residual per field, `Ux Uy Uz p k omega` | `run_case.residuals()` reads either into the same keys, so the pressure check (D-45) reads the same quantity | read: `src/functionObjects/utilities/residuals/residuals.H`, `residualsTemplates.C`. claimed: https://doc.openfoam.com/2606/tools/post-processing/function-objects/utilities/solverInfo |
 | 13 | Total pressure | `pressure` with `mode total;` | `pressure` with `calcTotal yes; calcCoeff no;` | Same result name (`pTotal`), same reference (0), same density (1) | read: `src/functionObjects/field/pressure/pressure.H`, `pressure.C` |
@@ -135,10 +180,12 @@ all three read. Reading source is not proof: the one run so far (version 12) ove
 ## Still open
 
 1. **Run the line check on the other versions**: 13 and 14 on the openfoam.org line, and the installed
-   version on the openfoam.com line. Rows 6 and 10 are the ones a run on v2606 can still settle.
-2. **Find where the downforce gap comes from**: version 12's solver on a v2606 mesh, and the split by
-   part from the h05l run beside version 12's (table above).
+   version on the openfoam.com line.
+2. **The 58 N of the downforce gap that the wall model does not explain**: the mesher, the process count
+   and the machine are not told apart. Each line's mesher with each line's solver on one machine would
+   do it; that needs v2606 built beside version 12.
 3. Only `cfd/case.py` and `cfd/run_case.py` know both lines. The batch runner, the mesh study and the
    diagnostic scripts (wheel benchmark, floor alone, known answer, pictures) still call v2606.
-4. The openfoam.com line was not looked at beyond v2606, the version the car runs on: its source
-   site could not be reached from the machine this was written on.
+4. The openfoam.com line was not looked at beyond v2606, the version the car runs on. Its source was
+   read for rows 6 and 10 only (official repository, tag `OpenFOAM-v2606`, commit 481094f); nothing of
+   it was built or run here.
