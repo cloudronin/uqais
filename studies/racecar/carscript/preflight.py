@@ -40,7 +40,9 @@ Stage 2, mesh (after snappyHexMesh and checkMesh, before the solver; cfd/run_cas
               topology, more than one region)
   S3  reject  highly skewed faces <= 100 and max non-orthogonality <= 80; warn on any skewed face
   S4  reject  every car patch (body, wheels) has faces
-  S5  reject  memory estimate (cells x measured MB per million cells) fits the limit
+  S5  reject  memory estimate fits the limit. The estimate is read off the measured runs (D-109):
+              a straight line between the highest measured peaks inside the measured range of cell
+              counts, and the largest measured run scaled up in proportion above it
   S6  warn    ground prism layers cover >= 80 % of the ground faces near the car (lessons B4)
 
 Not checkable before the solve, so it stays in the post-run checks (run_case.sanity):
@@ -59,8 +61,17 @@ from .dims import PARAMS, dim
 TOL_MM = 0.5            # vertex-in-volume tolerance
 GAP_BOX = "gap5"        # refinement box that holds the floor-to-ground gap (cfd/case.py)
 FINE_THIN_MM = 8.0      # thinnest meshed part: floor fences (D-63)
-MB_PER_MCELL = 1900.0   # measured: simpleFoam, H0.4 (chapter notes)
 MEM_LIMIT_MB = 6500.0   # the mesh study's limit on this 8 GB machine
+# Measured peak memory of whole-car runs on the batch's machine with the batch's solver settings (D-109):
+# cells, peak MB (the OpenFOAM processes' resident memory added up, cfd/run_case.py MemSampler), run.
+# A new measured run is added as a row here and in D-109; the estimate follows from the rows alone.
+MEM_MEASURED = (
+    (1_319_421, 3537.0, "base car, h0 0.40 m, mesh study H0.6"),
+    (2_144_794, 3579.0, "pilot car c215, h0 0.32 m"),
+    (2_180_974, 3444.0, "pilot car c099, h0 0.32 m"),
+    (2_194_641, 3638.0, "pilot car c179, h0 0.32 m"),
+    (3_760_345, 4775.9, "base car, h0 0.25 m, mesh study H0.6"),
+)
 MAX_SKEW_FACES = 100
 MAX_NON_ORTHO = 80.0
 MIN_LAYER_COVER = 80.0  # percent
@@ -279,6 +290,39 @@ def stage1(params, h0, nominal_volume=None):
 
 
 # ----------------------------------------------------------------------------- stage 2 ---
+def _mem_envelope(points=MEM_MEASURED):
+    """The highest measured peaks, by rising cell count (the upper hull of the measured points):
+    no measured peak lies above the straight lines that join them."""
+    best = {}
+    for cells, mb, *_ in points:
+        best[cells] = max(mb, best.get(cells, mb))
+    hull = []
+    for p in sorted(best.items()):
+        while len(hull) >= 2:
+            (x1, y1), (x2, y2) = hull[-2], hull[-1]
+            if (x2 - x1) * (p[1] - y1) - (y2 - y1) * (p[0] - x1) >= 0:   # hull[-1] on or under the line
+                hull.pop()
+            else:
+                break
+        hull.append(p)
+    return hull
+
+
+def mem_estimate(cells, points=MEM_MEASURED):
+    """Peak memory (MB) expected for a mesh of this many cells, from the measured runs alone (D-109).
+    Returns (MB, basis). Inside the measured range of cell counts: the straight line between the
+    highest measured peaks, so the estimate is never under a measured run. Above the largest measured
+    mesh: that run's peak scaled in proportion to the cell count (no run has measured it). Below the
+    smallest: the smallest measured mesh's value. No margin is added: none has a source."""
+    hull = _mem_envelope(points)
+    (x0, y0), (xn, yn) = hull[0], hull[-1]
+    if cells > xn:
+        return yn * cells / xn, "above the largest measured mesh"
+    if cells < x0:
+        return y0, "below the smallest measured mesh"
+    return float(np.interp(cells, [x for x, _ in hull], [y for _, y in hull])), "inside the measured range"
+
+
 _HARD = ("open cells", "negative", "pyramid", "incorrectly oriented", "error", "wrong",
          "multiply connected", "not ok")
 
@@ -326,8 +370,9 @@ def stage2(case):
         val[f"faces_{patch}"] = n
         if n == 0:
             rej.append(f"S4 patch {patch} has no faces")
-    est = cells / 1e6 * MB_PER_MCELL
+    est, basis = mem_estimate(cells)
     val["mem_estimate_MB"] = round(est)
+    val["mem_estimate_basis"] = basis
     if est > MEM_LIMIT_MB:
         rej.append(f"S5 memory estimate {est:.0f} MB over {MEM_LIMIT_MB:.0f} MB")
     # final layer table: patch, faces, layers asked, layers made (mean), thickness [m], thickness [%]

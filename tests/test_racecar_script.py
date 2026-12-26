@@ -255,8 +255,60 @@ Checking patch topology for multiply connected surfaces...
         self.assertTrue(any(r.startswith("S1") for r in self._gate(self.CHECK, "aborted")["reject"]))
         lost = self.CHECK.replace("wheel_rear     8293", "wheel_rear        0")
         self.assertTrue(any(r.startswith("S4") for r in self._gate(lost, self.SNAPPY)["reject"]))
-        big = self.CHECK.replace("1785058", "4000000")
+        from carscript.preflight import MEM_LIMIT_MB, MEM_MEASURED
+
+        cells, mb = max(MEM_MEASURED)[:2]          # the largest measured mesh sets the rate above it
+        over = int(MEM_LIMIT_MB / mb * cells) + 1000
+        big = self.CHECK.replace("1785058", str(over))
         self.assertTrue(any(r.startswith("S5") for r in self._gate(big, self.SNAPPY)["reject"]))
+
+    def test_the_measured_fine_mesh_is_not_rejected_for_memory(self):
+        """The base car's 0.25 m mesh ran in 4776 MB (D-109). At 1900 MB per million cells the gate put it at
+        7145 MB and rejected it."""
+        g = self._gate(self.CHECK.replace("1785058", "3760345"), self.SNAPPY)
+        self.assertEqual(g["reject"], [])
+        self.assertEqual(g["values"]["mem_estimate_MB"], 4776)
+        self.assertEqual(g["values"]["mem_estimate_basis"], "inside the measured range")
+        g = self._gate(self.CHECK.replace("1785058", "3900000"), self.SNAPPY)   # a variant a little larger
+        self.assertEqual(g["reject"], [])
+        self.assertEqual(g["values"]["mem_estimate_basis"], "above the largest measured mesh")
+
+    def test_memory_estimate_is_never_under_a_measured_run(self):
+        from carscript.preflight import MEM_MEASURED, _mem_envelope, mem_estimate
+
+        for cells, mb, run in MEM_MEASURED:
+            self.assertGreaterEqual(mem_estimate(cells)[0], mb - 1e-6, run)
+        for cells, mb in _mem_envelope():                       # and it equals the highest ones
+            self.assertAlmostEqual(mem_estimate(cells)[0], mb, places=6)
+
+    def test_memory_estimate_outside_the_measured_range(self):
+        from carscript.preflight import MEM_MEASURED, mem_estimate
+
+        lo, hi = min(MEM_MEASURED), max(MEM_MEASURED)
+        est, basis = mem_estimate(2 * hi[0])                    # in proportion to the largest measured run
+        self.assertAlmostEqual(est, 2 * hi[1], places=6)
+        self.assertEqual(basis, "above the largest measured mesh")
+        est, basis = mem_estimate(lo[0] // 2)                   # not below the smallest measured run's value
+        self.assertEqual((est, basis), (lo[1], "below the smallest measured mesh"))
+
+    def test_memory_estimate_follows_the_measured_rows_alone(self):
+        """No rate is fixed in the code: a new measured run changes the estimate."""
+        from carscript.preflight import MEM_MEASURED, mem_estimate
+
+        cells, mb = max(MEM_MEASURED)[:2]
+        more = MEM_MEASURED + ((cells, mb + 500.0, "a heavier run on the same mesh"), (2 * cells, 7000.0, "a larger mesh"))
+        self.assertAlmostEqual(mem_estimate(cells, more)[0], mb + 500.0, places=6)
+        self.assertAlmostEqual(mem_estimate(2 * cells, more)[0], 7000.0, places=6)
+        self.assertEqual(mem_estimate(2 * cells, more)[1], "inside the measured range")
+        self.assertAlmostEqual(mem_estimate(4 * cells, more)[0], 14000.0, places=6)
+
+    def test_every_measured_memory_run_is_in_the_source_log(self):
+        from carscript.preflight import MEM_MEASURED
+
+        row = next(ln for ln in (RACECAR / "sources.md").read_text().splitlines() if ln.startswith("| D-109 |"))
+        for cells, mb, run in MEM_MEASURED:
+            self.assertIn(f"{cells:,}", row, run)
+            self.assertIn(f"{mb:.0f} MB", row, run)
 
 
 def _PASS(params, h0):
