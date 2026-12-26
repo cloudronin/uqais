@@ -221,7 +221,8 @@ def _make_one(job):
 # ---------------------------------------------------------------------------- the plan ---
 def plan(first=None):
     """design.csv in run order: (case_id, split, params)."""
-    rows = list(csv.DictReader(open(HERE / "design.csv")))
+    with open(HERE / "design.csv") as f:
+        rows = list(csv.DictReader(f))
     rows = rows[:first] if first else rows
     return [(r["case_id"], r["split"], {n: float(r[n]) for n in NAMES}) for r in rows]
 

@@ -148,10 +148,109 @@ left as it was (only its row number changed, D-109 to D-110, because pull reques
    logged with `log_touch` ([`../splits/README.md`](../splits/README.md)). The command does not log it itself.
 4. **A faster map.** `cfd/field_map.py` now skips triangles that cannot be the nearest one. The
    mapped rows of two cases (c099, c179) are the same as before bit for bit; peak memory of a map
-   process fell from 3.1 to 2.5 GB. The change came part-way through run A, so its first 104 cases
+   process fell from 3.1 to 2.8 GB. The change came part-way through run A, so its first 104 cases
    were mapped by the older code.
 
-@@RESULTS@@
+### K1. It runs
+
+All 280 planned cases went from files on disk to a saved model and a score file. Of 191 possible
+patterns the run kept 50 for pressure and 47 for wall shear stress. With 26 training cases it kept
+10 and 3 of 25.
+
+### K2 and K3. Force and field errors on made-up fields
+
+Absolute errors on the held-out made-up cases, median / largest, in m². Counts are cases over
+0.02 m² (D-105). **No case was over 0.10 m² with the model.** The training mean field is the
+yardstick a model has to beat.
+
+| Run | Split (cases) | From | Drag area error | Over 0.02 | Downforce area error | Over 0.02 | cp error on the case's faces |
+|---|---|---|---|---|---|---|---|
+| A, 192 training | in range (48) | The map alone | 0.009 / 0.014 | 0 | 0.001 / 0.003 | 0 | 0.023 / 0.026 |
+| A | in range (48) | **The model's field** | 0.015 / 0.024 | 3 | 0.002 / 0.009 | 0 | 0.023 / 0.026 |
+| A | in range (48) | The force-only fit | 0.001 / 0.002 | 0 | 0.001 / 0.002 | 0 | |
+| A | in range (48) | Training mean field | 0.021 / 0.056 | 24 | 0.218 / 0.584 | 47 | 0.045 / 0.065 |
+| A | out of range (40) | The map alone | 0.008 / 0.013 | 0 | 0.001 / 0.002 | 0 | 0.023 / 0.026 |
+| A | out of range (40) | **The model's field** | 0.010 / 0.019 | 0 | 0.005 / 0.016 | 0 | 0.025 / 0.031 |
+| A | out of range (40) | The force-only fit | 0.001 / 0.003 | 0 | 0.001 / 0.003 | 0 | |
+| A | out of range (40) | Training mean field | 0.015 / 0.061 | 13 | 0.217 / 0.603 | 40 | 0.046 / 0.075 |
+| B, 26 training | in range (11) | The map alone | 0.010 / 0.014 | 0 | 0.001 / 0.002 | 0 | 0.023 / 0.025 |
+| B | in range (11) | **The model's field** | 0.015 / 0.022 | 1 | 0.003 / 0.023 | 1 | 0.028 / 0.032 |
+| B | in range (11) | The force-only fit | 0.002 / 0.006 | 0 | 0.002 / 0.009 | 0 | |
+| B | in range (11) | Training mean field | 0.018 / 0.040 | 4 | 0.233 / 0.552 | 11 | 0.048 / 0.069 |
+
+(Run B also had three out-of-range cases; none was over 0.02 m² with the model.)
+
+**Three things to read from it.**
+
+1. **Drag summed from a carried field comes out low.** The map alone lost drag in all 88 cases of
+   run A (0.002 to 0.014 m²), and the model's field in 82 of 88. That loss is up to 0.7 of the
+   0.02 m² bar before the model has made any error of its own. It comes from handing values from one
+   set of faces to another, as field-map.md found. Downforce shows no such one-sided loss from the map.
+2. **So take the forces from the force-only fit, and the picture from the field.** `predict` prints
+   both. On made-up fields the force-only fit was the closer one for drag and downforce. Made-up
+   forces are smooth in the parameters and carry no noise, so **this has to be checked again on the
+   first real cases**; the run prints the comparison.
+
+3. **The map sets the floor for the field.** With 192 cases the model's pressure error on a new car's
+   faces (0.023) is the map's own (0.023). More cases would not lower it; a finer list of reference
+   faces might, and that was not tried.
+
+### K4. What it costs
+
+On the 4-core cloud machine, one thread per process.
+
+| Step | 26 training cases (run B, one at a time) | 192 training cases (run A, four at a time) |
+|---|---|---|
+| Put one case on the reference car | 68 s | 71 s |
+| Fit, wall clock | 9 s (one processor) | 4 min 15 s (four processors) |
+| Fields and forces of one new shape, held-out case | 114 s | 89 s |
+| of that, the model itself | 0.02 s | 0.2 s |
+| Peak memory of a map process | 3.1 GB (older map code) | 2.8 GB |
+| Peak memory of a scoring process | 3.4 GB (older map code) | 3.1 GB |
+| Saved model | 30 MB | 257 MB |
+
+- Mapping is once per case and is most of the bill: 192 cases at 71 s is **3.8 hours on one
+  processor**.
+- Run B and the first 104 cases of run A used the older map code (change 4 above). The run A times
+  are the medians of the 88 cases mapped after it.
+- `predict` from a fresh start took 2 min 42 s on run B's model (older code): it also rebuilds the
+  reference car.
+- One process at a time stays inside 8 GB if nothing large runs beside it. A GPU is not needed.
+
+### The finer mesh
+
+Run C: the first 12 planned cases with a 4.9 mm grid, about 563,000 faces on the half car against
+344,000. That face count is the assumption of Part 1, not a solved 0.25 m case.
+
+| | 0.32 m size (run A) | 0.25 m size (run C) |
+|---|---|---|
+| Put one case on the reference car | 71 s | 99 s |
+| Fields and forces of one new shape | 89 s | 131 s |
+| Peak memory of a map process | 2.8 GB | 2.8 GB |
+| Surface file per case | 17 MB | 27 MB |
+
+**Nothing in the pipeline broke at the finer size.** What does change:
+
+- **Fewer cases by January 16.** At the mesh study's 47 to 53 days for 280 cases, a 0.25 m batch started
+  on 2026-12-27 has about 110 of the 280 done by then, about 75 of them for training (an estimate). At
+  0.32 m, 2.4 hours a case gives about 200, about 135 for training.
+- **The two mesh sizes cannot be pooled.** The mesh study moved downforce by 32 % between them, so
+  cases already run at the other size do not count.
+- With only 10 training cases, run C's downforce error from the field was 0.022 and 0.048 m² on its two
+  held-out cases. Two cases say little beyond that ten is thin.
+
+### The real-case path
+
+The first 40 cases were run again with their 14 held-out cases marked as real CFD. The run left all
+14 closed, counted them in its report, and scored the 26 training cases by cross-validation instead:
+drag area error 0.014 / 0.025 m² from the field and 0.001 / 0.008 from the force-only fit; downforce
+0.007 / 0.027 and 0.002 / 0.007 (median / largest). Scoring took 19 minutes, two at a time.
+
+### Tests
+
+The new tests pass. 13 older race car tests did not run here because `matplotlib` is not installed on
+this machine, and two geometry tests (`TestFloorFences`: the revision D floor and the side-gap variants)
+fail here. All 15 do the same on plain main (299955b) on this machine.
 
 ### What the January 16 run needs
 
@@ -175,6 +274,9 @@ python -m cfd.field_model run <root> <out> --jobs 1
   it replaced.
 - **Map ahead of the session.** Mapped cases are kept in `<out>/rows` and not mapped again. Running
   the same command earlier leaves only the newest cases, the fit and the scores for the session.
+- **Not on the mini while the batch runs at 0.25 m.** The solver peaks at 4.8 GB there and 3.6 GB at
+  0.32 m (D-109); a map or scoring process needs about 3 GB more, and the mini has 8 GB for everything. Copy
+  each case's two files to another machine, or run between cases. At 0.32 m it may fit; not tried.
 - **`--no-cv`** skips the cross-validated scores, which cost about two minutes a training case.
 - **What it gives is a pilot model.** The experiment design fits the study's own surrogate after the
   freeze.
@@ -183,8 +285,7 @@ python -m cfd.field_model run <root> <out> --jobs 1
 
 - **Accuracy on CFD: not assessed.**
 - **The Mac mini.** Times are from a 4-core cloud machine (Intel Xeon, 2.3 GHz). The mini was not
-  touched. While the batch runs, its solver holds most of the mini's 8 GB (3.6 GB peak at 0.32 m,
-  as the pilot recorded).
+  touched.
 - **A solved surface mesh,** and real averaged fields, which carry the error of their average.
 - **Other speeds.** Fields are scaled by U², which is a rule of thumb and not tested here. Every
   made-up case is at 50 m/s.

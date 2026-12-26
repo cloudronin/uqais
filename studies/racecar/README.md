@@ -35,7 +35,7 @@ Technical Regulations (Issue 13). CFD against reality: **not assessed**.
 
 ## Running it
 
-Needs Python 3.12 with `numpy scipy manifold3d trimesh matplotlib`, and OpenFOAM v2606 on
+Needs Python 3.12 with `numpy scipy manifold3d trimesh matplotlib` (and `scikit-learn` for the field model), and OpenFOAM v2606 on
 the path as `openfoam` (on Apple silicon: `brew install --cask gerlero/openfoam/openfoam`).
 Run from this folder. Everything builds the reference car, revision D (`carscript/dims.py`), unless
 `--revision` says otherwise.
