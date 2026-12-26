@@ -234,6 +234,39 @@ def finished(root, cid):
     return bool(m.get("kept_files_verified")) and not m.get("excluded")
 
 
+def slot_case(root, cid):
+    """The case that fills a planned case's place: itself, or the reserve case the batch ran instead
+    when it rejected the planned one (rejected.json, replaced_by), followed to the end."""
+    seen = set()
+    while cid not in seen:
+        seen.add(cid)
+        rj = Path(root) / "dataset" / cid / "rejected.json"
+        if not rj.exists():
+            break
+        nxt = json.loads(rj.read_text()).get("replaced_by")
+        if not nxt:
+            break
+        cid = nxt
+    return cid
+
+
+def finished_cases(root, first=None):
+    """[(case_id, split)] of the planned places whose case is finished, in run order."""
+    out = []
+    for cid, split, _ in plan(first):
+        real = slot_case(root, cid)
+        if finished(root, real):
+            out.append((real, split))
+    return out
+
+
+def one_mesh(root, cids):
+    """The background cell sizes (h0_m) the cases were meshed with. A model must not mix them: the
+    mesh study moved downforce by a third between 0.32 m and 0.25 m."""
+    return sorted({json.loads((Path(root) / "dataset" / c / "summary.json").read_text()).get("h0_m") for c in cids},
+                  key=lambda v: (v is None, v))
+
+
 def _pool(fn, work, jobs):
     """Each case in its own process (its peak memory is then its own), jobs at a time."""
     if jobs > 1 and len(work) > 1:
@@ -592,17 +625,20 @@ def table(scores, name):
 
 
 # ----------------------------------------------------------------------------- one command ---
-def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=False, name=None):
+def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=False, name=None, mixed_mesh=False):
     """Map the finished training cases, fit, score the finished held-out cases, time every step."""
     global _REF
     root, out = Path(root), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     clock, t_all = Clock(), time.perf_counter()
-    rows = [(cid, split) for cid, split, _ in plan(first) if finished(root, cid)]
+    rows = finished_cases(root, first)
     train = [cid for cid, split in rows if split == "train"]
     test = [(cid, split) for cid, split in rows if split != "train"]
     if len(train) < 3:
         raise SystemExit(f"{len(train)} finished training cases under {root}/dataset: nothing to fit")
+    meshes = one_mesh(root, [cid for cid, _ in rows])
+    if len(meshes) > 1 and not mixed_mesh:
+        raise SystemExit(f"the finished cases were meshed at different sizes (h0_m {meshes}): move the others aside, or --mixed-mesh")
     _REF = reference_faces(ref_dir, h)
     clock.lap("the reference faces")
     mapped = map_cases(root, train, out, jobs, allow_last)
@@ -632,7 +668,7 @@ def run(root, out, first=None, jobs=1, ref_dir=None, h=fm.GRID_H, allow_last=Fal
         "what": "cfd/field_model.py run", "root": str(root), "first": first, "jobs": jobs,
         "machine": platform.platform(), "processor_count": os.cpu_count(),
         "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__, "scikit-learn": sklearn.__version__},
-        "reference": model.info, "fields_used": kinds,
+        "reference": model.info, "fields_used": kinds, "mesh_h0_m": meshes,
         "training_cases": len(train), "held_out_cases": len(test),
         "case_faces_median": one(infos, "faces"),
         "covered_share_median_and_largest": [one(infos, "covered_share"), max(i["covered_share"] for i in infos)],
@@ -684,6 +720,7 @@ def main(argv=None):
     a.add_argument("out")
     a.add_argument("--ref", help="the reference car's own solved case (dataset folder); default: the grid cut")
     a.add_argument("--allow-last-iteration", action="store_true", help="take cases without averaged fields")
+    a.add_argument("--mixed-mesh", action="store_true", help="take cases meshed at different sizes")
     b = sub.add_parser("made-up")
     b.add_argument("root")
     for s in (a, b):
@@ -699,7 +736,7 @@ def main(argv=None):
         for cid, faces, secs, mb in make_up(Path(o.root), o.first, o.h, o.jobs):
             print(f"{cid}  {faces} faces  {sum(secs.values()):.0f} s  peak {mb:.0f} MB")
     elif o.cmd == "run":
-        r = run(o.root, o.out, o.first, o.jobs, o.ref, o.h, o.allow_last_iteration)
+        r = run(o.root, o.out, o.first, o.jobs, o.ref, o.h, o.allow_last_iteration, mixed_mesh=o.mixed_mesh)
         print(json.dumps({k: r[k] for k in ("training_cases", "held_out_cases", "model", "seconds", "peak_memory_MB")}, indent=1))
         print(f"scores and the rest: {o.out}/report.json")
     else:

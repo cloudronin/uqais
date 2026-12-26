@@ -2082,6 +2082,25 @@ class FieldModelMaths(unittest.TestCase):
         np.testing.assert_allclose(av, av0, atol=1e-14)
         np.testing.assert_allclose(cen, cen0, atol=1e-14)
 
+    def test_a_rejected_case_gives_its_place_to_the_reserve_case_that_ran(self):
+        M = self.M
+        first = [c for c, _, _ in M.plan(3)]
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp) / "dataset"
+            for cid, files in ((first[0], {"summary.json": {"kept_files_verified": True, "h0_m": 0.32}}),
+                               (first[1], {"rejected.json": {"replaced_by": "r000"}}),
+                               ("r000", {"summary.json": {"kept_files_verified": True, "h0_m": 0.25}}),
+                               (first[2], {"summary.json": {"kept_files_verified": True, "excluded": "average misses D-105"}})):
+                (d / cid).mkdir(parents=True)
+                for name, body in files.items():
+                    (d / cid / name).write_text(json.dumps(body))
+            got = M.finished_cases(tmp, 3)
+            self.assertEqual([c for c, _ in got], [first[0], "r000"])            # the excluded case stays out
+            self.assertEqual(got[1][1], M.plan(3)[1][1])                         # the reserve case takes the split
+            self.assertEqual(M.one_mesh(tmp, [c for c, _ in got]), [0.25, 0.32])
+            with self.assertRaises(SystemExit):
+                M.run(tmp, Path(tmp) / "out", first=3)                            # too few cases, and two mesh sizes
+
     def test_patterns_are_orthonormal_and_rebuild_the_table(self):
         np, M = self.np, self.M
         rng = np.random.default_rng(1)
