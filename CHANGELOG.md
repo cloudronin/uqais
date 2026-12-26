@@ -1,7 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — planning, step 6 and the watch in the package
 
+- **Every run and bundle names the release that made it.** The version is `uqais.__version__`, read by all four
+  plan writers, which used to type `0.1.0` by hand. Bundles signed under 0.1.0 are unchanged and still verify. A plan
+  written by an earlier release can be verified, not run or certified: use that release, or write a new plan.
+- **Planning, step 6 and the watch ship in the package.** `uqais.interaction_v09` holds the v0.9
+  `policy.py` and `design.json`, byte for byte the files of `studies/interaction-v09` (SHA-256
+  `5f9f4ab1…916a` and `3da47379…cd18`, the pins in `studies/watch-v011/design.json`). `uqais.watch_v011`
+  is the v0.11 step 8 rule, moved from `studies/watch-v011/watch.py` and importing step 6 as a normal
+  import. `uqais.field_error.rel_l2` is the area-weighted relative L2 error, moved from
+  `studies/drivaerml/surface_error.py`. The watch and drivaerml studies import these from the package,
+  so the watch rule and the error function have one copy each. `studies/interaction-v09` is unchanged and
+  stays the record: its `policy.py` and `design.json` are frozen at their paths by `summary.json` and
+  `studies/composition-v010/replay.py`, so the package carries identical bytes and
+  `tests/test_interaction_v09_package.py` fails if either side changes alone. No rule, number or receipt changed.
 - **`uqais route-cases`.** The bound cases one route needs under the route bound rule, with cases
   allowed over the bound, and what a case budget buys for the smallest route.
 - **Selection v0.6: keep the one-entry table as a candidate.** Steps 4 to 7 bound the derived router and the
@@ -14,6 +27,12 @@
 - **Pipe example rerun on Gnielinski's 2013 rule.** The pipe truth ended its transition at Re 10,000 while citing the
   2013 paper, which ends it at 4,000. `build.py` now names its rule (the default is unchanged). On the 2013 rule the
   pipe wins at 870 cases, not from 435. Results: `studies/rq1-throwaway/pipe-re4000/results.md`.
+- **The release workflow runs the whole test suite again.** It installs the checkout in place, with pytest and the
+  full git history, because the study tests read `studies/` and earlier commits.
+- **Research code added since 0.1.0, no operating approval.** `uqais assess` reads the frozen v0.8 evidence.
+  `uqais-blind` (extra `blind`) runs blind declaration rounds through a model API. The package also gains the shared
+  split, method interface, scorer, baselines, search, variants, interval and composition modules the studies use, and
+  the agent code moved to `uqais.agents` (`uqais.cleanup` and `uqais.live` still import it).
 
 ## 0.1.0 — first release
 

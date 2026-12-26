@@ -661,9 +661,10 @@ mark mesh_start
 mpirun -np {n_procs} snappyHexMesh -overwrite -parallel > log.snappyHexMesh 2>&1
 # Keep only the cells joined to the rest by a face. Measured on version 12 at the coarse mesh: its
 # mesher left four single cells apart from the other 2,178,386, and the mesh gate rejects a mesh in
-# more than one region (v2606's mesher leaves none). Version 14 renamed the flags (read, not run).
+# more than one region (v2606's mesher leaves none). Versions 11 to 13 take the first pair of flags and
+# version 14 renamed them; the short case ran on all four (cfd/line_check.py, 2026-12-26).
 case "$WM_PROJECT_VERSION" in
-12*|13*) keep="-largestOnly -overwrite" ;;
+11*|12*|13*) keep="-largestOnly -overwrite" ;;
 *) keep="-disconnected -largest" ;;
 esac
 mpirun -np {n_procs} splitMeshRegions -parallel $keep > log.splitMeshRegions 2>&1

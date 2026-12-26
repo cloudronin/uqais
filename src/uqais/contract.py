@@ -25,6 +25,8 @@ from importlib.util import find_spec
 from pathlib import Path
 import hashlib
 
+from . import __version__
+
 VETOWORLD_REVISION = "4a29e91a72c55aad9079c5e0dec1ed605f472f55"
 VETOWORLD_SHA256 = "47ac40ec1e0ab1b3cde209fafa07946268c1df09a380360a1fcab08f36738f14"
 PHYSMAP_REVISION = "9bc7cb7a113d0c82b8497dee4a84ac8f1e7365e5"
@@ -35,6 +37,9 @@ PHYSMAP_VALIDATION_SHA256 = "efa6b1e33bb288ecca510e32f0e42bd5c74cbb25a76f2d13dcb
 # version, is what load() trusts: a release whose runner file differs is refused.
 VETOWORLD_RELEASE = "0.3.4"
 PHYSMAP_RELEASE = "0.2.7"
+#: The uqais releases whose signed plans this one verifies. Everything else in a plan must still be
+#: exactly what this code would write. Add the outgoing release when the version changes.
+PLAN_VERSIONS = ("0.1.0", __version__)
 
 REGISTRY = {
     "file-cleanup@1": {
@@ -109,6 +114,22 @@ def load(family):
         if module.CONTRACT != entry["contract"] or module.FAMILY != family:
             raise ValueError(f"{entry['module']} declares {module.FAMILY} under {module.CONTRACT}")
     return module
+
+
+def same_plan(p, expected):
+    """Is stored plan p the plan this code writes, allowing the version of an earlier listed release?"""
+    def text(value):
+        return json.dumps(value, sort_keys=True, allow_nan=False)
+
+    version = p.get("uqais_version")
+    return version in PLAN_VERSIONS and text(p) == text({**expected, "uqais_version": version})
+
+
+def current(p):
+    """New runs and new bundles carry this release's version. An older plan is only verified."""
+    if p.get("uqais_version") != __version__:
+        raise ValueError(f"this plan was written by uqais {p.get('uqais_version')} and this is {__version__}: "
+                         "write a new plan, or use that release to run and certify it")
 
 
 def source_pins(p, receipts, timestamp):

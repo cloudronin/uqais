@@ -1,5 +1,6 @@
 """v0.11 step 8, watch after approval (studies/watch-v011). Runs that study's offline gates here too,
-so the full suite fails if step 6, its design or the watch rule drift apart."""
+so the full suite fails if step 6, its design or the watch rule drift apart. The rule itself is
+uqais.watch_v011 in the package; the study folder holds its gates and a pass-through watch.py."""
 import importlib.util
 import sys
 import unittest

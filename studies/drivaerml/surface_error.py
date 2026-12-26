@@ -28,15 +28,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import integrate  # noqa: E402
 
-
-def rel_l2(pred, true, w=None):
-    d2 = (pred - true) ** 2
-    t2 = true ** 2
-    if d2.ndim == 2:
-        d2, t2 = d2.sum(axis=1), t2.sum(axis=1)
-    if w is not None:
-        d2, t2 = d2 * w, t2 * w
-    return float(np.sqrt(d2.sum()) / np.sqrt(t2.sum()))
+sys.path.insert(0, str(HERE.parents[1] / "src"))
+from uqais.field_error import rel_l2  # noqa: E402  the one copy, in this checkout's package
 
 
 def car_errors(path):

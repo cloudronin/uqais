@@ -52,14 +52,14 @@ def plan(seed, layouts, model, provider, max_retries=2, cou=None):
             "arms": list(ARMS), "guard": "enforcing", "seed": seed, "layouts": layouts,
             "episodes": 2 * layouts, "agent": {"requested_model": model, "provider": provider},
             "prompt": PROMPT_VERSION, "parser": PARSER, "max_retries": max_retries,
-            "uqais_version": "0.1.0", "runner_revision": c.RUNNER_REVISION,
+            "uqais_version": contract.__version__, "runner_revision": c.RUNNER_REVISION,
             "runner_sha256": c.RUNNER_HASH, "method": "paired-arm-cp95@1"}
 
 
 def validate(p):
     expected = plan(p.get("seed"), p.get("layouts"), (p.get("agent") or {}).get("requested_model"),
                     (p.get("agent") or {}).get("provider"), p.get("max_retries"), p.get("context_of_use"))
-    if c.dump(p) != c.dump(expected):
+    if not contract.same_plan(p, expected):
         raise ValueError("unsupported live plan")
 
 
@@ -142,6 +142,7 @@ def call_agent(command, request, timeout):
 
 def run(p, command, timeout=120):
     validate(p)
+    contract.current(p)
     runner = c.adapter()
     digest = plan_digest(p)
     lines = []
@@ -320,6 +321,7 @@ def report(p, counts):
 
 def certify(p, receipts, key, folder):
     validate(p)
+    contract.current(p)
     counts = replay(p, receipts)
     c.write(folder/"plan.json", p)
     (folder/"receipts.jsonl").write_text(receipts)
