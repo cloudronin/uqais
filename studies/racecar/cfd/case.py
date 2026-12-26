@@ -27,7 +27,8 @@ and 14 (openfoam-lines.md). Only what that line reads differently changes:
   - potentialFoam's flag is -writePhi;
   - the function objects: `residuals` for `solverInfo`, `pressure` with calcTotal, cut planes with
     planeType and no bounds (cfd/run_case.py crops them to PLANE_BOUNDS), `forces` writing one
-    forces.dat with the pressure and viscous parts (run_case adds them).
+    forces.dat with the pressure and viscous parts (run_case adds them), and `startTime` where the other
+    line says `timeStart`.
 The mesh, schemes, solver settings and boundary conditions are word for word the same. The two lines'
 codes differ underneath (mesher, wall functions), so equal words do not promise equal numbers.
 """
@@ -144,16 +145,19 @@ def write_geometry(case, params, parts=None):
     return out
 
 
-def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None, speed=None, line=None):
+def write_case(case, params, h0, end_iter=END_ITER, n_procs=N_PROCS, parts=None, speed=None, line=None,
+               field_avg_start=None):
     """parts: solids to mesh instead of the car (cfd/known_answer.py); the settings are the same.
     speed: free-stream speed (m/s; default U_INF). The inlet, the ground, the wheels' rotation and the
     inlet turbulence follow it; the mesh does not.
-    line: the OpenFOAM line to write for, a key of LINES (default LINE), D-106."""
+    line: the OpenFOAM line to write for, a key of LINES (default LINE), D-106.
+    field_avg_start: first iteration of the field averages (default FIELD_AVG_START; None there: no averages)."""
     line = LINE if line is None else line
     if line not in LINES:
         raise ValueError(f"line must be one of {sorted(LINES)}, not {line!r}")
     foundation = line == "foundation"
     case = Path(case)
+    avg_start = FIELD_AVG_START if field_avg_start is None else field_avg_start
     u = float(U_INF if speed is None else speed)
     if case.exists():
         shutil.rmtree(case)
@@ -349,7 +353,7 @@ cache { grad(U); }
     wheel_patches = [n for n in SURF_LEVELS if n.startswith("wheel")]
     if foundation:
         _w(case / "system/controlDict", "dictionary", "controlDict",
-           _control_dict_foundation(end_iter, patches, wheel_patches))
+           _control_dict_foundation(end_iter, patches, wheel_patches, avg_start))
     else:
         _w(case / "system/controlDict", "dictionary", "controlDict", f"""
 application     simpleFoam;
@@ -407,10 +411,10 @@ functions
         type pressure; libs (fieldFunctionObjects); mode total; pRef 0; rho rhoInf; rhoInf 1; result pTotal;
         writeControl writeTime;
     }}
-{"" if FIELD_AVG_START is None else f'''    fieldAverage1
+{"" if avg_start is None else f'''    fieldAverage1
     {{
-        type fieldAverage; libs (fieldFunctionObjects); timeStart {FIELD_AVG_START}; writeControl writeTime;
-        restartOnRestart true;
+        type fieldAverage; libs (fieldFunctionObjects); timeStart {avg_start}; writeControl writeTime;
+        restartOnRestart false;
         fields
         (
             p {{ mean on; prime2Mean off; base iteration; }}
@@ -424,7 +428,7 @@ functions
         type surfaces; libs (sampling); writeControl writeTime;
         surfaceFormat vtk;
         formatOptions {{ vtk {{ format binary; legacy true; }} }}
-        fields (p wallShearStress yPlus pTotal U{'' if FIELD_AVG_START is None else ' pMean wallShearStressMean pTotalMean UMean'});
+        fields (p wallShearStress yPlus pTotal U{'' if avg_start is None else ' pMean wallShearStressMean pTotalMean UMean'});
         interpolationScheme cellPoint;
         surfaces
         {{
@@ -548,7 +552,7 @@ fi
     return {"cells_background": nx * ny * nz, "h0": h0, "openfoam_line": line}
 
 
-def _control_dict_foundation(end_iter, patches, wheel_patches):
+def _control_dict_foundation(end_iter, patches, wheel_patches, avg_start=None):
     """The controlDict for the openfoam.org line: the v2606 one, object for object, in that line's
     words (D-106). The names of the objects and of their output folders are the same."""
     def forces(name, on):
@@ -563,10 +567,10 @@ def _control_dict_foundation(end_iter, patches, wheel_patches):
         groups.append(("forcesWing", "front_wing"))
     if wheel_patches:
         groups.append(("forcesWheels", " ".join(wheel_patches)))
-    averaged = "" if FIELD_AVG_START is None else f"""    fieldAverage1
+    averaged = "" if avg_start is None else f"""    fieldAverage1
     {{
-        type fieldAverage; libs ("libfieldFunctionObjects.so"); timeStart {FIELD_AVG_START}; writeControl writeTime;
-        restartOnRestart true; base iteration; mean yes; prime2Mean no;
+        type fieldAverage; libs ("libfieldFunctionObjects.so"); startTime {avg_start}; writeControl writeTime;
+        restartOnRestart false; base iteration; mean yes; prime2Mean no;
         fields (p U pTotal wallShearStress);
     }}
 """
@@ -614,7 +618,7 @@ functions
     {{
         type surfaces; libs ("libsampling.so"); writeControl writeTime;
         surfaceFormat vtk; writeFormat binary;
-        fields (p wallShearStress yPlus pTotal U{'' if FIELD_AVG_START is None else ' pMean wallShearStressMean pTotalMean UMean'});
+        fields (p wallShearStress yPlus pTotal U{'' if avg_start is None else ' pMean wallShearStressMean pTotalMean UMean'});
         interpolationScheme cellPoint;
         surfaces
         (

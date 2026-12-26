@@ -221,7 +221,7 @@ def _make_transient(case, tr):
     t = re.sub(r"writeControl    timeStep;\nwriteInterval   \d+;\npurgeWrite      1;",
                f"writeControl    adjustableRunTime;\nwriteInterval   {th - t0:.6g};\npurgeWrite      0;", t)
     t = re.sub(r"timeStart \d+;", f"timeStart {t0:.6g};", t)
-    t = t.replace("base iteration;", "base time;").replace("restartOnRestart true;", "restartOnRestart false;")
+    t = t.replace("base iteration;", "base time;")
     assert "pimpleFoam" in t and "adjustTimeStep" in t and "adjustableRunTime" in t and "base time" in t
     cd.write_text(t)
     sub("system/fvSchemes", "ddtSchemes { default steadyState; }", "ddtSchemes { default backward; }")

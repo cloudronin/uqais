@@ -317,6 +317,8 @@ def sanity(summary, end_iter):
     }
     wc, u = summary.get("wheel_contact", {}), summary["freestream_speed"]
     checks["wheel_contact_ok"] = all(0.8 * u < v < 1.1 * u for v in wc.values()) and len(wc) == 2
+    if "field_average" in summary:
+        checks["field_average_complete"] = summary["field_average"]["complete"]
     checks["all_pass"] = all(checks.values())
     return checks
 
@@ -389,7 +391,8 @@ def verify_saved(out):
             assert len(g.read().splitlines()) > 10
         with tarfile.open(out / "logs.tar.gz") as tar:
             assert any(n in {f"log.{s}" for s in SOLVER.values()} for n in tar.getnames())
-        json.loads((out / "summary.json").read_text())
+        if json.loads((out / "summary.json").read_text()).get("field_avg_start") is not None:
+            assert len(s["pMean"]) == len(s["wallShearStressMean"]) == len(s["p"])
         return True
     except Exception:  # noqa: BLE001 - any failure means "not verified"
         return False
@@ -414,6 +417,20 @@ def drop_fields(case, iteration):
             shutil.rmtree(d / str(iteration), ignore_errors=True)
 
 
+def field_average(case, start, end):
+    """How many iterations each saved field average covers, from the state OpenFOAM keeps beside the last
+    written fields (in one file of all function objects, or on the openfoam.org line in one of its own).
+    "complete" is False if any average does not cover every iteration from start to end:
+    a continuation that restarts the averages says so only in the solver's log (h05l_long)."""
+    state = case / "processor0" / str(end) / "uniform"
+    files = [state / "functionObjects" / "functionObjectProperties", state / "fieldAverage1Properties"]
+    text = "".join(p.read_text(errors="replace") for p in files if p.exists())
+    n = {k: int(v) for k, v in re.findall(r"(\w+)\s*\{\s*totalIter\s+(\d+);", text)}
+    want = end - start + 1
+    return {"window": [start, end], "iterations": n,
+            "complete": {"p", "wallShearStress"} <= set(n) and all(v == want for v in n.values())}
+
+
 def geometry_hash(case):
     h = hashlib.sha256()
     for p in sorted((case / "constant" / "triSurface").glob("*.stl")):
@@ -422,7 +439,7 @@ def geometry_hash(case):
 
 
 def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_procs=N_PROCS, keep_scratch=False,
-             mem_limit_mb=None, mesh_gate=True, speed=U_INF, max_iter=None, line=None):
+             mem_limit_mb=None, mesh_gate=True, speed=U_INF, max_iter=None, line=None, avg_fields=False):
     """Run one case. mem_limit_mb: kill the run if the OpenFOAM processes together exceed it
     (used by the mesh study to find the largest level that fits in memory).
     mesh_gate: run the preflight's stage 2 between the mesh and the solver. A case the gate
@@ -430,18 +447,25 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
     speed: free-stream speed, m/s. It is recorded beside the parameters, never among them (cfd/speed.py).
     max_iter: if set, a case whose average misses the rule D-105 after end_iter iterations continues,
     average.CHECK_EVERY at a time, until it passes or has run max_iter. None: every case stops at end_iter.
-    line: the OpenFOAM line to write the case for and run it with, a key of cfd.case.LINES (default LINE)."""
+    line: the OpenFOAM line to write the case for and run it with, a key of cfd.case.LINES (default LINE).
+    avg_fields: also save the surface pressure, wall shear stress and plane fields averaged over the same
+    iterations as the forces (from average.WINDOW_START + 1 to the end), whatever length the case runs."""
     if not speed > 0:
         raise ValueError(f"speed must be positive, not {speed}")
     line = LINE if line is None else line
     if line not in LINES:
         raise ValueError(f"line must be one of {sorted(LINES)}, not {line!r}")
     from cfd import case as _case
-    if max_iter is not None and _case.FIELD_AVG_START is not None:
-        raise ValueError("field averages restart with every continuation; use a fixed length (max_iter=None) with them")
+    window_start = average.WINDOW_START + 1
+    avg_start = window_start if avg_fields else _case.FIELD_AVG_START
+    if max_iter is not None and avg_start not in (None, window_start):
+        raise ValueError(f"with max_iter the fields average the iterations the forces do, from {window_start}, not {avg_start}")
+    if avg_start is not None and avg_start >= end_iter:
+        raise ValueError(f"no field average: it would start at iteration {avg_start} of {end_iter}")
     case = Path(runs_root) / case_id
     out = Path(data_root) / case_id
-    meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs, speed=speed, line=line)
+    meta = write_case(case, params, h0, end_iter=end_iter, n_procs=n_procs, speed=speed, line=line,
+                      field_avg_start=avg_start)
     ghash = geometry_hash(case)
     t0 = time.time()
     current = {}
@@ -512,7 +536,7 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         "labels": {"forces": "measured (this CFD)", "CFD against reality": "not assessed"},
         **shape_id(),
         "omit": sorted(__import__("carscript.geometry", fromlist=["x"]).OMIT),
-        "field_avg_start": __import__("cfd.case", fromlist=["x"]).FIELD_AVG_START,
+        "field_avg_start": avg_start,
         **meta,
     }
     if gate is not None:
@@ -544,6 +568,8 @@ def run_case(case_id, params, h0, runs_root, data_root, end_iter=END_ITER, n_pro
         summary["wheel_contact"] = wheel_contact(case)
         summary["balance"] = balance(case)
         summary["yplus"] = yplus(case)
+        if avg_start is not None:
+            summary["field_average"] = field_average(case, avg_start, int(hist["all"][0][-1]))
         summary["checks"] = sanity(summary, end_iter)
         save_dataset(case, out, summary, hist)
         verified = verify_saved(out)
@@ -592,6 +618,8 @@ if __name__ == "__main__":
     ap.add_argument("--mem-limit-mb", type=float, default=None)
     ap.add_argument("--revision", default=None, help="shape revision to build (default: dims.SHAPE_REVISION)")
     ap.add_argument("--avg", type=int, default=0, help="average fields over the last N iterations (fieldAverage)")
+    ap.add_argument("--avg-fields", action="store_true", help="average fields over the same iterations as the forces "
+                    "(rule D-105); works with --max-iters")
     ap.add_argument("--speed", type=float, default=U_INF, help="free-stream speed, m/s (default: %(default)s, the training speed)")
     ap.add_argument("--omit", default="", help="comma-separated parts to leave out (isolation runs only): front_wing")
     ap.add_argument("--line", choices=sorted(LINES), default=LINE,
@@ -603,6 +631,8 @@ if __name__ == "__main__":
 
     if a.revision:
         _dims.SHAPE_REVISION = a.revision
+    if a.avg and a.avg_fields:
+        ap.error("--avg and --avg-fields are two different windows; give one")
     if a.avg:
         _case.FIELD_AVG_START = a.iters - a.avg
     if a.omit:
@@ -614,7 +644,8 @@ if __name__ == "__main__":
     if a.params:
         prm.update(json.loads(a.params))
     s = run_case(a.case_id, prm, a.h0, a.runs, a.data, end_iter=a.iters, keep_scratch=a.keep_scratch,
-                 mem_limit_mb=a.mem_limit_mb, speed=a.speed, max_iter=a.max_iters, line=a.line)
+                 mem_limit_mb=a.mem_limit_mb, speed=a.speed, max_iter=a.max_iters, line=a.line,
+                 avg_fields=a.avg_fields)
     buf = io.StringIO()
     json.dump({k: s.get(k) for k in ("case_id", "openfoam_line", "openfoam_version", "freestream_speed", "cells", "wall_s", "stage_s", "peak_rss_MB", "killed_for_memory", "checks", "average",
                                      "kept_files_verified")} | {"forces_all": s.get("forces", {}).get("all")}, buf, indent=1)
