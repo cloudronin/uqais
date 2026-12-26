@@ -27,6 +27,8 @@
 - **Pipe example rerun on Gnielinski's 2013 rule.** The pipe truth ended its transition at Re 10,000 while citing the
   2013 paper, which ends it at 4,000. `build.py` now names its rule (the default is unchanged). On the 2013 rule the
   pipe wins at 870 cases, not from 435. Results: `studies/rq1-throwaway/pipe-re4000/results.md`.
+- **The release workflow runs the whole test suite again.** It installs the checkout in place, with pytest and the
+  full git history, because the study tests read `studies/` and earlier commits.
 - **Research code added since 0.1.0, no operating approval.** `uqais assess` reads the frozen v0.8 evidence.
   `uqais-blind` (extra `blind`) runs blind declaration rounds through a model API. The package also gains the shared
   split, method interface, scorer, baselines, search, variants, interval and composition modules the studies use, and
