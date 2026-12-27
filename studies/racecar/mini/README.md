@@ -27,4 +27,5 @@ the checkout itself to the commit it names (`COMMIT` in `after_update.py`).
 | `after_update_check.py`, `CHECK-RULE.md` | the base car check and its rule, written before any rerun |
 | `settings-28-days.sh` | the Mac's settings for a long run; shows them, asks, can undo |
 | `send-heartbeat.sh` | copies the batch's sign of life into the Dropbox folder |
+| `send-learning-curve.sh` | **not installed on the mini yet (2026-12-26), and not tried there.** Puts the learning curve's files (`cfd/learning_curve.py`, D-111) beside the heartbeat in the Dropbox folder. Its header says which one line `send-heartbeat.sh` needs to call it |
 | `after_update_test.py` | 19 cases on a stand-in folder with a stand-in solver: one good start, 13 stops, 5 ways the first case can end |
