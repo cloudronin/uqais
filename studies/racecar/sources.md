@@ -292,3 +292,30 @@ fetching the logs only.
 - **Not fetched:** the rest of the 104.6 MB archive; about 0.3 MB of it was read. No request touched the data of its
   STL, PNG or PDF files, so no shape, mesh or image of that car was downloaded, opened or measured.
 - **Kept:** the two text files, unchanged, outside this repository. There was no archive to delete.
+
+## Literature for the setup check (L-S): read for [`setup-check.md`](setup-check.md) (2026-12-26)
+
+Read to set each CFD setup choice beside published open-wheel and race car work, before the batch
+(Vishnu, 2026-12-26: no time for an outside read before the batch; look at what other people use
+instead). No setting was changed from them.
+
+**How they were read.** Every row below was read through an automatic summary tool that answers
+questions about a page with short quotes: **read by automatic summary only**, and of pages over
+100,000 characters only the first 100,000. Everything taken from them is **claimed**. No copy is
+kept. **Cleanroom:** text and stated numbers only; no geometry, mesh or image of any of them was
+opened. L-S1 and L-S2 ran on the PERRINN car: only their method text and force totals are used.
+
+| ID | Source | What we use it for |
+|---|---|---|
+| L-S1 | Ravelli, U., PhD thesis, University of Bergamo (aisberg.unibg.it, handle 10446/128609); the thesis behind L-B3 | 2017-rules F1 car and two validation cases in OpenFOAM: turbulence model comparison (k-ω SST against Spalart-Allmaras), wall-function y+, coupled against segregated solver, domain, inlet turbulence, force totals |
+| L-S2 | Guerrero, A. and Castilla, R. (2020), "Aerodynamic Study of the Wake Effects on a Formula 1 Car", *Energies* 13(19), 5183, doi:10.3390/en13195183 (open access; tables and the domain figure not read) | F1 car in OpenFOAM: turbulence model, y+, wheel rotation, cell count, first-order start |
+| L-S3 | Elrefaie, M. et al., "DrivAerNet++", arXiv:2406.09624 | Road-car dataset in OpenFOAM: wall functions and layers, schemes, wheels and ground, cells per case, its mesh table, run length |
+| L-S4 | Ashton, N. et al., "DrivAerML", arXiv:2408.11969 | Road-car dataset, scale-resolving: wall functions and layers, static ground and wheels, no grid study |
+| L-S5 | Genua, E. (2009), *A CFD Investigation into Ground Effect Aerodynamics*, MSc thesis, TU Delft (repository.tudelft.nl) | Inverted wing section and diffuser body in ground effect, OpenFOAM: y+ window for wall functions, turbulence models, domain, inlet turbulence |
+| L-S6 | Kirchberger, M. (2023), *CFD Simulation and Validation of a Formula Student Car*, MSc thesis, TU Wien (repositum.tuwien.at, handle 20.500.12708/188917) | Mesh study from 10 to 163 million cells, wall layers, run length, blockage, force areas |
+| L-S7 | Carreira, M. (2022), *Aerodynamic Mapping of a Formula Student Prototype using Numerical Simulations and On-track Validation*, MSc thesis, Instituto Superior Técnico, Lisbon | Mesh study at 6.7, 14 and 31 million cells, wall treatment, domain, wheel rotation, run length |
+| L-S8 | Santos, D. (2025), *Experimental and Computational Study of the Aerodynamic Performance of a Formula Student Vehicle*, extended abstract, Instituto Superior Técnico, Lisbon | Wall treatment, domain, half car |
+| L-S9 | Borgialli, L. (2023), *Validation of CFD model in Wind Tunnel and study of Aerodynamic Maps*, MSc thesis, Politecnico di Torino (webthesis.biblio.polito.it/28816) | Formula SAE car: wall layers, domain and blockage, wheels and ground, tunnel turbulence |
+| L-S10 | Dell'Anna, L. (2024), *Development of ANSA meshing method*, MSc thesis, Politecnico di Torino (webthesis.biblio.polito.it/34257) | Formula SAE car: layers, cell count, force areas on two meshes |
+| L-S11 | Misar, A. (2023), PhD dissertation, University of North Carolina at Charlotte (ninercommons.charlotte.edu, record 2499) | NASCAR car: wall layers, mesh sensitivity, domain size, inlet turbulence, run length and averaging |
+| L-S12 | Fu, C., Uddin, M., Robinson, C., Guzman, A. and Bailey, D. (2017), "Turbulence Models and Model Closure Coefficients Sensitivity of NASCAR Racecar RANS CFD Aerodynamic Predictions", *SAE Int. J. Passeng. Cars – Mech. Syst.* 10(1), 330–344, SAE 2017-01-1547 (**abstract only**) | Turbulence model against force predictions |

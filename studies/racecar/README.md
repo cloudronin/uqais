@@ -24,6 +24,7 @@ Technical Regulations (Issue 13). CFD against reality: **not assessed**.
 | [gate-report.md](gate-report.md) | Answers to gates H0.1–H0.7, with measured numbers |
 | [sources.md](sources.md) | Where every dimension and CFD setting comes from |
 | [chapter-notes.md](chapter-notes.md) | Facts for the book chapter, labelled |
+| [setup-check.md](setup-check.md) | The CFD setup set beside published race car CFD, choice by choice, before the batch (papers read by automatic summary only) |
 | [design.csv](design.csv), [design.py](design.py) | The 280-case plan and the split |
 | [carscript/](carscript/) | The car: `dims.py` (every number, with its source), `geometry.py` (the solids), `check.py` (the watertight gate), `render.py` (pictures) |
 | [cfd/](cfd/) | `case.py` writes an OpenFOAM case; `run_case.py` runs, checks, keeps the dataset files and deletes the scratch; `mesh_study.py` is gate H0.6; `pictures.py` draws a finished case |
