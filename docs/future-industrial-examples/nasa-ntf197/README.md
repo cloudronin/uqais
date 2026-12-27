@@ -20,3 +20,6 @@ These are published reduced data, distinct from ONERA's competition files.
 
 Run `sha256sum -c SHA256SUMS` in this directory to verify the local copies
 against the hashes computed at download.
+
+See the [offline experimental characterization](characterization.md) for
+repeatability, corrections, pressure, deformation and uncertainty limits.
