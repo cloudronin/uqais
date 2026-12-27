@@ -62,3 +62,39 @@ Read against [v0.9](protocols/uqais-v0.9.md) and [assessment v1](protocols/uqais
 3. **Separate evidence.** Treat all published results as development. Define a supported nuisance law for inlet and material variation with physically linked parameters. Use disjoint training, screening, calibration and fresh audit blocks. Pair nuisance draws across states within a phase. Keep all profiles, time samples, meshes and law variants for a draw together. Compare paired loss contrasts across flows and audit each state separately after decisions lock. Missing or unconverged cases remain unresolved. A fixed roster supports only a roster description.
 4. **Budget honestly.** Absent a new archive, independent reference evaluations are needed. Each complete two-flow, two-law block costs four solver evaluations before mesh/time checks, training and failures. Size phases from the chosen assurance, multiplicity and power requirements. Neither six pump settings nor two nozzle settings determine that budget. The static nozzle has a smaller published mesh and avoids rotor motion. Runtime and affordability remain unverified.
 5. **Keep Step 7 separate.** Analog velocity and pressure with lab variation can test the corresponding analog solver. A physical blood claim needs matched rheometry, flow, geometry, endpoint and experimental uncertainty, plus numerical uncertainty and a defensible discrepancy analysis. Unmatched blood summaries cannot close that gap. Mark blood-reference discrepancy **not assessed**.
+
+## Prospective run count and compute budget
+
+**First gate if selected later — cap the numerical pilot at $50 in compute.** No spend or runs are authorized by this estimate. If the archive search fails, the smallest useful pilot is 12 steady OpenFOAM solves, one per flow × viscosity law × mesh combination at nominal inputs. Use the three published mesh sizes as starting points. At 1–4 instance-hours per solve, that is 12–48 instance-hours, about $9–$34 before contingency. Stop before exceeding the cap, even if the pilot is incomplete.
+
+Check the damage law, units and averaging operator. Measure convergence of the paired NIH difference across meshes, peak memory and elapsed time by state. Require a reproducible separation at Re 500 and a smaller difference at Re 2000. Numerical uncertainty must be small enough to distinguish the claimed change. Treat a high-flow difference below numerical resolution as unresolved. If Re 2000 needs transient analysis or the signal is unstable, pause and re-estimate before considering production. The pilot stays in development. Any larger study needs a separate decision.
+
+### Standalone four-state assessment
+
+Assume one sudden-expansion geometry, one solver, nominal Re 500 and 2000, Newtonian and Carreau–Yasuda references, and one predeclared averaged NIH endpoint near 0.06 m. Each complete block uses four solves with matched nuisance inputs. The predictor learns from Newtonian training runs only and stays frozen across references.
+
+| Phase | Design | CFD solves |
+| --- | --- | ---: |
+| Numerical pilot | Four states × three meshes | 12 |
+| Training | Initial Newtonian design across both flows | 32 |
+| Interaction screening | 32 development blocks × four states | 128 |
+| Calibration | 177 independent blocks × four states | 708 |
+| Fresh audit | 200 independent blocks × four states | 800 |
+| **Total including pilot** | **One standalone family** | **1,680** |
+
+This is a planning design. Training may need more points. Screening and audit counts are proposed budgets, with no separate power guarantee for detecting an interaction. Freeze the tolerance and nuisance law before inference. Lock decisions before audit. Count unsuccessful attempts separately and keep incomplete states unresolved.
+
+For calibration, adapt [v0.9 section 6](protocols/uqais-v0.9.md) to one family of four states. A hit means error within tolerance. Require a 90% hit probability with simultaneous 95% confidence. Use exact Clopper–Pearson limits with 0.05/(2 × 4) per tail. Assuming a true 98% hit rate for planning, choose the smallest sample giving each state at least 1 − 0.05/4 probability of clearing the lower bound. This gives 177 complete draws per state, with at most eight misses per state for acceptance. Keeping the original nine-family allocation for both confidence and power instead gives 297 draws per state, 1,188 calibration solves and **2,160 total solves**. Neither design changes the registered protocol.
+
+### Compute scenarios
+
+Assume one solve per [AWS c7i.4xlarge](https://instances.vantage.sh/aws/ec2/c7i.4xlarge) with 16 vCPUs and 32 GiB RAM at an illustrative Linux on-demand rate of $0.714 per instance-hour. Recheck regional pricing before budgeting. The paper gives mesh sizes and steady solver choices. No runtime on this hardware has been measured here.
+
+| Mean hours per solve | Instance-hours for 1,680 solves | Ideal days with 16 concurrent instances | Compute before contingency |
+| ---: | ---: | ---: | ---: |
+| 0.5 | 840 | 2.2 | $600 |
+| 1 | 1,680 | 4.4 | $1,200 |
+| 2 | 3,360 | 8.8 | $2,399 |
+| 4 | 6,720 | 17.5 | $4,798 |
+
+Multiply solves by mean instance-hours per solve and the hourly rate. With 25% contingency, the 1–4 hour scenarios give **about $1,500–$6,000** for the standalone design or **$1,930–$7,710** for 2,160 solves. Treat $6,000 as a provisional ceiling for the standalone design only. Ideal elapsed times assume full utilization and exclude phase handoffs, queues and review. Costs exclude engineering labor, storage, transfers, surrogate fitting and any additional transient or verification study. Replace the timing assumptions with pilot measurements before committing funds.
