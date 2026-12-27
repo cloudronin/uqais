@@ -91,6 +91,68 @@ configuration at Reynolds number five million and report loads. Matching
 incidence, deformation, trips, support corrections, normalization and measurement
 uncertainty remains necessary. No paired physical validation was established.
 
+## NASA Test 197 · experimental evidence checked 27 December 2026
+
+**Run 74 is the first candidate for comparison.** The
+[experimental paper](https://ntrs.nasa.gov/citations/20100025544), figures
+17–19 (pp. 20–22), compares nacelle/pylon runs 69, 74 and 77 at nominal
+Mach 0.70, 0.85 and 0.87 with wing/body baselines 39, 44 and 47. Near
+design lift the authors report increased drag, decreased lift and a less
+nose-down moment with the nacelles and pylons. Run 74 coincides with
+ONERA's nominal Mach 0.85 and chord Reynolds number five million. A match
+at a specific corrected incidence remains unverified.
+
+The [NASA files and checksums](nasa-ntf197/README.md) include the original
+published tables. These are reduced experimental observations. The underlying
+50 Hz acquisition records were not located. The [run log](nasa-ntf197/T197-Run-Log-final.pdf)
+identifies series 12 on 14 January 2010 as configuration 2 (WBPN), trips on,
+tail off. It flags a rolling-moment trip at 10.5° on Run 74. Review the
+high-incidence points before use.
+
+| Mach 0.85 run | Role | Rows | TWICS corrected incidence (°) | Rows within ±3° |
+| --- | --- | ---: | ---: | ---: |
+| 74 | Upright flow angularity sweep | 35 | −2.851 to 12.451 | 14 |
+| 79 | Repeat | 13 | 2.280 to 5.245 | 4 |
+| 81 | Repeat | 13 | 2.232 to 5.210 | 4 |
+
+The 61 rows include repeated conditions. Only 22 fall inside the candidate
+incidence window. The paper's repeatability plots (figures 29–36) cover WB
+and WBT0. The archive adds WBPN repeats, but the measured angles differ.
+Before estimating repeatability, specify how to align overlapping points,
+propagate interpolation uncertainty and account for common systematic errors.
+Neither the 61 rows nor the 22-row subset supports an independent request-law
+audit.
+
+### Reading the measurements
+
+The [standalone CSV](nasa-ntf197/t197R74.csv) has 57 columns and point IDs
+776–810. Within [the ZIP](nasa-ntf197/NTF197Data.zip), match by test, run and
+point. Across all 35 points the CSV's `CL` and `CD` agree with
+`ClassicalCorr/t197R74.csv`, and `CLWALL` and `CDWALL` agree with
+`TWICSCorr/t197R74t.csv`. Keep correction conventions together.
+
+For example, point 789 has flow-angularity-corrected `ALPHA` 2.92135°,
+`MACH` 0.850171, chord Reynolds number about 4.999 million and `CD` 0.027077.
+The TWICS values are `AWALL` 2.9624701°, `MWALL` 0.8492052,
+`CLWALL` 0.503218, `CDWALL` 0.0273298 and `CMWALL` −0.0530632.
+The drag difference of 0.0002528 reflects the choice of correction.
+It cannot be attributed to surrogate error.
+
+The expanded Run 74 TWICS table has 567 columns including pressure data.
+Treat `-888` in CPB18, CPC17, CPE8 and CPF10 as an apparent missing-value
+code across all 35 rows pending confirmation. Check tap locations and the
+twist and displacement station definitions before comparing fields.
+The paper reports tunnel-wall and upflow corrections but no correction for
+the blade-sting support. Resolve support effects, loaded geometry, nacelle
+and wing transition trips, reference area, moment centre and measurement
+uncertainty before asserting a physical comparison. Pressure taps alone
+cannot validate the complete surface or skin friction.
+
+The research archive's training targets and elsA access remain unresolved.
+The public listing suggests ELSA_FILES.gz is the restricted file by
+elimination. Confirm against live file permissions. Exhaust the archival
+comparison first. These data do not authorize simulations or spending.
+
 ## Conditions for reconsideration
 
 A candidate drag replay could predeclare official training IDs within ±3°,
