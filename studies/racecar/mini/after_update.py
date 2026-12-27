@@ -18,6 +18,8 @@ SETTINGS = {"h0": 0.25, "iters": 2500, "avg_fields": True, "heartbeat_cmd": str(
 FOAM = "blockMesh|surfaceFeatureExtract|surfaceFeatures|decomposePar|snappyHexMesh|splitMeshRegions|checkMesh|potentialFoam|simpleFoam|foamRun"
 TESTS = "tests/test_racecar_script.py"
 SLOW = {"BatchRunner": 60, "TestFloorFences": 60, "Watertight": 40, "FieldMap": 40, "FieldModelEndToEnd": 40, "ReferenceCar": 20}   # rough weights, only to share the work out
+WATCH_S, SETTLED_S = 30, 900  # looks at the first case; how long the batch must live on after it
+RESIDUAL_ONLY = r"first case (\w+) failed its sanity checks \(converged_p_residual\); batch paused for a look"   # batch.py's own words
 START_LIMIT_S = 1800          # the first case must be solving by then; meshing took 7 minutes on these cars
 for p in ("/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"):
     if p not in os.environ["PATH"].split(":"): os.environ["PATH"] += ":" + p
@@ -183,11 +185,16 @@ def settings():
     return "batch settings written: 0.25 m mesh, averaged fields on, sign of life to Dropbox"
 
 
+def launch():
+    """The batch in its own session: closing the Terminal window or the Claude app does not reach it."""
+    with open(ROOT / "batch.stdout.log", "a") as f:
+        return subprocess.Popen(["caffeinate", "-i", str(PY), str(REPO / "studies/racecar/batch.py"), "--root", str(ROOT)], cwd=REPO / "studies/racecar",
+                                stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
+
+
 def start_batch():
     nothing_running(); t0 = time.time(); beat = ROOT / "heartbeat.json"
-    with open(ROOT / "batch.stdout.log", "a") as f:          # its own session: closing the Terminal window or the Claude app does not reach it
-        b = subprocess.Popen(["caffeinate", "-i", str(PY), str(REPO / "studies/racecar/batch.py"), "--root", str(ROOT)], cwd=REPO / "studies/racecar",
-                             stdin=subprocess.DEVNULL, stdout=f, stderr=f, start_new_session=True)
+    b = RUNNING["batch"] = launch(); RUNNING["since"] = t0
     say("batch started; waiting for its first case to reach the solver, about 10 minutes")
     while time.time() - t0 < START_LIMIT_S:
         time.sleep(2)
@@ -203,8 +210,29 @@ def start_batch():
     raise Stop("the batch is running, but its first case was not solving after 30 minutes; it was left as it is")
 
 
+def first_case():
+    """Vishnu, 2026-12-26: if the batch's first case misses only the pressure residual, clear the pause and carry on. Any other miss
+    leaves the batch paused. The check itself and the case's record stay as they are."""
+    b, since = RUNNING["batch"], RUNNING["since"]
+    while b.poll() is None:
+        ends = [s.stat().st_mtime for s in DATA.glob("[co][0-9][0-9][0-9]/summary.json") if s.stat().st_mtime > since and summary(s.parent)]
+        if ends and time.time() - min(ends) > SETTLED_S:
+            say("BATCH RUNNING: its first case is finished and the batch goes on"); return 0
+        time.sleep(WATCH_S)
+    paused = ROOT / "PAUSED"; why = paused.read_text().strip() if paused.exists() else "it ended without a reason; see batch.stdout.log"
+    m = re.fullmatch(RESIDUAL_ONLY, why)
+    if not m: say(f"STOPPED after the start: {why}. The batch is not running."); return 1
+    note = f"PAUSED cleared: {m[1]} missed only the pressure residual (Vishnu, 2026-12-26: carry on)"
+    (HERE / "cleared-pause.txt").write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%S%z')}  {why}\n{note}\n"); paused.unlink()
+    with open(ROOT / "batch.log", "a") as f: f.write(time.strftime("# %Y-%m-%dT%H:%M:%SZ  ", time.gmtime()) + note + "\n")
+    b = launch(); time.sleep(2 * WATCH_S)
+    if b.poll() is not None: say("STOPPED after the start: the batch did not start again after its pause was cleared; see batch.stdout.log."); return 1
+    say(f"BATCH RUNNING: {m[1]} missed only the pressure residual, so the pause was cleared and the batch goes on"); return 0
+
+
 QUICK = (nothing_running, c179_not_worse, macos, mac_settings, dropbox, openfoam, disk, code_ready)
 LONG = (base_car, code_to_main, tests, pilots_aside, settings, start_batch)
+RUNNING = {}
 
 
 def steps(which, first):
@@ -223,7 +251,7 @@ def main():
     if "--night" in sys.argv:
         with open(HERE / "after-update.lock", "a+") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return steps(LONG, len(QUICK) + 1)
+            return steps(LONG, len(QUICK) + 1) or first_case()
     if held(HERE / "after-update.lock"): print("This script is already running. Its progress is in", LOG); return 1
     say("---- after-update.sh started, " + time.strftime("%d %B %Y"))
     if steps(QUICK, 1): return 1
@@ -236,6 +264,7 @@ def main():
             over = night.poll() is not None
             with open(LOG) as f: f.seek(at); new = f.read(); at = f.tell()
             if new: print(new, end="", flush=True)
+            if "BATCH RUNNING" in new: return 0          # the first case is watched on, without this window
             if over: return night.returncode
             time.sleep(1)
     except KeyboardInterrupt:

@@ -17,7 +17,19 @@ STUBS = {
  *Allrun*mesh*|*mesh*) cp "$FAKE"/logs/log.snappyHexMesh "$FAKE"/logs/log.checkMesh .; echo "0 mesh_end" >> stages.txt; exit 0;;
  *) echo "0 solve_start" >> stages.txt; i=0; while [ $i -lt 400 ]; do i=$((i+1)); echo "Time = $i" >> log.simpleFoam; sleep 0.5; done; exit 1;; esac''',
 }
-def repo(d):
+SHIM = '''"""The real batch.py with a stand-in run_case: the first case ends after 3 s with the misses named in $FAKE/misses, the next ones go on."""
+import json, os, sys, time
+import batch_real as B
+FAKE = os.environ["FAKE"]
+def run_case(cid, params, h0, runs, data, **k):
+    (runs / cid).mkdir(parents=True); (runs / cid / "log.simpleFoam").write_text("Time = 1\\n"); time.sleep(3 if cid == "c215" else 400)
+    s = json.load(open(FAKE + "/c215_h025.json")); s.update(case_id=cid, field_avg_start=1001)
+    for m in open(FAKE + "/misses").read().split(): s["checks"].update({m: False, "all_pass": False})
+    (data / cid).mkdir(parents=True); (data / cid / "summary.json").write_text(json.dumps(s)); return s
+B.notify = lambda m: None
+sys.exit(B.main(run_case=run_case, preflight=lambda p, h: {"reject": [], "warn": [], "values": {}}))
+'''
+def repo(d, shim=False):
     d.mkdir(); sh("git", "init", "-q", "-b", "main", d); ids = []
     for n, c in enumerate(("e429415", MAIN)):
         shutil.rmtree(d / "studies", ignore_errors=True)
@@ -25,6 +37,7 @@ def repo(d):
         (d / "tests").mkdir(exist_ok=True); (d / "tests/test_racecar_script.py").write_text(
             "import os, unittest\n" + "".join(f"class {k}(unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): assert not os.path.exists(os.environ['FAKE'] + '/bad_{k}')\n" for k in ("One", "Two", "Three", "Four"))
             + "@unittest.skip('x')\nclass Five(unittest.TestCase):\n    def test_a(self): pass\n")
+        if shim: (d / "studies/racecar/batch.py").rename(d / "studies/racecar/batch_real.py"); (d / "studies/racecar/batch.py").write_text(SHIM)
         sh("git", "-C", d, "add", "-A"); sh("git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", str(n)); ids.append(sh("git", "-C", d, "rev-parse", "HEAD"))
     sh("git", "-C", d, "reset", "-q", "--hard", ids[0]); return ids
 def world(tmp, name, base, ids):
@@ -33,7 +46,7 @@ def world(tmp, name, base, ids):
     for k, v in STUBS.items(): (F / "bin" / k).write_text("#!/bin/sh\n" + v + "\n"); (F / "bin" / k).chmod(0o755)
     (F / "macos").write_text("15.8.5\n"); (F / "dropbox_on").touch()
     for f in ("after-update.sh", "send-heartbeat.sh"): shutil.copy2(SRC / f, H / f)
-    (H / "after_update.py").write_text((SRC / "after_update.py").read_text().replace(MAIN, ids[1]))
+    (H / "after_update.py").write_text((SRC / "after_update.py").read_text().replace(MAIN, ids[1]).replace("WATCH_S, SETTLED_S = 30, 900", "WATCH_S, SETTLED_S = 1, 4"))
     (H / "settings-28-days.sh").write_text('[ -e "$FAKE/settings_off" ] && echo "x <- would change"; exit 0\n')
     (H / "after_update_check.py").write_text('import os,sys\nprint("stand-in check", sys.argv[1:]); sys.exit(1 if os.path.exists(os.environ["FAKE"]+"/car_differs") else 0)\n')
     for c in ("c215", "c099", "c179"):
@@ -84,10 +97,28 @@ def good(tmp, base, ids):
           "pilots moved, none lost": sorted(p.name for p in (r / "dataset/pilot-h032").iterdir()) == ["c099", "c179", "c215"], "sign of life in the folder is the batch's": beat["state"] == "running" and beat["cases_planned"] == 280,
           "code at main": sh("git", "-C", r / "uqais", "rev-parse", "HEAD") == ids[1], "second start refused": "already running" in again}
     return all(ok.values()), f"{last[10:]} | " + ("all: " + "; ".join(ok) if all(ok.values()) else "FAILED: " + "; ".join(k for k, v in ok.items() if not v) + " | " + str(beat) + gate + again)
+def first(name, misses, want, runs_on):
+    """The batch's first case ends with these misses. Does the batch go on, or stay paused?"""
+    def t(tmp, base, ids):
+        r = world(tmp, name, tmp / "shim", ids["shim"]); (r / "fake/misses").write_text(misses)
+        shutil.copy2(REAL / "dataset/mesh-pairs/c215_h025/summary.json", r / "fake/c215_h025.json"); go(r); log = r / "mini-28-days/after-update-log.txt"; t0 = time.time()
+        while time.time() - t0 < 60 and len([l for l in log.read_text().splitlines() if "BATCH RUNNING" in l or "STOPPED" in l]) < 2: time.sleep(0.5)
+        last = log.read_text().strip().splitlines()[-1]; paused = (r / "PAUSED").exists(); text = (r / "batch.log").read_text()
+        kept = json.loads((r / "dataset/c215/summary.json").read_text())["checks"]
+        ok = (want in last, bool(batch_pids(r)) == runs_on, paused != runs_on, (r / "runs/c099").exists() == runs_on, all(kept[m] is False for m in misses.split()), ("PAUSED cleared" in text) == (misses == "converged_p_residual" or "CLA" in misses))
+        return all(ok), f"{last[10:]} | batch running: {bool(batch_pids(r))}; PAUSED file: {paused}" + ("" if all(ok) else f" {ok} {text[-600:]}")
+    t.__name__ = name; return t
+CASES += [
+ first("first_case_passes", "", "its first case is finished and the batch goes on", True),
+ first("first_case_misses_residual", "converged_p_residual", "c215 missed only the pressure residual, so the pause was cleared", True),
+ first("first_case_misses_residual_and_band", "converged_p_residual CLA_in_band", "so the pause was cleared", True),     # the band miss is excused in the repository
+ first("first_case_misses_more", "converged_p_residual CDA_in_band", "STOPPED after the start: first case c215 failed its sanity checks (converged_p_residual, CDA_in_band)", False),
+ first("first_case_misses_other", "converged_forces", "STOPPED after the start: first case c215 failed its sanity checks (converged_forces)", False),
+]
 def main():
     tmp = Path(tempfile.mkdtemp(prefix="after_update_test_")).resolve(); rc = 0
     try:
-        ids = repo(tmp / "base")
+        a = repo(tmp / "base"); ids = type("Ids", (list,), {"__getitem__": lambda s, k: s.shim if k == "shim" else list.__getitem__(s, k)})(a); ids.shim = repo(tmp / "shim", shim=True)
         with ThreadPoolExecutor(2) as ex:                             # two at a time: a real case is solving on this Mac
             for t, f in [(t, ex.submit(t, tmp, tmp / "base", ids)) for t in [good, *CASES] if not sys.argv[2:] or t.__name__ in sys.argv[2:]]:
                 try: ok, detail = f.result()
