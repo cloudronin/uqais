@@ -15,6 +15,11 @@ The work now centres on one method: a router derived for an engineering surrogat
 - Open pull requests, parked: #20 (action boundary), #21 (Inspect and AuthZEN), #22 and #23 (event-graph verifiers).
 - The six-step table, the runner table and the roadmap below describe the earlier framework. Their rewrite waits on the Dec 26 decision.
 
+## Parked industrial examples
+
+- [ONERA civil transport benchmark](docs/future-industrial-examples/onera-crm.md) — feasibility only, outside the MVP.
+- [FDA nozzle rheology](https://github.com/cloudronin/uqais/blob/04701fb62b0d29df650ecd0f177e86ef4e2fa588/docs/post-mvp-fda-nozzle-rheology.md) — conditional archival research option outside the MVP, pending in separate docs-only [PR #94](https://github.com/cloudronin/uqais/pull/94).
+
 ## The six steps
 
 | Step | What it asks | How uqais performs it | Status |
