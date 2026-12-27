@@ -18,6 +18,7 @@ The work now centres on one method: a router derived for an engineering surrogat
 ## Parked industrial examples
 
 - [ONERA civil transport benchmark](docs/future-industrial-examples/onera-crm.md) — feasibility only, outside the MVP.
+- [FDA nozzle rheology](https://github.com/cloudronin/uqais/blob/04701fb62b0d29df650ecd0f177e86ef4e2fa588/docs/post-mvp-fda-nozzle-rheology.md) — conditional archival research option outside the MVP, pending in separate docs-only [PR #94](https://github.com/cloudronin/uqais/pull/94).
 
 ## The six steps
 
