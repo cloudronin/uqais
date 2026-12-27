@@ -15,6 +15,10 @@ The work now centres on one method: a router derived for an engineering surrogat
 - Open pull requests, parked: #20 (action boundary), #21 (Inspect and AuthZEN), #22 and #23 (event-graph verifiers).
 - The six-step table, the runner table and the roadmap below describe the earlier framework. Their rewrite waits on the Dec 26 decision.
 
+## Parked industrial examples
+
+- [ONERA civil transport benchmark](docs/future-industrial-examples/onera-crm.md) — feasibility only, outside the MVP.
+
 ## The six steps
 
 | Step | What it asks | How uqais performs it | Status |
