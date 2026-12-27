@@ -17,13 +17,15 @@ products is likely commercial use under both licences; ask first. Nothing here i
 or tagged yet. Background: [LICENSING-PROPOSAL.md](LICENSING-PROPOSAL.md).
 
 **Not a result about any real car.** The car is a script built to the public 2022 F1
-Technical Regulations (Issue 13). CFD against reality: **not assessed**.
+Technical Regulations (Issue 13). CFD against reality: **not assessed**. What the CFD is and is not,
+with sources: [reference-limits.md](reference-limits.md).
 
 | File | What it is |
 |---|---|
 | [gate-report.md](gate-report.md) | Answers to gates H0.1–H0.7, with measured numbers |
 | [sources.md](sources.md) | Where every dimension and CFD setting comes from |
 | [chapter-notes.md](chapter-notes.md) | Facts for the book chapter, labelled |
+| [reference-limits.md](reference-limits.md) | Limits of this CFD reference: the one statement to quote beside any force from these runs, each limit with its source |
 | [setup-check.md](setup-check.md) | The CFD setup set beside published race car CFD, choice by choice, before the batch (papers read by automatic summary only) |
 | [design.csv](design.csv), [design.py](design.py) | The 280-case plan and the split |
 | [carscript/](carscript/) | The car: `dims.py` (every number, with its source), `geometry.py` (the solids), `check.py` (the watertight gate), `render.py` (pictures) |
@@ -54,6 +56,9 @@ The second line is OpenFOAM from openfoam.org; `FOUNDATION_BASHRC` names the `et
 version is fixed: a run records the one it used. What differs between the lines is in [openfoam-lines.md](openfoam-lines.md).
 
 ## The batch on the Mac mini
+
+**Before quoting a force from the batch, read [reference-limits.md](reference-limits.md).** The runs are a
+reference for a surrogate, on a coarse mesh; they are not a claim about a real car.
 
 Root folder `/Users/vishnu/racecar`:
 

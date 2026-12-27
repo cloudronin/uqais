@@ -12,6 +12,7 @@ CFD against reality: **not assessed**.
 
 - Gate answers and timings: [gate-report.md](gate-report.md)
 - Every dimension and setting: [sources.md](sources.md)
+- What the CFD is and is not, to quote beside any force: [reference-limits.md](reference-limits.md)
 - Plan and split: [design.csv](design.csv) (committed in `7891670`, before any case ran)
 
 ## Facts so far (2026-12-06)
