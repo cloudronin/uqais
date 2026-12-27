@@ -118,8 +118,10 @@ high-incidence points before use.
 The 61 rows include repeated conditions. Only 22 fall inside the candidate
 incidence window. The paper's repeatability plots (figures 29–36) cover WB
 and WBT0. The archive adds WBPN repeats, but the measured angles differ.
-Before estimating repeatability, specify how to align overlapping points,
-propagate interpolation uncertainty and account for common systematic errors.
+The [offline characterization](nasa-ntf197/characterization.md) estimates
+0.779 drag counts of between-run scatter at fixed lift coefficient 0.5
+and a +2.275 count mean shift between reduction conventions. Interpolation
+and shared systematic errors limit interpretation.
 Neither the 61 rows nor the 22-row subset supports an independent request-law
 audit.
 
