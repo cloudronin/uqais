@@ -80,8 +80,8 @@ standard deviation below 0.0001 achievable. Separated flow is less reliable.
 The half weight at absolute incidence ≥10° only changes competition scoring.
 The paper reports satisfactory wall resolution and visual checks. Integrating
 the interpolated structured fields changed drag coefficient by 0.0001–0.0005
-relative to solver output. [DPW6 grid studies](https://ntrs.nasa.gov/citations/20190027400)
-do not bound discretization error across the full design.
+relative to solver output. The [DPW-6 grid refinement study](https://ntrs.nasa.gov/citations/20170001397)
+(abstract checked only) does not bound discretization error across the full design.
 
 The [NASA CRM](https://www.nasa.gov/common_research_model/) has tunnel data.
 The [three-facility comparison](https://ntrs.nasa.gov/citations/20160007484)
@@ -104,7 +104,7 @@ at a specific corrected incidence remains unverified.
 
 The [NASA files and checksums](nasa-ntf197/README.md) include the original
 published tables. These are reduced experimental observations. The underlying
-50 Hz acquisition records were not located. The [run log](nasa-ntf197/T197-Run-Log-final.pdf)
+acquisition records were not located. Their sampling rate is unverified. The [run log](nasa-ntf197/T197-Run-Log-final.pdf)
 identifies series 12 on 14 January 2010 as configuration 2 (WBPN), trips on,
 tail off. It flags a rolling-moment trip at 10.5° on Run 74. Review the
 high-incidence points before use.
@@ -119,8 +119,9 @@ The 61 rows include repeated conditions. Only 22 fall inside the candidate
 incidence window. The paper's repeatability plots (figures 29–36) cover WB
 and WBT0. The archive adds WBPN repeats, but the measured angles differ.
 The [offline characterization](nasa-ntf197/characterization.md) estimates
-0.779 drag counts of between-run scatter at fixed lift coefficient 0.5
-and a +2.275 count mean shift between reduction conventions. Interpolation
+0.779 drag counts of between-run scatter at fixed lift coefficient 0.5.
+Mean TWICS drag sits 2.275 counts above the columns with no wall correction
+and 6.679 counts below the classical wall-corrected columns. Interpolation
 and shared systematic errors limit interpretation.
 Neither the 61 rows nor the 22-row subset supports an independent request-law
 audit.
@@ -129,16 +130,24 @@ audit.
 
 The [standalone CSV](nasa-ntf197/t197R74.csv) has 57 columns and point IDs
 776–810. Within [the ZIP](nasa-ntf197/NTF197Data.zip), match by test, run and
-point. Across all 35 points the CSV's `CL` and `CD` agree with
-`ClassicalCorr/t197R74.csv`, and `CLWALL` and `CDWALL` agree with
-`TWICSCorr/t197R74t.csv`. Keep correction conventions together.
+point. Across all 35 points the CSV's `CL` and `CD` agree with the same
+columns in both ZIP folders, and `CLWALL` and `CDWALL` agree with
+`TWICSCorr/t197R74t.csv`. NASA's variable file names no wall correction for
+`CL` and `CD`. The classical wall-corrected values appear to be `WCCLC` and
+`WCCDC`, found only in `ClassicalCorr/t197R74.csv` and absent from the
+standalone CSV. That reading rests on the folder name, the column names and
+the values, because the variable file does not list those columns.
+Keep correction conventions together.
 
 For example, point 789 has flow-angularity-corrected `ALPHA` 2.92135°,
 `MACH` 0.850171, chord Reynolds number about 4.999 million and `CD` 0.027077.
+The classical values are `WCALPHA` 2.94288°, `WCMACH` 0.851709,
+`WCCLC` 0.501581, `WCCDC` 0.0279216 and `WCCMC` −0.054297.
 The TWICS values are `AWALL` 2.9624701°, `MWALL` 0.8492052,
 `CLWALL` 0.503218, `CDWALL` 0.0273298 and `CMWALL` −0.0530632.
-The drag difference of 0.0002528 reflects the choice of correction.
-It cannot be attributed to surrogate error.
+TWICS drag is 0.0002528 above the value with no wall correction and
+0.0005918 below the classical value. These differences reflect the choice
+of correction. They cannot be attributed to surrogate error.
 
 The expanded Run 74 TWICS table has 567 columns including pressure data.
 Treat `-888` in CPB18, CPC17, CPE8 and CPF10 as an apparent missing-value
