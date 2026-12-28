@@ -1,4 +1,4 @@
-"""studies/tacr-bakeoff: the pinned TACR rebuild and compare.py, on made-up numbers only.
+"""studies/tacr-bakeoff: the pinned rebuilds of TACR and Available Guardrails, and compare.py, on made-up numbers only.
 
 These check that the code runs, reads the table as told and counts right. They say nothing about which method is better."""
 import csv
@@ -61,7 +61,7 @@ class Compare(unittest.TestCase):
             r = json.loads(out.read_text())
             self.assertEqual(r["cases"], dict(train=200, build=105, certify=195, test=200))
             m = r["methods"]
-            for k in ("UQAIS v0.12", "TACR (our rebuild)"):
+            for k in ("UQAIS v0.12", "TACR (our rebuild)", "Avail. Guardrails (ours)"):
                 self.assertEqual(m[k]["proof_runs"], 300)
                 self.assertIn(k, text.getvalue())
                 self.assertEqual(len(r["trusted_rows"][k]), m[k]["trusted"])
@@ -107,6 +107,37 @@ class Compare(unittest.TestCase):
         got = [1 - self.C.v012(t, .1, s).mean() for s in range(3)]
         self.assertEqual([float(x) for x in space["sent"]], [float(x) for x in got])
         self.assertLess(min(got), 1)
+
+    def test_guardrails_against_the_paper(self):
+        """The worked numbers printed in arXiv 2609.22048: 179 cases for one group, 450 each for fifty, and 0.2761."""
+        import numpy as np
+        from scipy.stats import binom
+        sys.path.insert(0, str(STUDY)); import ag
+        for n, gamma in ((179, .05), (450, .001)):
+            self.assertGreaterEqual(float(ag.availability(n, .05, gamma)), .8)
+            self.assertLess(float(ag.availability(np.arange(1, n), .05, gamma).max()), .8)
+        m = np.arange(59)
+        self.assertAlmostEqual(float((binom.pmf(m, 58, .5) * ag.availability(m, 0., .05)).sum()) * .5, .2761, 4)
+
+    def test_guardrails_plan(self):
+        import itertools
+        import numpy as np
+        sys.path.insert(0, str(STUDY)); import ag
+        r = np.random.default_rng(3); n = 600; cls = r.integers(0, 6, n); F = r.normal(size=(n, 2)); right = r.uniform(size=n) > np.where(cls < 4, .01, .4)
+        # the dynamic program finds the best of all cuts of the order into 3 runs
+        s = ag.logistic(F, right, cls, 6, np.arange(200)); m, e = ag.counts(s, right, cls, 6, np.arange(200)); order = np.array([2, 0, 1, 5, 3, 4])
+        worth = lambda u: ag.best_start(ag.by_unit(m, u, 3), ag.by_unit(e, u, 3), 200, 400, .1 / 3)[0].sum()
+        every = []
+        for a, b in itertools.combinations(range(1, 6), 2):
+            u = np.empty(6, int); u[order[:a]] = 0; u[order[a:b]] = 1; u[order[b:]] = 2; every.append(worth(u))
+        self.assertAlmostEqual(worth(ag.cut_best(order, m, e, 200, 400, 3, .1 / 3)), max(every), 12)
+        # labels of cases outside plan and cert are never read
+        plan, cert = np.arange(200), np.arange(200, 500); on, _ = ag.run(F, right, cls, plan, cert, 3)
+        flip = right.copy(); flip[500:] = ~flip[500:]
+        self.assertTrue((on == ag.run(F, flip, cls, plan, cert, 3)[0]).all()); self.assertTrue(on.any())
+        # nothing certifies when everything is wrong, everything does when all is right
+        self.assertFalse(ag.run(F, np.zeros(n, bool), cls, plan, cert, 3)[0].any())
+        self.assertTrue(ag.run(F, np.ones(n, bool), cls, plan, cert, 3)[0].all())
 
     def test_says_no(self):
         run = lambda *a: subprocess.run([sys.executable, str(STUDY / "compare.py"), *map(str, a)], capture_output=True, text=True)

@@ -1,10 +1,17 @@
-# TACR beside UQAIS v0.12, on your own table
+# TACR and Available Guardrails beside UQAIS v0.12, on your own table
+
+Two rebuilds of other people's methods, and one runner that scores them and UQAIS v0.12 on the same cases.
 
 `tacr.py` is **our rebuild** of Threshold-Aware Conformal Routing (TACR) by Tan, Rangwala and Maddix,
 [arXiv 2610.02487](https://arxiv.org/abs/2610.02487) v2, written from the paper's equations. **It is not the authors' code.** We found no
 public code from them. It matches **3 of the 6** printed rows we could check. Please say both things next to any number it gives.
 
-`compare.py` runs it and UQAIS v0.12 on one table of cases, with the same surrogate, split and tolerance.
+`ag.py` is **our rebuild** of Available Guardrails by Priye, Wang, Ling and Chaykowsky,
+[arXiv 2609.22048](https://arxiv.org/abs/2609.22048) v1, written from the paper's text. **It is not the authors' code** either. The paper says its
+supplement holds the code, but we found no public copy. It matches the **4 worked numbers** the paper prints. **None of the paper's result tables was
+checked**, because they need its trained models. It is the closest method we know to v0.12: see "How close is v0.12 to Available Guardrails" below.
+
+`compare.py` runs all three on one table of cases, with the same surrogate, split and tolerance.
 
 ## Run it
 
@@ -23,11 +30,12 @@ One row per case:
 | `split` | `train`, `build`, `certify` or `test`. Or `pool` in place of build and certify: `--seed` deals it 35 to 65 |
 | `x_...` | the inputs, as numbers. Turn a named choice into 0 and 1 columns. If the group is not already plain from the inputs, add it as inputs too, or TACR cannot see it |
 | `h_...` | optional: the surrogate's last hidden layer. Give it when you have it. It is what the paper feeds TACR, and it needs `train` rows |
-| `cell` | optional: v0.12's cells, ready made. Without it a cell is the group plus, for each input, below, inside or above the training range |
+| `cell` | optional: the cells of v0.12 and Available Guardrails, ready made. Without it a cell is the group plus, for each input, below, inside or above the training range |
 
 - `--tolerance` has no default. It comes from the use, with a source, before any error is read.
 - `--error rel` reads the tolerance as a share of the truth and works in log10. The default is an absolute error in the units of `truth`.
 - `--limit` gives TACR its limit. The default is the paper's: the 70th percentile of the training answers.
+- `--units` sets how many units Available Guardrails certifies. The default is one per declared group. The paper leaves this to the user.
 - `--out` also writes a JSON file with every count, the trusted rows, and the hashes of the table and the code.
 
 It prints, for each method, the share trusted, the misses among trusted cases (error over the tolerance), the same by group, the proof runs
@@ -40,7 +48,7 @@ to beat. One table is one surrogate and one deal. Run several surrogate seeds an
 
 ## How TACR is used here, and what is our adaptation
 
-The two methods answer different questions. TACR was built for **"is the answer over or under a limit?"** It puts a bar around each
+TACR and UQAIS answer different questions. TACR was built for **"is the answer over or under a limit?"** It puts a bar around each
 prediction and trusts a case when the bar does not touch the limit. UQAIS v0.12 answers **"is the error within T?"** and gives no bar, so it
 cannot answer TACR's question at all. `compare.py` asks only the second question, which is **not the one TACR was designed for**.
 
@@ -65,7 +73,44 @@ What can make the comparison unfair to TACR:
   confidence, at most 10% misses in every region it trusts. So a high miss rate in one group is not a broken promise by TACR.
 - v0.12 is told the groups. TACR only sees them through its inputs.
 
-## The check against the paper
+## How Available Guardrails is used here, and what is our adaptation
+
+It was built for classifiers: trust an answer when a score is high enough, and certify each reporting unit with an exact binomial test. That is
+the same question as v0.12's once "correct" means "error within T".
+
+| Part | From the paper | Ours |
+| --- | --- | --- |
+| Certificate, projected coverage, order of the classes, exact search for the best cut into units | equations 4 to 8, appendix B | |
+| Eight candidate maps, picked on held-out planning labels, score fitted again, walk down the threshold grid until the first failure | sections 3.3 and 3.4, appendix B.4 | |
+| Grid of 0.02, precision 90%, confidence 90% | appendix B.1, defaults | |
+| Score | logistic regression with each class's accuracy and support | it reads the inputs and the surrogate's answer, not a classifier's confidence. Columns standardised, scikit-learn's default penalty, log(1 + n) |
+| Classes | "declared groups" | v0.12's cells |
+| Units | the user's choice | one per declared group |
+| Planning and certifying cases | two separate samples | the build cases and the certify cases, as v0.12 uses them |
+| Row "Avail. Guard. at 95%" | | the same at v0.12's confidence. A side row |
+
+What can make the comparison unfair to it: it is a rebuild; its score was made for classifier confidence, which a surrogate does not have; and it
+promises 90% confidence where v0.12 promises 95%, so read both of its rows.
+
+`python check_ag.py` prints the worked numbers beside the paper's (half a minute): 179 cases for one group and 450 and 13,407 for fifty to have an 80%
+chance to certify, and an expected coverage of 0.2761. All four match. It also checks the promise on made-up cases with known miss rates.
+
+## How close is v0.12 to Available Guardrails
+
+Close. The core is the same, and Available Guardrails had it in print first (September 2026): a cutoff on a learned trust score inside declared groups, picked by
+kept share times the chance to pass, with the same (w + 1/2)/(k + 1) guess at the miss rate, then an exact binomial test on fresh cases with the risk shared
+equally. What differs:
+
+| Step | Available Guardrails | UQAIS v0.12 |
+| --- | --- | --- |
+| Groups | may join declared classes into the number of units asked for, to certify more | never joins cells |
+| Shared risk | over all units, also ones with no hope of passing | only over the cells it picks to try, by the same projected worth |
+| Cutoff | planned start, then walks down on the fresh cases to the first failure | one planned cutoff, tested once |
+| Score | logistic regression on right or wrong | random forest on the size of the error |
+| Build cases | halves: one to plan, one to pick between plans | all of them, scored by 5-fold cross-fitting |
+| Confidence | 90% | 95% |
+
+## The check of TACR against its paper
 
 The paper's own networks cannot be rerun here. We train a small network on the same two public sets, stop it where its error is nearest the
 paper's, and compare the share of cases sent to the solver with the paper's table 8 (fixed surrogate), on the paper's own over-or-under
@@ -97,7 +142,8 @@ They are other people's data under their own licences, so they are not copied he
 | File | SHA-256 |
 | --- | --- |
 | `tacr.py`, unchanged since our first comparison | `826626053d740734dc2511f327f94e3e2aa68c1fab5db90a5dffb8edcc356f6e` |
+| `ag.py`, fixed before it was scored on any real case | `81e36ff60fe452c05d7ca723963a8fdf84177ca2a053e906c64546d4f047103b` |
 | `../tacr-bakeoff-2/methods/fix3.py`, the v0.12 rule | `3693d96aa8857693959a0b2555a89da5d98e3a45358ed1e8137129253d101d2c` |
 
-`compare.py` stops if either differs. `tests/test_tacr_compare.py` checks it on made-up numbers. That shows the code runs and counts right,
+`compare.py` stops if one differs. `tests/test_tacr_compare.py` checks it on made-up numbers. That shows the code runs and counts right,
 and nothing about which method is better.
