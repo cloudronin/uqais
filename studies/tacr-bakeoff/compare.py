@@ -1,6 +1,6 @@
-"""UQAIS v0.12 and our TACR rebuild on one table of cases, same surrogate, same split, same tolerance.
+"""UQAIS v0.12, our TACR rebuild and our Available Guardrails rebuild on one table of cases, same surrogate, split and tolerance.
 
-    python compare.py TABLE.csv --tolerance T [--error rel] [--seed 0] [--limit L] [--out result.json]
+    python compare.py TABLE.csv --tolerance T [--error rel] [--seed 0] [--limit L] [--units J] [--out result.json]
 
 One row per case. Columns:
   truth, pred   the reference answer and the surrogate's answer
@@ -8,7 +8,7 @@ One row per case. Columns:
   split         train, build, certify or test. Or pool in place of build and certify: --seed deals it 35 to 65
   x_...         the inputs, as numbers, at least one
   h_...         optional: the surrogate's last hidden layer, for TACR. Needs train rows
-  cell          optional: ready-made cells for v0.12, in place of the ones built here
+  cell          optional: ready-made cells for v0.12 and Available Guardrails, in place of the ones built here
 
 The tolerance has no default. README.md says what each method does with the table and which parts are our adaptation."""
 import argparse
@@ -26,7 +26,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 FIX3 = HERE.parent / "tacr-bakeoff-2/methods/fix3.py"
 PINS = {FIX3: "3693d96aa8857693959a0b2555a89da5d98e3a45358ed1e8137129253d101d2c",
-        HERE / "tacr.py": "826626053d740734dc2511f327f94e3e2aa68c1fab5db90a5dffb8edcc356f6e"}
+        HERE / "tacr.py": "826626053d740734dc2511f327f94e3e2aa68c1fab5db90a5dffb8edcc356f6e",
+        HERE / "ag.py": "81e36ff60fe452c05d7ca723963a8fdf84177ca2a053e906c64546d4f047103b"}
 SPLITS = ("train", "build", "certify", "test")
 WEIGHT = 9          # 0.9 / 0.1, from the 10% share of bad cases both methods are run at (../tacr-bakeoff-2/plan.md)
 
@@ -130,6 +131,16 @@ def tacr_bar(t, seed=0, limit=None, standardise=False):
     return tacr.conformal(res[cal] / sig[cal]) * sig[at["test"]], float(tau)
 
 
+def guardrails(t, T, seed=0, units=None, delta=None):
+    """Available Guardrails: planned on the build cases, certified on the certify cases. Its classes are v0.12's cells. Units: one per declared group."""
+    sys.path.insert(0, str(HERE))
+    import ag
+    at = t["at"]; names = {c: i for i, c in enumerate(sorted(set(t["cell"]), key=str))}
+    on, how = ag.run(np.column_stack([t["X"], t["p"]]), t["err"] <= T, np.array([names[c] for c in t["cell"]]), at["build"], at["certify"],
+                     units or len(set(t["group"])), ag.DELTA if delta is None else delta, seed)
+    return on[at["test"]], how
+
+
 def narrow(h, T, rel):
     """Ours: TACR's bar, used for the tolerance question. Trust a case when the bar's half-width is at most the tolerance."""
     return 10 ** np.minimum(h, 300) - 1 <= T if rel else h <= T
@@ -147,7 +158,7 @@ def score(trusted, bad, group, proof):
                 break_even=int(np.ceil(proof * n / gain)) if gain > 0 else None, groups=per)
 
 
-def compare(t, T, seed=0, limit=None):
+def compare(t, T, seed=0, limit=None, units=None):
     if not (np.isfinite(T) and T > 0):
         raise ValueError("the tolerance must be a number above zero")
     if limit is not None and t["rel"]:
@@ -155,30 +166,34 @@ def compare(t, T, seed=0, limit=None):
             raise ValueError("--error rel needs a limit above zero")
         limit = np.log10(limit)
     te = t["at"]["test"]; proof = len(t["at"]["build"]) + len(t["at"]["certify"])
-    h, tau = tacr_bar(t, seed, limit); hs, _ = tacr_bar(t, seed, limit, True)
+    if units is not None and units < 1:
+        raise ValueError("--units must be at least 1")
+    h, tau = tacr_bar(t, seed, limit); hs, _ = tacr_bar(t, seed, limit, True); g, how = guardrails(t, T, seed, units)
     marks = {"UQAIS v0.12": (v012(t, T, seed), proof), "TACR (our rebuild)": (narrow(h, T, t["rel"]), proof),
-             "TACR, scaled units*": (narrow(hs, T, t["rel"]), proof),
+             "Avail. Guardrails (ours)": (g, proof), "TACR, scaled units*": (narrow(hs, T, t["rel"]), proof),
+             "Avail. Guard. at 95%*": (guardrails(t, T, seed, units, .05)[0], proof),
              "trust everything": (np.ones(len(te), bool), 0), "send everything": (np.zeros(len(te), bool), 0)}
     bad = t["err"][te] > T
-    return dict(tacr_limit=10 ** tau if t["rel"] else tau, bad_in_test=float(bad.mean()),
+    return dict(tacr_limit=10 ** tau if t["rel"] else tau, bad_in_test=float(bad.mean()), guardrail_units=how["units"],
                 methods={k: score(m, bad, t["group"][te], c) for k, (m, c) in marks.items()}), {k: m for k, (m, _) in marks.items()}
 
 
 def show(r):
     pc = lambda x: "-" if x is None else f"{100 * x:.1f}%"
-    out = [f"{'':22}{'trusted':>9}{'missed among trusted':>22}{'proof runs':>12}{'net runs saved':>16}{'break-even':>12}"]
+    out = [f"{'':25}{'trusted':>9}{'missed among trusted':>22}{'proof runs':>12}{'net runs saved':>16}{'break-even':>12}"]
     for k, m in r["methods"].items():
-        out.append(f"{k:22}{pc(m['trusted_share']):>9}{pc(m['missed_share']):>22}{m['proof_runs']:>12}{m['net_runs_saved']:>16}"
+        out.append(f"{k:25}{pc(m['trusted_share']):>9}{pc(m['missed_share']):>22}{m['proof_runs']:>12}{m['net_runs_saved']:>16}"
                    f"{'never' if m['break_even'] is None else m['break_even']:>12}")
     out += ["", "By group: missed / trusted / cases"]
     for z in next(iter(r["methods"].values()))["groups"]:
         out.append(f"  {z}")
         for k, m in r["methods"].items():
             a = m["groups"][z]; flag = "   over 10%" if a["missed_share"] is not None and a["missed_share"] > .1 else ""
-            out.append(f"    {k:22}{a['missed']:>6} /{a['trusted']:>6} /{a['cases']:>6}{flag}")
+            out.append(f"    {k:25}{a['missed']:>6} /{a['trusted']:>6} /{a['cases']:>6}{flag}")
     return "\n".join(out + ["", "net runs saved = good trusted - 9 x missed - proof runs, on the test cases of this table.",
                             "break-even: new cases needed before a method saves runs at all, at the gain seen here.",
-                            "* a variant: TACR's scale learned on errors divided by the spread of the answers. Not the headline TACR row."])
+                            "* a variant: TACR's scale learned on errors divided by the spread of the answers. Not the headline TACR row.",
+                            "* a variant: Available Guardrails at v0.12's 95% confidence. The paper's own setting is 90%."])
 
 
 def main(argv=None):
@@ -186,13 +201,14 @@ def main(argv=None):
     a.add_argument("table"); a.add_argument("--tolerance", type=float, required=True, help="in the units of truth, or a share with --error rel")
     a.add_argument("--error", choices=("abs", "rel"), default="abs"); a.add_argument("--seed", type=int, default=0)
     a.add_argument("--limit", type=float, help="TACR's limit; the paper's default is the 70th percentile of the training answers")
+    a.add_argument("--units", type=int, help="reporting units for Available Guardrails; default one per declared group")
     a.add_argument("--out", help="also write everything as JSON, with the trusted test rows of each method")
     o = a.parse_args(argv)
     for f, want in PINS.items():
         if hashlib.sha256(f.read_bytes()).hexdigest() != want:
             sys.exit(f"{f.name} is not the pinned file")
     try:
-        t = read_table(o.table, o.error, o.seed); r, marks = compare(t, o.tolerance, o.seed, o.limit)
+        t = read_table(o.table, o.error, o.seed); r, marks = compare(t, o.tolerance, o.seed, o.limit, o.units)
     except ValueError as e:
         sys.exit(f"compare.py: {e}")
     n = {k: len(v) for k, v in t["at"].items()}
