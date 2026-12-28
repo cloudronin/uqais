@@ -1,6 +1,7 @@
 # Made-up problems: all scores
 
-Printed by `python compare.py --made-up` from the locked files in `made-up.lock.sha256`, 100 draws of each problem at each size. Nothing below was edited.
+Scored by `python compare.py --made-up` with the locked files in `made-up.lock.sha256`, 100 draws of each problem at each size. Printed again later from
+the saved scores in `made-up.json`, only to set the two reference lines apart. No number changed.
 Made-up problems show how the methods behave, not how they do on real engineering data. What it means: `../README.md`.
 
 Net runs saved per 100 new cases, for a user with 5,000 new cases, by the number of solved cases spent.
@@ -19,6 +20,7 @@ Expected before scoring: Trust everything wins. Every method loses its proof run
 | Avail. Guardrails (ours) | -1.4 (1%, 1.0%) | 73.8 (89%, 1.0%) | 70.0 (100%, 1.0%) | 30.0 (100%, 1.0%) |
 | TACR, scaled units* | 87.3 (99%, 1.0%) | 83.9 (100%, 1.0%) | 69.9 (100%, 1.0%) | 29.8 (100%, 1.0%) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | 66.2 (80%, 1.0%) | 70.0 (100%, 1.0%) | 30.0 (100%, 1.0%) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | 90.0 (100%, 1.0%) | 90.0 (100%, 1.0%) | 90.0 (100%, 1.0%) | 90.0 (100%, 1.0%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 
@@ -35,6 +37,7 @@ Expected before scoring: Send everything wins. Every method loses its proof runs
 | Avail. Guardrails (ours) | -2.0 (0%, -) | -6.0 (0%, -) | -20.0 (0%, -) | -60.0 (0%, -) |
 | TACR, scaled units* | -2.0 (0%, -) | -6.0 (0%, -) | -20.0 (0%, -) | -60.0 (0%, -) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | -6.0 (0%, -) | -20.0 (0%, -) | -60.0 (0%, -) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | -500.0 (100%, 60.0%) | -500.0 (100%, 60.0%) | -500.0 (100%, 60.0%) | -500.0 (100%, 60.0%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 
@@ -51,6 +54,7 @@ Expected before scoring: v0.12 and Available Guardrails level, well ahead of tru
 | Avail. Guardrails (ours) | -1.7 (0%, 2.0%) | 32.1 (48%, 2.0%) | 33.3 (67%, 2.0%) | -6.8 (66%, 2.0%) |
 | TACR, scaled units* | 39.1 (54%, 2.4%) | 35.4 (53%, 2.2%) | 23.5 (55%, 2.1%) | -16.4 (55%, 2.1%) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | 21.4 (34%, 2.0%) | 33.3 (67%, 2.0%) | -6.8 (66%, 2.0%) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | -30.1 (100%, 13.0%) | -29.8 (100%, 13.0%) | -30.0 (100%, 13.0%) | -30.6 (100%, 13.1%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 
@@ -67,6 +71,7 @@ Expected before scoring: v0.12 loses to Available Guardrails until each group ho
 | Avail. Guardrails (ours) | -2.0 (0%, -) | -6.0 (0%, -) | 1.5 (27%, 2.0%) | 5.0 (81%, 2.0%) |
 | TACR, scaled units* | 40.4 (80%, 4.7%) | 38.7 (85%, 4.7%) | 24.6 (86%, 4.8%) | -15.2 (87%, 4.9%) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | -6.0 (0%, -) | -7.6 (16%, 2.0%) | 3.2 (79%, 2.0%) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | 41.6 (100%, 5.8%) | 41.7 (100%, 5.8%) | 41.7 (100%, 5.8%) | 41.5 (100%, 5.8%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 
@@ -83,6 +88,7 @@ Expected before scoring: Every group is under 10% wrong as a whole, so a method 
 | Avail. Guardrails (ours) | -2.0 (0%, -) | 9.7 (30%, 4.8%) | 17.4 (89%, 5.8%) | -25.8 (97%, 6.5%) |
 | TACR, scaled units* | 28.0 (79%, 6.2%) | 27.4 (92%, 6.4%) | 14.3 (95%, 6.4%) | -25.0 (94%, 6.3%) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | 3.9 (19%, 4.7%) | 19.2 (87%, 5.5%) | -26.4 (95%, 6.5%) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | 34.7 (100%, 6.5%) | 34.4 (100%, 6.6%) | 34.4 (100%, 6.6%) | 34.8 (100%, 6.5%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 
@@ -109,6 +115,7 @@ Expected before scoring: All three find the good part. Whose score ranks best is
 | Avail. Guardrails (ours) | -2.0 (0%, -) | -5.0 (4%, 7.6%) | -3.4 (39%, 5.8%) | -45.0 (54%, 7.2%) |
 | TACR, scaled units* | 10.0 (19%, 3.6%) | 8.0 (20%, 3.0%) | -6.2 (18%, 2.5%) | -45.9 (18%, 2.2%) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | -5.7 (2%, 8.3%) | -4.2 (33%, 5.2%) | -42.8 (54%, 6.8%) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | -103.1 (100%, 20.3%) | -103.8 (100%, 20.4%) | -103.5 (100%, 20.3%) | -103.8 (100%, 20.4%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 
@@ -125,6 +132,7 @@ Expected before scoring: The 4% group passes with a few hundred cases, the 8% gr
 | Avail. Guardrails (ours) | -1.8 (0%, 4.0%) | 1.3 (13%, 4.5%) | -0.9 (34%, 4.4%) | -37.4 (46%, 5.1%) |
 | TACR, scaled units* | 6.9 (53%, 8.3%) | 5.2 (70%, 8.4%) | -7.8 (72%, 8.3%) | -48.7 (71%, 8.4%) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | -0.5 (10%, 4.7%) | -2.8 (30%, 4.2%) | -38.5 (41%, 4.7%) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | 13.4 (100%, 8.7%) | 13.3 (100%, 8.7%) | 13.3 (100%, 8.7%) | 13.5 (100%, 8.7%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 
@@ -141,6 +149,7 @@ Expected before scoring: TACR wins. v0.12 has no answer. Available Guardrails ca
 | Avail. Guardrails (ours) | -2.0 (0%, -) | 2.8 (17%, 4.9%) | 2.1 (59%, 6.3%) | -38.9 (78%, 7.3%) |
 | TACR, scaled units* | 48.6 (57%, 1.1%) | 44.7 (57%, 1.1%) | 30.7 (57%, 1.1%) | -8.9 (57%, 1.1%) |
 | Avail. Guard. at 95%* | -2.0 (0%, -) | 0.4 (12%, 4.7%) | 2.2 (53%, 5.8%) | -37.9 (76%, 7.1%) |
+| *Reference lines, not methods:* | | | | |
 | trust everything | -8.0 (100%, 10.8%) | -8.1 (100%, 10.8%) | -8.3 (100%, 10.8%) | -7.6 (100%, 10.8%) |
 | send everything | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) | 0.0 (0%, -) |
 

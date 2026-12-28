@@ -49,8 +49,8 @@ It prints, for each method, the share trusted, the misses among trusted cases (e
 
     net runs saved = good trusted - 9 x bad trusted - proof runs
 
-on the test cases. The 9 is 0.9 / 0.1, from the 10% bad share both methods are run at. "Trust everything" and "send everything" are the two lines
-to beat. One table is one surrogate and one deal. Run several surrogate seeds and several deals before you believe a difference.
+on the test cases. The 9 is 0.9 / 0.1, from the 10% bad share both methods are run at. "Trust everything" and "send everything" are printed apart as reference
+lines, not as methods. One table is one surrogate and one deal. Run several surrogate seeds and several deals before you believe a difference.
 
 ## How TACR is used here, and what is our adaptation
 
@@ -121,49 +121,53 @@ equally. What differs:
 
 Eight problems with a known answer. **They show how the methods behave, not how they do on real engineering data.** `problems.py` gives each
 problem, the reason it is there and what we expected. It was locked and pushed before any score (commit b3996d0, hashes in
-`made-up.lock.sha256`), and nothing was changed after. All scores: `results/made-up.md`.
+`made-up.lock.sha256`), and no problem, score or method was changed after. All scores: `results/made-up.md`.
 
 Net runs saved per 100 new cases, for a user with 5,000 of them. The best of the three methods is in bold, several where the gap is within the noise. The last
-column needs no proof runs.
+two columns are reference lines, not methods, and need no proof runs.
 
-| Problem | Solved cases | UQAIS v0.12 | TACR | Avail. Guardrails | Trust everything |
-| --- | --- | --- | --- | --- | --- |
-| Good everywhere | 100 | 0.7 | **87.6** | -1.4 | 90.0 |
-|  | 300 | 62.9 | **84.0** | 73.8 | 90.0 |
-|  | 1,000 | **70.0** | **70.0** | **70.0** | 90.0 |
-|  | 3,000 | **30.0** | 29.9 | **30.0** | 90.0 |
-| Poor everywhere | 100 | -2.0 | -2.0 | -2.0 | -500.0 |
-|  | 300 | -6.0 | -6.0 | -6.0 | -500.0 |
-|  | 1,000 | -20.0 | -20.0 | -20.0 | -500.0 |
-|  | 3,000 | -60.0 | -60.0 | -60.0 | -500.0 |
-| One bad group | 100 | -0.4 | **39.8** | -1.7 | -30.1 |
-|  | 300 | 23.7 | **36.4** | 32.1 | -29.8 |
-|  | 1,000 | **33.2** | 24.8 | **33.3** | -30.0 |
-|  | 3,000 | **-6.8** | -15.2 | **-6.8** | -30.6 |
-| Many small groups | 100 | -2.0 | **40.6** | -2.0 | 41.6 |
-|  | 300 | -5.9 | **39.2** | -6.0 | 41.7 |
-|  | 1,000 | -4.6 | **25.0** | 1.5 | 41.7 |
-|  | 3,000 | 2.7 | -14.8 | **5.0** | 41.5 |
-| Undeclared bad patch | 100 | -2.0 | **28.0** | -2.0 | 34.7 |
-|  | 300 | **37.8** | 27.6 | 9.7 | 34.4 |
-|  | 1,000 | **47.7** | 14.4 | 17.4 | 34.4 |
-|  | 3,000 | **-11.3** | -25.0 | -25.8 | 34.8 |
-| Errors can be ranked | 100 | -2.0 | **9.9** | -2.0 | -103.1 |
-|  | 300 | -4.9 | **7.7** | -5.0 | -103.8 |
-|  | 1,000 | **-0.4** | -6.5 | -3.4 | -103.5 |
-|  | 3,000 | **-35.6** | -46.3 | -45.0 | -103.8 |
-| Errors cannot be ranked | 100 | -1.8 | **7.1** | -1.8 | 13.4 |
-|  | 300 | 1.2 | **5.6** | 1.3 | 13.3 |
-|  | 1,000 | -2.9 | -7.3 | **-0.9** | 13.3 |
-|  | 3,000 | **-37.7** | -48.4 | **-37.4** | 13.5 |
-| Over or under a limit | 100 | no answer | **48.7** | -2.0 | -8.0 |
-|  | 300 | no answer | **44.7** | 2.8 | -8.1 |
-|  | 1,000 | no answer | **30.8** | 2.1 | -8.3 |
-|  | 3,000 | no answer | **-8.9** | -38.9 | -7.6 |
+| Problem | Solved cases | UQAIS v0.12 | TACR | Avail. Guardrails | *Reference: trust everything* | *Reference: send everything* |
+| --- | --- | --- | --- | --- | --- | --- |
+| Good everywhere | 100 | 0.7 | **87.6** | -1.4 | 90.0 | 0 |
+|  | 300 | 62.9 | **84.0** | 73.8 | 90.0 | 0 |
+|  | 1,000 | **70.0** | **70.0** | **70.0** | 90.0 | 0 |
+|  | 3,000 | **30.0** | 29.9 | **30.0** | 90.0 | 0 |
+| Poor everywhere | 100 | -2.0 | -2.0 | -2.0 | -500.0 | 0 |
+|  | 300 | -6.0 | -6.0 | -6.0 | -500.0 | 0 |
+|  | 1,000 | -20.0 | -20.0 | -20.0 | -500.0 | 0 |
+|  | 3,000 | -60.0 | -60.0 | -60.0 | -500.0 | 0 |
+| One bad group | 100 | -0.4 | **39.8** | -1.7 | -30.1 | 0 |
+|  | 300 | 23.7 | **36.4** | 32.1 | -29.8 | 0 |
+|  | 1,000 | **33.2** | 24.8 | **33.3** | -30.0 | 0 |
+|  | 3,000 | **-6.8** | -15.2 | **-6.8** | -30.6 | 0 |
+| Many small groups | 100 | -2.0 | **40.6** | -2.0 | 41.6 | 0 |
+|  | 300 | -5.9 | **39.2** | -6.0 | 41.7 | 0 |
+|  | 1,000 | -4.6 | **25.0** | 1.5 | 41.7 | 0 |
+|  | 3,000 | 2.7 | -14.8 | **5.0** | 41.5 | 0 |
+| Undeclared bad patch | 100 | -2.0 | **28.0** | -2.0 | 34.7 | 0 |
+|  | 300 | **37.8** | 27.6 | 9.7 | 34.4 | 0 |
+|  | 1,000 | **47.7** | 14.4 | 17.4 | 34.4 | 0 |
+|  | 3,000 | **-11.3** | -25.0 | -25.8 | 34.8 | 0 |
+| Errors can be ranked | 100 | -2.0 | **9.9** | -2.0 | -103.1 | 0 |
+|  | 300 | -4.9 | **7.7** | -5.0 | -103.8 | 0 |
+|  | 1,000 | **-0.4** | -6.5 | -3.4 | -103.5 | 0 |
+|  | 3,000 | **-35.6** | -46.3 | -45.0 | -103.8 | 0 |
+| Errors cannot be ranked | 100 | -1.8 | **7.1** | -1.8 | 13.4 | 0 |
+|  | 300 | 1.2 | **5.6** | 1.3 | 13.3 | 0 |
+|  | 1,000 | -2.9 | -7.3 | **-0.9** | 13.3 | 0 |
+|  | 3,000 | **-37.7** | -48.4 | **-37.4** | 13.5 | 0 |
+| Over or under a limit | 100 | no answer | **48.7** | -2.0 | -8.0 | 0 |
+|  | 300 | no answer | **44.7** | 2.8 | -8.1 | 0 |
+|  | 1,000 | no answer | **30.8** | 2.1 | -8.3 | 0 |
+|  | 3,000 | no answer | **-8.9** | -38.9 | -7.6 | 0 |
 
-**Often no checking at all scores best.** Trusting everything beats all three at every size in three problems (good everywhere, many small groups, errors cannot be
-ranked), because under 10% of all cases are bad there. It then trusts the bad groups too, and nobody knows beforehand which problem they have: elsewhere it loses up to 500 runs
-per 100. When the surrogate is poor everywhere, sending everything is best and the proof runs are wasted.
+**The two reference lines are not methods.** They are what a team gets when it skips the check: trust every answer, or send every case to the solver, which always scores 0.
+Net benefit is shown beside such lines, treat all and treat none (Vickers and Elkin, Medical Decision Making 26:565, 2006). They make no promise and give no warning.
+
+Trusting everything still scores higher than all three methods at every size in three problems: good everywhere, many small groups, and errors cannot be ranked. It scores above 0
+whenever fewer than 1 in 10 answers are wrong, because the score takes 9 off for each wrong answer trusted. But nobody knows that share without checking. The same choice scores +90 on
+the first problem and -500 on the second. And the total can hide a bad group: with twelve small groups it scores 41.7 while two of them are 25% wrong. When the surrogate is poor
+everywhere, all three methods score below 0, because their proof runs buy nothing.
 
 **v0.12 against Available Guardrails.** Out of 28 tolerance pairs v0.12 is ahead in 6, behind in 5 and level in 17. At the same 95% confidence it is ahead in
 9, behind in none and level in 19. When every group is easy or hopeless they do the same thing. Where they differ:
@@ -195,7 +199,9 @@ TACR also had a gift here: 400 training cases of the surrogate with errors as la
 
 ### Changes after the lock
 
-None to the problems, the runner or the methods. Added later: `why.py`, this section, the results and two tests.
+None to the problems, the scoring or the methods. Added later: `why.py`, this section, the results and two tests. `compare.py` was changed once after the scores, in its printing only:
+trust everything and send everything now stand apart as reference lines. So its hash is no longer the one in `made-up.lock.sha256`. `results/made-up.md` was printed again from the
+saved scores, which are unchanged.
 
 ## The check of TACR against its paper
 
