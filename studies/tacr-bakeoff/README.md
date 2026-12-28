@@ -21,6 +21,11 @@ checked**, because they need its trained models. It is the closest method we kno
 
 Python 3.12 or later. Last run with numpy 2.6.0, scipy 1.18.1, scikit-learn 1.10.0 and jax 0.12.2, on a CPU. The `uqais` package itself is not needed.
 
+No table at hand? The made-up problems need none, and no download:
+
+    python compare.py --made-up             all 3,200 draws, about 15 minutes on 4 cores
+    python compare.py --made-up --deals 10  a quick look, about 2 minutes
+
 One row per case:
 
 | Column | What goes in it |
@@ -34,6 +39,7 @@ One row per case:
 
 - `--tolerance` has no default. It comes from the use, with a source, before any error is read.
 - `--error rel` reads the tolerance as a share of the truth and works in log10. The default is an absolute error in the units of `truth`.
+- `--question limit` asks TACR's own question, over or under a limit, in place of the tolerance. v0.12 has no answer to it and says so.
 - `--limit` gives TACR its limit. The default is the paper's: the 70th percentile of the training answers.
 - `--units` sets how many units Available Guardrails certifies. The default is one per declared group. The paper leaves this to the user.
 - `--out` also writes a JSON file with every count, the trusted rows, and the hashes of the table and the code.
@@ -50,7 +56,8 @@ to beat. One table is one surrogate and one deal. Run several surrogate seeds an
 
 TACR and UQAIS answer different questions. TACR was built for **"is the answer over or under a limit?"** It puts a bar around each
 prediction and trusts a case when the bar does not touch the limit. UQAIS v0.12 answers **"is the error within T?"** and gives no bar, so it
-cannot answer TACR's question at all. `compare.py` asks only the second question, which is **not the one TACR was designed for**.
+cannot answer TACR's question at all. `compare.py` asks the second question unless told otherwise, and that is **not the one TACR was designed for**.
+`--question limit` asks the first, with TACR used as in its paper.
 
 | Part | From the paper | Ours |
 | --- | --- | --- |
@@ -83,7 +90,7 @@ the same question as v0.12's once "correct" means "error within T".
 | Certificate, projected coverage, order of the classes, exact search for the best cut into units | equations 4 to 8, appendix B | |
 | Eight candidate maps, picked on held-out planning labels, score fitted again, walk down the threshold grid until the first failure | sections 3.3 and 3.4, appendix B.4 | |
 | Grid of 0.02, precision 90%, confidence 90% | appendix B.1, defaults | |
-| Score | logistic regression with each class's accuracy and support | it reads the inputs and the surrogate's answer, not a classifier's confidence. Columns standardised, scikit-learn's default penalty, log(1 + n) |
+| Score | logistic regression with each class's accuracy and support | it reads the inputs and the surrogate's answer, not a classifier's confidence. Columns standardised, scikit-learn's default penalty, log(1 + n). On the limit question it also reads the distance to the limit |
 | Classes | "declared groups" | v0.12's cells |
 | Units | the user's choice | one per declared group |
 | Planning and certifying cases | two separate samples | the build cases and the certify cases, as v0.12 uses them |
@@ -109,6 +116,86 @@ equally. What differs:
 | Score | logistic regression on right or wrong | random forest on the size of the error |
 | Build cases | halves: one to plan, one to pick between plans | all of them, scored by 5-fold cross-fitting |
 | Confidence | 90% | 95% |
+
+## Made-up problems: who wins, and why
+
+Eight problems with a known answer. **They show how the methods behave, not how they do on real engineering data.** `problems.py` gives each
+problem, the reason it is there and what we expected. It was locked and pushed before any score (commit b3996d0, hashes in
+`made-up.lock.sha256`), and nothing was changed after. All scores: `results/made-up.md`.
+
+Net runs saved per 100 new cases, for a user with 5,000 of them. The best of the three methods is in bold, several where the gap is within the noise. The last
+column needs no proof runs.
+
+| Problem | Solved cases | UQAIS v0.12 | TACR | Avail. Guardrails | Trust everything |
+| --- | --- | --- | --- | --- | --- |
+| Good everywhere | 100 | 0.7 | **87.6** | -1.4 | 90.0 |
+|  | 300 | 62.9 | **84.0** | 73.8 | 90.0 |
+|  | 1,000 | **70.0** | **70.0** | **70.0** | 90.0 |
+|  | 3,000 | **30.0** | 29.9 | **30.0** | 90.0 |
+| Poor everywhere | 100 | -2.0 | -2.0 | -2.0 | -500.0 |
+|  | 300 | -6.0 | -6.0 | -6.0 | -500.0 |
+|  | 1,000 | -20.0 | -20.0 | -20.0 | -500.0 |
+|  | 3,000 | -60.0 | -60.0 | -60.0 | -500.0 |
+| One bad group | 100 | -0.4 | **39.8** | -1.7 | -30.1 |
+|  | 300 | 23.7 | **36.4** | 32.1 | -29.8 |
+|  | 1,000 | **33.2** | 24.8 | **33.3** | -30.0 |
+|  | 3,000 | **-6.8** | -15.2 | **-6.8** | -30.6 |
+| Many small groups | 100 | -2.0 | **40.6** | -2.0 | 41.6 |
+|  | 300 | -5.9 | **39.2** | -6.0 | 41.7 |
+|  | 1,000 | -4.6 | **25.0** | 1.5 | 41.7 |
+|  | 3,000 | 2.7 | -14.8 | **5.0** | 41.5 |
+| Undeclared bad patch | 100 | -2.0 | **28.0** | -2.0 | 34.7 |
+|  | 300 | **37.8** | 27.6 | 9.7 | 34.4 |
+|  | 1,000 | **47.7** | 14.4 | 17.4 | 34.4 |
+|  | 3,000 | **-11.3** | -25.0 | -25.8 | 34.8 |
+| Errors can be ranked | 100 | -2.0 | **9.9** | -2.0 | -103.1 |
+|  | 300 | -4.9 | **7.7** | -5.0 | -103.8 |
+|  | 1,000 | **-0.4** | -6.5 | -3.4 | -103.5 |
+|  | 3,000 | **-35.6** | -46.3 | -45.0 | -103.8 |
+| Errors cannot be ranked | 100 | -1.8 | **7.1** | -1.8 | 13.4 |
+|  | 300 | 1.2 | **5.6** | 1.3 | 13.3 |
+|  | 1,000 | -2.9 | -7.3 | **-0.9** | 13.3 |
+|  | 3,000 | **-37.7** | -48.4 | **-37.4** | 13.5 |
+| Over or under a limit | 100 | no answer | **48.7** | -2.0 | -8.0 |
+|  | 300 | no answer | **44.7** | 2.8 | -8.1 |
+|  | 1,000 | no answer | **30.8** | 2.1 | -8.3 |
+|  | 3,000 | no answer | **-8.9** | -38.9 | -7.6 |
+
+**Often no checking at all scores best.** Trusting everything beats all three at every size in three problems (good everywhere, many small groups, errors cannot be
+ranked), because under 10% of all cases are bad there. It then trusts the bad groups too, and nobody knows beforehand which problem they have: elsewhere it loses up to 500 runs
+per 100. When the surrogate is poor everywhere, sending everything is best and the proof runs are wasted.
+
+**v0.12 against Available Guardrails.** Out of 28 tolerance pairs v0.12 is ahead in 6, behind in 5 and level in 17. At the same 95% confidence it is ahead in
+9, behind in none and level in 19. When every group is easy or hopeless they do the same thing. Where they differ:
+
+- *v0.12 wins on the undeclared patch* because its forest can see the patch and a logistic score cannot. At 300 solved cases, Available Guardrails trusted 21%
+  of the patch and v0.12 2%. Given v0.12's forest, Available Guardrails scores 37.5 against v0.12's 37.8 (`results/why.md`).
+- *v0.12 wins when errors can be ranked*, from 1,000 cases on. Available Guardrails lowers its cutoff for as long as the test still passes, so it trusts more cases (39%
+  against 28%), and the extra ones are about 13% bad. Past 10% a trusted case costs more than it saves.
+- *v0.12 loses with few cases in many groups or in three good ones* (1,000 cases in twelve groups, 300 cases in three). The reason is confidence: 95% needs at least 29 clean cases for one group,
+  90% needs 22. At the same confidence the loss is gone.
+
+**Against TACR.** TACR wins nearly everywhere up to 300 solved cases, often by a lot, and v0.12 mostly wins from 1,000. TACR sets one bar from all cases, so it can start with a
+handful, while the other two must prove each group by itself. The price is that TACR does not promise anything about a group. In the twelve-group problem it trusted
+a declared group that was truly over 10% bad in 98% or more of the draws, and in the "one bad group" problem in 10 to 25%.
+v0.12 did so in none of its 2,800 draws and Available Guardrails in 0.5% of its draws. All three kept their own promise, TACR's within the noise (at most
+10% of cases outside its bar: 9.9% on average, 10.3% at worst).
+
+**Over or under a limit.** TACR wins clearly and v0.12 has no answer. Available Guardrails can answer but trusts cases up to its 10% allowance, 6 to 7% wrong against TACR's 1.1%.
+
+**What we expected and got wrong.**
+
+- We expected Available Guardrails to win the twelve-group problem by joining groups. It did not join any, because one unit per declared group leaves nothing to join. With one unit for everything
+  it saves runs (25.6 at 300 cases), and then trusts a truly bad declared group in 74% of the draws.
+- We expected the logistic score to win where errors can be ranked. It did not.
+- We did not expect TACR's lead with few cases.
+- "All three find the good part" was wrong for 100 and 300 cases: v0.12 and Available Guardrails trusted almost nothing.
+
+TACR also had a gift here: 400 training cases of the surrogate with errors as large as on new cases. A real surrogate errs less on its own training cases.
+
+### Changes after the lock
+
+None to the problems, the runner or the methods. Added later: `why.py`, this section, the results and two tests.
 
 ## The check of TACR against its paper
 
@@ -143,7 +230,7 @@ They are other people's data under their own licences, so they are not copied he
 | --- | --- |
 | `tacr.py`, unchanged since our first comparison | `826626053d740734dc2511f327f94e3e2aa68c1fab5db90a5dffb8edcc356f6e` |
 | `ag.py`, fixed before it was scored on any real case | `81e36ff60fe452c05d7ca723963a8fdf84177ca2a053e906c64546d4f047103b` |
+| `problems.py`, fixed before any method was scored on it | `c46058746d637fafe92c2885cc38b2d99a2c591d37c42513561ccd8415a0c0e3` |
 | `../tacr-bakeoff-2/methods/fix3.py`, the v0.12 rule | `3693d96aa8857693959a0b2555a89da5d98e3a45358ed1e8137129253d101d2c` |
 
-`compare.py` stops if one differs. `tests/test_tacr_compare.py` checks it on made-up numbers. That shows the code runs and counts right,
-and nothing about which method is better.
+`compare.py` stops if one differs. `tests/test_tacr_compare.py` checks that the code runs and counts right.

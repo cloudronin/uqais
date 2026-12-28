@@ -139,6 +139,33 @@ class Compare(unittest.TestCase):
         self.assertFalse(ag.run(F, np.zeros(n, bool), cls, plan, cert, 3)[0].any())
         self.assertTrue(ag.run(F, np.ones(n, bool), cls, plan, cert, 3)[0].all())
 
+    def test_limit_question(self):
+        """TACR's own question. v0.12 gives no answer, and a wrong side counts as a miss."""
+        out = Path(self.tmp.name) / "l.json"
+        with redirect_stdout(io.StringIO()) as text:
+            self.C.main([str(self.table(self.rows)), "--question", "limit", "--limit", "6", "--out", str(out)])
+        m = json.loads(out.read_text())["methods"]
+        self.assertNotIn("UQAIS v0.12", m); self.assertIn("no answer", text.getvalue())
+        wrong = sum((r["pred"] > 6) != (r["truth"] > 6) for r in self.rows[500:])
+        self.assertEqual(m["trust everything"]["missed"], wrong)
+
+    def test_made_up_problems(self):
+        """The known chances agree with counts, the methods share the cases, and the lock names the files that made the results."""
+        import numpy as np
+        sys.path.insert(0, str(STUDY)); import problems as P
+        for q in P.PROBLEMS:
+            t, law, x = P.draw(q, 100, 0); bad = t["err"] > P.T
+            self.assertAlmostEqual(bad.mean(), P.chance_outside(law, P.T).mean(), delta=.03)
+            tau = np.quantile(t["g"], .7)
+            self.assertAlmostEqual(self.C.wrong_side(t, tau).mean(), P.chance_other_side(law, t["p"], tau).mean(), delta=.03)
+            self.assertEqual({k: len(v) for k, v in t["at"].items()}, dict(train=400, build=35, certify=65, test=4000))
+        r = self.C.made_up_one((2, 300, 0))
+        self.assertEqual(r["send everything"]["trusted"], 0); self.assertEqual(r["trust everything"]["trusted"], 1)
+        self.assertEqual(r, self.C.made_up_one((2, 300, 0)))
+        lock = dict(reversed(l.split()) for l in (STUDY / "made-up.lock.sha256").read_text().splitlines())
+        for f in ("problems.py", "ag.py", "tacr.py", "../tacr-bakeoff-2/methods/fix3.py"):
+            self.assertEqual(hashlib.sha256((STUDY / f).read_bytes()).hexdigest(), lock[f])
+
     def test_says_no(self):
         run = lambda *a: subprocess.run([sys.executable, str(STUDY / "compare.py"), *map(str, a)], capture_output=True, text=True)
         r = run(self.table(self.rows)); self.assertNotEqual(r.returncode, 0); self.assertIn("--tolerance", r.stderr)
