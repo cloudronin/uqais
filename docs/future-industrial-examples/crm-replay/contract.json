@@ -1,0 +1,24 @@
+{
+  "example": "crm",
+  "contract": "crm-replay",
+  "about": "What steps 1 to 3 declare for the CRM drag replay, written by hand in the shape studies/rq1-throwaway/steps4to7/run.py reads. README.md in this folder gives the source of every entry. replay.py adds the table's range (the training cases' box) and the surrogate's input list at run time.",
+  "qoi": "CD",
+  "variables": [
+    {"name": "mach", "column": "mach", "varied_in_training": true, "known_at_use": true,
+     "from": "A design input of both the ONERA grid and the tunnel sweeps."},
+    {"name": "alpha", "column": "alpha", "varied_in_training": true, "known_at_use": true,
+     "from": "A design input of both. Degrees."},
+    {"name": "log10_p0", "column": "log10_p0", "varied_in_training": true, "known_at_use": true,
+     "from": "ONERA's stagnation pressure in Pa, log base 10. Absent from the tunnel rehearsal, where every point is near chord Reynolds number five million."}
+  ],
+  "groups": [],
+  "regimes": {"alpha": [-10.0, -3.0, 3.0, 10.0]},
+  "regimes_from": "Peter et al., arXiv 2505.06265. Section 2.4: convergence judged very satisfactory for angles in [-3, 3] degrees and degraded beyond, most above 10 or below -10. Section 3: scoring weight 0.5 at -10 and below and at 10 and above. No Mach or pressure edge is declared because no source read here gives one.",
+  "validity": {},
+  "validity_from": "Set by replay.py to the least and greatest value of each input over the surrogate's training cases, as the DrivAerNet++ study set its box from its training cars.",
+  "error": "abs",
+  "tolerance": null,
+  "tolerance_from": "Set per run from the sweep in replay.py: 1, 5, 7 and 20 drag counts of 0.0001. README.md names the source of each.",
+  "solver_numerical_error": null,
+  "solver_numerical_error_from": "Not declared. ONERA reports a per-case drag standard deviation over the last 20% of iterations and no discretization error bound. Step 7 cannot finish a total without one."
+}

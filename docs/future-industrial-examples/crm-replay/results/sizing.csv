@@ -1,0 +1,5 @@
+roster,cases,surrogate_share,surrogate_training,method_pool,build,bound,kept_back,needed_at_95,needed_table_or_1_piece,needed_2_pieces,needed_3_pieces,needed_4_pieces,table_can_be_bounded,table_and_a_second_route_fit,pool_cases_a_band_needs_for_one_route
+onera-public,312,1/2,156,156,55,62,39,29,36,42,46,49,yes,no,90
+onera-public,312,2/3,208,104,36,42,26,29,36,42,46,49,yes,no,90
+nasa-rehearsal,255,1/2,128,127,44,51,32,29,36,42,46,49,yes,no,90
+nasa-rehearsal,255,2/3,170,85,30,34,21,29,36,42,46,49,no,no,90
