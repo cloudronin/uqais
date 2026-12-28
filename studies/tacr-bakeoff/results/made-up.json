@@ -1,0 +1,4410 @@
+{
+ "code_sha256": {
+  "fix3.py": "3693d96aa8857693959a0b2555a89da5d98e3a45358ed1e8137129253d101d2c",
+  "tacr.py": "826626053d740734dc2511f327f94e3e2aa68c1fab5db90a5dffb8edcc356f6e",
+  "problems.py": "c46058746d637fafe92c2885cc38b2d99a2c591d37c42513561ccd8415a0c0e3",
+  "ag.py": "81e36ff60fe452c05d7ca723963a8fdf84177ca2a053e906c64546d4f047103b"
+ },
+ "rows": [
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0300875,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.02707875,
+   "gain_se": 0.008612444755809757,
+   "proof_runs": 100,
+   "break_even": 3693,
+   "net_per_100": {
+    "1000": -7.292125,
+    "5000": 0.7078749999999998
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.9956599999999999,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.8960940000000002,
+   "gain_se": 0.001659571447693651,
+   "proof_runs": 100,
+   "break_even": 112,
+   "net_per_100": {
+    "1000": 79.60940000000002,
+    "5000": 87.60940000000002
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09518017361290364,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.006645,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.0059805,
+   "gain_se": 0.004187167398432979,
+   "proof_runs": 100,
+   "break_even": 16722,
+   "net_per_100": {
+    "1000": -9.401950000000001,
+    "5000": -1.40195
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.9926625000000001,
+   "missed_among_trusted": 0.009999999999999995,
+   "gain_per_case": 0.8933962500000002,
+   "gain_se": 0.0023276538180912977,
+   "proof_runs": 100,
+   "break_even": 112,
+   "net_per_100": {
+    "1000": 79.33962500000003,
+    "5000": 87.33962500000003
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09541580737902353,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 90.00000000000004,
+    "5000": 90.00000000000004
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.7659674999999999,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.68937075,
+   "gain_se": 0.02090161612488075,
+   "proof_runs": 300,
+   "break_even": 436,
+   "net_per_100": {
+    "1000": 38.93707500000001,
+    "5000": 62.93707500000001
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.9999199999999999,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.8999280000000005,
+   "gain_se": 5.528593853775072e-05,
+   "proof_runs": 300,
+   "break_even": 334,
+   "net_per_100": {
+    "1000": 59.992800000000045,
+    "5000": 83.99280000000005
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09739801439152979,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.8864125,
+   "missed_among_trusted": 0.009999999999999993,
+   "gain_per_case": 0.7977712500000002,
+   "gain_se": 0.017582528328482085,
+   "proof_runs": 300,
+   "break_even": 377,
+   "net_per_100": {
+    "1000": 49.77712500000002,
+    "5000": 73.77712500000003
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.9988925000000001,
+   "missed_among_trusted": 0.009999999999999995,
+   "gain_per_case": 0.8990032500000004,
+   "gain_se": 0.0003859685309387273,
+   "proof_runs": 300,
+   "break_even": 334,
+   "net_per_100": {
+    "1000": 59.900325000000045,
+    "5000": 83.90032500000004
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09737133916654522,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.8021375000000001,
+   "missed_among_trusted": 0.009999999999999993,
+   "gain_per_case": 0.7219237500000001,
+   "gain_se": 0.022842454200936356,
+   "proof_runs": 300,
+   "break_even": 416,
+   "net_per_100": {
+    "1000": 42.19237500000001,
+    "5000": 66.19237500000001
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 90.00000000000004,
+    "5000": 90.00000000000004
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.9997575000000001,
+   "missed_among_trusted": 0.009999999999999995,
+   "gain_per_case": 0.8997817500000005,
+   "gain_se": 0.00016372379752192432,
+   "proof_runs": 1000,
+   "break_even": 1112,
+   "net_per_100": {
+    "1000": -10.02182499999995,
+    "5000": 69.97817500000005
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.999825,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.8998425000000003,
+   "gain_se": 9.638302495771827e-05,
+   "proof_runs": 1000,
+   "break_even": 1112,
+   "net_per_100": {
+    "1000": -10.015749999999969,
+    "5000": 69.98425000000003
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10122603551000454,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 1000,
+   "break_even": 1112,
+   "net_per_100": {
+    "1000": -9.999999999999954,
+    "5000": 70.00000000000004
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.9989025000000001,
+   "missed_among_trusted": 0.009999999999999995,
+   "gain_per_case": 0.8990122500000003,
+   "gain_se": 0.0003787211201860811,
+   "proof_runs": 1000,
+   "break_even": 1113,
+   "net_per_100": {
+    "1000": -10.098774999999971,
+    "5000": 69.90122500000003
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10118592392117462,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 1000,
+   "break_even": 1112,
+   "net_per_100": {
+    "1000": -9.999999999999954,
+    "5000": 70.00000000000004
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 90.00000000000004,
+    "5000": 90.00000000000004
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 3000,
+   "break_even": 3334,
+   "net_per_100": {
+    "1000": -209.99999999999997,
+    "5000": 30.00000000000005
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.9991874999999999,
+   "missed_among_trusted": 0.009999999999999998,
+   "gain_per_case": 0.8992687500000004,
+   "gain_se": 0.0003429958773440287,
+   "proof_runs": 3000,
+   "break_even": 3337,
+   "net_per_100": {
+    "1000": -210.07312499999995,
+    "5000": 29.92687500000004
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09897614516836561,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 3000,
+   "break_even": 3334,
+   "net_per_100": {
+    "1000": -209.99999999999997,
+    "5000": 30.00000000000005
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.9975224999999999,
+   "missed_among_trusted": 0.009999999999999998,
+   "gain_per_case": 0.8977702500000003,
+   "gain_se": 0.0008363713062240962,
+   "proof_runs": 3000,
+   "break_even": 3342,
+   "net_per_100": {
+    "1000": -210.222975,
+    "5000": 29.777025000000034
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09898500405739588,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 3000,
+   "break_even": 3334,
+   "net_per_100": {
+    "1000": -209.99999999999997,
+    "5000": 30.00000000000005
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.009999999999999997,
+   "gain_per_case": 0.9000000000000005,
+   "gain_se": 4.4408920985006264e-17,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 90.00000000000004,
+    "5000": 90.00000000000004
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "good everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0950792398146555,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09525370303806978,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.5999999999999998,
+   "gain_per_case": -4.999999999999998,
+   "gain_se": 8.881784197001253e-17,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -499.99999999999983,
+    "5000": -499.99999999999983
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 300,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0,
+    "5000": -6.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 300,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0,
+    "5000": -6.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09708145158242054,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 300,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0,
+    "5000": -6.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 300,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0,
+    "5000": -6.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09735390752422035,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 300,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0,
+    "5000": -6.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.5999999999999998,
+   "gain_per_case": -4.999999999999998,
+   "gain_se": 8.881784197001253e-17,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -499.99999999999983,
+    "5000": -499.99999999999983
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 1000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -100.0,
+    "5000": -20.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 1000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -100.0,
+    "5000": -20.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10031834115714915,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 1000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -100.0,
+    "5000": -20.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 1000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -100.0,
+    "5000": -20.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10021388978956948,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 1000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -100.0,
+    "5000": -20.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.5999999999999998,
+   "gain_per_case": -4.999999999999998,
+   "gain_se": 8.881784197001253e-17,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -499.99999999999983,
+    "5000": -499.99999999999983
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 3000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -300.0,
+    "5000": -60.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 3000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -300.0,
+    "5000": -60.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09886630755091198,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 3000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -300.0,
+    "5000": -60.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 3000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -300.0,
+    "5000": -60.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0990581684565387,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 3000,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -300.0,
+    "5000": -60.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.5999999999999998,
+   "gain_per_case": -4.999999999999998,
+   "gain_se": 8.881784197001253e-17,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -499.99999999999983,
+    "5000": -499.99999999999983
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "poor everywhere",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.019955000000000004,
+   "missed_among_trusted": 0.02,
+   "gain_per_case": 0.015964000000000002,
+   "gain_se": 0.006319354004959685,
+   "proof_runs": 100,
+   "break_even": 6265,
+   "net_per_100": {
+    "1000": -8.4036,
+    "5000": -0.4035999999999998
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.546915,
+   "missed_among_trusted": 0.02360371355695126,
+   "gain_per_case": 0.41782274999999997,
+   "gain_se": 0.01038982945056727,
+   "proof_runs": 100,
+   "break_even": 240,
+   "net_per_100": {
+    "1000": 31.78227499999999,
+    "5000": 39.78227499999999
+   },
+   "group_over": 0.23,
+   "own_promise": 0.1015963928421702,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.003275,
+   "missed_among_trusted": 0.02,
+   "gain_per_case": 0.00262,
+   "gain_se": 0.0026068670852193447,
+   "proof_runs": 100,
+   "break_even": 38168,
+   "net_per_100": {
+    "1000": -9.738000000000001,
+    "5000": -1.738
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5428025000000001,
+   "missed_among_trusted": 0.02428304954380276,
+   "gain_per_case": 0.4109935,
+   "gain_se": 0.010058229346038,
+   "proof_runs": 100,
+   "break_even": 244,
+   "net_per_100": {
+    "1000": 31.099350000000005,
+    "5000": 39.09935
+   },
+   "group_over": 0.3,
+   "own_promise": 0.10180811715478591,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.1300847,
+   "gain_per_case": -0.30084700000000003,
+   "gain_se": 0.0023185148069399925,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0847,
+    "5000": -30.0847
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.37093000000000004,
+   "missed_among_trusted": 0.02,
+   "gain_per_case": 0.296744,
+   "gain_se": 0.01663128860431446,
+   "proof_runs": 300,
+   "break_even": 1011,
+   "net_per_100": {
+    "1000": -0.3255999999999981,
+    "5000": 23.674400000000002
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.5413825,
+   "missed_among_trusted": 0.021642738729087105,
+   "gain_per_case": 0.42421249999999994,
+   "gain_se": 0.0110457040037066,
+   "proof_runs": 300,
+   "break_even": 708,
+   "net_per_100": {
+    "1000": 12.421249999999995,
+    "5000": 36.42124999999999
+   },
+   "group_over": 0.2,
+   "own_promise": 0.09983409770407395,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.47667250000000005,
+   "missed_among_trusted": 0.02,
+   "gain_per_case": 0.38133799999999995,
+   "gain_se": 0.017400549806256126,
+   "proof_runs": 300,
+   "break_even": 787,
+   "net_per_100": {
+    "1000": 8.133799999999997,
+    "5000": 32.133799999999994
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5327175000000001,
+   "missed_among_trusted": 0.02229047290543299,
+   "gain_per_case": 0.41397225000000015,
+   "gain_se": 0.010857661269208715,
+   "proof_runs": 300,
+   "break_even": 725,
+   "net_per_100": {
+    "1000": 11.397225000000017,
+    "5000": 35.39722500000001
+   },
+   "group_over": 0.25,
+   "own_promise": 0.09961237615397604,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.34259750000000005,
+   "missed_among_trusted": 0.019999999999999997,
+   "gain_per_case": 0.27407800000000004,
+   "gain_se": 0.01943553300426824,
+   "proof_runs": 300,
+   "break_even": 1095,
+   "net_per_100": {
+    "1000": -2.5921999999999947,
+    "5000": 21.407800000000005
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.12982235,
+   "gain_per_case": -0.2982235000000002,
+   "gain_se": 0.0021662614921795576,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -29.82235000000002,
+    "5000": -29.82235000000002
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.66515,
+   "missed_among_trusted": 0.019999999999999993,
+   "gain_per_case": 0.53212,
+   "gain_se": 0.0008551070108471802,
+   "proof_runs": 1000,
+   "break_even": 1880,
+   "net_per_100": {
+    "1000": -46.788,
+    "5000": 33.212
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.5634999999999999,
+   "missed_among_trusted": 0.020579769299023956,
+   "gain_per_case": 0.4475330000000001,
+   "gain_se": 0.006647202718813382,
+   "proof_runs": 1000,
+   "break_even": 2235,
+   "net_per_100": {
+    "1000": -55.24669999999998,
+    "5000": 24.75330000000001
+   },
+   "group_over": 0.25,
+   "own_promise": 0.10117491927143592,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.66656,
+   "missed_among_trusted": 0.019999999999999993,
+   "gain_per_case": 0.533248,
+   "gain_se": 0.0006285673869999937,
+   "proof_runs": 1000,
+   "break_even": 1876,
+   "net_per_100": {
+    "1000": -46.6752,
+    "5000": 33.3248
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5516224999999999,
+   "missed_among_trusted": 0.021174036592053438,
+   "gain_per_case": 0.43482175,
+   "gain_se": 0.006999091071837471,
+   "proof_runs": 1000,
+   "break_even": 2300,
+   "net_per_100": {
+    "1000": -56.517825,
+    "5000": 23.482174999999998
+   },
+   "group_over": 0.36,
+   "own_promise": 0.10116664439617408,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.66656,
+   "missed_among_trusted": 0.019999999999999993,
+   "gain_per_case": 0.533248,
+   "gain_se": 0.0006285673869999937,
+   "proof_runs": 1000,
+   "break_even": 1876,
+   "net_per_100": {
+    "1000": -46.6752,
+    "5000": 33.3248
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.13003520000000002,
+   "gain_per_case": -0.3003520000000001,
+   "gain_se": 0.0025928404713749767,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.03520000000001,
+    "5000": -30.03520000000001
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.6649349999999999,
+   "missed_among_trusted": 0.019999999999999997,
+   "gain_per_case": 0.531948,
+   "gain_se": 0.0005519827533537623,
+   "proof_runs": 3000,
+   "break_even": 5640,
+   "net_per_100": {
+    "1000": -246.8052,
+    "5000": -6.8052
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.56269,
+   "missed_among_trusted": 0.020378272228047417,
+   "gain_per_case": 0.4480235,
+   "gain_se": 0.00722569000874657,
+   "proof_runs": 3000,
+   "break_even": 6697,
+   "net_per_100": {
+    "1000": -255.19764999999998,
+    "5000": -15.197649999999996
+   },
+   "group_over": 0.1,
+   "own_promise": 0.10047753149973263,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.6649349999999999,
+   "missed_among_trusted": 0.019999999999999997,
+   "gain_per_case": 0.531948,
+   "gain_se": 0.0005519827533537623,
+   "proof_runs": 3000,
+   "break_even": 5640,
+   "net_per_100": {
+    "1000": -246.8052,
+    "5000": -6.8052
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5504725,
+   "missed_among_trusted": 0.020756849797219663,
+   "gain_per_case": 0.43621175000000006,
+   "gain_se": 0.007460617731252219,
+   "proof_runs": 3000,
+   "break_even": 6878,
+   "net_per_100": {
+    "1000": -256.378825,
+    "5000": -16.378824999999992
+   },
+   "group_over": 0.21,
+   "own_promise": 0.10059727508883064,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.6649349999999999,
+   "missed_among_trusted": 0.019999999999999997,
+   "gain_per_case": 0.531948,
+   "gain_se": 0.0005519827533537623,
+   "proof_runs": 3000,
+   "break_even": 5640,
+   "net_per_100": {
+    "1000": -246.8052,
+    "5000": -6.8052
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.13057145,
+   "gain_per_case": -0.3057145000000001,
+   "gain_se": 0.0022769288575842676,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.571450000000013,
+    "5000": -30.571450000000013
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "one bad group",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.8120499999999998,
+   "missed_among_trusted": 0.04752961640293089,
+   "gain_per_case": 0.4260857499999998,
+   "gain_se": 0.009258003613461975,
+   "proof_runs": 100,
+   "break_even": 235,
+   "net_per_100": {
+    "1000": 32.60857499999999,
+    "5000": 40.60857499999998
+   },
+   "group_over": 0.98,
+   "own_promise": 0.09545260326338229,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.7963075000000002,
+   "missed_among_trusted": 0.04678349758102242,
+   "gain_per_case": 0.42376699999999984,
+   "gain_se": 0.009234297211212123,
+   "proof_runs": 100,
+   "break_even": 236,
+   "net_per_100": {
+    "1000": 32.37669999999998,
+    "5000": 40.376699999999985
+   },
+   "group_over": 0.98,
+   "own_promise": 0.09539556430785501,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.05843472500000003,
+   "gain_per_case": 0.41565274999999974,
+   "gain_se": 0.0014945632679398348,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 41.56527499999997,
+    "5000": 41.56527499999997
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0008225,
+   "missed_among_trusted": 0.02,
+   "gain_per_case": 0.000658,
+   "gain_se": 0.0006547017336161559,
+   "proof_runs": 300,
+   "break_even": 455928,
+   "net_per_100": {
+    "1000": -29.9342,
+    "5000": -5.9342
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.86706,
+   "missed_among_trusted": 0.047849427951929535,
+   "gain_per_case": 0.45217674999999985,
+   "gain_se": 0.006314213789687125,
+   "proof_runs": 300,
+   "break_even": 664,
+   "net_per_100": {
+    "1000": 15.217674999999986,
+    "5000": 39.217674999999986
+   },
+   "group_over": 1.0,
+   "own_promise": 0.09982457838142401,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 300,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0,
+    "5000": -6.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.8460349999999999,
+   "missed_among_trusted": 0.04717612155525483,
+   "gain_per_case": 0.4469084999999998,
+   "gain_se": 0.006428410410241403,
+   "proof_runs": 300,
+   "break_even": 672,
+   "net_per_100": {
+    "1000": 14.690849999999983,
+    "5000": 38.69084999999998
+   },
+   "group_over": 1.0,
+   "own_promise": 0.09989804169195036,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 300,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -30.0,
+    "5000": -6.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.05825360000000004,
+   "gain_per_case": 0.4174639999999997,
+   "gain_se": 0.0014418881423328236,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 41.74639999999997,
+    "5000": 41.74639999999997
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.19293499999999994,
+   "missed_among_trusted": 0.020000000000000007,
+   "gain_per_case": 0.15434799999999999,
+   "gain_se": 0.007978325949721532,
+   "proof_runs": 1000,
+   "break_even": 6479,
+   "net_per_100": {
+    "1000": -84.5652,
+    "5000": -4.565200000000003
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.8832375000000002,
+   "missed_among_trusted": 0.049008533944720434,
+   "gain_per_case": 0.45037574999999974,
+   "gain_se": 0.005561628723393449,
+   "proof_runs": 1000,
+   "break_even": 2221,
+   "net_per_100": {
+    "1000": -54.962425000000025,
+    "5000": 25.037574999999972
+   },
+   "group_over": 1.0,
+   "own_promise": 0.09912079436093625,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.2690625,
+   "missed_among_trusted": 0.020000000000000004,
+   "gain_per_case": 0.21525000000000002,
+   "gain_se": 0.010428797965249878,
+   "proof_runs": 1000,
+   "break_even": 4646,
+   "net_per_100": {
+    "1000": -78.475,
+    "5000": 1.5250000000000012
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.8591874999999999,
+   "missed_among_trusted": 0.048067796610169515,
+   "gain_per_case": 0.4461949999999997,
+   "gain_se": 0.005811894764188358,
+   "proof_runs": 1000,
+   "break_even": 2242,
+   "net_per_100": {
+    "1000": -55.38050000000003,
+    "5000": 24.619499999999967
+   },
+   "group_over": 1.0,
+   "own_promise": 0.09909158886184043,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.1550075,
+   "missed_among_trusted": 0.02,
+   "gain_per_case": 0.124006,
+   "gain_se": 0.008702337826124656,
+   "proof_runs": 1000,
+   "break_even": 8065,
+   "net_per_100": {
+    "1000": -87.59939999999999,
+    "5000": -7.599400000000001
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.058280625000000044,
+   "gain_per_case": 0.4171937499999998,
+   "gain_se": 0.001294359995084444,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 41.71937499999998,
+    "5000": 41.71937499999998
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.7839225000000001,
+   "missed_among_trusted": 0.019999999999999997,
+   "gain_per_case": 0.627138,
+   "gain_se": 0.0037738221420729424,
+   "proof_runs": 3000,
+   "break_even": 4784,
+   "net_per_100": {
+    "1000": -237.2862,
+    "5000": 2.7137999999999995
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.8950875,
+   "missed_among_trusted": 0.049474380996271335,
+   "gain_per_case": 0.4522484999999999,
+   "gain_se": 0.00632707675214234,
+   "proof_runs": 3000,
+   "break_even": 6634,
+   "net_per_100": {
+    "1000": -254.77515,
+    "5000": -14.775150000000009
+   },
+   "group_over": 1.0,
+   "own_promise": 0.10037606647211561,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.8129175000000001,
+   "missed_among_trusted": 0.019999999999999997,
+   "gain_per_case": 0.650334,
+   "gain_se": 0.003179752260790139,
+   "proof_runs": 3000,
+   "break_even": 4614,
+   "net_per_100": {
+    "1000": -234.9666,
+    "5000": 5.0333999999999985
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.8738024999999999,
+   "missed_among_trusted": 0.0487768975254706,
+   "gain_per_case": 0.4475887499999998,
+   "gain_se": 0.006378235682528127,
+   "proof_runs": 3000,
+   "break_even": 6703,
+   "net_per_100": {
+    "1000": -255.241125,
+    "5000": -15.241125000000016
+   },
+   "group_over": 1.0,
+   "own_promise": 0.10030940062412133,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.7905000000000002,
+   "missed_among_trusted": 0.019999999999999997,
+   "gain_per_case": 0.6324000000000001,
+   "gain_se": 0.004696551074991094,
+   "proof_runs": 3000,
+   "break_even": 4744,
+   "net_per_100": {
+    "1000": -236.76,
+    "5000": 3.2400000000000095
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.05845772500000004,
+   "gain_per_case": 0.4154227499999997,
+   "gain_se": 0.0014199369746136627,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 41.54227499999997,
+    "5000": 41.54227499999997
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "many small groups",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.8070899999999999,
+   "missed_among_trusted": 0.06288768910530425,
+   "gain_per_case": 0.29952975000000004,
+   "gain_se": 0.01136563861874356,
+   "proof_runs": 100,
+   "break_even": 334,
+   "net_per_100": {
+    "1000": 19.952975000000002,
+    "5000": 27.952975000000002
+   },
+   "group_over": 0.02,
+   "own_promise": 0.09344768043046135,
+   "patch_trusted": 0.774580117225768
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.7948925,
+   "missed_among_trusted": 0.0622170607975292,
+   "gain_per_case": 0.30033375000000007,
+   "gain_se": 0.01101571166774417,
+   "proof_runs": 100,
+   "break_even": 333,
+   "net_per_100": {
+    "1000": 20.033375000000007,
+    "5000": 28.033375000000007
+   },
+   "group_over": 0.01,
+   "own_promise": 0.09315366014319704,
+   "patch_trusted": 0.7530495126522158
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.065284525,
+   "gain_per_case": 0.34715475000000007,
+   "gain_se": 0.0031184350381040487,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 34.715475000000005,
+    "5000": 34.715475000000005
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 1.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 0.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.50116,
+   "missed_among_trusted": 0.012653793199776516,
+   "gain_per_case": 0.43774425000000006,
+   "gain_se": 0.021265894916670566,
+   "proof_runs": 300,
+   "break_even": 686,
+   "net_per_100": {
+    "1000": 13.774425000000006,
+    "5000": 37.77442500000001
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.024242246173101507
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.93967,
+   "missed_among_trusted": 0.06427397384188065,
+   "gain_per_case": 0.3357067500000001,
+   "gain_se": 0.006444727795405715,
+   "proof_runs": 300,
+   "break_even": 894,
+   "net_per_100": {
+    "1000": 3.570675000000012,
+    "5000": 27.570675000000012
+   },
+   "group_over": 0.02,
+   "own_promise": 0.09984260230916574,
+   "patch_trusted": 0.9162612644807472
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.30312,
+   "missed_among_trusted": 0.0481341547901821,
+   "gain_per_case": 0.15721575000000002,
+   "gain_se": 0.014626601923614212,
+   "proof_runs": 300,
+   "break_even": 1909,
+   "net_per_100": {
+    "1000": -14.278424999999997,
+    "5000": 9.721575000000001
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.20743764598160463
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.9178175000000001,
+   "missed_among_trusted": 0.06357960596741725,
+   "gain_per_case": 0.33427275,
+   "gain_se": 0.006438628911645321,
+   "proof_runs": 300,
+   "break_even": 898,
+   "net_per_100": {
+    "1000": 3.4272750000000016,
+    "5000": 27.427275
+   },
+   "group_over": 0.01,
+   "own_promise": 0.09973424621925647,
+   "patch_trusted": 0.883084551794489
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.1854175,
+   "missed_among_trusted": 0.046645812827807505,
+   "gain_per_case": 0.09892800000000002,
+   "gain_se": 0.012504983343051682,
+   "proof_runs": 300,
+   "break_even": 3033,
+   "net_per_100": {
+    "1000": -20.1072,
+    "5000": 3.892800000000002
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.12229110870403545
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.06562607499999999,
+   "gain_per_case": 0.34373925000000005,
+   "gain_se": 0.002906863521370586,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 34.37392500000001,
+    "5000": 34.37392500000001
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 1.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 0.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.8541175000000001,
+   "missed_among_trusted": 0.02077875702113585,
+   "gain_per_case": 0.6766425000000001,
+   "gain_se": 0.011896753220416906,
+   "proof_runs": 1000,
+   "break_even": 1478,
+   "net_per_100": {
+    "1000": -32.33574999999998,
+    "5000": 47.66425000000002
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.16589549146076646
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.9664450000000001,
+   "missed_among_trusted": 0.06444634717961187,
+   "gain_per_case": 0.3436064999999999,
+   "gain_se": 0.003940352421103979,
+   "proof_runs": 1000,
+   "break_even": 2911,
+   "net_per_100": {
+    "1000": -65.63935000000001,
+    "5000": 14.36064999999999
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10071618074621419,
+   "patch_trusted": 0.9462130391116339
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.8884425,
+   "missed_among_trusted": 0.05793810516718864,
+   "gain_per_case": 0.37369575,
+   "gain_se": 0.008439169827765939,
+   "proof_runs": 1000,
+   "break_even": 2676,
+   "net_per_100": {
+    "1000": -62.630425,
+    "5000": 17.369574999999998
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.7658516491191497
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.9487925000000001,
+   "missed_among_trusted": 0.06383758830302724,
+   "gain_per_case": 0.34310625,
+   "gain_se": 0.004079568365265497,
+   "proof_runs": 1000,
+   "break_even": 2915,
+   "net_per_100": {
+    "1000": -65.68937500000001,
+    "5000": 14.310624999999998
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10103194745443662,
+   "patch_trusted": 0.9182793516911768
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.8661025000000001,
+   "missed_among_trusted": 0.05477099996824856,
+   "gain_per_case": 0.3917295,
+   "gain_se": 0.00915317230786682,
+   "proof_runs": 1000,
+   "break_even": 2553,
+   "net_per_100": {
+    "1000": -60.82704999999999,
+    "5000": 19.17295
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.6967149749201562
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.065612275,
+   "gain_per_case": 0.34387725,
+   "gain_se": 0.0031446986559724595,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 34.387725,
+    "5000": 34.387725
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 1.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 0.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.93793,
+   "missed_among_trusted": 0.048098125659697406,
+   "gain_per_case": 0.48680325,
+   "gain_se": 0.008022358464433946,
+   "proof_runs": 3000,
+   "break_even": 6163,
+   "net_per_100": {
+    "1000": -251.31967500000002,
+    "5000": -11.319674999999997
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.6483186205437399
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.961555,
+   "missed_among_trusted": 0.06360021007638668,
+   "gain_per_case": 0.35000400000000015,
+   "gain_se": 0.004032576978806479,
+   "proof_runs": 3000,
+   "break_even": 8572,
+   "net_per_100": {
+    "1000": -264.9996,
+    "5000": -24.999599999999983
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09954805094622296,
+   "patch_trusted": 0.933225315172386
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.9733225,
+   "missed_among_trusted": 0.06490700667045095,
+   "gain_per_case": 0.3415680000000001,
+   "gain_se": 0.004597396261472357,
+   "proof_runs": 3000,
+   "break_even": 8784,
+   "net_per_100": {
+    "1000": -265.84319999999997,
+    "5000": -25.84319999999999
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.9678413891594573
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.9427525,
+   "missed_among_trusted": 0.06289437047369272,
+   "gain_per_case": 0.34981424999999994,
+   "gain_se": 0.0043807058542973416,
+   "proof_runs": 3000,
+   "break_even": 8576,
+   "net_per_100": {
+    "1000": -265.018575,
+    "5000": -25.018575000000006
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09949769219890468,
+   "patch_trusted": 0.9028688125569712
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.9525800000000001,
+   "missed_among_trusted": 0.06470823972789688,
+   "gain_per_case": 0.33618225000000007,
+   "gain_se": 0.00549711365508073,
+   "proof_runs": 3000,
+   "break_even": 8924,
+   "net_per_100": {
+    "1000": -266.38177499999995,
+    "5000": -26.38177499999999
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": 0.9431592495985273
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.06523105,
+   "gain_per_case": 0.3476895000000001,
+   "gain_se": 0.0029612156114508107,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 34.76895000000001,
+    "5000": 34.76895000000001
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 1.0
+  },
+  {
+   "problem": "undeclared bad patch",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": 0.0
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.17519250000000003,
+   "missed_among_trusted": 0.0322330060629228,
+   "gain_per_case": 0.11872269085321398,
+   "gain_se": 0.006488137250099835,
+   "proof_runs": 100,
+   "break_even": 843,
+   "net_per_100": {
+    "1000": 1.8722690853213972,
+    "5000": 9.872269085321397
+   },
+   "group_over": 0.04,
+   "own_promise": 0.09907023231106102,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.1875775,
+   "missed_among_trusted": 0.03592105010848412,
+   "gain_per_case": 0.12019769223275817,
+   "gain_se": 0.006438307587214446,
+   "proof_runs": 100,
+   "break_even": 832,
+   "net_per_100": {
+    "1000": 2.019769223275816,
+    "5000": 10.019769223275816
+   },
+   "group_over": 0.07,
+   "own_promise": 0.09946467374552266,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.2030695865875742,
+   "gain_per_case": -1.030695865875742,
+   "gain_se": 0.0030959567728685057,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -103.0695865875742,
+    "5000": -103.0695865875742
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.022277500000000002,
+   "missed_among_trusted": 0.050777834403932395,
+   "gain_per_case": 0.01096546794066396,
+   "gain_se": 0.003123035275640038,
+   "proof_runs": 300,
+   "break_even": 27359,
+   "net_per_100": {
+    "1000": -28.903453205933605,
+    "5000": -4.903453205933604
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.18547999999999998,
+   "missed_among_trusted": 0.02599846054127461,
+   "gain_per_case": 0.13725805538804386,
+   "gain_se": 0.004765241249157524,
+   "proof_runs": 300,
+   "break_even": 2186,
+   "net_per_100": {
+    "1000": -16.274194461195613,
+    "5000": 7.725805538804387
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10053487018056946,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.042234999999999995,
+   "missed_among_trusted": 0.0758512229136252,
+   "gain_per_case": 0.0101992360024304,
+   "gain_se": 0.0034144196435750727,
+   "proof_runs": 300,
+   "break_even": 29414,
+   "net_per_100": {
+    "1000": -28.98007639975696,
+    "5000": -4.9800763997569595
+   },
+   "group_over": 0.04,
+   "own_promise": 0.04,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.19860250000000004,
+   "missed_among_trusted": 0.029626196100997156,
+   "gain_per_case": 0.13976413388851713,
+   "gain_se": 0.004591757992211764,
+   "proof_runs": 300,
+   "break_even": 2147,
+   "net_per_100": {
+    "1000": -16.023586611148286,
+    "5000": 7.9764133888517135
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10085778038100411,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.015354999999999999,
+   "missed_among_trusted": 0.08349653205262446,
+   "gain_per_case": 0.0025341075033195153,
+   "gain_se": 0.001962410710696163,
+   "proof_runs": 300,
+   "break_even": 118385,
+   "net_per_100": {
+    "1000": -29.746589249668048,
+    "5000": -5.746589249668048
+   },
+   "group_over": 0.02,
+   "own_promise": 0.02,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.20383593535160208,
+   "gain_per_case": -1.038359353516021,
+   "gain_se": 0.003197138983809692,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -103.83593535160209,
+    "5000": -103.83593535160209
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.2788225,
+   "missed_among_trusted": 0.0298393052874609,
+   "gain_per_case": 0.19562380301486937,
+   "gain_se": 0.010507216384487017,
+   "proof_runs": 1000,
+   "break_even": 5112,
+   "net_per_100": {
+    "1000": -80.43761969851306,
+    "5000": -0.43761969851306426
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.17200749999999995,
+   "missed_among_trusted": 0.021464676464486358,
+   "gain_per_case": 0.13508664663034864,
+   "gain_se": 0.005243435981279488,
+   "proof_runs": 1000,
+   "break_even": 7403,
+   "net_per_100": {
+    "1000": -86.49133533696514,
+    "5000": -6.491335336965137
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10048582852928298,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.3945075,
+   "missed_among_trusted": 0.05794697111818202,
+   "gain_per_case": 0.1659023529159381,
+   "gain_se": 0.008309294086157201,
+   "proof_runs": 1000,
+   "break_even": 6028,
+   "net_per_100": {
+    "1000": -83.40976470840619,
+    "5000": -3.4097647084061906
+   },
+   "group_over": 0.06,
+   "own_promise": 0.06,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.1836525,
+   "missed_among_trusted": 0.025093973311974212,
+   "gain_per_case": 0.13756679066322655,
+   "gain_se": 0.005062109909766954,
+   "proof_runs": 1000,
+   "break_even": 7270,
+   "net_per_100": {
+    "1000": -86.24332093367735,
+    "5000": -6.243320933677346
+   },
+   "group_over": 0.0,
+   "own_promise": 0.1003069127813976,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.3284499999999999,
+   "missed_among_trusted": 0.05175031416220876,
+   "gain_per_case": 0.1584760931342254,
+   "gain_se": 0.008033359531420616,
+   "proof_runs": 1000,
+   "break_even": 6311,
+   "net_per_100": {
+    "1000": -84.15239068657746,
+    "5000": -4.152390686577462
+   },
+   "group_over": 0.04,
+   "own_promise": 0.04,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.20347212741425985,
+   "gain_per_case": -1.0347212741425986,
+   "gain_se": 0.0035619904445640367,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -103.47212741425986,
+    "5000": -103.47212741425986
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.45381750000000004,
+   "missed_among_trusted": 0.04628708871820272,
+   "gain_per_case": 0.2437585911562703,
+   "gain_se": 0.007563180356955347,
+   "proof_runs": 3000,
+   "break_even": 12308,
+   "net_per_100": {
+    "1000": -275.624140884373,
+    "5000": -35.62414088437297
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.1678025,
+   "missed_among_trusted": 0.018384795397636974,
+   "gain_per_case": 0.13695235370288023,
+   "gain_se": 0.0044275399125838725,
+   "proof_runs": 3000,
+   "break_even": 21906,
+   "net_per_100": {
+    "1000": -286.304764629712,
+    "5000": -46.304764629711975
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09926587567047676,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.5440525,
+   "missed_among_trusted": 0.0723687772910394,
+   "gain_per_case": 0.15032835792866783,
+   "gain_se": 0.005252150397930288,
+   "proof_runs": 3000,
+   "break_even": 19957,
+   "net_per_100": {
+    "1000": -284.9671642071332,
+    "5000": -44.967164207133216
+   },
+   "group_over": 0.04,
+   "own_promise": 0.04,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.17947749999999996,
+   "missed_among_trusted": 0.021655680444684494,
+   "gain_per_case": 0.14061042612989139,
+   "gain_se": 0.004381576419813792,
+   "proof_runs": 3000,
+   "break_even": 21336,
+   "net_per_100": {
+    "1000": -285.9389573870109,
+    "5000": -45.93895738701086
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0992883782250198,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.5436325,
+   "missed_among_trusted": 0.06843137550904994,
+   "gain_per_case": 0.17161730253576402,
+   "gain_se": 0.005555219138489885,
+   "proof_runs": 3000,
+   "break_even": 17481,
+   "net_per_100": {
+    "1000": -282.83826974642363,
+    "5000": -42.8382697464236
+   },
+   "group_over": 0.03,
+   "own_promise": 0.03,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.20379891525318758,
+   "gain_per_case": -1.037989152531876,
+   "gain_se": 0.003426187272215887,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -103.7989152531876,
+    "5000": -103.7989152531876
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors can be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.0032624999999999998,
+   "missed_among_trusted": 0.039999999999999994,
+   "gain_per_case": 0.0019575,
+   "gain_se": 0.0019476879081362086,
+   "proof_runs": 100,
+   "break_even": 51086,
+   "net_per_100": {
+    "1000": -9.80425,
+    "5000": -1.80425
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.5384150000000001,
+   "missed_among_trusted": 0.08317886760212845,
+   "gain_per_case": 0.09056750000000005,
+   "gain_se": 0.006964508646523458,
+   "proof_runs": 100,
+   "break_even": 1105,
+   "net_per_100": {
+    "1000": -0.9432499999999955,
+    "5000": 7.0567500000000045
+   },
+   "group_over": 0.79,
+   "own_promise": 0.09688564434844199,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0032624999999999998,
+   "missed_among_trusted": 0.039999999999999994,
+   "gain_per_case": 0.0019575,
+   "gain_se": 0.0019476879081362086,
+   "proof_runs": 100,
+   "break_even": 51086,
+   "net_per_100": {
+    "1000": -9.80425,
+    "5000": -1.80425
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5299250000000001,
+   "missed_among_trusted": 0.08317582676793883,
+   "gain_per_case": 0.08915550000000001,
+   "gain_se": 0.006685163531844229,
+   "proof_runs": 100,
+   "break_even": 1122,
+   "net_per_100": {
+    "1000": -1.0844499999999992,
+    "5000": 6.9155500000000005
+   },
+   "group_over": 0.79,
+   "own_promise": 0.0967982738590611,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.086616,
+   "gain_per_case": 0.1338400000000001,
+   "gain_se": 0.0006636102018504532,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 13.38400000000001,
+    "5000": 13.38400000000001
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.126055,
+   "missed_among_trusted": 0.042768632739677105,
+   "gain_per_case": 0.07214300000000001,
+   "gain_se": 0.009343045542541256,
+   "proof_runs": 300,
+   "break_even": 4159,
+   "net_per_100": {
+    "1000": -22.7857,
+    "5000": 1.2143000000000015
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.717915,
+   "missed_among_trusted": 0.08377537730789857,
+   "gain_per_case": 0.11647900000000007,
+   "gain_se": 0.005663959532870976,
+   "proof_runs": 300,
+   "break_even": 2576,
+   "net_per_100": {
+    "1000": -18.352099999999993,
+    "5000": 5.647900000000007
+   },
+   "group_over": 0.97,
+   "own_promise": 0.10284597360267096,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.13315,
+   "missed_among_trusted": 0.04500262861434471,
+   "gain_per_case": 0.073229,
+   "gain_se": 0.009255410287502118,
+   "proof_runs": 300,
+   "break_even": 4097,
+   "net_per_100": {
+    "1000": -22.6771,
+    "5000": 1.3229000000000004
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.69524,
+   "missed_among_trusted": 0.08394712617225705,
+   "gain_per_case": 0.11160600000000005,
+   "gain_se": 0.005716755385706128,
+   "proof_runs": 300,
+   "break_even": 2689,
+   "net_per_100": {
+    "1000": -18.839399999999994,
+    "5000": 5.160600000000006
+   },
+   "group_over": 0.97,
+   "own_promise": 0.10275154082532023,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.102105,
+   "missed_among_trusted": 0.04653347044708877,
+   "gain_per_case": 0.05459200000000001,
+   "gain_se": 0.008768025910089456,
+   "proof_runs": 300,
+   "break_even": 5496,
+   "net_per_100": {
+    "1000": -24.540799999999997,
+    "5000": -0.540799999999999
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.08665974999999998,
+   "gain_per_case": 0.13340250000000003,
+   "gain_se": 0.0006948994081879772,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 13.340250000000003,
+    "5000": 13.340250000000003
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.2956025,
+   "missed_among_trusted": 0.04218266083676558,
+   "gain_per_case": 0.17090950000000002,
+   "gain_se": 0.007012902205756189,
+   "proof_runs": 1000,
+   "break_even": 5852,
+   "net_per_100": {
+    "1000": -82.90905,
+    "5000": -2.9090499999999992
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.7486875000000001,
+   "missed_among_trusted": 0.08304673178061607,
+   "gain_per_case": 0.12692700000000004,
+   "gain_se": 0.005114290684933737,
+   "proof_runs": 1000,
+   "break_even": 7879,
+   "net_per_100": {
+    "1000": -87.3073,
+    "5000": -7.307299999999997
+   },
+   "group_over": 1.0,
+   "own_promise": 0.10065150423102452,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.3421225,
+   "missed_among_trusted": 0.044114900364635466,
+   "gain_per_case": 0.1911955,
+   "gain_se": 0.005790483403611482,
+   "proof_runs": 1000,
+   "break_even": 5231,
+   "net_per_100": {
+    "1000": -80.88045000000001,
+    "5000": -0.8804500000000021
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.7244799999999999,
+   "missed_among_trusted": 0.08314218473939927,
+   "gain_per_case": 0.12213150000000005,
+   "gain_se": 0.005156383017920604,
+   "proof_runs": 1000,
+   "break_even": 8188,
+   "net_per_100": {
+    "1000": -87.78684999999999,
+    "5000": -7.786849999999997
+   },
+   "group_over": 1.0,
+   "own_promise": 0.10075270604034996,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.2986325,
+   "missed_among_trusted": 0.042458205319246885,
+   "gain_per_case": 0.17183850000000003,
+   "gain_se": 0.007487545387341569,
+   "proof_runs": 1000,
+   "break_even": 5820,
+   "net_per_100": {
+    "1000": -82.81615,
+    "5000": -2.8161499999999977
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.08671109999999999,
+   "gain_per_case": 0.13288900000000006,
+   "gain_se": 0.0006188750196929909,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 13.288900000000007,
+    "5000": 13.288900000000007
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "UQAIS v0.12",
+   "deals": 100,
+   "trusted": 0.44606250000000003,
+   "missed_among_trusted": 0.049986268740367074,
+   "gain_per_case": 0.22309250000000003,
+   "gain_se": 0.0030457069273815587,
+   "proof_runs": 3000,
+   "break_even": 13448,
+   "net_per_100": {
+    "1000": -277.69075,
+    "5000": -37.690749999999994
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.7306849999999997,
+   "missed_among_trusted": 0.08411162128687467,
+   "gain_per_case": 0.11609400000000006,
+   "gain_se": 0.0061273735107303514,
+   "proof_runs": 3000,
+   "break_even": 25842,
+   "net_per_100": {
+    "1000": -288.3906,
+    "5000": -48.39059999999999
+   },
+   "group_over": 0.97,
+   "own_promise": 0.09911405985432845,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.4605475,
+   "missed_among_trusted": 0.05092590883676491,
+   "gain_per_case": 0.22600950000000006,
+   "gain_se": 0.0032407513553958473,
+   "proof_runs": 3000,
+   "break_even": 13274,
+   "net_per_100": {
+    "1000": -277.39905,
+    "5000": -37.39904999999999
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.7050825000000001,
+   "missed_among_trusted": 0.0839809525835629,
+   "gain_per_case": 0.11294750000000006,
+   "gain_se": 0.006060914137941569,
+   "proof_runs": 3000,
+   "break_even": 26562,
+   "net_per_100": {
+    "1000": -288.70525,
+    "5000": -48.70524999999999
+   },
+   "group_over": 0.99,
+   "own_promise": 0.0991296431166922,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.40739500000000006,
+   "missed_among_trusted": 0.047132635402987254,
+   "gain_per_case": 0.21537900000000001,
+   "gain_se": 0.0028196528314670256,
+   "proof_runs": 3000,
+   "break_even": 13929,
+   "net_per_100": {
+    "1000": -278.4621,
+    "5000": -38.4621
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.08653240000000001,
+   "gain_per_case": 0.13467600000000002,
+   "gain_se": 0.0006600736625559301,
+   "proof_runs": 0,
+   "break_even": 0,
+   "net_per_100": {
+    "1000": 13.467600000000001,
+    "5000": 13.467600000000001
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "errors cannot be ranked",
+   "question": "tolerance",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 100,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.57051,
+   "missed_among_trusted": 0.011194921568844031,
+   "gain_per_case": 0.5066418529575878,
+   "gain_se": 0.002496111175654166,
+   "proof_runs": 100,
+   "break_even": 198,
+   "net_per_100": {
+    "1000": 40.664185295758784,
+    "5000": 48.66418529575878
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10269883845988986,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 100,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 100,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.56983,
+   "missed_among_trusted": 0.011143276701023316,
+   "gain_per_case": 0.5063322663745589,
+   "gain_se": 0.002492541351677294,
+   "proof_runs": 100,
+   "break_even": 198,
+   "net_per_100": {
+    "1000": 40.63322663745589,
+    "5000": 48.633226637455884
+   },
+   "group_over": 0.0,
+   "own_promise": 0.1023348468209744,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 100,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 100,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -10.0,
+    "5000": -2.0
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 100,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.10796335574472034,
+   "gain_per_case": -0.0796335574472035,
+   "gain_se": 0.00417015738072742,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -7.96335574472035,
+    "5000": -7.96335574472035
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 100,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 300,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.5700225,
+   "missed_among_trusted": 0.011067836193626515,
+   "gain_per_case": 0.5069333434331853,
+   "gain_se": 0.0018789492642404169,
+   "proof_runs": 300,
+   "break_even": 592,
+   "net_per_100": {
+    "1000": 20.693334343318533,
+    "5000": 44.69333434331853
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10132828817460154,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 300,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.172315,
+   "missed_among_trusted": 0.04892249087135265,
+   "gain_per_case": 0.08801420985502868,
+   "gain_se": 0.009968712885977752,
+   "proof_runs": 300,
+   "break_even": 3409,
+   "net_per_100": {
+    "1000": -21.19857901449713,
+    "5000": 2.8014209855028684
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 300,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5700474999999999,
+   "missed_among_trusted": 0.011116381037389508,
+   "gain_per_case": 0.506678847805887,
+   "gain_se": 0.0018736656515338673,
+   "proof_runs": 300,
+   "break_even": 593,
+   "net_per_100": {
+    "1000": 20.667884780588704,
+    "5000": 44.6678847805887
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10143660205997787,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 300,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.1217475,
+   "missed_among_trusted": 0.04706895414790411,
+   "gain_per_case": 0.06444222504878044,
+   "gain_se": 0.009556329882680108,
+   "proof_runs": 300,
+   "break_even": 4656,
+   "net_per_100": {
+    "1000": -23.555777495121955,
+    "5000": 0.4442225048780446
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 300,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.10805437453547513,
+   "gain_per_case": -0.0805437453547514,
+   "gain_se": 0.003536071192896469,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -8.054374535475139,
+    "5000": -8.054374535475139
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 300,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 1000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.56969,
+   "missed_among_trusted": 0.010897647078128903,
+   "gain_per_case": 0.5076071943606074,
+   "gain_se": 0.0016578692657259642,
+   "proof_runs": 1000,
+   "break_even": 1971,
+   "net_per_100": {
+    "1000": -49.23928056393926,
+    "5000": 30.76071943606074
+   },
+   "group_over": 0.0,
+   "own_promise": 0.10014699319114807,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 1000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.593305,
+   "missed_among_trusted": 0.06282815990970643,
+   "gain_per_case": 0.22054238584771624,
+   "gain_se": 0.00867814587319927,
+   "proof_runs": 1000,
+   "break_even": 4535,
+   "net_per_100": {
+    "1000": -77.94576141522838,
+    "5000": 2.054238584771623
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 1000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5690300000000001,
+   "missed_among_trusted": 0.010881918064408677,
+   "gain_per_case": 0.5071086216380953,
+   "gain_se": 0.001672297136146803,
+   "proof_runs": 1000,
+   "break_even": 1972,
+   "net_per_100": {
+    "1000": -49.28913783619046,
+    "5000": 30.710862163809534
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0999174726666946,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 1000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.53388,
+   "missed_among_trusted": 0.05846747329440969,
+   "gain_per_case": 0.22173385357580558,
+   "gain_se": 0.00997230688560327,
+   "proof_runs": 1000,
+   "break_even": 4510,
+   "net_per_100": {
+    "1000": -77.82661464241944,
+    "5000": 2.173385357580557
+   },
+   "group_over": 0.0,
+   "own_promise": 0.0,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 1000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.10829235560212268,
+   "gain_per_case": -0.08292355602122672,
+   "gain_se": 0.0037545604325651136,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -8.292355602122672,
+    "5000": -8.292355602122672
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 1000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 3000,
+   "method": "TACR (our rebuild)",
+   "deals": 100,
+   "trusted": 0.5720725,
+   "missed_among_trusted": 0.010675272142040336,
+   "gain_per_case": 0.5110022037752262,
+   "gain_se": 0.0017098712656657068,
+   "proof_runs": 3000,
+   "break_even": 5871,
+   "net_per_100": {
+    "1000": -248.89977962247735,
+    "5000": -8.899779622477377
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09935447388680498,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 3000,
+   "method": "Avail. Guardrails (ours)",
+   "deals": 100,
+   "trusted": 0.7759275,
+   "missed_among_trusted": 0.07286017286901457,
+   "gain_per_case": 0.21058538216177694,
+   "gain_se": 0.005253964202975698,
+   "proof_runs": 3000,
+   "break_even": 14247,
+   "net_per_100": {
+    "1000": -278.9414617838223,
+    "5000": -38.941461783822305
+   },
+   "group_over": 0.02,
+   "own_promise": 0.02,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 3000,
+   "method": "TACR, scaled units*",
+   "deals": 100,
+   "trusted": 0.5720175,
+   "missed_among_trusted": 0.010699055895156594,
+   "gain_per_case": 0.5108170279449227,
+   "gain_se": 0.0017051399764478488,
+   "proof_runs": 3000,
+   "break_even": 5873,
+   "net_per_100": {
+    "1000": -248.91829720550774,
+    "5000": -8.91829720550773
+   },
+   "group_over": 0.0,
+   "own_promise": 0.09944853241507456,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 3000,
+   "method": "Avail. Guard. at 95%*",
+   "deals": 100,
+   "trusted": 0.7581925000000002,
+   "missed_among_trusted": 0.07090866186629718,
+   "gain_per_case": 0.22056834387937463,
+   "gain_se": 0.0054440793414000715,
+   "proof_runs": 3000,
+   "break_even": 13602,
+   "net_per_100": {
+    "1000": -277.9431656120625,
+    "5000": -37.943165612062536
+   },
+   "group_over": 0.02,
+   "own_promise": 0.02,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 3000,
+   "method": "trust everything",
+   "deals": 100,
+   "trusted": 1.0,
+   "missed_among_trusted": 0.10760022047408045,
+   "gain_per_case": -0.07600220474080444,
+   "gain_se": 0.0037309338019368165,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": -7.6002204740804435,
+    "5000": -7.6002204740804435
+   },
+   "group_over": 1.0,
+   "own_promise": null,
+   "patch_trusted": null
+  },
+  {
+   "problem": "over or under a limit",
+   "question": "limit",
+   "solved": 3000,
+   "method": "send everything",
+   "deals": 100,
+   "trusted": 0.0,
+   "missed_among_trusted": null,
+   "gain_per_case": 0.0,
+   "gain_se": 0.0,
+   "proof_runs": 0,
+   "break_even": null,
+   "net_per_100": {
+    "1000": 0.0,
+    "5000": 0.0
+   },
+   "group_over": 0.0,
+   "own_promise": null,
+   "patch_trusted": null
+  }
+ ]
+}
