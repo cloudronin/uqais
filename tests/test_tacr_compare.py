@@ -1,0 +1,122 @@
+"""studies/tacr-bakeoff: the pinned TACR rebuild and compare.py, on made-up numbers only.
+
+These check that the code runs, reads the table as told and counts right. They say nothing about which method is better."""
+import csv
+import hashlib
+import importlib.util
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+STUDY = Path(__file__).resolve().parents[1] / "studies/tacr-bakeoff"
+HAVE = all(importlib.util.find_spec(m) for m in ("numpy", "scipy", "sklearn", "jax"))
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("tacr_compare", STUDY / "compare.py")
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod
+
+
+class Pins(unittest.TestCase):
+    def test_files_are_the_frozen_ones(self):
+        frozen = dict(reversed(l.split()) for l in (STUDY.parent / "tacr-bakeoff-2/frozen.sha256").read_text().splitlines()
+                      if l.count(" ") == 2)
+        for f in ("studies/tacr-bakeoff/tacr.py", "studies/tacr-bakeoff-2/methods/fix3.py"):
+            self.assertEqual(hashlib.sha256((STUDY.parents[1] / f).read_bytes()).hexdigest(), frozen[f])
+
+
+@unittest.skipUnless(HAVE, "needs numpy, scipy, scikit-learn and jax")
+class Compare(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import numpy as np
+        cls.C, cls.tmp = load(), tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        r = np.random.default_rng(0); n = 700
+        x = r.uniform(size=(n, 2)); truth = 5 + x[:, 0] + x[:, 1]
+        x[300:, 1] *= 1.2                                                       # some later cases leave the training range
+        pred = truth + r.normal(size=n) * np.where(x[:, 0] < .5, .02, .4)
+        cls.rows = [dict(truth=t, pred=p, group="low" if a < .5 else "high", split="train" if i < 200 else "pool" if i < 500 else "test",
+                         x_a=a, x_b=b, h_1=a, h_2=a * b, h_3=1 - b) for i, (t, p, (a, b)) in enumerate(zip(truth, pred, x))]
+
+    def table(self, rows, drop=()):
+        p = Path(self.tmp.name) / f"t{len(list(Path(self.tmp.name).iterdir()))}.csv"
+        with p.open("w", newline="") as f:
+            w = csv.DictWriter(f, [k for k in rows[0] if not k.startswith(tuple(drop) or ("\0",))], extrasaction="ignore")
+            w.writeheader(); w.writerows(rows)
+        return p
+
+    def test_runs_and_writes(self):
+        out = Path(self.tmp.name) / "r.json"
+        for drop, error in (((), "abs"), (("h_",), "rel")):
+            with redirect_stdout(io.StringIO()) as text:
+                self.C.main([str(self.table(self.rows, drop)), "--tolerance", "0.1", "--error", error, "--out", str(out)])
+            r = json.loads(out.read_text())
+            self.assertEqual(r["cases"], dict(train=200, build=105, certify=195, test=200))
+            m = r["methods"]
+            for k in ("UQAIS v0.12", "TACR (our rebuild)"):
+                self.assertEqual(m[k]["proof_runs"], 300)
+                self.assertIn(k, text.getvalue())
+                self.assertEqual(len(r["trusted_rows"][k]), m[k]["trusted"])
+                self.assertTrue(all(i >= 500 for i in r["trusted_rows"][k]))
+            self.assertEqual((m["send everything"]["trusted"], m["send everything"]["net_runs_saved"]), (0, 0))
+            self.assertEqual(m["trust everything"]["trusted"], 200)
+
+    def test_counts_by_hand(self):
+        import numpy as np
+        m = self.C.score(np.array([1, 1, 1, 0, 1, 0], bool), np.array([0, 0, 1, 1, 0, 0], bool), np.array(list("aabbbb")), 2)
+        self.assertEqual((m["trusted"], m["missed"], m["net_runs_saved"], m["break_even"]), (4, 1, 3 - 9 - 2, None))
+        self.assertEqual(m["groups"]["b"], dict(cases=4, trusted=2, missed=1, missed_share=.5))
+        m = self.C.score(np.ones(10, bool), np.zeros(10, bool), np.array(["a"] * 10), 25)
+        self.assertEqual((m["net_runs_saved"], m["break_even"]), (-15, 25))
+
+    def test_bar_becomes_a_tolerance(self):
+        import numpy as np
+        h = np.array([.05, .1, .2, np.inf])
+        self.assertEqual(self.C.narrow(h, .1, False).tolist(), [True, True, False, False])
+        self.assertEqual(self.C.narrow(np.log10([1.05, 1.2]), .1, True).tolist(), [True, False])
+
+    def test_cells(self):
+        t = self.C.read_table(self.table(self.rows))
+        tr = t["at"]["train"]
+        self.assertTrue(all(c[1:] == (1, 1) for c in (t["cell"][i] for i in tr)))           # both edges count as inside
+        self.assertTrue(any(c[2] == 2 for c in t["cell"]))
+        t = self.C.read_table(self.table([r for r in self.rows if r["split"] != "train"], ("h_",)))
+        self.assertEqual(set(t["cell"]), {("low",), ("high",)})
+
+    def test_v012_is_the_unedited_file(self):
+        """The file as saved, stopped after three cuts by running out of them, sends the same share as the wrapper."""
+        import numpy as np
+        t = self.C.read_table(self.table(self.rows)); at, none = t["at"], np.array([], int)
+        ex = dict(rows=[dict(cell=c) for c in t["cell"]], err=t["err"], X=np.column_stack([t["X"], t["p"]]), groups=t["group"],
+                  cuts=[(at["build"], at["certify"], none)] * 3, test=at["test"])
+        space, argv = dict(__name__="fix3"), sys.argv
+        sys.argv = ["fix3.py", "made-up", "0.1"]; sys.modules["examples"] = types.SimpleNamespace(small=lambda *_: ex)
+        try:
+            with self.assertRaises(IndexError):
+                exec(compile(self.C.FIX3.read_text(), "fix3", "exec"), space)
+        finally:
+            sys.argv = argv; del sys.modules["examples"]
+        got = [1 - self.C.v012(t, .1, s).mean() for s in range(3)]
+        self.assertEqual([float(x) for x in space["sent"]], [float(x) for x in got])
+        self.assertLess(min(got), 1)
+
+    def test_says_no(self):
+        run = lambda *a: subprocess.run([sys.executable, str(STUDY / "compare.py"), *map(str, a)], capture_output=True, text=True)
+        r = run(self.table(self.rows)); self.assertNotEqual(r.returncode, 0); self.assertIn("--tolerance", r.stderr)
+        no_train = [r for r in self.rows if r["split"] != "train"]
+        for rows, word in ((no_train, "train"), ([dict(r, split="later") for r in self.rows], "unknown split"),
+                           ([dict(r, pred="") for r in self.rows], "numbers"), ([dict(r, x_a="nan") for r in self.rows], "finite")):
+            with self.assertRaisesRegex(ValueError, word):
+                self.C.read_table(self.table(rows))
+
+
+if __name__ == "__main__":
+    unittest.main()
