@@ -166,6 +166,8 @@ comparison first. These data do not authorize simulations or spending.
 
 ## Conditions for reconsideration
 
+The [replay plan](crm-replay/README.md) now fixes these choices and holds the
+steps that ran on the NASA files alone.
 A candidate drag replay could predeclare official training IDs within ±3°,
 require matching reference conventions, finite solver drag, final-window drag
 standard deviation below 0.0001 and a separately justified residual criterion.
