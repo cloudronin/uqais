@@ -203,6 +203,8 @@ def show(r):
     if r["question"] == "limit":
         out.append(f"{'UQAIS v0.12':25}  no answer to this question")
     for k, m in r["methods"].items():
+        if k == "trust everything":
+            out.append("reference lines, not methods:")
         out.append(f"{k:25}{pc(m['trusted_share']):>9}{pc(m['missed_share']):>22}{m['proof_runs']:>12}{m['net_runs_saved']:>16}"
                    f"{'never' if m['break_even'] is None else m['break_even']:>12}")
     out += ["", "By group: missed / trusted / cases"]
@@ -278,6 +280,8 @@ def show_made_up(rows):
         if q.question == "limit":
             out.append("| UQAIS v0.12 |" + " no answer |" * len(sizes))
         for m in dict.fromkeys(r["method"] for r in rows if r["problem"] == q.name):
+            if m == "trust everything":
+                out.append("| *Reference lines, not methods:* |" + " |" * len(sizes))
             c = []
             for n in sizes:
                 r = at[q.name, m, n]; b = r["missed_among_trusted"]
