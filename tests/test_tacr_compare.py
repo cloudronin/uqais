@@ -176,5 +176,39 @@ class Compare(unittest.TestCase):
                 self.C.read_table(self.table(rows))
 
 
+@unittest.skipUnless(HAVE, "needs numpy, scipy, scikit-learn and jax")
+class RealSets(unittest.TestCase):
+    def mod(self):
+        sys.path.insert(0, str(STUDY))
+        import real_sets
+        return real_sets
+
+    def test_saved_counts_give_the_written_verdicts(self):
+        R = self.mod(); runs = json.loads((STUDY / "results/real-sets.json").read_text())["vary"].values(); got = {}
+        for r in runs:
+            a = R.summary(r, "v0.12", R.POOL)
+            for m in R.METHODS[1:]:
+                if m in r[0]["tally"]: got.setdefault(m, []).append(R.verdict(a, R.summary(r, m, R.POOL)))
+        self.assertEqual({m: (v.count(1), v.count(-1), v.count(0)) for m, v in got.items()},
+                         {"TACR": (44, 5, 59), "TACR held-out": (46, 8, 54), "AG": (35, 16, 57), "AG 95%": (35, 14, 59), "AG same promise": (31, 3, 38), "trust everything": (90, 15, 3)})
+
+    def test_a_case_on_the_edge_of_the_training_range_is_inside(self):
+        import numpy as np
+        X = np.array([[0.], [1.], [2.], [-.1], [2.1]])
+        self.assertEqual(self.mod().cells(X, [0.], [2.], {0: [1.]}), [(1,), (2,), (2,), (0,), (3,)])
+
+    def test_archived_set_is_tables_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            for command in ("headline", "vary"):
+                proc = subprocess.run([sys.executable, str(STUDY / "real_sets.py"), command, d, "drivaerml"],
+                                      capture_output=True, text=True)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("historical only", proc.stderr)
+
+    def test_a_different_file_stops_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "chf_public.csv").write_text("x"); self.assertRaises(SystemExit, self.mod().pinned, d, "chf_public.csv")
+
+
 if __name__ == "__main__":
     unittest.main()
