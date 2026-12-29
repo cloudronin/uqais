@@ -197,6 +197,14 @@ class RealSets(unittest.TestCase):
         X = np.array([[0.], [1.], [2.], [-.1], [2.1]])
         self.assertEqual(self.mod().cells(X, [0.], [2.], {0: [1.]}), [(1,), (2,), (2,), (0,), (3,)])
 
+    def test_archived_set_is_tables_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            for command in ("headline", "vary"):
+                proc = subprocess.run([sys.executable, str(STUDY / "real_sets.py"), command, d, "drivaerml"],
+                                      capture_output=True, text=True)
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn("historical only", proc.stderr)
+
     def test_a_different_file_stops_the_run(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "chf_public.csv").write_text("x"); self.assertRaises(SystemExit, self.mod().pinned, d, "chf_public.csv")

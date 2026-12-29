@@ -205,13 +205,14 @@ saved scores, which are unchanged.
 
 ## Real data
 
-All three on five real sets, then on the same sets with other surrogates and fewer training cases: `results/real-sets.md` says who wins, why, and what the results cannot show. In short, v0.12 is ahead where a declared group is bad or missing from
+The saved results cover all three methods on five real sets, then on the same sets with other surrogates and fewer training cases: `results/real-sets.md` says who wins, why, and what the results cannot show. In short, v0.12 is ahead where a declared group is bad or missing from
 training, **far behind TACR on DrivAerML**, and beaten by trusting everything where the surrogate is good. Once training cases are counted, most savings go.
 
     python real_sets.py tables                       prints every score from the saved counts, no download
-    python real_sets.py headline FOLDER drivaerml    a minute or two, no download: its cases are already in this repository
     python real_sets.py headline FOLDER wind         100 deals on each of 5 surrogates, a few minutes on one core
     python real_sets.py vary FOLDER wind:trees:4     boosted trees on a quarter of the training cases, 20 deals
+
+DrivAerML is historical only. All 145 errors had already been examined in the earlier guard study (see [the archive protocol](../drivaerml/remit-v05/README.md)). The 150 historical cuts reused that pool, including cases reserved by the fixed split. This was not an independent test. Only the saved aggregates are displayed. The script has no DrivAerML replay.
 
 Put these files in FOLDER. They are other people's data, so they are not copied here. `real-sets.sha256` pins them, and the script stops if one differs. Set OMP_NUM_THREADS=1.
 

@@ -16,7 +16,7 @@ Available Guardrails rebuild was fixed before it was scored, but the scores of t
 
     net runs saved = good trusted - 9 x bad trusted - proof runs        per 100 new cases, for a user with 5,000 of them
 
-Proof runs: 600 (210 build, 390 certify), and 110 on DrivAerML. **F**: more than 10% of the trusted cases in some declared group are bad. "+gap": one declared group was left out of the surrogate's training.
+Proof runs: 600 (210 build, 390 certify), and 110 on DrivAerML. **F** means that a declared group averages at least one trusted case per deal and more than 10% of its trusted cases are bad across all deals. "+gap": one declared group was left out of the surrogate's training.
 "Same promise" is Available Guardrails at 95% with one unit per cell. Five surrogates and 100 deals each; DrivAerML has one surrogate and 150 cuts.
 
 | Set | Bad answers | UQAIS v0.12 | TACR | Avail. Guardrails | Avail. Guardrails, same promise | *Reference: trust everything* |
@@ -52,6 +52,8 @@ method pays. At 1,000 new cases the 600 proof runs cost 60 per 100, and v0.12 is
 The same four sets, with a neural network, boosted trees and a Gaussian process, each trained on all, 1/2 and 1/4 of the training cases (down to 1/32 on the two largest sets). 108 setups, 20 deals each. The halving is our choice and has no source.
 The plan was written down before any of these scores. The "same promise" row was added after them, because leaving it out would flatter v0.12. It was not run on building energy.
 
+The verdicts below compare gains before charging proof runs, subject to the group check. That distinction matters for the trust-everything reference. The detailed scores include the proof charge.
+
 | v0.12 against | Ahead | Behind | Unclear or level |
 | --- | --- | --- | --- |
 | TACR, the paper's way | 44 | 5 | 59 |
@@ -74,7 +76,7 @@ see Ma and Zhao, [arXiv 2608.01378](https://arxiv.org/abs/2608.01378).
 
 - **At 5,000 new cases** v0.12 pays on 12 of 24 pairs of set and surrogate at its best training size, TACR on 7 and Available Guardrails on 4 (counting only results that pass the group check). **At 1,000** v0.12 and TACR pay on none and Available Guardrails on one.
 - **Fewer training cases are often better.** Without the training bill v0.12 did best with all of them on each of those 12 pairs. With it, on only 3. The best size was picked after the scores, which flatters every method a little.
-- **DrivAerML:** the 339 training cars cost 6.8 per 100 at 5,000 new cars. v0.12 goes from 6.5 to **-0.3**, TACR from 67.7 to 60.9, Available Guardrails from 39.7 to 32.9. They pay from 5,167, 642 and 1,072 new cars.
+- **DrivAerML:** the 339 training cars cost 6.8 per 100 at 5,000 new cars. v0.12 goes from 6.5 to **-0.3**, TACR from 67.7 to 60.9, Available Guardrails from 39.7 to 32.9. At the saved mean gains, the first whole numbers of new cars that cover 449 runs are 5,170, 643 and 1,073 respectively.
 
 ## Limits
 
@@ -83,7 +85,7 @@ see Ma and Zhao, [arXiv 2608.01378](https://arxiv.org/abs/2608.01378).
 3. **Only five surrogates per setup.** Training the same reactor network again, with the same recipe and seed, moved TACR from -24.9 to 2.6 with a group left out, and a clear win for v0.12 became unclear.
 4. **One recipe per kind of surrogate, none tuned.** On building energy the Gaussian process matched its training cases almost exactly and was wrong on 78% of new ones.
 5. **TACR answers a question it was not built for**, through our rule: trust a case when half its bar is within the tolerance. v0.12 cannot answer TACR's own question at all.
-6. **All methods were charged the same proof runs.** TACR can start with far fewer.
+6. **The three methods were charged the same proof runs. The trust-everything reference was charged none.** TACR can start with far fewer.
 7. **The weight of 9 and the 5,000 new cases are choices.** The 9 follows from asking for 90% good answers. The 5,000 has no source.
 8. **The reference is taken as the truth**, and new cases are assumed to follow the same law as the certifying cases inside each region. Neither was tested.
 9. **Both competitors are rebuilds.** A better build of either could score higher.

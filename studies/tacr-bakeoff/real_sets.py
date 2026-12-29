@@ -1,6 +1,6 @@
 """UQAIS v0.12, our TACR rebuild and our Available Guardrails rebuild on real data. Needs the files in real-sets.sha256, downloaded by you (README.md).
 
-    python real_sets.py headline DATA [SET ...]    each set's network, 100 deals. drivaerml needs no download
+    python real_sets.py headline DATA [SET ...]    each set's network, 100 deals (DrivAerML is tables only)
     python real_sets.py vary DATA SET:KIND:PART    another surrogate, trained on one case in PART, 20 deals
     python real_sets.py tables                     prints the tables from results/real-sets.json
 
@@ -201,24 +201,6 @@ def one(folder, setup, kind, part, seed, deals):
     return dict(seed=seed, train=n, bad=float((err[deal] > d["info"]["tol"]).mean()), train_error=float(res[:n].mean() / res[deal].mean()), tally=score(t, cuts, tests, d["info"]["tol"], bars))
 
 
-def drivaerml(T=.02):
-    """DoMINO's answers on 145 held-out cars, already in this repository (../drivaerml). 150 cuts: 50 cars build, 60 certify, 35 test. No hidden layer, so TACR's held-out form."""
-    import tacr
-    D = HERE.parent / "drivaerml/remit-v05"; form = json.loads((D / "reference.remit.json").read_text()); rows = list(csv.DictReader((D / "cases/drivaerml.csv").open())); names = form["surrogate"]["inputs"] + ["isolation"]
-    X = np.array([[float(r[k]) for k in names] for r in rows]); y, p = (np.array([float(r[k]) for r in rows]) for k in ("truth", "pred")); group = np.array([r["stratum"] for r in rows]); box = {v["coordinate"]: v for v in form["range"]["validity"]}
-    side = lambda k: [box[n][k] if n in box else None for n in names]; lo, hi = side("min"), side("max"); cuts, tests = [], []
-    edge = {len(names) - 1: [form["edges"]["regimeEdges"][0]["value"]]}; cell = [tuple(int(np.searchsorted(sorted({*edge.get(j, []), *([lo[j], hi[j]] if lo[j] is not None else [])}), x[j], side="right")) for j in range(len(names))) for x in X]
-    for seed in range(1, 151):                           # the cuts of ../drivaerml/remit-v05/steps4to7.py
-        r = np.random.default_rng(seed); parts = [[], [], []]
-        for st, c in (("in_range", (17, 20, 11)), ("out_of_range", (33, 40, 24))):
-            i = np.flatnonzero(group == st); o = r.permutation(len(i)); a = 0
-            for q, k in zip(parts, c): q += sorted(i[o[a:a + k]]); a += k
-        cuts.append(tuple(map(np.array, parts[:2]))); tests.append(np.array(parts[2]))
-    err = np.abs(p - y); B = [b for b, _ in cuts]; F = np.column_stack([X, p]); near = np.array([tacr.prox(p[b], np.quantile(y[b], .7), y[b].std()) for b in B]); s = scale([standard(F, b) for b in B], err, near, B, 0)
-    t = dict(p=p, err=err, X=X, group=group, log=False, cell=cell); bars = {"TACR": lambda c: tacr.conformal(err[cuts[c][1]] / s[c][cuts[c][1]]) * s[c][tests[c]]}
-    return dict(seed=0, train=339, bad=float((err > T).mean()), train_error=None, tally=score(t, cuts, tests, T, bars))
-
-
 # ---------------------------------------------------------------- printing
 
 def summary(runs, method, proof):
@@ -235,7 +217,10 @@ def net(s, M, train=0): return 100 * (s["gain"].mean() - (s["proof"] + train) / 
 
 def verdict(a, b):
     """1: a beats b. -1: it loses. 0: unclear. Failing the group check loses; otherwise the sign must be the same on every surrogate."""
-    if bool(a["fail"]) != bool(b["fail"]): return -1 if a["fail"] else 1
+    if a["fail"] and not b["fail"]:
+        return -1
+    if b["fail"] and not a["fail"]:
+        return 1
     d = np.sign(np.round(a["gain"] - b["gain"], 12)); return int(d[0]) if (d == d[0]).all() else 0
 
 
@@ -259,12 +244,14 @@ if __name__ == "__main__":
     what, *z = sys.argv[1:] or ["help"]
     if what == "tables": tables()
     elif what in ("headline", "vary") and z:
+        if any(name.lower().startswith("drivaerml") for name in z[1:]):
+            raise SystemExit("DrivAerML is historical only. Use python real_sets.py tables for saved counts.")
         for h, want in C.PINS.items():
             if hashlib.sha256(h.read_bytes()).hexdigest() != want: raise SystemExit(f"{h.name} has changed")
         OUT.mkdir(exist_ok=True)
-        for name in z[1:] or ["drivaerml", *SETUPS, "bwr@0.003", "bwr+gap@0.003"]:
-            deals = 150 if name == "drivaerml" else 100 if what == "headline" else 20; setup, kind, part = (name + ":network:1").split(":")[:3]
-            runs = [drivaerml()] if name == "drivaerml" else [one(z[0], setup, kind, int(part), s, deals) for s in SEEDS]
+        for name in z[1:] or [*SETUPS, "bwr@0.003", "bwr+gap@0.003"]:
+            deals = 100 if what == "headline" else 20; setup, kind, part = (name + ":network:1").split(":")[:3]
+            runs = [one(z[0], setup, kind, int(part), s, deals) for s in SEEDS]
             for r in runs: r["deals"] = deals
             (OUT / f"{what}-{name.replace(':', '-')}.json").write_text(json.dumps(runs)); print(name, "done", flush=True)
     else: print(__doc__)
