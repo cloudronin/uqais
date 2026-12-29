@@ -203,6 +203,29 @@ None to the problems, the scoring or the methods. Added later: `why.py`, this se
 trust everything and send everything now stand apart as reference lines. So its hash is no longer the one in `made-up.lock.sha256`. `results/made-up.md` was printed again from the
 saved scores, which are unchanged.
 
+## Real data
+
+All three on five real sets, then on the same sets with other surrogates and fewer training cases: `results/real-sets.md` says who wins, why, and what the results cannot show. In short, v0.12 is ahead where a declared group is bad or missing from
+training, **far behind TACR on DrivAerML**, and beaten by trusting everything where the surrogate is good. Once training cases are counted, most savings go.
+
+    python real_sets.py tables                       prints every score from the saved counts, no download
+    python real_sets.py headline FOLDER drivaerml    a minute or two, no download: its cases are already in this repository
+    python real_sets.py headline FOLDER wind         100 deals on each of 5 surrogates, a few minutes on one core
+    python real_sets.py vary FOLDER wind:trees:4     boosted trees on a quarter of the training cases, 20 deals
+
+Put these files in FOLDER. They are other people's data, so they are not copied here. `real-sets.sha256` pins them, and the script stops if one differs. Set OMP_NUM_THREADS=1.
+
+| Set | File | Download | Licence | Tolerance and its source |
+| --- | --- | --- | --- | --- |
+| `wind`: tower-base fatigue load, NREL FAST | `NRELwind_testing.npz` | [paulcon/as-data-sets](https://github.com/paulcon/as-data-sets), energy/Offshore_Wind_Turbine_Fatigue | CC BY 4.0 | 26%: two standard deviations of the scatter between turbulence seeds, Thomsen 1998 |
+| `chf`: critical heat flux in tubes, lab tests behind the 2006 look-up table | `chf_public.csv` | [zhouzhouwen/cutting-edge-...-critical-heat-flux](https://github.com/zhouzhouwen/cutting-edge-artificial-intelligence-methods-for-prediction-of-critical-heat-flux) | none stated | 10%: labs agreed "within 10 percent", NUREG/KM-0011 section 2.4 |
+| `building`: house energy use per area, EnergyPlus | `building_inputs.csv`, `building_outputs.csv` | [paulcon/as-data-sets](https://github.com/paulcon/as-data-sets), energy/Residential_Building_Stock_Energy_Use | CC BY 4.0 | 5%: ASHRAE Guideline 14, bias limit for a calibrated model |
+| `bwr`: reactor core k-eff, SIMULATE-3 | `bwr_input.csv`, `bwr_output.csv` | [aims-umich/pyMAISE](https://github.com/aims-umich/pyMAISE), pyMAISE/datasets | CC BY 4.0 | 600 pcm: two standard deviations of the 0.3% target in the OECD WPEC SG46 list, **borrowed** from another reactor type. 300 pcm is a second line |
+| `drivaerml`: car drag, DoMINO | none | `../drivaerml` | CC BY-SA 4.0 | 20 counts: a choice with no source |
+
+The saved counts were made with an earlier script. This one gave the same counts, case for case, wherever we ran both, with two exceptions. The reactor's network did not come out the same when we trained it again, so expect other numbers there. And on `wind+gap`
+the 100-deal row for Available Guardrails was made with empty cells counted as classes, which moves its ties a little.
+
 ## The check of TACR against its paper
 
 The paper's own networks cannot be rerun here. We train a small network on the same two public sets, stop it where its error is nearest the
