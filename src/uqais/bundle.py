@@ -47,7 +47,7 @@ def document(folder, p, timestamp, files):
     base = "urn:uqais:cleanup:"+hashes["plan.json"]
     return {"@context": CONTEXT, "id": base, "type": "UnitOfAssurance",
             "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
-            "name": "Scripted cleanup evidence", "bindsRequirement": base+":rule",
+            "name": "Engineering evidence", "bindsRequirement": base+":rule",
             "hasContextOfUse": {"id": base+":use", "type": "ContextOfUse",
                                 "intendedUse": p["context_of_use"]["decision"]},
             "https://github.com/cloudronin/uqais#contextOfUse": p["context_of_use"],

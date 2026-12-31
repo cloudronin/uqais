@@ -45,6 +45,14 @@ class ReleaseTest(unittest.TestCase):
         cou = json.loads((ROOT/"examples"/"surrogate"/"cou-fully-developed.json").read_text())
         self.assertEqual(population.plan("physmap-naca-entrance@1", cou, 1)["uqais_version"], __version__)
 
+    def test_old_population_plan_validates_but_cannot_start_a_run(self):
+        path = ROOT / "examples/surrogate/fully-developed/plan.json"
+        plan = json.loads(path.read_text())
+        self.assertEqual(plan["uqais_version"], "0.1.0")
+        population.validate(plan)
+        with self.assertRaisesRegex(ValueError, "written by uqais 0[.]1[.]0"):
+            population.run(plan)
+
     def test_the_license_agrees_everywhere(self):
         project = tomllib.loads((ROOT/"pyproject.toml").read_text())["project"]
         self.assertEqual((project["license"], project["license-files"]), ("MIT", ["LICENSE"]))

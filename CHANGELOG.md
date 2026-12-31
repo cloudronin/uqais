@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Retire the episode and live agent runners, VetoWorld dependency, agent commands,
+  examples and studies. Version 0.2.0 still includes them. Use its matching checkout.
+- Retain both PhysMAP contracts. The population demo public key now lives at
+  `examples/surrogate/fixture.pub`.
+
 ## 0.2.0 — planning, step 6 and the watch in the package
 
 - **Every run and bundle names the release that made it.** The version is `uqais.__version__`, read by all four
