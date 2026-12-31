@@ -9,7 +9,7 @@ from uqais import bound, contract, population
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT/"examples"/"surrogate"
-KEY = ROOT/"examples"/"cleanup"/"fixture.pub"
+KEY = ROOT/"examples"/"surrogate"/"fixture.pub"
 FAMILY = "physmap-naca-entrance@1"
 
 
@@ -81,7 +81,7 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             contract.pin("made-up@1")
         with self.assertRaises(ValueError):
-            population.plan("file-cleanup@1", cou("fully-developed"), 1)
+            population.plan("physmap-naca-gp@1", cou("fully-developed"), 1)
 
 
 if __name__ == "__main__":
@@ -91,7 +91,7 @@ if __name__ == "__main__":
 class PinTest(unittest.TestCase):
     def test_artifact_pins_on_re_derivable_bundles(self):
         from uofa_cli.furnishers import pins
-        for folder in (DEMO/"fully-developed", ROOT/"examples"/"cleanup"/"bundle"):
+        for folder in (DEMO/"fully-developed", DEMO/"entrance-included"):
             doc = json.loads((folder/"uofa.jsonld").read_text())
             self.assertTrue(pins.re_derivable(doc))
             self.assertEqual([p["supports"] for p in doc["sourcePin"]], ["re-derivation", "re-derivation"])

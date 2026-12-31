@@ -1,7 +1,6 @@
 """Signed evidence bundles: canonical JSON, file hashes, the UofA document and its signature.
 
-Shared by every bundle uqais writes (model error, population, and the parked agent track). Moved out
-of the cleanup fixture's module unchanged (docs/shared-split-spec.md, step R10).
+Shared by model-error and population evidence. Preserve legacy identifiers for signed bundles.
 """
 import hashlib
 import json
@@ -48,7 +47,7 @@ def document(folder, p, timestamp, files):
     base = "urn:uqais:cleanup:"+hashes["plan.json"]
     return {"@context": CONTEXT, "id": base, "type": "UnitOfAssurance",
             "conformsToProfile": "https://uofa.net/vocab#ProfileMinimal",
-            "name": "Scripted cleanup evidence", "bindsRequirement": base+":rule",
+            "name": "Engineering evidence", "bindsRequirement": base+":rule",
             "hasContextOfUse": {"id": base+":use", "type": "ContextOfUse",
                                 "intendedUse": p["context_of_use"]["decision"]},
             "https://github.com/cloudronin/uqais#contextOfUse": p["context_of_use"],

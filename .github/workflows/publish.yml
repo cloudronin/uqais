@@ -71,8 +71,8 @@ jobs:
           examples="${GITHUB_WORKSPACE}/examples"
           cd /tmp
           /tmp/wheelenv/bin/uqais families
-          for demo in surrogate/fully-developed surrogate/entrance-included cleanup/bundle; do
-            /tmp/wheelenv/bin/uqais verify "${examples}/${demo}" --trusted-key "${examples}/cleanup/fixture.pub"
+          for demo in surrogate/fully-developed surrogate/entrance-included; do
+            /tmp/wheelenv/bin/uqais verify "${examples}/${demo}" --trusted-key "${examples}/surrogate/fixture.pub"
           done
           for demo in model-error/entrance model-error/fully-developed; do
             /tmp/wheelenv/bin/uqais verify "${examples}/${demo}" --trusted-key "${examples}/model-error/demo-issuer.pub"

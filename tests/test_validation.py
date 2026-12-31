@@ -140,7 +140,7 @@ class TamperTest(unittest.TestCase):
                 validation.verify(copy, KEY)
             self.assertEqual(caught.exception.name, "evidence digests")
             with self.assertRaises(contract.Check) as caught:
-                validation.verify(DEMO/"entrance", ROOT/"examples"/"cleanup"/"fixture.pub")
+                validation.verify(DEMO/"entrance", ROOT/"examples"/"surrogate"/"fixture.pub")
             self.assertEqual(caught.exception.name, "issuer signature")
 
 
