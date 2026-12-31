@@ -1,4 +1,4 @@
-"""Pinned case folders for fabricated and independently cleared owner data."""
+"""Pinned case folders: the fabricated examples and your own tables."""
 import csv
 import hashlib
 import io
@@ -51,6 +51,7 @@ def fabricate(dataset):
 source = "uqais.replay.pack.fabricate"
 rights = "MIT synthetic"
 decision = "minimize Cd and confirm five"
+goal = "min"
 solver = "fabricated polynomial"
 time_basis = "runs only"
 units = "dimensionless Cd"
@@ -115,20 +116,21 @@ def validate(f, dataset, model, regime):
             raise ValueError(f"facts.toml field {key}: missing")
     if f.get("dataset") != dataset or f.get("sealed") is not False:
         raise ValueError("facts.toml dataset mismatch or sealed source")
-    if f.get("access") not in ("synthetic", "owner-cleared") or f["rights"] not in ("MIT synthetic", "owner-owned", "CC0-1.0"):
-        raise ValueError("facts.toml access or rights not eligible")
-    if f["units"] != "dimensionless Cd" or type(f.get("limit")) not in (float, int) or not 0 < f["limit"] < math.inf:
-        raise ValueError("facts.toml requires dimensionless Cd and positive finite limit")
+    if f.get("access") not in ("synthetic", "owner-cleared") or f.get("goal") not in ("min", "max"):
+        raise ValueError("facts.toml access must be synthetic or owner-cleared, and goal must be min or max")
+    if type(f.get("limit")) not in (float, int) or not 0 < f["limit"] < math.inf:
+        raise ValueError("facts.toml requires a positive finite limit, in the units of the answers")
     if type(f.get("training_runs")) is not int or f["training_runs"] < 0:
         raise ValueError("facts.toml invalid training_runs")
     for key in ("groups", "models", "x", "h"):
         values = f.get(key)
         if (not isinstance(values, list) or (key != "h" and not values)
-                or not all(isinstance(v, str) and re.fullmatch(r"[a-zA-Z0-9_-]+", v) for v in values)
+                or not all(isinstance(v, str) and v.strip() == v != "" and
+                           (key == "groups" or re.fullmatch(r"[a-zA-Z0-9_-]+", v)) for v in values)
                 or len(values) != len(set(values))):
-            raise ValueError(f"facts.toml invalid {key}")
+            raise ValueError(f"facts.toml invalid {key}: names must be unique, and x, h and model names may use only letters, digits, _ and -")
         if key in ("x", "h") and any(not v.startswith(key + "_") or is_answer(v) for v in values):
-            raise ValueError(f"facts.toml invalid {key} feature or answer column")
+            raise ValueError(f"facts.toml invalid {key}: every name starts with {key}_ and none may look like an answer (truth, error, reference, measured)")
     if "all" in f["groups"] or model not in f["models"] or regime not in ["all", *f["groups"]]:
         raise ValueError("unknown model or regime")
     if f.get("cell") not in ("group", "explicit"):
@@ -172,8 +174,6 @@ def load(root, dataset, model, regime, pin=None):
                     raise ValueError(f"{name} row {i} column group: undeclared")
                 if r["split"] not in ("build", "certify", "test", "train"):
                     raise ValueError(f"{name} row {i} column split: unknown or protected")
-                if re.fullmatch(r"run_\d+", r["case_id"], re.I):
-                    raise ValueError(f"{name} row {i} column case_id: reserved study ID")
         else:
             for i, key in enumerate(table_rows, 2):
                 if key not in tables["cases.csv"]:

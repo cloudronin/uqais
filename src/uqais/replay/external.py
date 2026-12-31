@@ -11,7 +11,7 @@ from .pack import digest, encode
 _WORKER = """
 import json, sys
 import numpy, scipy, sklearn
-import scipy.stats, sklearn.ensemble, sklearn.linear_model
+import scipy.stats, sklearn.ensemble, sklearn.linear_model, sklearn.gaussian_process, sklearn.neural_network
 modules = {k: v for k, v in sys.modules.items() if k.split(".")[0] in ("numpy","scipy","sklearn")}
 def numeric_import(name, globals=None, locals=None, fromlist=(), level=0):
     if level or name not in modules:

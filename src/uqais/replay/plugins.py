@@ -71,12 +71,14 @@ def runner(root, method):
 
 def study(root, method, rows, paid, seed, facts=None, training=()):
     facts = facts or {"limit": LIMIT, "x": ["x_width", "x_length"], "h": []}
-    limit = facts["limit"]
+    # TACR's fit depends on the size of the numbers. Rescale so that the declared limit is always 0.010 here:
+    # the same table in other units then gets the same decisions, and a drag table at 0.010 is unchanged.
+    limit, scale = LIMIT, 1.0 if facts["limit"] == LIMIT else LIMIT / facts["limit"]
     rows = [*training, *rows]
     # The frozen runner also computes diagnostics. Mask all unpaid residuals
     # with zero and discard those diagnostics. Only the test mask is returned.
-    pred = np.array([r["pred"] for r in rows])
-    g = np.array([r["truth"] if r["split"] == "train" else paid.get(r["case_id"], r["pred"]) for r in rows])
+    pred = np.array([r["pred"] for r in rows]) * scale
+    g = np.array([r["truth"] if r["split"] == "train" else paid.get(r["case_id"], r["pred"]) for r in rows]) * scale
     group = np.array([r["group"] for r in rows])
     at = {part: np.array([j for j, r in enumerate(rows) if r["split"] == part], int)
           for part in ("train", "build", "certify", "test")}

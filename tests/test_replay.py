@@ -44,7 +44,7 @@ class Replay(unittest.TestCase):
     def test_rights_and_split_fail_closed(self):
         shutil.copytree(EX/"packs", self.tmp/"packs")
         pack = self.tmp/"packs/toy"
-        for name, token in [("facts.toml", "rights"), ("facts.toml", "units"),
+        for name, token in [("facts.toml", "rights"), ("facts.toml", "units"), ("facts.toml", "goal"),
                             ("facts.toml", "source"), ("cases.csv", "split"),
                             ("reference.csv", "truth"), ("predictions/linear.csv", "pred")]:
             file = pack/name
@@ -186,6 +186,58 @@ class Replay(unittest.TestCase):
         self.assertEqual(len(rows), 240)
         with self.assertRaisesRegex(ValueError, "row 2 column pred"):
             parse(b"case_id,pred\nx,nan", ["case_id","pred"])
+
+    def test_own_table(self):
+        import contextlib
+        import io
+        from uqais.replay import table
+        rows, x, h, _, extra = table.read(EX/"table.csv")
+        self.assertEqual((x, h, extra), (["x_width", "x_length"], [], []))
+        self.assertEqual({r["case_id"]: (float(r["truth"]), float(r["pred"])) for r in rows},
+                         {r["case_id"]: (self.truth[r["case_id"]], r["pred"]) for r in self.rows})
+        # The same cases, renamed, in other units, with only the needed columns: the same decisions.
+        plain = self.tmp/"plain.csv"
+        with plain.open("w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["pred", "truth", "x_a", "x_b", "group", "note"])
+            for r in rows:
+                writer.writerow([float(r["pred"])*1000, float(r["truth"])*1000, r["x_width"], r["x_length"], r["group"], "n, n"])
+        text = []
+        for name, source, limit in (("a", EX/"table.csv", "0.010"), ("b", plain, "10")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                table.main([str(source), "--limit", limit, "--units", "N/m\u00b2", "--limit-source", "made up",
+                            "--deals", "2", "--budgets", "50", "--out", str(self.tmp/name)])
+            text.append([line for line in out.getvalue().splitlines() if line.lstrip().startswith("50%")])
+        self.assertEqual(text[0], text[1])
+        self.assertEqual(len(text[0]), 8)
+        grid = run(self.tmp/"a/input/replay.toml", self.tmp/"again")
+        self.assertEqual((self.tmp/"again/grid.json").read_bytes(), (self.tmp/"a/result/grid.json").read_bytes())
+        self.assertGreater(grid[0]["wrong"], 0)
+
+    def test_own_table_goal_router_and_errors(self):
+        import contextlib
+        import io
+        from uqais.replay import table
+        def go(body, name, *more):
+            path = self.tmp/(name + ".csv")
+            path.write_text(body)
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                try:
+                    table.main([str(path), "--limit", "1", "--units", "Pa", "--limit-source", "made up", "--deals", "1",
+                                "--budgets", "50", "--out", str(self.tmp/name), *more])
+                except SystemExit:
+                    return err.getvalue()
+        good = "truth,pred,x_a\n" + "".join(f"{i},{i},{i}\n" for i in range(20))
+        self.assertIsNone(go(good, "most", "--goal", "max", "--router", str(EX/"example_router.py")))
+        audit = [json.loads(l) for l in (self.tmp/"most/result/audit.jsonl").read_text().splitlines()]
+        self.assertEqual({r["method"] for r in audit}, {"fast", "example_router", "random_example_router"})
+        self.assertEqual(audit[0]["confirmed"], [f"case-{i:05}" for i in range(20, 15, -1)])
+        for body, message in (("truth,x_a\n1,1\n", "needs pred"), ("truth,pred\n1,1\n", "x_ input"),
+                              (good + "1,oops,1\n", "row 22 column pred"), (good + "1,1\n", "2 values for 3 columns"),
+                              (good.replace("x_a", "x_error"), "look like an answer")):
+            self.assertIn(message, " ".join(go(body, "bad").split()))
+            self.assertFalse((self.tmp/"bad/input").exists())
 
     def test_preassigned_budget(self):
         for n in (12, 36, 73, 108):

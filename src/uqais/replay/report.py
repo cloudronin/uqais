@@ -54,7 +54,7 @@ def summary(grid, limit):
     out = []
     for (budget, method), trials in grid.items():
         valid = [r for r in trials.values() if "blocked" not in r]
-        item = dict(limit_Cd=limit, method=method, budget=budget, completed=len(valid),
+        item = dict(limit=limit, method=method, budget=budget, completed=len(valid),
                     blocked={str(k): r["blocked"] for k, r in trials.items() if "blocked" in r})
         if valid:
             for name in ("calls", "raw_saved", "wrong", "trusted", "net", "top5_recall", "winner"):
@@ -73,10 +73,16 @@ def summary(grid, limit):
     return out
 
 
+def checkout(folder):
+    """The folder that holds the frozen study sources: beside the config, or where the command runs."""
+    places = (folder.parent.parent, Path.cwd())
+    return next((p for p in places if (p/"studies/tacr-bakeoff").is_dir()), places[0])
+
+
 def run(config, dest):
     config = Path(config).resolve()
     folder = config.parent
-    root = folder.parent.parent
+    root = checkout(folder)
     raw = config.read_bytes()
     cfg, plugins = settings(raw, folder)
     inputs, truth, facts, files = load(folder / "packs", cfg["dataset"], cfg["fast_model"], cfg["regime"], cfg.get("facts_sha256"))

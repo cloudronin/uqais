@@ -1,56 +1,88 @@
-# Replay a drag sweep offline
+# Test a fast model on your own table
 
-Use Python 3.12 in a new environment at the repository root. Study methods need the checkout because their source hashes are checked. Available Guardrails and TACR are study reconstructions. v0.12 uses the frozen fix3 code. No solver is launched.
+You have cases with two answers each: one from your solver and one from a fast model. This workflow replays the design study on them. It asks which fast answers each method would trust, counts the solver runs that saves, and counts the wrong answers that slip through. No solver is launched, and your table stays on your machine.
+
+## Install
+
+Use Python 3.12 or later, in a new environment. The methods are checked against their published source files, so run from a copy of the repository.
 
 ```sh
-python -m pip install '.[runners]' scikit-learn 'jax==0.12.2'
+git clone https://github.com/cloudronin/uqais && cd uqais
+python -m pip install '.[replay]'
+```
+
+## Run the example table
+
+```sh
+python -m uqais.replay.table examples/replay/table.csv --limit 0.010 --units "drag coefficient" --limit-source "made-up example" --out first-run
+```
+
+The table holds 240 made-up cases. The run takes about a minute and prints, among other lines:
+
+| Checks | Method | Solver runs | Saved | Wrong | Net |
+|---|---|---:|---:|---:|---:|
+| 50% | fast (trust everything) | 5.0 | 235.0 | 48.0 | -245.0 |
+| 50% | all_cfd (trust nothing) | 240.0 | 0.0 | 0.0 | 0.0 |
+| 50% | v012 (UQAIS v0.12) | 214.3 | 25.7 | 0.1 | 24.2 |
+| 50% | guardrails | 225.4 | 14.6 | 0.8 | 6.1 |
+| 50% | tacr | 165.0 | 75.0 | 0.8 | 66.5 |
+
+Net is runs saved minus ten for each wrong answer trusted. These are made-up cases, so they say nothing about which method is better on yours. Small differences can appear with other library versions.
+
+## Run your own table
+
+Write one CSV with one row per case.
+
+| Column | What goes in it |
+|---|---|
+| `truth`, `pred` | the solver's answer and the fast model's answer, as numbers in the same units |
+| `x_...` | at least one input, as a number. Turn a named choice into 0 and 1 columns |
+| `group` | optional. Groups you named before looking at any error, such as "like the training cars" |
+| `case_id` | optional. A name for each case |
+| `split` | optional. `train`, `build`, `certify` or `test`. Your own split is then also run once, as `shared` |
+| `h_...` | optional. The fast model's last hidden layer. It needs `train` rows |
+| `cell` | optional. Ready-made cells for v0.12 and Available Guardrails |
+
+```sh
+python -m uqais.replay.table my_table.csv --limit 25 --units "Pa" --limit-source "design guide, section 3" --out my-run
+```
+
+- **The limit** is the largest error you can accept, in the units of `truth`. Take it from a standard, a paper or your design rules, and write down which one, before you look at any error. The answers don't depend on the units: the same table in other units gets the same decisions.
+- **`--goal max`** is for designs where more is better. The five best designs always go to the solver at the end.
+- **`--method`** runs one method. **`--router my_method.py`** runs [your own](replay-plugin.md).
+- **`--regime`** runs one group only. **`--budgets`** sets the share of cases spent on checks, and **`--deals`** how many random draws to average.
+- **`--training-runs`** adds the solver runs that trained the fast model to the bill. They are reported apart.
+
+Every setting, hash and decision is in the output folder. `my-run/input/replay.toml` repeats the run with `python -m uqais.replay`.
+
+### If a method saves nothing
+
+v0.12 needs at least 29 clean checks in a group before it trusts the group, or 36 when two groups share the promise. With fewer cases, or a fast model that is often wrong, it sends everything to the solver. That is its answer, not a failure. More cases in one group help more than more groups.
+
+## The methods
+
+- **v012** is the frozen UQAIS v0.12 code.
+- **guardrails** and **tacr** are our rebuilds of other people's methods, not the authors' code. [What was checked and what was not](../studies/tacr-bakeoff/README.md).
+- **random** replaces as many answers as the method above it, picked at random from all cases. It is a rough yardstick: random picks from every case, while a method can only trust cases it did not check. Those can hold more of the bad answers.
+
+For each deal, 35% of the checks help a method learn and the rest prove it. Nothing a method did not pay for reaches it: unpaid answers are hidden until its decisions are fixed. A method that can't run on a table is listed with the reason.
+
+TACR's fit depends on the size of the numbers. The workflow rescales every table so that the limit is 0.010 inside the methods. `studies/tacr-bakeoff/compare.py` does not, so TACR can differ between the two when your limit is another number.
+
+## Pinned case folders
+
+`python -m uqais.replay CONFIG.toml --out NEW` runs a fixed folder of cases with several fast models. The two examples are in `examples/replay/packs`, and [reference.toml](../examples/replay/reference.toml) selects one:
+
+```sh
 JAX_PLATFORMS=cpu python -m uqais.replay examples/replay/reference.toml --out replay-output
 ```
 
-Select dataset (toy or toy_shift), fast_model (linear or curved), regime (all, short or long), and method (all, fast, all_cfd, v012, guardrails, tacr or a [plugin](replay-plugin.md)). Each budget is a whole percent from 0 through 100 rounded down to cases, or an exact count such as "count:84". Deal draws that many setup cases per seed uniformly without replacement, assigns 35% rounded to nearest with ties up to build, and uses the rest to certify. Shared keeps the file roles once at their own cost. Five build rows, one certification row and one test row are the minimum for the three studies. Infeasible methods appear as blocked.
+- Pick `dataset` (toy or toy_shift), `fast_model` (linear or curved), `regime` (all, short or long) and `method`.
+- A budget is a whole percent, or an exact count such as `"count:84"`. The `deal` layout draws new roles for each seed. The `shared` layout keeps the roles in the file.
+- Your own folder is named `own_...`. Its `facts.toml` states the source, rights, units, limit, goal and the SHA-256 of each file, and the config pins the hash of `facts.toml` as `facts_sha256`. The table command above writes such a folder for you.
 
-At 25% on toy with seed 0 the 39 certification cases split into groups of 21 and 18. Even with zero errors neither reaches the minimum of 29 for a single v0.12 cell, so it sends every remaining case to the solver.
+Read `grid.json` for the averages, `audit.jsonl` for every decision, and `manifest.json` for versions and hashes. In each record `wrong` counts errors over the limit, and `descriptive_exceedances` counts errors over half and twice the limit. The spreads describe different draws of the same cases, so they say nothing about new cases.
 
-| Linear, seed 0, v0.12 | toy saved / error above 0.010 Cd | toy_shift saved / error above 0.010 Cd |
-|---|---:|---:|
-|25%|0 / 0|0 / 0|
-|50%|43 / 0|118 / 0|
-|75%|18 / 0|58 / 0|
-|Shared|0 / 0|0 / 0|
+## The DrivAerML example
 
-These are fabricated cases. Read grid.json alongside audit.jsonl, manifest.json and SHA256SUMS. The random control replaces as many answers as setup plus fallback combined, sampled across the entire sweep. Then each arm confirms its five lowest provisional Cd values once, breaking ties by ID, without reselection. Repeated calls are free. Whole-sweep net is unique calls saved minus ten per wrong remaining answer. The separate routed_before_final score subtracts setup from gain on unpaid answers before confirmation. Training runs appear separately for every arm using the model. Paired spreads describe different deals on the same designs.
-
-## Try your own data
-
-Practice on a named copy of toy and compare the shifted fixture. Use fresh output paths.
-
-```sh
-cp -r examples/replay/packs/toy examples/replay/packs/own_demo
-python - <<'PY'
-from pathlib import Path
-import hashlib
-p = Path("examples/replay")
-f = p/"packs/own_demo/facts.toml"
-f.write_text(f.read_text().replace('dataset = "toy"', 'dataset = "own_demo"'))
-pin = hashlib.sha256(f.read_bytes()).hexdigest()
-cfg = (p/"reference.toml").read_text().replace('method = "all"', 'method = "v012"')
-(p/"own.toml").write_text(cfg.replace('"toy"', '"own_demo"') + f'\nfacts_sha256 = "{pin}"\n')
-(p/"shift.toml").write_text(cfg.replace('"toy"', '"toy_shift"'))
-PY
-python -m uqais.replay examples/replay/own.toml --out own-output
-python -m uqais.replay examples/replay/shift.toml --out shift-output
-```
-
-For your own unsealed designs create another own_ folder and update facts.toml before pinning it. Set access to owner-cleared and rights to owner-owned or CC0-1.0 only if accurate. Document source, solver, time basis, training count and lineage, exposure, regime rule fixed before seeing errors, limit in dimensionless Cd and its source. Do not relabel third-party data or protected cases. The loader checks declarations and hashes and cannot independently establish provenance.
-
-* cases.csv starts with case_id,group,split, then cell if explicit, then the listed x_ fields in order (toy uses x_width,x_length).
-* predictions/MODEL.csv contains case_id,pred and any h_ fields in order. Hidden features require train rows. Train rows stay outside the sweep. Without an explicit cell, train rows add per-input range bins to group as in compare.py.
-* reference.csv contains case_id,truth. Use identical unique IDs, finite numeric values and split labels train, build, certify or test. Never encode outcomes in features, IDs, groups or cells.
-
-Record hashes of all CSV files under [sha256] with relative paths, then pin facts.toml in the adjacent config using the example above. Use sha256sum on Linux. A digest failure blocks parsing, so check provenance first. After validating hashes, format errors identify rows and columns. Copy the guide to a scratch checkout and repeat with a new output directory after every edit.
-
-## Historical example
-
-DrivAerML by Ashton et al. is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). In the original study one count is 0.001 in drag coefficient. For this example the primary event is absolute drag coefficient error above 0.010. Values above 0.005 and 0.020 are descriptive only. In each audit record, wrong uses limit_Cd, and descriptive_exceedances_Cd reports the two other thresholds without rerouting.
-
-The separate history reader checks all three published file hashes before parsing. It preserves the stored roles and excludes training rows and hidden features. Cells use the 16 ordered training parameter ranges with right insertion at both endpoints, followed by the isolation split at 0.008295. The training isolation range is descriptive. This previously exposed example is separate from the general pack loader. It is not a repeat of the original 0.020 comparison over 150 splits.
+`uqais.replay.history` reads the 145 published DrivAerML cars after checking three file hashes. It keeps the stored roles, and leaves out training rows. The errors on these cars were read in earlier studies, so they are an example and not a blind test. DrivAerML by Ashton et al. is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

@@ -39,9 +39,9 @@ class Historical(unittest.TestCase):
             config = root/"fast.toml"
             config.write_text((src/"reference.toml").read_text().replace('method = "all"', 'method = "fast"'))
             grid = run(config, root/"result")
-            self.assertTrue(all(r["limit_Cd"] == .010 for r in grid))
+            self.assertTrue(all(r["limit"] == .010 for r in grid))
             for line in (root/"result/audit.jsonl").read_text().splitlines():
                 m = json.loads(line)["metrics"]
-                self.assertEqual(set(m["descriptive_exceedances_Cd"]), {"0.005", "0.020"})
-                self.assertLessEqual(m["descriptive_exceedances_Cd"]["0.020"], m["wrong"])
-                self.assertLessEqual(m["wrong"], m["descriptive_exceedances_Cd"]["0.005"])
+                self.assertEqual(set(m["descriptive_exceedances"]), {"half_limit", "double_limit"})
+                self.assertLessEqual(m["descriptive_exceedances"]["double_limit"], m["wrong"])
+                self.assertLessEqual(m["wrong"], m["descriptive_exceedances"]["half_limit"])

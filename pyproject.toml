@@ -29,6 +29,8 @@ Issues = "https://github.com/cloudronin/uqais/issues"
 [project.optional-dependencies]
 # The registered runners. Keep in step with PHYSMAP_RELEASE in contract.py.
 runners = ["physmap==0.2.7"]
+# The offline replay workflow (python -m uqais.replay). The versions its comparisons were last checked with.
+replay = ["scikit-learn", "jax==0.12.2"]
 # The blind declaration harness (uqais-blind). Only its live runs need it; dry runs and tests do not.
 blind = ["anthropic>=2.23"]
 

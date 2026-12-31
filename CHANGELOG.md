@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`python -m uqais.replay.table`: test a fast model on your own table.** One CSV with the solver's answers and the
+  fast model's, in any units. It compares UQAIS v0.12, the two rebuilt methods, a random pick and your own method on
+  the same cases, and reports solver runs saved beside wrong answers trusted. Guide: `docs/replay.md`. Install with
+  the new `replay` extra.
+- `python -m uqais.replay`: the same comparison on a pinned case folder, with swappable method, fast model and regime.
 - Retire the episode and live agent runners, VetoWorld dependency, agent commands,
   examples and studies. Version 0.2.0 still includes them. Use its matching checkout.
 - Retain both PhysMAP contracts. The population demo public key now lives at
