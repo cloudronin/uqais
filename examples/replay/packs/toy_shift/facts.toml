@@ -1,0 +1,27 @@
+dataset = "toy_shift"
+source = "uqais.replay.pack.fabricate"
+rights = "MIT synthetic"
+decision = "minimize Cd and confirm five"
+goal = "min"
+solver = "fabricated polynomial"
+time_basis = "runs only"
+units = "dimensionless Cd"
+limit = 0.010
+limit_source = "fixed illustrative tolerance"
+regime_rule = "x_length below 0.5 or at least 0.5"
+exposure = "fabricated demonstration"
+access = "synthetic"
+sealed = false
+models = ["linear", "curved"]
+groups = ["short", "long"]
+x = ["x_width", "x_length"]
+h = []
+cell = "group"
+training_runs = 0
+lineage = "analytic formulas, no fit"
+
+[sha256]
+"cases.csv" = "8f990967ad167075b946ee8cadc5ea126bc63da56569587010ffbfcf6b267a33"
+"reference.csv" = "659a53e03c7f71589dad5f1e3beebda4d050fa697e3a033ccec9e3e28833f292"
+"predictions/linear.csv" = "214f02b46ac9aaad5fdab5cf54b422fceabf03bbcf8aa918627c5d7cc87bddea"
+"predictions/curved.csv" = "fc98d10155dfece494da746e37a343aeac6b8b9dc766d27581ec4ff65f48c0ce"

@@ -25,6 +25,6 @@ uqais route-cases --budget 200 --share 0.1
 
 Here the smallest group gets 20 solver checks. UQAIS needs 29 checks with no bad answer before it can say, with 95% confidence, that at least 90% of a group is within the limit. So this group goes back to the solver. The command only plans the checks. It does not run CFD.
 
-[Repeat the signed examples](docs/reviewer-exercise.md) · [Use your own table](studies/tacr-bakeoff/README.md) · [Method interface](src/uqais/methods.py) · [Engineering commands](docs/engineering-cli.md) · [Methods and roadmap](docs/engineering-methods.md) · [Citation](CITATION.cff)
+[Repeat the signed examples](docs/reviewer-exercise.md) · [Test your own table](docs/replay.md) · [Add a method](docs/replay-plugin.md) · [Engineering commands](docs/engineering-cli.md) · [Methods and roadmap](docs/engineering-methods.md) · [Citation](CITATION.cff)
 
 [MIT licence](LICENSE) for code. [Data and study terms](LICENSE-SCOPE.md) apply separately. DrivAerML by Ashton et al. is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

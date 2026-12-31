@@ -1,0 +1,8 @@
+dataset = "toy"
+fast_model = "linear"
+regime = "all"
+method = "all"
+budgets = [25, 50, 75]
+seeds = [0]
+layouts = ["deal", "shared"]
+timeout_seconds = 30

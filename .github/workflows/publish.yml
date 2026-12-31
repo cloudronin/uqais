@@ -52,7 +52,8 @@ jobs:
           python -m pip install --upgrade pip
           # Editable: the tests read studies/ and examples/ from this checkout. The built wheel is
           # checked on its own below.
-          python -m pip install -e '.[runners]' pytest
+          python -m pip install -e '.[runners,replay]' pytest
+          JAX_PLATFORMS=cpu python -m unittest tests.test_replay.Replay.test_masks_match_direct_frozen_runner
           python -m unittest
 
       - name: Build the sdist and the wheel
