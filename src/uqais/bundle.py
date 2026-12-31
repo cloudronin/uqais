@@ -1,7 +1,6 @@
 """Signed evidence bundles: canonical JSON, file hashes, the UofA document and its signature.
 
-Shared by every bundle uqais writes (model error, population, and the parked agent track). Moved out
-of the cleanup fixture's module unchanged (docs/shared-split-spec.md, step R10).
+Shared by model-error and population evidence. Preserve legacy identifiers for signed bundles.
 """
 import hashlib
 import json

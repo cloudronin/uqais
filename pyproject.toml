@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 name = "uqais"
 version = "0.2.0"
 requires-python = ">=3.12"
-description = "Uncertainty quantification for AI systems: the Roy and Oberkampf framework, with signed evidence anyone can re-check"
+description = "Quantify engineering surrogate error and verify signed evidence"
 readme = "README.md"
 authors = [{ name = "Vishnu Vettrivel" }]
 license = "MIT"
@@ -27,8 +27,8 @@ Repository = "https://github.com/cloudronin/uqais"
 Issues = "https://github.com/cloudronin/uqais/issues"
 
 [project.optional-dependencies]
-# The registered runners. Keep in step with VETOWORLD_RELEASE and PHYSMAP_RELEASE in contract.py.
-runners = ["vetoworld==0.3.4", "physmap==0.2.7"]
+# The registered runners. Keep in step with PHYSMAP_RELEASE in contract.py.
+runners = ["physmap==0.2.7"]
 # The blind declaration harness (uqais-blind). Only its live runs need it; dry runs and tests do not.
 blind = ["anthropic>=2.23"]
 
