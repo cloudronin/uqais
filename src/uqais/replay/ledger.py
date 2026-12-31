@@ -3,6 +3,7 @@ from copy import deepcopy
 import numpy as np
 
 from .pack import LIMIT
+from ..workflow import Recipe, play
 from .plugins import STUDY, Blocked, external, study, preflight
 
 
@@ -37,6 +38,14 @@ def route(rows, method, cap, seed, root, solve, *, plugin=None, match=None, rand
             raise ValueError("invalid matched count or seed")
         for key in np.random.Generator(np.random.PCG64(random_seed)).permutation(ids)[:match]:
             ledger.call(str(key), "random")
+    elif isinstance(plugin, Recipe):
+        roles = {"learn": "build", "proof": "certify"}
+        played = play(plugin, [*training, *rows], lambda ids, role: {k: ledger.call(k, roles[role]) for k in ids},
+                      limit=(facts or {}).get("limit", LIMIT), seed=seed, budget=cap,
+                      x=(facts or {}).get("x", ("x_width", "x_length")), h=(facts or {}).get("h", ()))
+        ledger.played = {k: v for k, v in played.items() if k != "decisions"}
+        return ledger, [dict(case_id=d["case_id"], to_solver=d["decision"] == "solver", warning=d["decision"] != "keep")
+                        for d in played["decisions"]]
     elif method in STUDY:
         if sum(v == "build" for v in setup.values()) < 5 or "certify" not in setup.values():
             raise Blocked("needs at least five build cases and one certification case")

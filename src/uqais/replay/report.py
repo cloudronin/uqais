@@ -10,7 +10,7 @@ import numpy as np
 
 from .. import __version__
 from .pack import digest, encode, load
-from .plugins import STUDY, PINS
+from .plugins import HERE, STUDY, PINS
 from .external import Router
 from .sweep import cell, prepare
 
@@ -73,16 +73,10 @@ def summary(grid, limit):
     return out
 
 
-def checkout(folder):
-    """The folder that holds the frozen study sources: beside the config, or where the command runs."""
-    places = (folder.parent.parent, Path.cwd())
-    return next((p for p in places if (p/"studies/tacr-bakeoff").is_dir()), places[0])
-
-
 def run(config, dest):
     config = Path(config).resolve()
     folder = config.parent
-    root = checkout(folder)
+    root = HERE
     raw = config.read_bytes()
     cfg, plugins = settings(raw, folder)
     inputs, truth, facts, files = load(folder / "packs", cfg["dataset"], cfg["fast_model"], cfg["regime"], cfg.get("facts_sha256"))

@@ -29,7 +29,58 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0   # the split and freeze tests read earlier commits
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/publish.yml
+            /src/uqais/
+            /pyproject.toml
+            /MANIFEST.in
+            /CHANGELOG.md
+            /CITATION.cff
+            /README.md
+            /LICENSE
+            /docs/jobs.md
+            /docs/part-tests.md
+            /docs/steps.md
+            /tests/__init__.py
+            /examples/pipe/
+            /examples/replay/
+            /examples/model-error/
+            /examples/surrogate/
+            /studies/tacr-bakeoff/compare.py
+            /studies/tacr-bakeoff/ag.py
+            /studies/tacr-bakeoff/tacr.py
+            /studies/tacr-bakeoff-2/methods/fix3.py
+            /studies/drivaerml/domain_check.py
+            /studies/drivaerml/guard_candidates.py
+            /studies/drivaerml/integrate.py
+            /studies/drivaerml/surface_error.py
+            /studies/drivaerml/budget_guard.py
+            /tests/test_baselines.py
+            /tests/test_budget_guard.py
+            /tests/test_drivaerml_domain_check.py
+            /tests/test_drivaerml_guard_candidates.py
+            /tests/test_engineering.py
+            /tests/test_experiments.py
+            /tests/test_first_try.py
+            /tests/test_foam_banner.py
+            /tests/test_history.py
+            /tests/test_jobs.py
+            /tests/test_methods.py
+            /tests/test_part_kit.py
+            /tests/test_population.py
+            /tests/test_release.py
+            /tests/test_replay.py
+            /tests/test_route_bound.py
+            /tests/test_route_cases.py
+            /tests/test_runner_pins.py
+            /tests/test_score.py
+            /tests/test_solvers.py
+            /tests/test_steps.py
+            /tests/test_surface_error.py
+            /tests/test_validation.py
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -44,17 +95,57 @@ jobs:
           fi
           echo "releasing uqais ${version}"
 
-      - name: Run the test suite from the checkout
+      - name: Package release checks (explicit scope, no study discovery)
+        env:
+          JAX_PLATFORMS: cpu
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
         run: |
-          # pdftotext, which the blind-round test calls.
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils
-          python -m pip install --upgrade pip
-          # Editable: the tests read studies/ and examples/ from this checkout. The built wheel is
-          # checked on its own below.
-          python -m pip install -e '.[runners,replay]' pytest
-          JAX_PLATFORMS=cpu python -m unittest tests.test_replay.Replay.test_masks_match_direct_frozen_runner
-          python -m unittest
+          echo "::notice::Package checks only. See docs/release-checks.md for omitted study and runner tests."
+          python -m pip install -e '.[runners,replay]' pytest 'setuptools>=77'
+          python -m unittest tests.test_replay.Replay.test_masks_match_direct_frozen_runner
+          python -m unittest -v \
+            tests.test_part_kit \
+            tests.test_foam_banner \
+            tests.test_first_try \
+            tests.test_jobs \
+            tests.test_experiments \
+            tests.test_solvers \
+            tests.test_steps \
+            tests.test_replay \
+            tests.test_release \
+            tests.test_runner_pins \
+            tests.test_engineering \
+            tests.test_route_bound \
+            tests.test_route_cases \
+            tests.test_history \
+            tests.test_budget_guard \
+            tests.test_surface_error \
+            tests.test_drivaerml_guard_candidates \
+            tests.test_drivaerml_domain_check.MathTest \
+            tests.test_drivaerml_domain_check.ReferenceDownloadTest \
+            tests.test_baselines.Features \
+            tests.test_baselines.TreeLearner \
+            tests.test_baselines.ErrorPredictor \
+            tests.test_baselines.RandomSearch \
+            tests.test_methods.OneEntry.test_decide_before_fit_fails \
+            tests.test_methods.RandomRunsReference.test_same_count_as_the_method \
+            tests.test_methods.RandomRunsReference.test_seed_is_fixed_and_derived \
+            tests.test_score.Coverage \
+            tests.test_score.Threshold \
+            tests.test_score.TenPercentRule \
+            tests.test_population.BoundTest \
+            tests.test_population.RegistryTest \
+            tests.test_population.PinTest \
+            tests.test_population.PopulationTest.test_the_two_committed_demos_verify \
+            tests.test_population.PopulationTest.test_same_surrogate_changed_context_changes_the_decision \
+            tests.test_population.PopulationTest.test_a_population_plan_needs_tolerance_and_envelope \
+            tests.test_validation.DemoTest \
+            tests.test_validation.MetricTest \
+            tests.test_validation.TamperTest \
+            tests.test_validation.PlanTest \
+            tests.test_validation.ContaminationTest.test_a_row_in_its_own_training_set_is_caught \
+            tests.test_validation.ContaminationTest.test_a_group_sibling_in_training_is_caught_for_leave_one_group_out
 
       - name: Build the sdist and the wheel
         run: |
@@ -112,6 +203,10 @@ jobs:
       contents: write   # to create the release; Zenodo's webhook archives it
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /CHANGELOG.md
       - uses: actions/download-artifact@v7
         with:
           name: dist

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axis-step-example"
+version = "1.0.0"
+description = "A standalone UQAIS score extension for fabricated designs"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["uqais"]
+
+[project.entry-points."uqais.parts"]
+axis-example = "axis_example:Axis"
+
+[project.entry-points."uqais.recipes"]
+axis-run = "axis_example:recipe"
+
+[project.scripts]
+axis-demo = "axis_example:main"
+
+[tool.setuptools]
+py-modules = ["axis_example"]

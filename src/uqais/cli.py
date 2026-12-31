@@ -13,7 +13,17 @@ def output_file(path, data):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="uqais")
+    import sys
+    if sys.argv[1:2] == ["first-try"]:
+        from .first_try import main as first_main
+        return first_main(sys.argv[2:])
+    if sys.argv[1:2] == ["job"]:
+        from .jobs import main as jobs_main
+        return jobs_main(sys.argv[2:])
+    from . import experiments
+    if sys.argv[1:2] and sys.argv[1] in experiments.COMMANDS:
+        return experiments.main(sys.argv[1:])
+    parser = argparse.ArgumentParser(prog="uqais", epilog="Separate declaration tool: uqais-blind")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("families", help="list runnable families")
     plan = commands.add_parser("plan", help="freeze a population or model-error plan")
@@ -57,6 +67,10 @@ def main():
     choice.add_argument("--template", choices=["pipe", "sphere", "airfoil", "ml", "net"])
     choice.add_argument("--request", type=Path)
     research.add_argument("--root", type=Path, default=Path.cwd(), help="checkout containing pinned study artifacts")
+    commands.add_parser("first-try", help="run the live teaching example with local solves")
+    commands.add_parser("job", help="plan and run a live CSV job")
+    for name, help_text in experiments.COMMANDS.items():
+        commands.add_parser(name, help=help_text)
     args = parser.parse_args()
     if args.command in {"plan", "run", "certify", "verify"}:
         from . import bundle as c, population, validation
