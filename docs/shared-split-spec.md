@@ -174,7 +174,7 @@ The calendar slot is 1 hour. That is not the real constraint: only the cold plat
 
 ## Part 2: the repo against the surrogate track
 
-The new track is the method that derives a router for an engineering surrogate and bounds each route, judged on solver runs against the error bound. The repo on `main` (`0def4ef`, v0.1.0) was built for the six-step framework across surrogates, ML models and agents.
+The engineering study compares solver cost at a fixed error bound for each route.
 
 ### What already fits
 
@@ -184,22 +184,9 @@ The new track is the method that derives a router for an engineering surrogate a
 | Model error against independent reference, with training-row IDs and a contamination check | `src/uqais/validation.py`, `docs/model-error-method.md` | Template for per-case receipts with a part label |
 | Signed bundles and `verify` through UofA | `src/uqais/cli.py`, `examples/model-error/` | The record a frozen run leaves |
 | PhysMAP runners (closure flag and Gaussian process on NACA) | `contract.py` pins, `examples/surrogate/`, `examples/model-error/` | The pipe dev source; the closure flag is a default guard |
-| DrivAerML pipeline, frozen split with hashed selection and `--check`, guard candidates | Branches `study/drivaerml-e0` (PR #15) and `study/drivaerml-domain-check` (no PR) | Dev source; `freeze_split.py` is the pattern `uqais.splits` copies |
-| Race car generator, CFD and design plan | Branch `study/racecar-h0` (PR #19) | The holdout |
+| DrivAerML pipeline, frozen split with hashed selection and `--check`, guard candidates | Branches `study/drivaerml-e0` and `study/drivaerml-domain-check` | Dev source; `freeze_split.py` is the pattern `uqais.splits` copies |
+| Race car generator, CFD and design plan | Branch `study/racecar-h0` | The holdout |
 | Claims ledger | `studies/claims-ledger.md` | Prior art rows for the new claim |
-
-### What no longer serves it (agent track and the old six steps)
-
-Nothing here is deleted. It moves out of the headline and into a lower-priority area.
-
-| Piece | Where |
-|---|---|
-| Live-agent runs and VetoWorld cleanup | `src/uqais/live.py`, `src/uqais/cleanup.py`, `examples/cleanup/`, `examples/agents/`, `tests/test_live.py`, `tests/test_cleanup.py` |
-| Agent task-population design (36 × 157) and τ-bench inventory | `src/uqais/population.py` headline use, `src/uqais/bound.py`, `studies/designs.csv`, `studies/compare_designs.py`, `studies/compare_mcleod.R`, `studies/retail*`, `studies/task-candidates.md`, `studies/results.md` |
-| Agent certification design | `docs/cli-design.md` |
-| Six-step table, runner table, roadmap M1 to M3, agent sections | `README.md` |
-| Packages F (SHIFT-Wing) and G (blood flow) | `docs/preprint-readiness-spec.md` |
-| Open agent PRs | #20 action boundary, #21 Inspect and AuthZEN, #22 and #23 DAG verifiers |
 
 `population.py` and `bound.py` keep working for the PhysMAP closure-flag demo; they are not the per-route bound.
 
@@ -212,7 +199,6 @@ No shared split, no case table across sources, no common interface for a method,
 | Step | What | Depends on | Lands in session | Estimate |
 |---|---|---|---|---|
 | R1 | `uqais.splits` and `studies/splits/` (Part 1) | Nothing | Dec 20, 9:00 AM | 2.25 h |
-| R2 | Bring the study branches onto `main`: merge PR #15, rebase `study/drivaerml-domain-check` on it (they part at `a038bf5`), then PR #19. Until then R1 pins their files by commit | R1 not blocked | Dec 21 or 22, before Baselines 2 | 1 h |
 | R3 | `uqais.cases`: one adapter per source that writes a common case table (`case_id, part, inputs…, qoi_reference, qoi_predicted, guard scores…`) | R1, R2 | Dec 21, 4:00 PM (Baselines 1) | 1.5 h |
 | R4 | `uqais.methods`: one interface, `fit(build, bound)` then `decide(kept_back inputs)` returning route, sent to solver, bound. One-entry table and random reference first | R3 | Dec 21, 4:00 PM | 1 h |
 | R5 | `uqais.route_bound`: per-route bound from bound cases, 29-case minimum, unbounded label | R3 | Dec 22, 3:00 PM (Baselines 2) | 1 h |
@@ -220,8 +206,6 @@ No shared split, no case table across sources, no common interface for a method,
 | R7 | Remaining baselines on R4: tree-based learner, learned error predictor, random search control, Luminary rebuild | R4 to R6 | Dec 22, Dec 26 | Inside those sessions |
 | R8 | Variant generator under `studies/variants/`, using the variant split rule | R1, R3 | Jan 1, 4, 7 | Inside those sessions |
 | R9 | Search harness that can only load dev parts; `freeze.json` writer | R6, R8 | Jan 16 | Inside that session |
-| R10 | Park the agent track: move agent modules and studies under an `agents` area with imports kept working, mark PRs #20 to #23 as parked in the README, mark packages F and G superseded | R1 | Any time | 1 h |
-| R11 | README and `CITATION.cff` rewrite around the router and per-route bound. The first line waits on the Dec 26 decision | Dec 26 decision | After Dec 26 | 0.5 h |
 
 R3 to R6 total about 5 hours and sit inside baseline sessions that were sized for scoring, not for building the harness. Those sessions run tight.
 

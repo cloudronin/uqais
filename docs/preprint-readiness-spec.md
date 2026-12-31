@@ -4,7 +4,7 @@ Status: ready for a build session · Written 2026-12-05 · Owner: Vishnu Vettriv
 
 ## Why this exists
 
-Today every uqais result is synthetic. The PhysMAP "surrogate" is the Gnielinski correlation used as an emulator. The VetoWorld agent is a scripted fixture. A preprint built on that describes a tool, not a result.
+The historical PhysMAP example uses the Gnielinski correlation as an emulator. This document records prospective engineering work.
 
 This spec closes four gaps:
 
@@ -125,7 +125,7 @@ New file `src/uqais/validation.py`. Register `physmap-naca-gp@1` in `REGISTRY` w
 - `examples/model-error/entrance/`
 - `examples/model-error/fully-developed/`
 
-Both verify from a clean clone with `uqais verify <folder> --trusted-key examples/cleanup/fixture.pub`. Add both to the README's demo list and to `docs/reviewer-exercise.md`.
+See the [engineering verification commands](reviewer-exercise.md) for the signed examples.
 
 ### Kill rule and fallback for A
 
@@ -148,7 +148,6 @@ Sources:
 | ID | Source |
 |---|---|
 | L1 | Multi-task RL guarantee, arXiv 2602.02098 |
-| L2 | Wang et al., "How Catastrophic is Your LLM? Certifying Risk in Conversation" (C³LLM), arXiv 2510.03969 |
 | L3 | Kirsch, Fathi and Rider, "Credibility Assessment of Machine Learning-based Surrogate Model Prediction on NACA 0012 Airfoil Flow", Sandia SAND2024-05923C, https://www.osti.gov/servlets/purl/2565140 |
 | L4 | Dakota mixed aleatory-epistemic UQ (Dakota theory and user manuals) |
 | L5 | pyuncertainnumber (documentation and paper, if one exists) |
@@ -314,7 +313,7 @@ Dry run before renting: every script must run end to end on CPU with two cars an
 Extend `uqais-validation@1` with a recorded-predictions family, `drivaerml-domino@1`.
 
 - The runner is pure Python with no torch. It pairs `predictions.jsonl` with the reference values, declares the two contexts, and returns the training run IDs.
-- **Design choice, default given:** ship this runner inside uqais (`src/uqais/runners/drivaerml.py`), registered with its own file SHA-256. It has no natural home in physmap or vetoworld, and a third package would add a release chain for one file. Change this only if Vishnu says so.
+- Proposed packaging option for a future runner, subject to separate review of eligibility and provenance.
 - Pins: the reference force files are artifact pins (dataset revision plus file digest; anyone can re-fetch and match). The predictions are occasion pins: they can be re-performed with the pinned checkpoint, not reproduced bit for bit, unless E0.5 shows inference is repeatable.
 - `certify` and `verify` recompute the metric from receipts and check that no held-out run ID is in the training list.
 - Metric: mean absolute drag difference in drag counts and in percent, per context, on constant-area Cd (`force_mom_constref`). One drag count is 0.001 in Cd. DoMINO gives no predictive distribution, so the u-pooling form from A1 does not apply here.
@@ -559,7 +558,6 @@ A, B and C have no dependency on each other and can run in parallel. D waits on 
 
 ## Out of scope
 
-- The six-step milestones M1 to M3, the agent study, the M-SYNTH runner and the C³LLM runner.
 - The other two models in the accepted NWC27 abstract (NeuralGCM, MACE-MP-0).
 - DrivAerML volume fields, and any wind-tunnel comparison.
 - Any change to the population bound or the existing demos.
