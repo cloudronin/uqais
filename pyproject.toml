@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uqais"
-version = "0.2.0"
+version = "0.3.0"
 requires-python = ">=3.12"
 description = "Quantify engineering surrogate error and verify signed evidence"
 readme = "README.md"
@@ -19,7 +19,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering",
 ]
-dependencies = ["scipy>=1.10", "uofa==0.22.0"]
+dependencies = ["scipy>=1.10", "scikit-learn>=1.5", "scikit-fem>=13,<14", "uofa==0.22.0"]
 
 [project.urls]
 Homepage = "https://github.com/cloudronin/uqais"
@@ -30,7 +30,9 @@ Issues = "https://github.com/cloudronin/uqais/issues"
 # The registered runners. Keep in step with PHYSMAP_RELEASE in contract.py.
 runners = ["physmap==0.2.7"]
 # The offline replay workflow (python -m uqais.replay). The versions its comparisons were last checked with.
-replay = ["scikit-learn", "jax==0.12.2"]
+rivals = ["jax==0.12.2"]
+# The old name of the same extra.
+replay = ["jax==0.12.2"]
 # The blind declaration harness (uqais-blind). Only its live runs need it; dry runs and tests do not.
 blind = ["anthropic>=2.23"]
 
@@ -44,3 +46,5 @@ where = ["src"]
 [tool.setuptools.package-data]
 # The v0.9 design that uqais.interaction_v09 and uqais.watch_v011 read their values from.
 "uqais.interaction_v09" = ["design.json"]
+# Byte copies of the frozen v0.12, TACR and Available Guardrails files. tests/test_steps.py compares them.
+"uqais.replay" = ["studies/*/*.py", "studies/*/*/*.py"]

@@ -1,0 +1,5 @@
+global-exclude *
+include pyproject.toml README.md LICENSE CHANGELOG.md MANIFEST.in
+include docs/jobs.md docs/steps.md docs/part-tests.md
+recursive-include src/uqais *.py
+include src/uqais/interaction_v09/design.json

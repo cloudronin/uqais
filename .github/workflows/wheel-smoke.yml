@@ -1,0 +1,94 @@
+name: Installed teaching job
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.repository == 'cloudronin/uqais'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /CHANGELOG.md
+            /LICENSE
+            /MANIFEST.in
+            /README.md
+            /docs/jobs.md
+            /docs/part-tests.md
+            /docs/steps.md
+            /pyproject.toml
+            /src/uqais/__init__.py
+            /src/uqais/assess.py
+            /src/uqais/baselines.py
+            /src/uqais/blindrun/__init__.py
+            /src/uqais/blindrun/audit.py
+            /src/uqais/blindrun/cli.py
+            /src/uqais/blindrun/clients.py
+            /src/uqais/blindrun/core.py
+            /src/uqais/blindrun/runner.py
+            /src/uqais/bound.py
+            /src/uqais/bundle.py
+            /src/uqais/cases.py
+            /src/uqais/cli.py
+            /src/uqais/compose.py
+            /src/uqais/contract.py
+            /src/uqais/domain.py
+            /src/uqais/experiments.py
+            /src/uqais/field_error.py
+            /src/uqais/first_try.py
+            /src/uqais/freeze.py
+            /src/uqais/interaction_v09/__init__.py
+            /src/uqais/interaction_v09/design.json
+            /src/uqais/interaction_v09/policy.py
+            /src/uqais/interval.py
+            /src/uqais/jobs.py
+            /src/uqais/methods.py
+            /src/uqais/population.py
+            /src/uqais/remit.py
+            /src/uqais/replay/__init__.py
+            /src/uqais/replay/__main__.py
+            /src/uqais/replay/external.py
+            /src/uqais/replay/history.py
+            /src/uqais/replay/ledger.py
+            /src/uqais/replay/pack.py
+            /src/uqais/replay/plugins.py
+            /src/uqais/replay/report.py
+            /src/uqais/replay/studies/tacr-bakeoff-2/methods/fix3.py
+            /src/uqais/replay/studies/tacr-bakeoff/ag.py
+            /src/uqais/replay/studies/tacr-bakeoff/compare.py
+            /src/uqais/replay/studies/tacr-bakeoff/tacr.py
+            /src/uqais/replay/sweep.py
+            /src/uqais/replay/table.py
+            /src/uqais/route_bound.py
+            /src/uqais/score.py
+            /src/uqais/search.py
+            /src/uqais/solvers.py
+            /src/uqais/splits.py
+            /src/uqais/stepflow.py
+            /src/uqais/validation.py
+            /src/uqais/variants.py
+            /src/uqais/watch_v011.py
+            /src/uqais/workflow/__init__.py
+            /src/uqais/workflow/engine.py
+            /src/uqais/workflow/extra.py
+            /src/uqais/workflow/recipe.py
+            /src/uqais/workflow/testing.py
+            /src/uqais/workflow/v012.py
+            /src/uqais/workflow/worker.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip wheel --no-deps --wheel-dir dist .
+      - run: python -m pip install dist/uqais-0.3.0-py3-none-any.whl
+      - run: python -m pip check
+      - run: uqais first-try --json
+        working-directory: ${{ runner.temp }}

@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — standalone jobs and replaceable workflow steps
+
+- Run a teaching flow with first-try or supply a solver for resumable jobs.
+- Compare recipes and replace individual steps through interface 1.
+- Keep verification of plans from 0.1.0 and 0.2.0. New runs require current plans.
 
 - **`python -m uqais.replay.table`: test a fast model on your own table.** One CSV with the solver's answers and the
   fast model's, in any units. It compares UQAIS v0.12, the two rebuilt methods, a random pick and your own method on

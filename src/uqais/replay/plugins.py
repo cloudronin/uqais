@@ -7,9 +7,11 @@ from types import ModuleType
 
 import numpy as np
 
+from ..workflow.engine import CannotRun
 from .pack import LIMIT, digest
 
 STUDY = ("v012", "guardrails", "tacr")
+HERE = Path(__file__).resolve().parent      # holds byte copies of the frozen study files, checked by the hashes below
 PINS = {
     "compare.py": "9dc52d0b5766e74c07c38c20fc84f5e763771f3a61c4e27e0dfc1aecc6e1f1e8",
     "../tacr-bakeoff-2/methods/fix3.py": "3693d96aa8857693959a0b2555a89da5d98e3a45358ed1e8137129253d101d2c",
@@ -18,8 +20,12 @@ PINS = {
 }
 
 
-class Blocked(Exception):
-    """An infeasible cell, recorded in the output grid."""
+Blocked = CannotRun       # an infeasible cell, recorded in the output grid
+
+
+def study_module(name):
+    """ag.py or tacr.py from the frozen files."""
+    return module(HERE / "studies/tacr-bakeoff" / name, PINS[name])
 
 
 def preflight(root, method):

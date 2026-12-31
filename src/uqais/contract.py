@@ -35,7 +35,7 @@ PHYSMAP_VALIDATION_SHA256 = "efa6b1e33bb288ecca510e32f0e42bd5c74cbb25a76f2d13dcb
 PHYSMAP_RELEASE = "0.2.7"
 #: The uqais releases whose signed plans this one verifies. Everything else in a plan must still be
 #: exactly what this code would write. Add the outgoing release when the version changes.
-PLAN_VERSIONS = ("0.1.0", __version__)
+PLAN_VERSIONS = ("0.1.0", "0.2.0", __version__)
 
 REGISTRY = {
     "physmap-naca-entrance@1": {

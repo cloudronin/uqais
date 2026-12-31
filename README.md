@@ -1,5 +1,18 @@
 UQAIS tells an engineer which AI answers to trust, and which to send back to the solver.
 
+## Run a first example
+
+With Python 3.12, install the package and run the included flow example.
+
+```sh
+python -m pip install uqais==0.3.0
+uqais first-try --json
+```
+
+The scikit-fem teaching solver supplies the initial answers, independent checks and any fallback solves. No solver installation or account is needed. A conservative run can save zero calls. Unchecked answers have no measured error.
+
+[Run a job](docs/jobs.md) · [Replace a step](docs/steps.md) · [Test a part](docs/part-tests.md)
+
 A fast model can screen hundreds of designs, but a small drag error can change the shortlist. Unfamiliar shapes can have larger errors. UQAIS estimates how many solver checks a decision needs.
 
 ## A historical car example
