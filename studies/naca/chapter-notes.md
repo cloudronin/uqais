@@ -220,7 +220,7 @@ The model-error reports cover step 3 only. They do not yet print "not assessed" 
 - **Demonstration signer.** `demo-issuer.pub` identifies a demonstration issuer. Each UofA document's decision record reads outcome "Pending", role "Fixture issuer". For a real assessment, get the issuer's key by a separate route.
 - **No outside re-check yet.** [`studies/outside-checks.md`](../outside-checks.md) has no filled-in row. Until one is, the preprint must say no outside person has re-checked the demos.
 - **One vehicle only.** The work package rules forbid adding a second dataset here. A second vehicle is a separate decision.
-- **Prior art.** Row L3 of the [claims ledger](../claims-ledger.md) (Kirsch, Fathi and Rider, Sandia slides SAND2024-05923C) already measures model error of a trained ML surrogate against independent experiment. All ledger rows are marked "unverified". uqais claims no new statistical method.
+- **Prior art.** Row L3 of the [claims ledger](../claims-ledger.md) (Kirsch, Fathi and Rider, Sandia slides SAND2024-05923C) already measures model error of a trained ML surrogate against independent experiment. Claude checked the ledger rows against their sources on 1 January 2027; Vishnu has not. uqais claims no new statistical method.
 
 ## Licence and attribution
 
